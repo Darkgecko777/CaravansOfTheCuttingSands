@@ -26,6 +26,13 @@ namespace Caravans.Play
 
         readonly List<TravelSegmentsFile.Segment> order = new List<TravelSegmentsFile.Segment>();
         readonly List<PlacedProp> props = new List<PlacedProp>();
+        bool fading;
+        float fadeElapsed;
+        float fadeDuration;
+        float sampleProgress;
+        string fadeFrom;
+        string fadeTo;
+        string fadeTarget;
 
         public TravelSegmentsFile.Route[] Routes { get; private set; }
         public TravelKitsFile Kits { get; private set; }
@@ -113,9 +120,43 @@ namespace Caravans.Play
 
         public void SetOverride(string terrain)
         {
+            fading = false;
             if (terrain == "Chart")
                 terrain = null;
             TerrainOverride = string.IsNullOrEmpty(terrain) ? null : terrain;
+        }
+
+        // Crossfade the shown terrain. Chart (null) fades back to the road, then clears the override.
+        public void BeginOverride(string terrain, float seconds)
+        {
+            if (terrain == "Chart")
+                terrain = null;
+            string target = string.IsNullOrEmpty(terrain) ? null : terrain;
+            string from = ShownName();
+            string to = target ?? SegmentTerrain(sampleProgress);
+            if (seconds <= 0f || from == to)
+            {
+                SetOverride(target);
+                return;
+            }
+
+            fadeFrom = from;
+            fadeTo = to;
+            fadeTarget = target;
+            fadeDuration = seconds;
+            fadeElapsed = 0f;
+            fading = true;
+        }
+
+        public void Tick(float dt)
+        {
+            if (!fading)
+                return;
+            fadeElapsed += Mathf.Max(0f, dt);
+            if (fadeElapsed < fadeDuration)
+                return;
+            fading = false;
+            TerrainOverride = string.IsNullOrEmpty(fadeTarget) ? null : fadeTarget;
         }
 
         public void SetSeed(int seed)
@@ -147,7 +188,16 @@ namespace Caravans.Play
 
         public Mix MixAt(float progress)
         {
+            sampleProgress = progress;
             Mix mix;
+            if (fading)
+            {
+                mix.a = string.IsNullOrEmpty(fadeFrom) ? "Dune Sea" : fadeFrom;
+                mix.b = string.IsNullOrEmpty(fadeTo) ? mix.a : fadeTo;
+                mix.bWeight = fadeDuration <= 0f ? 1f : Mathf.Clamp01(fadeElapsed / fadeDuration);
+                return mix;
+            }
+
             if (!string.IsNullOrEmpty(TerrainOverride))
             {
                 mix.a = TerrainOverride;
@@ -254,6 +304,34 @@ namespace Caravans.Play
 
                 cursor += span;
             }
+        }
+
+        string ShownName()
+        {
+            if (fading)
+                return fadeElapsed >= fadeDuration * 0.5f ? fadeTo : fadeFrom;
+            if (!string.IsNullOrEmpty(TerrainOverride))
+                return TerrainOverride;
+            return SegmentTerrain(sampleProgress);
+        }
+
+        string SegmentTerrain(float progress)
+        {
+            FillOrder();
+            if (order.Count == 0)
+                return "Dune Sea";
+            float total = ShareTotal();
+            float p = Mathf.Repeat(progress, 1f);
+            float cursor = 0f;
+            for (int i = 0; i < order.Count; i++)
+            {
+                float next = cursor + order[i].sharePercent / total;
+                if (p < next || i == order.Count - 1)
+                    return string.IsNullOrEmpty(order[i].terrain) ? "Dune Sea" : order[i].terrain;
+                cursor = next;
+            }
+
+            return "Dune Sea";
         }
 
         void FillOrder()

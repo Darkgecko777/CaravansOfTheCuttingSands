@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using Caravans.FrontDoor;
 using TMPro;
 using UnityEngine;
@@ -20,6 +21,13 @@ namespace Caravans.Play
         [SerializeField] float steadyWaterPerSecond = 0.018f;
         [SerializeField] float pushFoodPerSecond = 0.032f;
         [SerializeField] float pushWaterPerSecond = 0.042f;
+        [SerializeField] float barStep = 0.1f;
+        [SerializeField] float fullBarDays = 4f;
+        [SerializeField] float fullWaterLitres = 60f;
+        [SerializeField] float fullRationKg = 20f;
+        [SerializeField] int cargoSpace = 12;
+        [SerializeField] float transitionSeconds = 3f;
+        [SerializeField] bool autoEvents;
 
         static readonly string[] TerrainNames =
         {
@@ -34,7 +42,10 @@ namespace Caravans.Play
         Image foodFill;
         Image waterFill;
         TextMeshProUGUI message;
+        TextMeshProUGUI cargoLine;
         TextMeshProUGUI dayLabel;
+        TravelDemoEvents events;
+        TravelDemoBench bench;
         TMP_Dropdown routeDrop;
         TMP_Dropdown directionDrop;
         TMP_Dropdown terrainDrop;
@@ -48,6 +59,8 @@ namespace Caravans.Play
         float water = 1f;
         float distance;
         string shownMessage = "";
+        string shownCargo = "";
+        string notice = "";
 
         public bool ShotReady { get; private set; }
 
@@ -74,6 +87,10 @@ namespace Caravans.Play
                 chart = TravelDemoChart.Load();
                 if (chart.Routes.Length != 18)
                     Debug.LogWarning("Travel demo expected 18 roads, read " + chart.Routes.Length + ".");
+                LoadTuning();
+                events = new TravelDemoEvents(this);
+                events.Load();
+                events.Auto = autoEvents;
                 BuildHud();
                 Debug.Log("Travel demo ready. " + chart.Routes.Length + " roads. Run confirmed: " + Gate.RunConfirmed);
             }
@@ -91,25 +108,22 @@ namespace Caravans.Play
             if (chart == null || view == null)
                 return;
             float delta = Time.deltaTime;
-            hour = Mathf.Repeat(hour + clockSpeed * delta, 24f);
-            distance += ScrollSpeed() * Time.smoothDeltaTime;
-            if (distance < 0f)
-                distance = 0f;
-            food = Mathf.Max(0f, food - FoodRate() * delta);
-            water = Mathf.Max(0f, water - WaterRate() * delta);
-            view.Show(chart, distance, hour, ScrollSpeed());
-            if (foodFill != null)
-                foodFill.fillAmount = food;
-            if (waterFill != null)
-                waterFill.fillAmount = water;
-            string line = SupplyLine();
-            if (message != null && line != shownMessage)
+            chart.Tick(delta);
+            bool hold = events != null && events.CardOpen;
+            if (!hold)
             {
-                shownMessage = line;
-                message.text = line;
-                if (supply != null)
-                    LayoutRebuilder.ForceRebuildLayoutImmediate(supply);
+                hour = Mathf.Repeat(hour + clockSpeed * delta, 24f);
+                distance += ScrollSpeed() * Time.smoothDeltaTime;
+                if (distance < 0f)
+                    distance = 0f;
+                food = Mathf.Max(0f, food - FoodRate() * delta);
+                water = Mathf.Max(0f, water - WaterRate() * delta);
+                if (events != null)
+                    events.TickTravel(delta, pace != 0, ShownTerrain());
             }
+
+            view.Show(chart, distance, hour, ScrollSpeed());
+            RefreshHud();
 
             if (dayLabel != null)
             {
@@ -117,13 +131,12 @@ namespace Caravans.Play
                 dayLabel.text = WorldClock.DayPart(hour) + "  " + (minutes / 60).ToString("00") + ":" + (minutes % 60).ToString("00");
             }
 
-            PollBiomeKey();
-
-            PlaceSupply();
+            PollKeys();
         }
 
         void OnDestroy()
         {
+            Time.timeScale = 1f;
             TravelDemoSprites.Clear();
         }
 
@@ -154,7 +167,18 @@ namespace Caravans.Play
             }
 
             PaintPace();
+            Time.timeScale = 1f;
+            if (bench != null)
+            {
+                bench.SetOpen(true);
+                bench.PaintTime(0);
+            }
+
+            if (events != null)
+                events.SeedCargo(112, 3);
+            shownCargo = null;
             view.Show(chart, distance, hour, ScrollSpeed());
+            RefreshHud();
         }
 
         float ScrollSpeed()
@@ -192,7 +216,34 @@ namespace Caravans.Play
                 return "The food is gone.";
             if (water <= 0f)
                 return "The water is gone.";
-            return "";
+            return notice ?? "";
+        }
+
+        void RefreshHud()
+        {
+            if (foodFill != null)
+                foodFill.fillAmount = food;
+            if (waterFill != null)
+                waterFill.fillAmount = water;
+            string line = SupplyLine();
+            string cargo = events != null ? events.CargoLine() : "";
+            bool changed = false;
+            if (message != null && line != shownMessage)
+            {
+                shownMessage = line;
+                message.text = line;
+                changed = true;
+            }
+
+            if (cargoLine != null && cargo != shownCargo)
+            {
+                shownCargo = cargo;
+                cargoLine.text = cargo;
+                changed = true;
+            }
+
+            if (changed && supply != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(supply);
         }
 
         void BuildHud()
@@ -215,7 +266,7 @@ namespace Caravans.Play
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
 
-            FrontUi.MenuItem(bar, "BACK", true, Gate.ReturnToTitle, 200f, 64f);
+            FrontUi.MenuItem(bar, "BACK", true, Leave, 200f, 64f);
             routeDrop = Dropdown(bar, "Route", 320f);
             directionDrop = Dropdown(bar, "Direction", 240f);
             terrainDrop = Dropdown(bar, "Terrain", 190f);
@@ -230,9 +281,11 @@ namespace Caravans.Play
             RefreshDirectionDropdown();
             RefreshTerrainDropdown();
 
-            supply = FrontUi.Box(canvas, "Supplies", new Vector2(440f, 220f));
-            supply.anchorMin = supply.anchorMax = new Vector2(0.5f, 0.5f);
-            supply.pivot = new Vector2(0.5f, 1f);
+            supply = FrontUi.Box(canvas, "Supplies", new Vector2(720f, 220f));
+            supply.anchorMin = new Vector2(0.5f, 0f);
+            supply.anchorMax = new Vector2(0.5f, 0f);
+            supply.pivot = new Vector2(0.5f, 0f);
+            supply.anchoredPosition = new Vector2(0f, 24f);
             var supplyBack = supply.gameObject.AddComponent<Image>();
             supplyBack.color = new Color(0.08f, 0.05f, 0.03f, 0.82f);
             supplyBack.raycastTarget = false;
@@ -248,7 +301,7 @@ namespace Caravans.Play
             supplyFit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             supplyFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             var supplyWidth = supply.gameObject.AddComponent<LayoutElement>();
-            supplyWidth.preferredWidth = 440f;
+            supplyWidth.preferredWidth = 720f;
 
             foodFill = Bar(supply, "FOOD", new Color(0.75f, 0.16f, 0.12f, 1f));
             waterFill = Bar(supply, "WATER", new Color(0.20f, 0.45f, 0.82f, 1f));
@@ -270,47 +323,17 @@ namespace Caravans.Play
             var messageFit = message.rectTransform.gameObject.AddComponent<LayoutElement>();
             messageFit.preferredHeight = 36f;
             messageFit.preferredWidth = 400f;
+            cargoLine = Plain(supply, "CargoLine", "", UiType.Small, UiType.Cream, TextAlignmentOptions.Center);
+            cargoLine.textWrappingMode = TextWrappingModes.NoWrap;
+            var cargoFit = cargoLine.rectTransform.gameObject.AddComponent<LayoutElement>();
+            cargoFit.preferredHeight = 36f;
+            cargoFit.preferredWidth = 400f;
             PaintPace();
-            PlaceSupply();
-        }
-
-        void PlaceSupply()
-        {
-            if (supply == null || cam == null || canvas == null || view == null)
-                return;
-            Bounds mount = view.MountBounds();
-            float crest;
-            float ground = view.TryCrest(mount.center.x, out crest) ? crest : mount.min.y;
-            float width = LayoutUtility.GetPreferredWidth(supply);
-            if (width < 1f)
-                width = 440f;
-            float height = LayoutUtility.GetPreferredHeight(supply);
-            if (height < 1f)
-                height = supply.rect.height;
-
-            // Beside the thrask, bottom on the crest, so the panel sits in the sky.
-            Vector3 world = new Vector3(mount.max.x + 0.2f, ground, 0f);
-            Vector3 screen = cam.WorldToScreenPoint(world);
-            Vector2 local;
-            if (screen.z < 0f || !RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, screen, null, out local))
-                return;
-            bool onRight = local.x + width <= canvas.rect.xMax - 12f;
-            if (!onRight)
-            {
-                world = new Vector3(mount.min.x - 0.2f, ground, 0f);
-                screen = cam.WorldToScreenPoint(world);
-                if (screen.z < 0f || !RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas, screen, null, out local))
-                    return;
-            }
-
-            if (local.y + height > canvas.rect.yMax - 12f)
-                local.y = canvas.rect.yMax - 12f - height;
-            if (local.y < canvas.rect.yMin + 12f)
-                local.y = canvas.rect.yMin + 12f;
-            supply.anchorMin = new Vector2(0.5f, 0.5f);
-            supply.anchorMax = new Vector2(0.5f, 0.5f);
-            supply.pivot = onRight ? Vector2.zero : Vector2.right;
-            supply.anchoredPosition = local;
+            if (events != null)
+                events.BuildCard(canvas);
+            bench = new TravelDemoBench();
+            bench.Build(this, canvas, bar);
+            RefreshHud();
         }
 
         Image Bar(RectTransform parent, string caption, Color fill)
@@ -373,7 +396,7 @@ namespace Caravans.Play
             return label;
         }
 
-        void SetPace(int index)
+        internal void SetPace(int index)
         {
             pace = index;
             PaintPace();
@@ -403,15 +426,17 @@ namespace Caravans.Play
 
         void OnTerrain(int index)
         {
-            chart.SetOverride(index <= 0 ? null : TerrainNames[index - 1]);
+            chart.BeginOverride(index <= 0 ? null : TerrainNames[index - 1], transitionSeconds);
         }
 
-        void PollBiomeKey()
+        void PollKeys()
         {
-            if (chart == null || (seedField != null && seedField.isFocused))
-                return;
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null)
+                return;
+            if (keyboard.f1Key.wasPressedThisFrame && bench != null)
+                bench.Toggle();
+            if (chart == null || (seedField != null && seedField.isFocused))
                 return;
             if (keyboard.bKey.wasPressedThisFrame || keyboard.rightBracketKey.wasPressedThisFrame)
                 CycleBiome(1);
@@ -436,7 +461,7 @@ namespace Caravans.Play
                 next = 0;
             if (next < 0)
                 next = count - 1;
-            chart.SetOverride(TerrainNames[next]);
+            chart.BeginOverride(TerrainNames[next], transitionSeconds);
             if (terrainDrop == null)
                 return;
             terrainDrop.SetValueWithoutNotify(next + 1);
@@ -510,6 +535,11 @@ namespace Caravans.Play
             terrainDrop.onValueChanged.AddListener(OnTerrain);
         }
 
+        internal static void FillDropdown(TMP_Dropdown dropdown, List<string> labels, int index)
+        {
+            Fill(dropdown, labels, index);
+        }
+
         static void Fill(TMP_Dropdown dropdown, List<string> labels, int index)
         {
             dropdown.onValueChanged.RemoveAllListeners();
@@ -517,6 +547,11 @@ namespace Caravans.Play
             dropdown.AddOptions(labels);
             dropdown.SetValueWithoutNotify(Mathf.Clamp(index, 0, Mathf.Max(0, labels.Count - 1)));
             dropdown.RefreshShownValue();
+        }
+
+        internal TMP_Dropdown MakeDropdown(RectTransform parent, string name, float width)
+        {
+            return Dropdown(parent, name, width);
         }
 
         TMP_Dropdown Dropdown(RectTransform parent, string name, float width)
@@ -699,6 +734,244 @@ namespace Caravans.Play
             rect.anchorMax = Vector2.one;
             rect.offsetMin = new Vector2(left, bottom);
             rect.offsetMax = new Vector2(right, top);
+        }
+
+        void LoadTuning()
+        {
+            try
+            {
+                TuningFile tuning = GameConfig.ReadFile<TuningFile>(
+                    "travel_demo_tuning.json",
+                    "campScroll", "steadyScroll", "pushScroll",
+                    "campFoodPerSecond", "campWaterPerSecond",
+                    "steadyFoodPerSecond", "steadyWaterPerSecond",
+                    "pushFoodPerSecond", "pushWaterPerSecond",
+                    "barStep", "fullBarDays", "fullWaterLitres", "fullRationKg",
+                    "cargoSpace", "transitionSeconds", "autoEvents");
+                campScroll = tuning.campScroll;
+                steadyScroll = tuning.steadyScroll;
+                pushScroll = tuning.pushScroll;
+                campFoodPerSecond = tuning.campFoodPerSecond;
+                campWaterPerSecond = tuning.campWaterPerSecond;
+                steadyFoodPerSecond = tuning.steadyFoodPerSecond;
+                steadyWaterPerSecond = tuning.steadyWaterPerSecond;
+                pushFoodPerSecond = tuning.pushFoodPerSecond;
+                pushWaterPerSecond = tuning.pushWaterPerSecond;
+                barStep = tuning.barStep;
+                fullBarDays = tuning.fullBarDays;
+                fullWaterLitres = tuning.fullWaterLitres;
+                fullRationKg = tuning.fullRationKg;
+                cargoSpace = tuning.cargoSpace;
+                transitionSeconds = tuning.transitionSeconds;
+                autoEvents = tuning.autoEvents;
+            }
+            catch (FileNotFoundException)
+            {
+            }
+        }
+
+        void Leave()
+        {
+            Time.timeScale = 1f;
+            Gate.ReturnToTitle();
+        }
+
+        internal string ShownTerrain()
+        {
+            if (chart == null)
+                return "Dune Sea";
+            float length = chart.WorldLength;
+            float progress = length <= 0f ? 0f : Mathf.Repeat(distance / length, 1f);
+            TravelDemoChart.Mix mix = chart.MixAt(progress);
+            if (mix.bWeight > 0.5f && !string.IsNullOrEmpty(mix.b))
+                return mix.b;
+            return string.IsNullOrEmpty(mix.a) ? "Dune Sea" : mix.a;
+        }
+
+        internal string OriginName()
+        {
+            if (chart == null)
+                return "";
+            TravelSegmentsFile.Route route = chart.Route;
+            if (chart.Forward)
+                return string.IsNullOrEmpty(route.fromName) ? route.from : route.fromName;
+            return string.IsNullOrEmpty(route.toName) ? route.to : route.toName;
+        }
+
+        internal string DestName()
+        {
+            if (chart == null)
+                return "";
+            TravelSegmentsFile.Route route = chart.Route;
+            if (chart.Forward)
+                return string.IsNullOrEmpty(route.toName) ? route.to : route.toName;
+            return string.IsNullOrEmpty(route.fromName) ? route.from : route.fromName;
+        }
+
+        internal float Food
+        {
+            get { return food; }
+            set { food = Mathf.Clamp01(value); }
+        }
+
+        internal float Water
+        {
+            get { return water; }
+            set { water = Mathf.Clamp01(value); }
+        }
+
+        internal float FullBarDays
+        {
+            get { return fullBarDays; }
+        }
+
+        internal float FullWaterLitres
+        {
+            get { return fullWaterLitres; }
+        }
+
+        internal float FullRationKg
+        {
+            get { return fullRationKg; }
+        }
+
+        internal int CargoSpace
+        {
+            get { return cargoSpace; }
+        }
+
+        internal string Notice
+        {
+            get { return notice; }
+            set { notice = value ?? ""; }
+        }
+
+        internal bool Auto
+        {
+            get { return events != null && events.Auto; }
+        }
+
+        internal int EventCount
+        {
+            get { return events == null ? 0 : events.Count; }
+        }
+
+        internal List<string> EventLabels()
+        {
+            return events == null ? new List<string>() : events.Labels();
+        }
+
+        internal void ShiftClock(float hours)
+        {
+            hour = Mathf.Repeat(hour + hours, 24f);
+        }
+
+        internal void DrainForHours(float hours)
+        {
+            if (hours <= 0f)
+                return;
+            float per = events != null && events.SecondsPerRoadHour > 0f ? events.SecondsPerRoadHour : 2.5f;
+            float seconds = hours * per;
+            food = Mathf.Max(0f, food - FoodRate() * seconds);
+            water = Mathf.Max(0f, water - WaterRate() * seconds);
+        }
+
+        internal void NudgeFood(float direction)
+        {
+            food = Mathf.Clamp01(food + direction * barStep);
+        }
+
+        internal void NudgeWater(float direction)
+        {
+            water = Mathf.Clamp01(water + direction * barStep);
+        }
+
+        internal void RefillBars()
+        {
+            food = 1f;
+            water = 1f;
+        }
+
+        internal void EmptyBars()
+        {
+            food = 0f;
+            water = 0f;
+        }
+
+        internal void AddRandomCargo()
+        {
+            if (events != null)
+                events.AddRandom();
+        }
+
+        internal void ClearCargo()
+        {
+            if (events != null)
+                events.ClearCargo();
+        }
+
+        internal void RandomEvent()
+        {
+            if (events != null)
+                events.ShowRandom(ShownTerrain());
+        }
+
+        internal void FireEvent(int index)
+        {
+            if (events != null)
+                events.ShowAt(index);
+        }
+
+        internal void ToggleAuto()
+        {
+            if (events == null)
+                return;
+            events.Auto = !events.Auto;
+            if (bench != null)
+                bench.PaintAuto(events.Auto);
+        }
+
+        internal void SetTimeIndex(int index)
+        {
+            float[] scales = { 1f, 2f, 4f, 8f, 0f };
+            if (index < 0 || index >= scales.Length)
+                index = 0;
+            Time.timeScale = scales[index];
+            if (bench != null)
+                bench.PaintTime(index);
+        }
+
+        internal void ResetDemo()
+        {
+            food = 1f;
+            water = 1f;
+            distance = 0f;
+            notice = "";
+            SetPace(1);
+            SetTimeIndex(0);
+            if (events != null)
+                events.ResetState();
+        }
+
+        [System.Serializable]
+        class TuningFile
+        {
+            public float campScroll;
+            public float steadyScroll;
+            public float pushScroll;
+            public float campFoodPerSecond;
+            public float campWaterPerSecond;
+            public float steadyFoodPerSecond;
+            public float steadyWaterPerSecond;
+            public float pushFoodPerSecond;
+            public float pushWaterPerSecond;
+            public float barStep;
+            public float fullBarDays;
+            public float fullWaterLitres;
+            public float fullRationKg;
+            public int cargoSpace;
+            public float transitionSeconds;
+            public bool autoEvents;
         }
     }
 }
