@@ -26,7 +26,8 @@ namespace Caravans.Play
         [SerializeField] float fullWaterLitres = 60f;
         [SerializeField] float fullRationKg = 20f;
         [SerializeField] int cargoSpace = 12;
-        [SerializeField] float transitionSeconds = 3f;
+        [SerializeField] float transitionWidth = 1f;
+        [SerializeField] float transitionRagged = 0.35f;
         [SerializeField] bool autoEvents;
 
         static readonly string[] TerrainNames =
@@ -108,7 +109,6 @@ namespace Caravans.Play
             if (chart == null || view == null)
                 return;
             float delta = Time.deltaTime;
-            chart.Tick(delta);
             bool hold = events != null && events.CardOpen;
             if (!hold)
             {
@@ -426,7 +426,8 @@ namespace Caravans.Play
 
         void OnTerrain(int index)
         {
-            chart.BeginOverride(index <= 0 ? null : TerrainNames[index - 1], transitionSeconds);
+            string terrain = index <= 0 ? null : TerrainNames[index - 1];
+            chart.BeginTransition(terrain, distance, view != null ? view.Width : 20f, transitionWidth);
         }
 
         void PollKeys()
@@ -448,10 +449,11 @@ namespace Caravans.Play
         {
             if (chart == null)
                 return;
+            string picked = chart.PendingTerrain;
             int current = -1;
             for (int i = 0; i < TerrainNames.Length; i++)
             {
-                if (TerrainNames[i] == chart.TerrainOverride)
+                if (TerrainNames[i] == picked)
                     current = i;
             }
 
@@ -461,7 +463,7 @@ namespace Caravans.Play
                 next = 0;
             if (next < 0)
                 next = count - 1;
-            chart.BeginOverride(TerrainNames[next], transitionSeconds);
+            chart.BeginTransition(TerrainNames[next], distance, view != null ? view.Width : 20f, transitionWidth);
             if (terrainDrop == null)
                 return;
             terrainDrop.SetValueWithoutNotify(next + 1);
@@ -747,7 +749,7 @@ namespace Caravans.Play
                     "steadyFoodPerSecond", "steadyWaterPerSecond",
                     "pushFoodPerSecond", "pushWaterPerSecond",
                     "barStep", "fullBarDays", "fullWaterLitres", "fullRationKg",
-                    "cargoSpace", "transitionSeconds", "autoEvents");
+                    "cargoSpace", "transitionWidth", "transitionRagged", "autoEvents");
                 campScroll = tuning.campScroll;
                 steadyScroll = tuning.steadyScroll;
                 pushScroll = tuning.pushScroll;
@@ -762,7 +764,11 @@ namespace Caravans.Play
                 fullWaterLitres = tuning.fullWaterLitres;
                 fullRationKg = tuning.fullRationKg;
                 cargoSpace = tuning.cargoSpace;
-                transitionSeconds = tuning.transitionSeconds;
+                transitionWidth = tuning.transitionWidth;
+                transitionRagged = tuning.transitionRagged;
+                chart.SetTransitionWidth(transitionWidth);
+                if (view != null)
+                    view.SetRagged(transitionRagged);
                 autoEvents = tuning.autoEvents;
             }
             catch (FileNotFoundException)
@@ -780,12 +786,7 @@ namespace Caravans.Play
         {
             if (chart == null)
                 return "Dune Sea";
-            float length = chart.WorldLength;
-            float progress = length <= 0f ? 0f : Mathf.Repeat(distance / length, 1f);
-            TravelDemoChart.Mix mix = chart.MixAt(progress);
-            if (mix.bWeight > 0.5f && !string.IsNullOrEmpty(mix.b))
-                return mix.b;
-            return string.IsNullOrEmpty(mix.a) ? "Dune Sea" : mix.a;
+            return chart.TerrainAt(distance);
         }
 
         internal string OriginName()
@@ -970,7 +971,8 @@ namespace Caravans.Play
             public float fullWaterLitres;
             public float fullRationKg;
             public int cargoSpace;
-            public float transitionSeconds;
+            public float transitionWidth;
+            public float transitionRagged;
             public bool autoEvents;
         }
     }

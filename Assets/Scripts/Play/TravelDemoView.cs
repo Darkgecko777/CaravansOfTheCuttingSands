@@ -7,9 +7,10 @@ namespace Caravans.Play
     public sealed class TravelDemoView : MonoBehaviour
     {
         public const float Horizon = -1.35f;
-        // Anchor for the near strips. The texture top is the crest of the v2 sand.
+        // Anchor for the near strips. The texture top sits here. The walkable crest is the traced alpha.
         public const float GroundLine = -1.55f;
-        // Strip top above the ground line, in world units at near scale 1. That top is the visible crest.
+        // Texture top above the ground line, in world units at near scale 1.
+        // Contoured strips share an edge about 36px below that top. Feet follow the trace, not this line.
         const float NearCrest = 0.75f;
         public const float SandTop = GroundLine + NearCrest;
         // PlantCaravan sinks a quarter of the thrask under that crest.
@@ -82,6 +83,7 @@ namespace Caravans.Play
         const int NearPropBase = 64;
         const int HazeOrder = 300;
         const float MountFollow = 12f;
+        const float FarRampSeconds = 0.3f;
 
         Camera cam;
         Transform sky;
@@ -118,6 +120,24 @@ namespace Caravans.Play
         bool opened;
         bool fillWindow;
         bool refill;
+        TravelDemoChart activeChart;
+        float activeDistance;
+        float transitionRagged = 0.35f;
+        bool maskOn;
+        string maskFrom;
+        string maskTo;
+        float maskWorldLeft;
+        float maskWorldWidth;
+        SpriteMask transitionMask;
+        Texture2D maskTexture;
+        Sprite maskSprite;
+        int maskSeed;
+        float maskPad;
+        int maskStamp = int.MinValue;
+        bool propPaired;
+        readonly List<string> farKeep = new List<string>();
+        readonly List<string> midKeep = new List<string>();
+        readonly List<string> nearKeep = new List<string>();
 
         class GroundStrip
         {
@@ -139,6 +159,7 @@ namespace Caravans.Play
             public float stripX;
             public float halfWidth;
             public float y;
+            public float born = -1f;
             public readonly List<PropPiece> riders = new List<PropPiece>();
         }
 
@@ -218,6 +239,7 @@ namespace Caravans.Play
             public bool started;
             public int clusterCursor;
             public int clusterGroup;
+            public float lastSpan;
             public readonly List<float> placedY = new List<float>();
             public readonly List<float> placedRight = new List<float>();
             public readonly List<PropPiece> pieces = new List<PropPiece>();
@@ -286,6 +308,24 @@ namespace Caravans.Play
             hazeRenderer.drawMode = SpriteDrawMode.Tiled;
             hazeRenderer.sortingOrder = HazeOrder;
             UseSprite(hazeRenderer);
+
+            var maskObject = new GameObject("TransitionMask");
+            maskObject.transform.SetParent(transform, false);
+            transitionMask = maskObject.AddComponent<SpriteMask>();
+            transitionMask.isCustomRangeActive = true;
+            transitionMask.backSortingOrder = GroundOrder;
+            transitionMask.frontSortingOrder = NearOrder;
+            maskObject.SetActive(false);
+        }
+
+        public float Width
+        {
+            get { return ViewWidth(); }
+        }
+
+        public void SetRagged(float ragged)
+        {
+            transitionRagged = Mathf.Clamp(ragged, 0f, 1f);
         }
 
         void OnDestroy()
@@ -294,6 +334,10 @@ namespace Caravans.Play
                 Destroy(unlit);
             if (edge != null)
                 Destroy(edge);
+            if (maskSprite != null)
+                Destroy(maskSprite);
+            if (maskTexture != null)
+                Destroy(maskTexture);
         }
 
         public void Show(TravelDemoChart chart, float distance, float hour, float scroll)
@@ -303,10 +347,20 @@ namespace Caravans.Play
             // A discontinuous move, such as the still, fills again. Scroll gaps do not.
             refill = !float.IsNaN(anchoredDistance) && Mathf.Abs(distance - anchoredDistance) > ViewWidth();
             anchoredDistance = distance;
-            float length = chart.WorldLength;
-            float progress = length <= 0f ? 0f : Mathf.Repeat(distance / length, 1f);
-            TravelDemoChart.Mix mix = chart.MixAt(progress);
+            activeChart = chart;
+            activeDistance = distance;
+            float half = ViewWidth() * 0.5f;
+            TravelDemoChart.Span preview = chart.SpanAt(distance);
+            chart.Advance(distance, ViewWidth(), NearSpeed(chart, preview.from));
+            TravelDemoChart.Mix mix = chart.At(distance);
             shownTerrain = mix.bWeight > 0.5f ? mix.b : mix.a;
+            float farSpeed = LayerSpeed(chart, mix, 0);
+            float midSpeed = LayerSpeed(chart, mix, 1);
+            float nearSpeed = LayerSpeed(chart, mix, 2);
+            chart.Collect(distance, half, farSpeed, farKeep);
+            chart.Collect(distance, half, midSpeed, midKeep);
+            chart.Collect(distance, half, nearSpeed, nearKeep);
+            SyncMask(chart, distance, half, nearSpeed);
             nearTint = MixedFill(chart, mix, true, StripSand);
             Color day = DayTint(hour);
             Color zenith = Zenith(hour);
@@ -320,8 +374,8 @@ namespace Caravans.Play
             ShowBack(chart, mix, distance, day);
             ShowBands(chart, mix, distance, day);
             ShowProps(chart, distance, day);
-            ShowHaze(distance, day);
-            TintCaravan(day, distance, scroll, NearPace(chart, mix));
+            ShowHaze(chart, mix, distance, day);
+            TintCaravan(day, distance, scroll, nearSpeed);
             FitSky();
             opened = true;
         }
@@ -440,7 +494,7 @@ namespace Caravans.Play
             {
                 if (skyRenderer.sprite != art)
                     skyRenderer.sprite = art;
-                skyRenderer.color = day;
+                skyRenderer.color = SkyTint(mix, day);
                 return;
             }
 
@@ -460,6 +514,16 @@ namespace Caravans.Play
             if (sprite == null)
                 sprite = TravelDemoSprites.LoadOrNull(kit.skyStrip);
             return sprite;
+        }
+
+        // Steady sky stays the day colour. A live overlap leans each side toward its ground.
+        static Color SkyTint(TravelDemoChart.Mix mix, Color day)
+        {
+            if (mix.a == mix.b)
+                return day;
+            Color a = Color.Lerp(day, TravelDemoSprites.TerrainColor(mix.a), 0.18f);
+            Color b = Color.Lerp(day, TravelDemoSprites.TerrainColor(mix.b), 0.18f);
+            return Color.Lerp(a, b, mix.bWeight);
         }
 
         void PaintSky(Color zenith, Color horizon)
@@ -484,16 +548,20 @@ namespace Caravans.Play
 
         void ShowGround(TravelDemoChart chart, TravelDemoChart.Mix mix, float distance, Color day)
         {
-            if (!NearTiles(chart, mix.a))
-                PlaceGround(chart, mix.a);
-            if (mix.b != mix.a && !NearTiles(chart, mix.b))
-                PlaceGround(chart, mix.b);
+            for (int i = 0; i < nearKeep.Count; i++)
+            {
+                if (!NearTiles(chart, nearKeep[i]))
+                    PlaceGround(chart, nearKeep[i]);
+            }
+
             float viewW = ViewWidth();
             for (int i = 0; i < grounds.Count; i++)
             {
                 GroundStrip strip = grounds[i];
-                float alpha = Weight(mix, strip.terrain);
+                bool kept = Listed(nearKeep, strip.terrain);
+                float alpha = kept ? (maskOn ? 1f : Weight(mix, strip.terrain)) : 0f;
                 strip.root.gameObject.SetActive(alpha > 0.01f);
+                strip.renderer.maskInteraction = GroundMask(strip.terrain);
                 float tile = strip.tile > 0.25f ? strip.tile : 4f;
                 float shift = Mathf.Repeat(distance * strip.parallax, tile);
                 // The shift walks a full tile. Four extra tiles keep one spare tile past each edge.
@@ -587,7 +655,7 @@ namespace Caravans.Play
                 sprite = TravelDemoSprites.Ground(terrain);
             renderer.sprite = sprite;
             renderer.drawMode = SpriteDrawMode.Tiled;
-            renderer.sortingOrder = PlainOrder;
+            renderer.sortingOrder = GroundOrder;
             UseSprite(renderer);
             var strip = new GroundStrip();
             strip.terrain = terrain;
@@ -614,17 +682,62 @@ namespace Caravans.Play
                 fillWindow = true;
             }
 
-            EnsureTrio(chart, mix.a);
-            if (mix.b != mix.a)
-                EnsureTrio(chart, mix.b);
-            DropStreams(mix);
+            for (int i = 0; i < farKeep.Count; i++)
+                EnsureLayer(chart, farKeep[i], 0);
+            for (int i = 0; i < midKeep.Count; i++)
+                EnsureLayer(chart, midKeep[i], 1);
+            for (int i = 0; i < nearKeep.Count; i++)
+                EnsureLayer(chart, nearKeep[i], 2);
+            DropStreams();
 
             float half = ViewWidth() * 0.5f;
             for (int i = 0; i < streams.Count; i++)
             {
                 LayerStream stream = streams[i];
+                if (stream.layer < 2 && LayerPaired(stream.layer) && !IsDriver(stream))
+                {
+                    stream.started = true;
+                    continue;
+                }
+
                 FillStream(stream, distance, half, fillWindow);
-                PlaceStream(stream, distance, half, day, Weight(mix, stream.terrain));
+                if (stream.layer < 2 && LayerPaired(stream.layer))
+                    SyncLayer(stream);
+            }
+
+            for (int i = 0; i < streams.Count; i++)
+            {
+                LayerStream stream = streams[i];
+                float alpha = stream.layer == 2 && !maskOn ? Weight(mix, stream.terrain) : 1f;
+                PlaceStream(stream, distance, half, day, alpha);
+            }
+        }
+
+        void EnsureLayer(TravelDemoChart chart, string terrain, int layer)
+        {
+            TravelKitsFile.Terrain kit = chart.Kits != null ? chart.Kits.Find(terrain) : null;
+            float farSpeed = kit != null && kit.farSpeed > 0.001f ? kit.farSpeed : FarParallax;
+            float midSpeed = kit != null && kit.midSpeed > 0.001f ? kit.midSpeed : MidParallax;
+            float nearSpeed = kit != null && kit.nearSpeed > 0.001f ? kit.nearSpeed : NearParallax;
+            if (kit != null && layer == 1)
+            {
+                string[] nearProps;
+                string[] midProps;
+                kit.SplitProps(out nearProps, out midProps);
+                if (midProps != null && midProps.Length > 0)
+                    artProps = midProps;
+                else if (kit.props != null && kit.props.Length > 0)
+                    artProps = kit.props;
+            }
+
+            if (layer == 0)
+                EnsureStream(chart, terrain, 0, farSpeed, FarOrder, new Color(0.78f, 0.84f, 0.96f, 1f));
+            else if (layer == 1)
+                EnsureStream(chart, terrain, 1, midSpeed, MidOrder, new Color(0.94f, 0.90f, 0.84f, 1f));
+            else
+            {
+                int nearOrder = kit != null && kit.nearTiles ? GroundOrder : NearOrder;
+                EnsureStream(chart, terrain, 2, nearSpeed, nearOrder, Color.white);
             }
         }
 
@@ -889,14 +1002,22 @@ namespace Caravans.Play
                     break;
                 float gap = Mathf.Lerp(stream.minGap, stream.maxGap, (float)stream.rng.NextDouble());
                 stream.cursor += gap;
-                Spawn(stream, travel, half, cover);
-                int last = stream.pieces.Count - 1;
+                LayerStream hosted = Spawn(stream, travel, half, cover);
+                if (hosted == null)
+                {
+                    skipGuard++;
+                    if (skipGuard >= 64)
+                        break;
+                    continue;
+                }
+
+                int last = hosted.pieces.Count - 1;
                 if (last < 0)
                     break;
-                Piece piece = stream.pieces[last];
+                Piece piece = hosted.pieces[last];
                 if (piece.stripX + piece.halfWidth - travel < -half)
                 {
-                    ReleasePiece(stream, last);
+                    ReleasePiece(hosted, last);
                     skipGuard++;
                     if (skipGuard >= 64)
                         break;
@@ -945,30 +1066,60 @@ namespace Caravans.Play
             while (guard < 64 && stream.cursor - travel < half + SpawnMargin)
             {
                 guard++;
-                int variant = NextFree(stream, travel, half);
-                if (variant < 0)
+                Sprite sprite;
+                float scale;
+                float width;
+                float step;
+                if (!PickWidth(stream, travel, half, out sprite, out scale, out width, out step))
                 {
                     stream.cursor += 2f;
                     continue;
                 }
 
-                Sprite sprite = SpriteAt(stream.paths, variant, stream.terrain, stream.layer);
-                float scale = stream.maxScale > stream.minScale + 0.001f
-                    ? Mathf.Lerp(stream.minScale, stream.maxScale, (float)stream.rng.NextDouble())
-                    : stream.minScale;
-                float spriteWidth = sprite != null ? sprite.bounds.size.x : 4f;
-                float width = Mathf.Max(0.4f, spriteWidth * scale);
-                float pixels = sprite != null ? sprite.rect.width : spriteWidth * 100f;
-                float overlap = 0f;
-                if (stream.overlapPx > 0.5f && (stream.overlapBelowPx <= 0.5f || pixels < stream.overlapBelowPx))
-                    overlap = stream.overlapPx / 100f;
-                float step = Mathf.Max(0.35f, width + stream.gapExtra - overlap);
                 float center = stream.cursor + width * 0.5f;
                 stream.cursor += step;
                 if (center + width * 0.5f - travel < -half)
                     continue;
-                PlacePlanted(stream, sprite, scale, center, width * 0.5f);
+                LayerStream dest = SlotDest(stream, center);
+                if (dest != stream)
+                {
+                    Sprite owned;
+                    float ownedScale;
+                    float ownedWidth;
+                    float ignored;
+                    if (PickWidth(dest, travel, half, out owned, out ownedScale, out ownedWidth, out ignored))
+                    {
+                        sprite = owned;
+                        scale = ownedScale;
+                        width = ownedWidth;
+                    }
+                }
+
+                PlacePlanted(dest, sprite, scale, center, width * 0.5f);
             }
+        }
+
+        bool PickWidth(LayerStream stream, float travel, float half, out Sprite sprite, out float scale, out float width, out float step)
+        {
+            sprite = null;
+            scale = stream.minScale;
+            width = 1f;
+            step = 1f;
+            int variant = NextFree(stream, travel, half);
+            if (variant < 0)
+                return false;
+            sprite = SpriteAt(stream.paths, variant, stream.terrain, stream.layer);
+            scale = stream.maxScale > stream.minScale + 0.001f
+                ? Mathf.Lerp(stream.minScale, stream.maxScale, (float)stream.rng.NextDouble())
+                : stream.minScale;
+            float spriteWidth = sprite != null ? sprite.bounds.size.x : 4f;
+            width = Mathf.Max(0.4f, spriteWidth * scale);
+            float pixels = sprite != null ? sprite.rect.width : spriteWidth * 100f;
+            float overlap = 0f;
+            if (stream.overlapPx > 0.5f && (stream.overlapBelowPx <= 0.5f || pixels < stream.overlapBelowPx))
+                overlap = stream.overlapPx / 100f;
+            step = Mathf.Max(0.35f, width + stream.gapExtra - overlap);
+            return true;
         }
 
         void PlacePlanted(LayerStream stream, Sprite sprite, float scale, float center, float halfWidth)
@@ -982,6 +1133,7 @@ namespace Caravans.Play
             piece.stripX = center;
             piece.halfWidth = halfWidth;
             piece.y = PlantedY(stream, scale, jitter);
+            ArmRamp(stream, piece, center);
             if (stream.layer == 1)
                 PlantMidProps(stream, piece);
         }
@@ -1056,23 +1208,24 @@ namespace Caravans.Play
             return false;
         }
 
-        void Spawn(LayerStream stream, float travel, float half, bool cover)
+        LayerStream Spawn(LayerStream stream, float travel, float half, bool cover)
         {
-            int variant = stream.rng.Next(0, 6);
-            if (stream.oncePerScreen != null && stream.oncePerScreen.Length > 0 && stream.paths != null && stream.paths.Length > 0)
+            LayerStream art = SlotDest(stream, stream.cursor);
+            int variant = art.rng.Next(0, 6);
+            if (art.oncePerScreen != null && art.oncePerScreen.Length > 0 && art.paths != null && art.paths.Length > 0)
             {
-                int free = NextFree(stream, travel, half);
+                int free = NextFree(art, travel, half);
                 if (free < 0)
-                    return;
+                    return null;
                 variant = free;
             }
 
-            float scale = Mathf.Lerp(stream.minScale, stream.maxScale, (float)stream.rng.NextDouble());
-            bool flip = stream.rng.NextDouble() > 0.5f;
-            if (stream.planted)
+            float scale = Mathf.Lerp(art.minScale, art.maxScale, (float)art.rng.NextDouble());
+            bool flip = art.rng.NextDouble() > 0.5f;
+            if (art.planted)
                 flip = false;
-            float jitter = ((float)stream.rng.NextDouble() * 2f - 1f) * (stream.planted ? 0.04f : 0.12f);
-            Sprite sprite = SpriteAt(stream.paths, variant, stream.terrain, stream.layer);
+            float jitter = ((float)art.rng.NextDouble() * 2f - 1f) * (art.planted ? 0.04f : 0.12f);
+            Sprite sprite = SpriteAt(art.paths, variant, art.terrain, art.layer);
             float spriteWidth = sprite != null ? sprite.bounds.size.x : 3f;
             float halfWidth = spriteWidth * scale * 0.5f;
             // Later spawns stay fully past the right edge. Travel already includes this layer's speed.
@@ -1083,17 +1236,19 @@ namespace Caravans.Play
                     stream.cursor = minCenter;
             }
 
-            Piece piece = TakePiece(stream, "Feature");
+            Piece piece = TakePiece(art, "Feature");
             float signed = flip ? -scale : scale;
             piece.root.localScale = new Vector3(signed, scale, 1f);
             piece.renderer.sprite = sprite;
-            piece.renderer.sortingOrder = stream.order;
+            piece.renderer.sortingOrder = art.order;
             piece.stripX = stream.cursor;
             piece.halfWidth = halfWidth;
             // Bottom pivot. The fade hangs below the contact line into the surface behind it.
-            piece.y = PlantedY(stream, scale, jitter);
-            if (stream.layer == 1 && stream.planted)
-                PlantMidProps(stream, piece);
+            piece.y = PlantedY(art, scale, jitter);
+            ArmRamp(art, piece, stream.cursor);
+            if (art.layer == 1 && art.planted)
+                PlantMidProps(art, piece);
+            return art;
         }
 
         Piece TakePiece(LayerStream stream, string label)
@@ -1116,6 +1271,7 @@ namespace Caravans.Play
                 UseSprite(piece.renderer);
             }
 
+            piece.born = -1f;
             stream.pieces.Add(piece);
             return piece;
         }
@@ -1134,10 +1290,14 @@ namespace Caravans.Play
                 }
 
                 piece.root.position = new Vector3(worldX, piece.y, 0f);
+                float fade = 1f;
+                if (piece.born >= 0f)
+                    fade = Mathf.Clamp01((Time.time - piece.born) / FarRampSeconds);
+                piece.renderer.maskInteraction = stream.layer == 2 ? GroundMask(stream.terrain) : SpriteMaskInteraction.None;
                 Color lift = stream.lift;
-                piece.renderer.color = new Color(lift.r * day.r, lift.g * day.g, lift.b * day.b, alpha);
+                piece.renderer.color = new Color(lift.r * day.r, lift.g * day.g, lift.b * day.b, alpha * fade);
                 if (piece.riders.Count > 0)
-                    TintRiders(piece, day, alpha);
+                    TintRiders(piece, day, alpha * fade);
             }
 
             if (stream.tiles)
@@ -1164,14 +1324,15 @@ namespace Caravans.Play
             }
         }
 
-        void DropStreams(TravelDemoChart.Mix mix)
+        void DropStreams()
         {
             for (int i = streams.Count - 1; i >= 0; i--)
             {
-                string terrain = streams[i].terrain;
-                if (terrain == mix.a || terrain == mix.b)
+                LayerStream stream = streams[i];
+                List<string> keep = stream.layer == 0 ? farKeep : stream.layer == 1 ? midKeep : nearKeep;
+                if (Listed(keep, stream.terrain))
                     continue;
-                ClearPieces(streams[i]);
+                ClearPieces(stream);
                 streams.RemoveAt(i);
             }
         }
@@ -1234,7 +1395,7 @@ namespace Caravans.Play
                 props[i].color = day;
             }
 
-            ShowArtProps(chart, chart.MixAt(length <= 0f ? 0f : Mathf.Repeat(distance / length, 1f)), distance, day);
+            ShowArtProps(chart, chart.At(distance), distance, day);
         }
 
         static bool HasArtProps(TravelDemoChart chart, string terrain)
@@ -1249,19 +1410,43 @@ namespace Caravans.Play
 
         void ShowArtProps(TravelDemoChart chart, TravelDemoChart.Mix mix, float distance, Color day)
         {
-            EnsurePropLanes(chart, mix.a);
-            if (mix.b != mix.a)
-                EnsurePropLanes(chart, mix.b);
-            DropPropLanes(mix);
+            for (int i = 0; i < nearKeep.Count; i++)
+                EnsurePropLanes(chart, nearKeep[i]);
+            DropPropLanes();
             float half = ViewWidth() * 0.5f;
+            propPaired = propLanes.Count > 1;
+            PropLane driver = propPaired ? DriverLane() : null;
             for (int i = 0; i < propLanes.Count; i++)
             {
                 PropLane lane = propLanes[i];
                 if (refill)
                     lane.started = false;
+                if (propPaired && lane != driver)
+                {
+                    lane.started = true;
+                    continue;
+                }
+
                 FillLane(lane, distance, half, fillWindow);
-                PlaceProps(lane, distance, half, day, Weight(mix, lane.terrain));
             }
+
+            if (driver != null)
+            {
+                for (int i = 0; i < propLanes.Count; i++)
+                {
+                    PropLane lane = propLanes[i];
+                    if (lane == driver)
+                        continue;
+                    lane.cursor = driver.cursor;
+                    lane.nextIndex = driver.nextIndex;
+                    lane.started = true;
+                    lane.clusterCursor = driver.clusterCursor;
+                    lane.clusterGroup = driver.clusterGroup;
+                }
+            }
+
+            for (int i = 0; i < propLanes.Count; i++)
+                PlaceProps(propLanes[i], distance, half, day, maskOn ? 1f : Weight(mix, propLanes[i].terrain));
         }
 
         void EnsurePropLanes(TravelDemoChart chart, string terrain)
@@ -1351,7 +1536,8 @@ namespace Caravans.Play
                 int planted = SpawnProp(lane, distance, lane.nextIndex, left, width);
                 if (planted < 0)
                     break;
-                float right = left + width;
+                float span = lane.lastSpan > 0.2f ? lane.lastSpan : width;
+                float right = left + span;
                 if (planted > 0)
                 {
                     NotePlacement(lane, lane.nextIndex, right);
@@ -1495,15 +1681,26 @@ namespace Caravans.Play
         // 1 planted, 0 skipped a hole, -1 the near strip has not reached this x yet.
         int SpawnProp(PropLane lane, float distance, int index, float left, float width)
         {
+            PropLane dest = PropDest(lane, distance, index, left, width);
+            if (dest == null)
+                dest = lane;
+            if (dest != lane)
+            {
+                float owned = WidthAt(dest, index);
+                if (owned > 0.2f)
+                    width = owned;
+            }
+
+            lane.lastSpan = width;
             float scale;
             int variant;
             bool flip;
             Sprite sprite;
-            ResolveProp(lane, index, out scale, out variant, out flip, out sprite);
             float travel = distance * lane.speed;
             float routeX = left + width * 0.5f;
             float worldX = routeX - travel;
-            Piece host = FindNearPiece(lane.terrain, worldX);
+            ResolveProp(dest, index, out scale, out variant, out flip, out sprite);
+            Piece host = PropHost(dest, worldX);
             if (host == null || host.root == null || host.renderer == null || host.renderer.sprite == null)
                 return -1;
             Sprite ground = host.renderer.sprite;
@@ -1513,13 +1710,13 @@ namespace Caravans.Play
             if (profile == null)
                 return 0;
 
-            bool back = IsBack(lane, index);
+            bool back = IsBack(dest, index);
             float worldHeight = (sprite != null ? sprite.bounds.size.y : 1.2f) * scale;
             float minY = sprite != null ? sprite.bounds.min.y : 0f;
-            float bury = Mathf.Lerp(0.08f, 0.15f, Hash01(lane.seed, index * 5 + 9));
+            float bury = Mathf.Lerp(0.08f, 0.15f, Hash01(dest.seed, index * 5 + 9));
             float buryDepth = back ? 0f : bury * worldHeight;
-            float depth = back ? 0f : FrontDepth(lane, index);
-            float share = DepthShare(lane.backMinDepth, BackDepthShare);
+            float depth = back ? 0f : FrontDepth(dest, index);
+            float share = DepthShare(dest.backMinDepth, BackDepthShare);
             float minDepth = HostHeight(host) * share;
             float rectBottom = host.root.position.y + ground.bounds.min.y * host.root.lossyScale.y;
             float usedRoute = routeX;
@@ -1556,7 +1753,7 @@ namespace Caravans.Play
                     float low = rectBottom + FrontBottomPad;
                     if (low > high)
                         low = high;
-                    float jitter = (Hash01(lane.seed, index * 5 + 4) * 2f - 1f) * PropBandJitter;
+                    float jitter = (Hash01(dest.seed, index * 5 + 4) * 2f - 1f) * PropBandJitter;
                     float candidate = Mathf.Clamp(Mathf.Lerp(high, low, depth) + jitter, low, high);
                     if (candidate - buryDepth < floor)
                         continue;
@@ -1571,14 +1768,14 @@ namespace Caravans.Play
             if (!fitted)
                 return 0;
 
-            PropPiece piece = TakeProp(lane);
+            PropPiece piece = TakeProp(dest);
             float signed = flip ? -scale : scale;
             piece.root.localScale = new Vector3(signed, scale, 1f);
             piece.renderer.sprite = sprite;
             piece.stripX = usedRoute;
             piece.halfWidth = width * 0.5f;
             piece.back = back;
-            bool lips = lane.lips && !back;
+            bool lips = dest.lips && !back;
             piece.baseY = baseY;
             piece.depth = depth;
             piece.y = baseY - buryDepth - minY * scale;
@@ -1589,14 +1786,14 @@ namespace Caravans.Play
                 piece.shadow.gameObject.SetActive(lips);
             if (!lips)
                 return 1;
-            float lipWidth = width * Mathf.Lerp(1.1f, 1.3f, Hash01(lane.seed, index * 5 + 10));
-            float lipHeight = worldHeight * Mathf.Lerp(0.05f, 0.08f, Hash01(lane.seed, index * 5 + 11));
+            float lipWidth = width * Mathf.Lerp(1.1f, 1.3f, Hash01(dest.seed, index * 5 + 10));
+            float lipHeight = worldHeight * Mathf.Lerp(0.05f, 0.08f, Hash01(dest.seed, index * 5 + 11));
             // Most of the disc covers the buried cut. The lower edge and the shadow sit in the sand under it.
             float visualBottom = piece.baseY - buryDepth;
             piece.lipY = visualBottom + lipHeight * 0.62f;
             FitDisc(piece.lip, lipWidth, lipHeight);
             piece.shadowY = visualBottom - lipHeight * 0.35f;
-            piece.shadowAlpha = Mathf.Lerp(0.25f, 0.35f, Hash01(lane.seed, index * 5 + 12));
+            piece.shadowAlpha = Mathf.Lerp(0.25f, 0.35f, Hash01(dest.seed, index * 5 + 12));
             FitDisc(piece.shadow, width, width * 0.42f);
             return 1;
         }
@@ -1786,7 +1983,7 @@ namespace Caravans.Play
             }
         }
 
-        void ShowHaze(float distance, Color day)
+        void ShowHaze(TravelDemoChart chart, TravelDemoChart.Mix mix, float distance, Color day)
         {
             if (hazeRenderer == null)
                 return;
@@ -1796,7 +1993,26 @@ namespace Caravans.Play
             float shift = Mathf.Repeat(distance * 0.35f, 3f);
             float hazeY = cam != null ? cam.transform.position.y : 0f;
             hazeRoot.position = new Vector3(-shift, hazeY, 0f);
-            hazeRenderer.color = new Color(day.r, day.g * 0.92f, day.b * 0.75f, 0.2f);
+            Color haze = HazeDay(day);
+            if (mix.a != mix.b)
+                haze = Color.Lerp(HazeGround(day, mix.a), HazeGround(day, mix.b), mix.bWeight);
+            hazeRenderer.color = haze;
+        }
+
+        static Color HazeDay(Color day)
+        {
+            return new Color(day.r, day.g * 0.92f, day.b * 0.75f, 0.2f);
+        }
+
+        static Color HazeGround(Color day, string terrain)
+        {
+            Color plain = HazeDay(day);
+            Color ground = TravelDemoSprites.TerrainColor(terrain);
+            return new Color(
+                Mathf.Lerp(plain.r, ground.r, 0.35f),
+                Mathf.Lerp(plain.g, ground.g, 0.35f),
+                Mathf.Lerp(plain.b, ground.b, 0.35f),
+                plain.a);
         }
 
         void ShowSand(TravelDemoChart chart, TravelDemoChart.Mix mix, Color day)
@@ -1889,7 +2105,26 @@ namespace Caravans.Play
         public bool TryCrest(float worldX, out float worldY)
         {
             float bottom;
-            return SampleCrest(shownTerrain, worldX, out worldY, out bottom) > 0;
+            if (!maskOn)
+                return SampleCrest(shownTerrain, worldX, out worldY, out bottom) > 0;
+            // The mask picks the strip under this x. A gap in that strip falls through to the other
+            // so the thrask does not drop between the two crests.
+            float alpha = MaskAlpha(worldX, SandTop - 0.36f);
+            string first = alpha >= 0.5f ? maskTo : maskFrom;
+            string second = first == maskTo ? maskFrom : maskTo;
+            int hit = SampleCrest(first, worldX, out worldY, out bottom);
+            if (hit > 0)
+                return true;
+            float other;
+            hit = SampleCrest(second, worldX, out other, out bottom);
+            if (hit > 0)
+            {
+                worldY = other;
+                return true;
+            }
+
+            worldY = 0f;
+            return false;
         }
 
         float ViewWidth()
@@ -1929,12 +2164,11 @@ namespace Caravans.Play
             }
         }
 
-        void DropPropLanes(TravelDemoChart.Mix mix)
+        void DropPropLanes()
         {
             for (int i = propLanes.Count - 1; i >= 0; i--)
             {
-                string terrain = propLanes[i].terrain;
-                if (terrain == mix.a || terrain == mix.b)
+                if (Listed(nearKeep, propLanes[i].terrain))
                     continue;
                 ClearPropPieces(propLanes[i]);
                 propLanes.RemoveAt(i);
@@ -2272,15 +2506,20 @@ namespace Caravans.Play
 
         void PlaceMidProp(LayerStream stream, Piece piece, SurfaceProfile profile, float localX, float stripX, float parentScale, string[] props)
         {
+            LayerStream owner = MidOwner(stream, stripX);
+            if (owner != null && owner.midPaths != null && owner.midPaths.Length > 0)
+                props = owner.midPaths;
+            float scaleMin = owner != null && owner.midPropMin > 0.01f ? owner.midPropMin : stream.midPropMin;
+            float scaleMax = owner != null && owner.midPropMax > 0.01f ? owner.midPropMax : stream.midPropMax;
             int key = Mathf.RoundToInt(stripX * 10f);
-            int seed = MixSeed(91, stream.terrain, key);
+            int seed = MixSeed(91, owner != null ? owner.terrain : stream.terrain, key);
             int count = props.Length;
             int variant = Mathf.FloorToInt(Hash01(seed, 2) * count) % count;
             Sprite sprite = TravelDemoSprites.LoadOrNull(props[variant]);
             if (sprite == null)
                 return;
-            float lo = stream.midPropMin > 0.01f ? stream.midPropMin : 0.25f;
-            float hi = stream.midPropMax > 0.01f ? stream.midPropMax : 0.40f;
+            float lo = scaleMin > 0.01f ? scaleMin : 0.25f;
+            float hi = scaleMax > 0.01f ? scaleMax : 0.40f;
             if (hi < lo)
                 hi = lo;
             float worldScale = Mathf.Lerp(lo, hi, Hash01(seed, 3));
@@ -2644,6 +2883,414 @@ namespace Caravans.Play
                 return false;
             y = best;
             return true;
+        }
+
+        float NearSpeed(TravelDemoChart chart, string terrain)
+        {
+            return LayerPace(chart, terrain, 2);
+        }
+
+        float LayerSpeed(TravelDemoChart chart, TravelDemoChart.Mix mix, int layer)
+        {
+            return LayerPace(chart, mix.a, layer);
+        }
+
+        static float LayerPace(TravelDemoChart chart, string terrain, int layer)
+        {
+            TravelKitsFile.Terrain kit = chart != null && chart.Kits != null ? chart.Kits.Find(terrain) : null;
+            if (layer == 0)
+                return kit != null && kit.farSpeed > 0.001f ? kit.farSpeed : FarParallax;
+            if (layer == 1)
+                return kit != null && kit.midSpeed > 0.001f ? kit.midSpeed : MidParallax;
+            return kit != null && kit.nearSpeed > 0.001f ? kit.nearSpeed : NearParallax;
+        }
+
+        static bool Listed(List<string> names, string terrain)
+        {
+            if (names == null || string.IsNullOrEmpty(terrain))
+                return false;
+            for (int i = 0; i < names.Count; i++)
+            {
+                if (names[i] == terrain)
+                    return true;
+            }
+
+            return false;
+        }
+
+        SpriteMaskInteraction GroundMask(string terrain)
+        {
+            if (!maskOn)
+                return SpriteMaskInteraction.None;
+            if (terrain == maskTo)
+                return SpriteMaskInteraction.VisibleInsideMask;
+            if (terrain == maskFrom)
+                return SpriteMaskInteraction.VisibleOutsideMask;
+            return SpriteMaskInteraction.None;
+        }
+
+        bool LayerPaired(int layer)
+        {
+            int count = 0;
+            for (int i = 0; i < streams.Count; i++)
+            {
+                if (streams[i].layer == layer)
+                    count++;
+            }
+
+            return count > 1;
+        }
+
+        bool IsDriver(LayerStream stream)
+        {
+            if (stream == null || !LayerPaired(stream.layer))
+                return true;
+            string name = DriverName(stream.parallax);
+            if (string.IsNullOrEmpty(name) || FindStream(name, stream.layer) == null)
+                return stream == FirstOfLayer(stream.layer);
+            return stream.terrain == name;
+        }
+
+        LayerStream FirstOfLayer(int layer)
+        {
+            for (int i = 0; i < streams.Count; i++)
+            {
+                if (streams[i].layer == layer)
+                    return streams[i];
+            }
+
+            return null;
+        }
+
+        // The overlap's from terrain drives spacing. Outside an overlap, the terrain under the camera does.
+        string DriverName(float parallax)
+        {
+            if (activeChart == null)
+                return null;
+            float speed = parallax > 0.02f ? parallax : 1f;
+            float half = ViewWidth() * 0.5f;
+            TravelDemoChart.Span span = activeChart.SpanAt(activeDistance);
+            if (!span.live)
+                span = activeChart.SpanAt(activeDistance + half / speed);
+            return span.from;
+        }
+
+        void SyncLayer(LayerStream driver)
+        {
+            if (driver == null)
+                return;
+            for (int i = 0; i < streams.Count; i++)
+            {
+                LayerStream other = streams[i];
+                if (other.layer != driver.layer || other == driver)
+                    continue;
+                other.cursor = driver.cursor;
+                other.started = true;
+            }
+        }
+
+        LayerStream FindStream(string terrain, int layer)
+        {
+            if (string.IsNullOrEmpty(terrain))
+                return null;
+            for (int i = 0; i < streams.Count; i++)
+            {
+                if (streams[i].layer == layer && streams[i].terrain == terrain)
+                    return streams[i];
+            }
+
+            return null;
+        }
+
+        // One slot, one owner. Outside the overlap the local terrain owns it, so the far side is not stuck on from.
+        LayerStream SlotDest(LayerStream driver, float stripCenter)
+        {
+            if (driver == null || activeChart == null || !LayerPaired(driver.layer))
+                return driver;
+            float parallax = driver.parallax > 0.02f ? driver.parallax : 1f;
+            float route = stripCenter / parallax;
+            TravelDemoChart.Span span = activeChart.SpanAt(route);
+            string owner = span.from;
+            if (span.live)
+            {
+                int slot = Mathf.Abs(Mathf.FloorToInt(route * 8f));
+                float hash = Hash01(activeChart.Seed, slot * 17 + driver.layer * 131);
+                owner = activeChart.WeightAt(route) > hash ? span.to : span.from;
+            }
+
+            return FindStream(owner, driver.layer) ?? driver;
+        }
+
+        void ArmRamp(LayerStream stream, Piece piece, float stripCenter)
+        {
+            if (piece == null)
+                return;
+            piece.born = -1f;
+            if (stream == null || stream.layer != 0 || activeChart == null)
+                return;
+            float parallax = stream.parallax > 0.02f ? stream.parallax : 1f;
+            float weight = activeChart.WeightAt(stripCenter / parallax);
+            if (weight > 0.02f && weight < 0.98f)
+                piece.born = Time.time;
+        }
+
+        PropLane DriverLane()
+        {
+            if (propLanes.Count == 0)
+                return null;
+            string name = DriverName(propLanes[0].speed);
+            PropLane found = FindLane(name);
+            return found != null ? found : propLanes[0];
+        }
+
+        PropLane FindLane(string terrain)
+        {
+            if (string.IsNullOrEmpty(terrain))
+                return null;
+            for (int i = 0; i < propLanes.Count; i++)
+            {
+                if (propLanes[i].terrain == terrain)
+                    return propLanes[i];
+            }
+
+            return null;
+        }
+
+        PropLane PropDest(PropLane lane, float distance, int index, float left, float width)
+        {
+            if (lane == null || !propPaired || activeChart == null)
+                return lane;
+            float speed = lane.speed > 0.02f ? lane.speed : 1f;
+            float route = (left + width * 0.5f) / speed;
+            TravelDemoChart.Span span = activeChart.SpanAt(route);
+            string owner = span.from;
+            if (span.live)
+            {
+                int slot = Mathf.Abs(Mathf.FloorToInt(route * 8f));
+                float hash = Hash01(activeChart.Seed, slot * 17 + 11);
+                owner = activeChart.WeightAt(route) > hash ? span.to : span.from;
+            }
+
+            PropLane found = FindLane(owner);
+            return found != null ? found : lane;
+        }
+
+        Piece PropHost(PropLane dest, float worldX)
+        {
+            if (!maskOn)
+                return FindNearPiece(dest != null ? dest.terrain : null, worldX);
+            float alpha = MaskAlpha(worldX, SandTop - 0.36f);
+            string first = alpha >= 0.5f ? maskTo : maskFrom;
+            Piece hit = FindNearPiece(first, worldX);
+            if (hit != null)
+                return hit;
+            string second = first == maskTo ? maskFrom : maskTo;
+            hit = FindNearPiece(second, worldX);
+            if (hit != null)
+                return hit;
+            return FindNearPiece(dest != null ? dest.terrain : null, worldX);
+        }
+
+        LayerStream MidOwner(LayerStream host, float stripX)
+        {
+            if (host == null || activeChart == null)
+                return host;
+            float parallax = host.parallax > 0.02f ? host.parallax : 1f;
+            float route = stripX / parallax;
+            TravelDemoChart.Span span = activeChart.SpanAt(route);
+            if (!span.live)
+                return host;
+            int slot = Mathf.Abs(Mathf.FloorToInt(route * 8f));
+            float hash = Hash01(activeChart.Seed, slot * 17 + 11);
+            string biome = activeChart.WeightAt(route) > hash ? span.to : span.from;
+            LayerStream owned = FindStream(biome, 1);
+            return owned != null ? owned : host;
+        }
+
+        void SyncMask(TravelDemoChart chart, float distance, float half, float nearSpeed)
+        {
+            if (transitionMask == null || chart == null)
+                return;
+            float speed = nearSpeed > 0.02f ? nearSpeed : 1f;
+            TravelDemoChart.Span span = chart.SpanAt(distance);
+            if (!span.live)
+                span = chart.SpanAt(distance + half / speed);
+            bool live = span.live && span.from != span.to && span.width > 0.01f;
+            if (!live)
+            {
+                maskOn = false;
+                maskFrom = null;
+                maskTo = null;
+                transitionMask.gameObject.SetActive(false);
+                return;
+            }
+
+            maskOn = true;
+            maskFrom = span.from;
+            maskTo = span.to;
+            maskWorldLeft = (span.startX - distance) * speed;
+            maskWorldWidth = span.width * speed;
+            int stamp = MaskStamp(span, speed);
+            if (stamp != maskStamp || maskTexture == null)
+            {
+                maskStamp = stamp;
+                maskSeed = stamp == int.MinValue ? 1 : stamp;
+                BuildMask(half);
+            }
+
+            float camY = cam != null ? cam.transform.position.y : CameraY;
+            transitionMask.transform.position = new Vector3(maskWorldLeft - maskPad, camY, 0f);
+            transitionMask.gameObject.SetActive(true);
+        }
+
+        int MaskStamp(TravelDemoChart.Span span, float speed)
+        {
+            unchecked
+            {
+                int hash = Mathf.RoundToInt(span.startX * 10f);
+                hash = hash * 397 ^ Mathf.RoundToInt(span.width * 10f);
+                hash = hash * 397 ^ Mathf.RoundToInt(speed * 1000f);
+                hash = hash * 397 ^ Mathf.RoundToInt(transitionRagged * 1000f);
+                hash = hash * 397 ^ Mathf.RoundToInt(ViewWidth() * 10f);
+                hash = hash * 397 ^ MixSeed(3, span.from, 1);
+                hash = hash * 397 ^ MixSeed(5, span.to, 2);
+                if (hash == int.MinValue)
+                    hash = 1;
+                return hash;
+            }
+        }
+
+        void BuildMask(float half)
+        {
+            const float ppu = 12f;
+            float pad = half * 2f + 6f;
+            float ramp = Mathf.Max(0.25f, maskWorldWidth);
+            float worldW = pad * 2f + ramp;
+            float worldH = (cam != null ? cam.orthographicSize * 2f : 10.8f) + 2f;
+            int width = Mathf.Clamp(Mathf.RoundToInt(worldW * ppu), 8, 2048);
+            int height = Mathf.Clamp(Mathf.RoundToInt(worldH * ppu), 8, 512);
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            tex.name = "TravelTransitionMask";
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Point;
+            tex.hideFlags = HideFlags.HideAndDontSave;
+            maskPad = pad;
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            {
+                float localY = (y + 0.5f) / ppu - worldH * 0.5f;
+                for (int x = 0; x < width; x++)
+                {
+                    float localX = (x + 0.5f) / ppu;
+                    float u = (localX - pad) / ramp;
+                    byte alpha = CutByte(u, localY);
+                    pixels[y * width + x] = new Color32(255, 255, 255, alpha);
+                }
+            }
+
+            tex.SetPixels32(pixels);
+            tex.Apply(false, false);
+            Sprite sprite = Sprite.Create(tex, new Rect(0f, 0f, width, height), new Vector2(0f, 0.5f), ppu, 0, SpriteMeshType.FullRect);
+            sprite.name = "TravelTransitionMask";
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            Sprite previous = maskSprite;
+            Texture2D previousTex = maskTexture;
+            maskTexture = tex;
+            maskSprite = sprite;
+            transitionMask.sprite = sprite;
+            transitionMask.alphaCutoff = 0.5f;
+            if (previous != null)
+                Destroy(previous);
+            if (previousTex != null)
+                Destroy(previousTex);
+        }
+
+        // 1 where the incoming near strip shows. Pads outside the ramp are solid.
+        float MaskAlpha(float worldX, float worldY)
+        {
+            if (!maskOn || maskWorldWidth < 0.01f || transitionMask == null)
+                return 0f;
+            float u = (worldX - maskWorldLeft) / maskWorldWidth;
+            float localY = worldY - transitionMask.transform.position.y;
+            return CutByte(u, localY) > 0 ? 1f : 0f;
+        }
+
+        byte CutByte(float u, float localY)
+        {
+            if (u <= 0f)
+                return 0;
+            if (u >= 1f)
+                return 255;
+            float noise = Octave(u, localY);
+            float field = u + (noise - 0.5f) * 2f * transitionRagged;
+            bool inside = field >= 0.5f;
+            if (Island(u, localY, true))
+                inside = true;
+            else if (Island(u, localY, false))
+                inside = false;
+            return inside ? (byte)255 : (byte)0;
+        }
+
+        float Octave(float u, float localY)
+        {
+            float coarse = ValueNoise(u * 3.1f, localY * 0.55f, maskSeed);
+            float fine = ValueNoise(u * 6.3f, localY * 1.1f, maskSeed + 19);
+            return coarse * 0.65f + fine * 0.35f;
+        }
+
+        static float ValueNoise(float x, float y, int seed)
+        {
+            int x0 = Mathf.FloorToInt(x);
+            int y0 = Mathf.FloorToInt(y);
+            float tx = x - x0;
+            float ty = y - y0;
+            tx = tx * tx * (3f - 2f * tx);
+            ty = ty * ty * (3f - 2f * ty);
+            float a = Lattice(x0, y0, seed);
+            float b = Lattice(x0 + 1, y0, seed);
+            float c = Lattice(x0, y0 + 1, seed);
+            float d = Lattice(x0 + 1, y0 + 1, seed);
+            return Mathf.Lerp(Mathf.Lerp(a, b, tx), Mathf.Lerp(c, d, ty), ty);
+        }
+
+        static float Lattice(int x, int y, int seed)
+        {
+            unchecked
+            {
+                int index = x * 73856093 ^ y * 19349663;
+                return Hash01(seed, index);
+            }
+        }
+
+        // A few blobs of the other biome, set past the noise so they stay detached from the edge.
+        bool Island(float u, float localY, bool incoming)
+        {
+            float reach = transitionRagged + 0.07f;
+            float band = incoming ? 0.5f - reach : 0.5f + reach;
+            if (incoming)
+            {
+                if (band < 0.05f)
+                    band = 0.05f;
+            }
+            else if (band > 0.95f)
+            {
+                band = 0.95f;
+            }
+
+            float viewH = cam != null ? cam.orthographicSize * 2f : 10.8f;
+            for (int i = 0; i < 3; i++)
+            {
+                int salt = incoming ? i + 1 : 40 + i;
+                float y = (Hash01(maskSeed, salt * 17) - 0.5f) * viewH * 0.62f;
+                float u0 = band + (Hash01(maskSeed, salt * 3) - 0.5f) * 0.04f;
+                float ry = 0.28f + Hash01(maskSeed, salt * 9) * 0.22f;
+                float du = (u - u0) / 0.03f;
+                float dy = (localY - y) / ry;
+                if (du * du + dy * dy <= 1f)
+                    return true;
+            }
+
+            return false;
         }
 
     }

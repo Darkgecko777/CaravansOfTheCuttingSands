@@ -8,13 +8,22 @@ namespace Caravans.Play
     public sealed class TravelDemoChart
     {
         public const string DefaultRouteId = "brineford-moraq";
-        const float Fade = 0.08f;
 
         public struct Mix
         {
             public string a;
             public string b;
             public float bWeight;
+        }
+
+        // One overlap in route units. Weight 0 is the left edge (from), weight 1 the right edge (to).
+        public struct Span
+        {
+            public string from;
+            public string to;
+            public float startX;
+            public float width;
+            public bool live;
         }
 
         public struct PlacedProp
@@ -26,13 +35,14 @@ namespace Caravans.Play
 
         readonly List<TravelSegmentsFile.Segment> order = new List<TravelSegmentsFile.Segment>();
         readonly List<PlacedProp> props = new List<PlacedProp>();
-        bool fading;
-        float fadeElapsed;
-        float fadeDuration;
-        float sampleProgress;
-        string fadeFrom;
-        string fadeTo;
-        string fadeTarget;
+        bool zone;
+        string zoneFrom;
+        string zoneTo;
+        string zoneTarget;
+        float zoneStart;
+        float zoneWidth;
+        float transitionWidth = 1f;
+        float viewWidth = 20f;
 
         public TravelSegmentsFile.Route[] Routes { get; private set; }
         public TravelKitsFile Kits { get; private set; }
@@ -49,6 +59,17 @@ namespace Caravans.Play
         public float WorldLength
         {
             get { return Mathf.Max(12f, Route.hoursClearSteady * 8f); }
+        }
+
+        // The terrain a zone pick is heading for. Null while that pick is returning to the road.
+        public string PendingTerrain
+        {
+            get
+            {
+                if (zone)
+                    return zoneTarget;
+                return TerrainOverride;
+            }
         }
 
         public static TravelDemoChart Load()
@@ -107,6 +128,7 @@ namespace Caravans.Play
             if (index < 0 || index >= Routes.Length)
                 index = 0;
             RouteIndex = index;
+            zone = false;
             RebuildProps();
         }
 
@@ -115,48 +137,145 @@ namespace Caravans.Play
             if (Forward == forward)
                 return;
             Forward = forward;
+            zone = false;
             RebuildProps();
         }
 
         public void SetOverride(string terrain)
         {
-            fading = false;
+            zone = false;
             if (terrain == "Chart")
                 terrain = null;
             TerrainOverride = string.IsNullOrEmpty(terrain) ? null : terrain;
         }
 
-        // Crossfade the shown terrain. Chart (null) fades back to the road, then clears the override.
-        public void BeginOverride(string terrain, float seconds)
+        public void SetTransitionWidth(float screens)
         {
+            transitionWidth = screens > 0.01f ? screens : 1f;
+        }
+
+        // A zone pick at distance D. The overlap starts just off the right edge.
+        public void BeginTransition(string terrain, float distance, float width, float screens)
+        {
+            if (width > 1f)
+                viewWidth = width;
+            SetTransitionWidth(screens);
             if (terrain == "Chart")
                 terrain = null;
             string target = string.IsNullOrEmpty(terrain) ? null : terrain;
-            string from = ShownName();
-            string to = target ?? SegmentTerrain(sampleProgress);
-            if (seconds <= 0f || from == to)
+            float half = viewWidth * 0.5f;
+            string from = TerrainAt(distance);
+            string to = target ?? SegmentAt(distance);
+            if (from == to)
             {
                 SetOverride(target);
                 return;
             }
 
-            fadeFrom = from;
-            fadeTo = to;
-            fadeTarget = target;
-            fadeDuration = seconds;
-            fadeElapsed = 0f;
-            fading = true;
+            zone = true;
+            zoneFrom = from;
+            zoneTo = to;
+            zoneTarget = target;
+            zoneStart = distance + half;
+            zoneWidth = transitionWidth * viewWidth;
         }
 
-        public void Tick(float dt)
+        // Ends a zone pick once the overlap has passed the left edge of the near layer.
+        public void Advance(float distance, float width, float nearParallax)
         {
-            if (!fading)
+            if (width > 1f)
+                viewWidth = width;
+            if (!zone)
                 return;
-            fadeElapsed += Mathf.Max(0f, dt);
-            if (fadeElapsed < fadeDuration)
+            float half = viewWidth * 0.5f;
+            float parallax = nearParallax > 0.02f ? nearParallax : 1f;
+            if (zoneStart + zoneWidth < distance - half / parallax)
+            {
+                zone = false;
+                TerrainOverride = string.IsNullOrEmpty(zoneTarget) ? null : zoneTarget;
+            }
+        }
+
+        public string TerrainAt(float distance)
+        {
+            Span span = SpanAt(distance);
+            if (!span.live)
+                return string.IsNullOrEmpty(span.from) ? "Dune Sea" : span.from;
+            return WeightAt(distance) > 0.5f ? span.to : span.from;
+        }
+
+        public Mix At(float distance)
+        {
+            Span span = SpanAt(distance);
+            Mix mix;
+            mix.a = string.IsNullOrEmpty(span.from) ? "Dune Sea" : span.from;
+            mix.b = span.live && !string.IsNullOrEmpty(span.to) ? span.to : mix.a;
+            mix.bWeight = span.live ? WeightAt(distance) : 0f;
+            return mix;
+        }
+
+        // Terrains whose overlap meets this layer. parallax converts the view edges into route units.
+        public void Collect(float distance, float half, float parallax, List<string> into)
+        {
+            if (into == null)
                 return;
-            fading = false;
-            TerrainOverride = string.IsNullOrEmpty(fadeTarget) ? null : fadeTarget;
+            into.Clear();
+            float speed = parallax > 0.02f ? parallax : 1f;
+            float left = distance - half / speed;
+            float right = distance + half / speed;
+            float span = right - left;
+            float step = span > 0.01f ? span / 8f : 1f;
+            if (step < 0.25f)
+                step = 0.25f;
+            for (float x = left; x <= right + 0.001f; x += step)
+                AddSpan(SpanAt(x), into);
+            AddSpan(SpanAt(right), into);
+        }
+
+        public Span SpanAt(float routeX)
+        {
+            if (zone)
+            {
+                Span span;
+                span.from = string.IsNullOrEmpty(zoneFrom) ? "Dune Sea" : zoneFrom;
+                span.to = string.IsNullOrEmpty(zoneTo) ? span.from : zoneTo;
+                span.startX = zoneStart;
+                span.width = zoneWidth;
+                span.live = span.from != span.to && span.width > 0.0001f;
+                return span;
+            }
+
+            if (!string.IsNullOrEmpty(TerrainOverride))
+            {
+                Span held;
+                held.from = TerrainOverride;
+                held.to = TerrainOverride;
+                held.startX = routeX;
+                held.width = 0f;
+                held.live = false;
+                return held;
+            }
+
+            return ChartSpan(routeX);
+        }
+
+        // 0 is from, 1 is to. Smoothstep across the overlap. Outside it the sides are solid.
+        public float WeightAt(float routeX)
+        {
+            Span span = SpanAt(routeX);
+            if (!span.live || span.width <= 0.0001f)
+                return 0f;
+            float t = (routeX - span.startX) / span.width;
+            if (t <= 0f)
+                return 0f;
+            if (t >= 1f)
+                return 1f;
+            return t * t * (3f - 2f * t);
+        }
+
+        public IReadOnlyList<PlacedProp> Props
+        {
+            get { return props; }
         }
 
         public void SetSeed(int seed)
@@ -186,84 +305,99 @@ namespace Caravans.Play
             return from + " to " + to;
         }
 
-        public Mix MixAt(float progress)
+        Span ChartSpan(float routeX)
         {
-            sampleProgress = progress;
-            Mix mix;
-            if (fading)
-            {
-                mix.a = string.IsNullOrEmpty(fadeFrom) ? "Dune Sea" : fadeFrom;
-                mix.b = string.IsNullOrEmpty(fadeTo) ? mix.a : fadeTo;
-                mix.bWeight = fadeDuration <= 0f ? 1f : Mathf.Clamp01(fadeElapsed / fadeDuration);
-                return mix;
-            }
-
-            if (!string.IsNullOrEmpty(TerrainOverride))
-            {
-                mix.a = TerrainOverride;
-                mix.b = TerrainOverride;
-                mix.bWeight = 0f;
-                return mix;
-            }
-
             FillOrder();
+            float width = transitionWidth * viewWidth;
+            if (width < 0.5f)
+                width = viewWidth > 0.5f ? viewWidth : 20f;
+            Span span;
+            span.width = width;
+            span.startX = routeX;
             if (order.Count == 0)
             {
-                mix.a = "Dune Sea";
-                mix.b = "Dune Sea";
-                mix.bWeight = 0f;
-                return mix;
+                span.from = "Dune Sea";
+                span.to = "Dune Sea";
+                span.live = false;
+                return span;
             }
 
+            float length = WorldLength;
             float total = ShareTotal();
-            float p = Mathf.Repeat(progress, 1f);
             float cursor = 0f;
-            int index = order.Count - 1;
-            float start = 0f;
-            float span = 1f;
-            for (int i = 0; i < order.Count; i++)
+            float best = float.MaxValue;
+            float bestAt = 0f;
+            string bestFrom = null;
+            string bestTo = null;
+            int count = order.Count;
+            for (int i = 0; i < count; i++)
             {
-                float next = cursor + order[i].sharePercent / total;
-                if (p < next || i == order.Count - 1)
-                {
-                    index = i;
-                    start = cursor;
-                    span = Mathf.Max(0.0001f, next - cursor);
-                    break;
-                }
-
-                cursor = next;
+                int prev = i == 0 ? count - 1 : i - 1;
+                string from = NameOf(order[prev].terrain);
+                string to = NameOf(order[i].terrain);
+                if (from != to)
+                    Consider(routeX, length, cursor, from, to, ref best, ref bestAt, ref bestFrom, ref bestTo);
+                cursor += Mathf.Max(0, order[i].sharePercent) / total * length;
             }
 
-            string here = order[index].terrain;
-            float along = (p - start) / span;
-            int prev = index == 0 ? order.Count - 1 : index - 1;
-            int nextIndex = index + 1 >= order.Count ? 0 : index + 1;
-            if (along < Fade)
+            string here = SegmentAt(routeX);
+            if (bestFrom == null || best > width * 0.5f)
             {
-                mix.a = order[prev].terrain;
-                mix.b = here;
-                mix.bWeight = Mathf.Clamp01(along / Fade);
-                return mix;
+                span.from = here;
+                span.to = here;
+                span.live = false;
+                return span;
             }
 
-            if (along > 1f - Fade)
-            {
-                mix.a = here;
-                mix.b = order[nextIndex].terrain;
-                mix.bWeight = Mathf.Clamp01((along - (1f - Fade)) / Fade);
-                return mix;
-            }
-
-            mix.a = here;
-            mix.b = here;
-            mix.bWeight = 0f;
-            return mix;
+            span.from = bestFrom;
+            span.to = bestTo;
+            span.startX = bestAt - width * 0.5f;
+            span.live = bestFrom != bestTo;
+            return span;
         }
 
-        public IReadOnlyList<PlacedProp> Props
+        static void Consider(
+            float routeX,
+            float length,
+            float boundary,
+            string from,
+            string to,
+            ref float best,
+            ref float bestAt,
+            ref string bestFrom,
+            ref string bestTo)
         {
-            get { return props; }
+            if (length <= 0.01f)
+                return;
+            float cycles = Mathf.Round((routeX - boundary) / length);
+            float at = boundary + cycles * length;
+            float dist = Mathf.Abs(routeX - at);
+            if (dist >= best)
+                return;
+            best = dist;
+            bestAt = at;
+            bestFrom = from;
+            bestTo = to;
+        }
+
+        static void AddSpan(Span span, List<string> into)
+        {
+            AddName(span.from, into);
+            if (span.live)
+                AddName(span.to, into);
+        }
+
+        static void AddName(string terrain, List<string> into)
+        {
+            if (string.IsNullOrEmpty(terrain))
+                return;
+            for (int i = 0; i < into.Count; i++)
+            {
+                if (into[i] == terrain)
+                    return;
+            }
+
+            into.Add(terrain);
         }
 
         void RebuildProps()
@@ -306,32 +440,29 @@ namespace Caravans.Play
             }
         }
 
-        string ShownName()
-        {
-            if (fading)
-                return fadeElapsed >= fadeDuration * 0.5f ? fadeTo : fadeFrom;
-            if (!string.IsNullOrEmpty(TerrainOverride))
-                return TerrainOverride;
-            return SegmentTerrain(sampleProgress);
-        }
-
-        string SegmentTerrain(float progress)
+        string SegmentAt(float routeX)
         {
             FillOrder();
             if (order.Count == 0)
                 return "Dune Sea";
+            float length = WorldLength;
             float total = ShareTotal();
-            float p = Mathf.Repeat(progress, 1f);
+            float x = Mathf.Repeat(routeX, length);
             float cursor = 0f;
             for (int i = 0; i < order.Count; i++)
             {
-                float next = cursor + order[i].sharePercent / total;
-                if (p < next || i == order.Count - 1)
-                    return string.IsNullOrEmpty(order[i].terrain) ? "Dune Sea" : order[i].terrain;
+                float next = cursor + Mathf.Max(0, order[i].sharePercent) / total * length;
+                if (x < next || i == order.Count - 1)
+                    return NameOf(order[i].terrain);
                 cursor = next;
             }
 
             return "Dune Sea";
+        }
+
+        static string NameOf(string terrain)
+        {
+            return string.IsNullOrEmpty(terrain) ? "Dune Sea" : terrain;
         }
 
         void FillOrder()
