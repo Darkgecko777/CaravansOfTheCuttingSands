@@ -196,6 +196,51 @@ namespace Caravans.Play
             return routeX * 0f;
         }
 
+        public struct Leg
+        {
+            public string terrain;
+            public float start;
+            public float end;
+        }
+
+        public float Progress(float distance)
+        {
+            float length = WorldLength;
+            if (length <= 0.0001f)
+                return 0f;
+            return Mathf.Repeat(distance, length) / length;
+        }
+
+        public void Legs(List<Leg> into)
+        {
+            if (into == null)
+                return;
+            into.Clear();
+            if (!string.IsNullOrEmpty(TerrainOverride))
+            {
+                Leg held;
+                held.terrain = TerrainOverride;
+                held.start = 0f;
+                held.end = 1f;
+                into.Add(held);
+                return;
+            }
+
+            FillOrder();
+            float total = ShareTotal();
+            float cursor = 0f;
+            for (int i = 0; i < order.Count; i++)
+            {
+                float share = Mathf.Max(0, order[i].sharePercent) / total;
+                Leg leg;
+                leg.terrain = NameOf(order[i].terrain);
+                leg.start = cursor;
+                leg.end = cursor + share;
+                into.Add(leg);
+                cursor = leg.end;
+            }
+        }
+
         public IReadOnlyList<PlacedProp> Props
         {
             get { return props; }

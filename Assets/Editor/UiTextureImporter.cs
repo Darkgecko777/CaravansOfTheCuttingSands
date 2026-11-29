@@ -140,6 +140,17 @@ public class UiTextureImporter : AssetPostprocessor
             return true;
         }
 
+        if (slash.StartsWith("Assets/Resources/Ui/TravelPanel/") && name.EndsWith(".png"))
+        {
+            if (name == "travel_bar_track.png")
+                border = new Vector4(18f, 0f, 18f, 0f);
+            else if (name == "travel_fill_food.png" || name == "travel_fill_water.png")
+                border = new Vector4(16f, 0f, 16f, 0f);
+            else
+                border = Vector4.zero;
+            return true;
+        }
+
         border = Vector4.zero;
         return false;
     }

@@ -13,7 +13,6 @@ namespace Caravans.Play
     public sealed class TravelDemoEvents
     {
         const int ChoiceSlots = 3;
-        const int ListBudget = 42;
 
         readonly TravelDemo host;
         readonly List<Piece> cargo = new List<Piece>();
@@ -110,7 +109,7 @@ namespace Caravans.Play
             card.anchorMin = new Vector2(0.5f, 0.5f);
             card.anchorMax = new Vector2(0.5f, 0.5f);
             card.pivot = new Vector2(0.5f, 0.5f);
-            card.anchoredPosition = Vector2.zero;
+            card.anchoredPosition = new Vector2(0f, 81f);
             var back = card.gameObject.AddComponent<Image>();
             back.color = new Color(0.08f, 0.05f, 0.03f, 0.94f);
             back.raycastTarget = true;
@@ -279,24 +278,20 @@ namespace Caravans.Play
             nextBeat = beatFirst;
         }
 
+        public int Coin
+        {
+            get { return coin; }
+        }
+
+        public int CargoUsed
+        {
+            get { return Used(); }
+        }
+
         public string CargoLine()
         {
-            var text = new StringBuilder();
-            text.Append("Cargo ");
-            text.Append(Used());
-            text.Append('/');
-            text.Append(host.CargoSpace);
-            if (coin != 0)
-            {
-                text.Append(" \u00b7 ");
-                text.Append(coin);
-                text.Append(" coin");
-            }
-
             if (cargo.Count == 0)
-                return text.ToString();
-
-            text.Append(": ");
+                return "";
             var labels = new List<string>();
             var counts = new List<int>();
             for (int i = 0; i < cargo.Count; i++)
@@ -323,18 +318,14 @@ namespace Caravans.Play
                 }
             }
 
-            int listStart = text.Length;
+            var text = new StringBuilder();
             for (int g = 0; g < labels.Count; g++)
             {
-                string piece = counts[g] + " " + labels[g];
-                string next = g == 0 ? piece : ", " + piece;
-                if (g > 0 && text.Length - listStart + next.Length > ListBudget)
-                {
-                    text.Append('\u2026');
-                    break;
-                }
-
-                text.Append(next);
+                if (g > 0)
+                    text.Append(", ");
+                text.Append(counts[g]);
+                text.Append(' ');
+                text.Append(labels[g]);
             }
 
             return text.ToString();
@@ -380,6 +371,11 @@ namespace Caravans.Play
             Outcome outcome = Roll(row.choices[index]);
             string resultText = outcome == null ? "" : Fill(outcome.result);
             string summary = outcome == null || outcome.effects == null ? "" : Apply(outcome.effects);
+            string title = Fill(row.title);
+            if (string.IsNullOrEmpty(summary))
+                host.LogRoad(title);
+            else
+                host.LogRoad(title + ": " + summary);
             for (int i = 0; i < ChoiceSlots; i++)
             {
                 if (choiceRoots[i] != null)

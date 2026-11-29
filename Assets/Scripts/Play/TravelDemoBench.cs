@@ -31,7 +31,7 @@ namespace Caravans.Play
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 1f);
             rect.offsetMin = new Vector2(-372f, 16f);
-            rect.offsetMax = new Vector2(-12f, -160f);
+            rect.offsetMax = new Vector2(-12f, -234f);
             var back = rect.gameObject.AddComponent<Image>();
             back.color = new Color(0.08f, 0.05f, 0.03f, 0.92f);
             back.raycastTarget = true;
@@ -46,7 +46,7 @@ namespace Caravans.Play
             panel = rect.gameObject;
 
             const float width = 336f;
-            const float height = 40f;
+            const float height = 36f;
             FrontUi.MenuItem(rect, "Rations +", true, delegate { host.NudgeFood(1f); }, width, height);
             FrontUi.MenuItem(rect, "Rations \u2212", true, delegate { host.NudgeFood(-1f); }, width, height);
             FrontUi.MenuItem(rect, "Water +", true, delegate { host.NudgeWater(1f); }, width, height);
@@ -80,6 +80,13 @@ namespace Caravans.Play
             FrontUi.MenuItem(rect, "Reset", true, host.ResetDemo, width, height);
             PaintTime(0);
             SetOpen(false);
+            BringToFront();
+        }
+
+        public void BringToFront()
+        {
+            if (panel != null)
+                panel.transform.SetAsLastSibling();
         }
 
         public void SetOpen(bool on)
