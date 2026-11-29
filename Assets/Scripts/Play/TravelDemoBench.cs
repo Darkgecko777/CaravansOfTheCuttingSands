@@ -15,6 +15,7 @@ namespace Caravans.Play
         GameObject panel;
         MenuRow debugRow;
         MenuRow autoRow;
+        MenuRow anyJumpRow;
         TMP_Dropdown eventDrop;
         readonly MenuRow[] timeRows = new MenuRow[5];
         bool open;
@@ -30,7 +31,7 @@ namespace Caravans.Play
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 1f);
             rect.offsetMin = new Vector2(-372f, 16f);
-            rect.offsetMax = new Vector2(-12f, -108f);
+            rect.offsetMax = new Vector2(-12f, -160f);
             var back = rect.gameObject.AddComponent<Image>();
             back.color = new Color(0.08f, 0.05f, 0.03f, 0.92f);
             back.raycastTarget = true;
@@ -68,6 +69,8 @@ namespace Caravans.Play
             FrontUi.MenuItem(rect, "Fire", true, Fire, width, height);
             autoRow = FrontUi.MenuItem(rect, "Auto events", true, host.ToggleAuto, width, height);
             autoRow.SetChecked(host.Auto);
+            anyJumpRow = FrontUi.MenuItem(rect, "Allow any jump", true, host.ToggleAnyJump, width, height);
+            anyJumpRow.SetChecked(false);
             for (int i = 0; i < TimeLabels.Length; i++)
             {
                 int captured = i;
@@ -106,6 +109,12 @@ namespace Caravans.Play
         {
             if (autoRow != null)
                 autoRow.SetChecked(on);
+        }
+
+        public void PaintAnyJump(bool on)
+        {
+            if (anyJumpRow != null)
+                anyJumpRow.SetChecked(on);
         }
 
         void Fire()

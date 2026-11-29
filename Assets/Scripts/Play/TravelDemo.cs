@@ -26,8 +26,10 @@ namespace Caravans.Play
         [SerializeField] float fullWaterLitres = 60f;
         [SerializeField] float fullRationKg = 20f;
         [SerializeField] int cargoSpace = 12;
-        [SerializeField] float transitionWidth = 1f;
-        [SerializeField] float transitionRagged = 0.35f;
+        [SerializeField] float fadeOutSeconds = 0.5f;
+        [SerializeField] float cardHoldSeconds = 1f;
+        [SerializeField] float fadeInSeconds = 0.5f;
+        [SerializeField] float pickerCooldownSeconds = 3f;
         [SerializeField] bool autoEvents;
 
         static readonly string[] TerrainNames =
@@ -49,7 +51,23 @@ namespace Caravans.Play
         TravelDemoBench bench;
         TMP_Dropdown routeDrop;
         TMP_Dropdown directionDrop;
-        TMP_Dropdown terrainDrop;
+        Button[] zoneButtons;
+        TextMeshProUGUI[] zoneLabels;
+        string[] zoneCaptions;
+        Button nextButton;
+        TextMeshProUGUI nextLabel;
+        Image fadeImage;
+        TextMeshProUGUI fadeTitle;
+        TextMeshProUGUI fadeName;
+        RectTransform fadeRoot;
+        FadePhase fadePhase;
+        float fadeTime;
+        string fadeTarget = "";
+        bool fadeToChart;
+        bool fadeRebuilt;
+        float blackAlpha;
+        float textAlpha;
+        bool allowAnyJump;
         TMP_InputField seedField;
         Slider clockSlider;
         readonly TextMeshProUGUI[] paceLabels = new TextMeshProUGUI[3];
@@ -109,7 +127,7 @@ namespace Caravans.Play
             if (chart == null || view == null)
                 return;
             float delta = Time.deltaTime;
-            bool hold = events != null && events.CardOpen;
+            bool hold = (events != null && events.CardOpen) || FadeHoldsRoad();
             if (!hold)
             {
                 hour = Mathf.Repeat(hour + clockSpeed * delta, 24f);
@@ -122,6 +140,11 @@ namespace Caravans.Play
                     events.TickTravel(delta, pace != 0, ShownTerrain());
             }
 
+            if (fadePhase != FadePhase.None)
+                AdvanceFade(delta);
+            if (!FadeHoldsRoad())
+                WatchChart();
+
             view.Show(chart, distance, hour, ScrollSpeed());
             RefreshHud();
 
@@ -131,6 +154,7 @@ namespace Caravans.Play
                 dayLabel.text = WorldClock.DayPart(hour) + "  " + (minutes / 60).ToString("00") + ":" + (minutes % 60).ToString("00");
             }
 
+            PaintZones();
             PollKeys();
         }
 
@@ -160,11 +184,8 @@ namespace Caravans.Play
                 seedField.SetTextWithoutNotify("112");
             RefreshRouteDropdown();
             RefreshDirectionDropdown();
-            if (terrainDrop != null)
-            {
-                terrainDrop.SetValueWithoutNotify(0);
-                terrainDrop.RefreshShownValue();
-            }
+            ClearFade();
+            PaintZones();
 
             PaintPace();
             Time.timeScale = 1f;
@@ -177,6 +198,7 @@ namespace Caravans.Play
             if (events != null)
                 events.SeedCargo(112, 3);
             shownCargo = null;
+            view.ResetTo(chart.SegmentTerrain(distance));
             view.Show(chart, distance, hour, ScrollSpeed());
             RefreshHud();
         }
@@ -269,7 +291,6 @@ namespace Caravans.Play
             FrontUi.MenuItem(bar, "BACK", true, Leave, 200f, 64f);
             routeDrop = Dropdown(bar, "Route", 320f);
             directionDrop = Dropdown(bar, "Direction", 240f);
-            terrainDrop = Dropdown(bar, "Terrain", 190f);
             BiomeButton(bar);
             seedField = SeedBox(bar);
             dayLabel = Plain(bar, "DayPart", WorldClock.DayPart(hour), UiType.Hud, UiType.Cream, TextAlignmentOptions.MidlineLeft);
@@ -279,7 +300,7 @@ namespace Caravans.Play
             clockSlider = ClockBox(bar);
             RefreshRouteDropdown();
             RefreshDirectionDropdown();
-            RefreshTerrainDropdown();
+            BuildZoneRow();
 
             supply = FrontUi.Box(canvas, "Supplies", new Vector2(720f, 220f));
             supply.anchorMin = new Vector2(0.5f, 0f);
@@ -333,6 +354,8 @@ namespace Caravans.Play
                 events.BuildCard(canvas);
             bench = new TravelDemoBench();
             bench.Build(this, canvas, bar);
+            BuildFade();
+            PlaceFade();
             RefreshHud();
         }
 
@@ -424,12 +447,6 @@ namespace Caravans.Play
             distance = 0f;
         }
 
-        void OnTerrain(int index)
-        {
-            string terrain = index <= 0 ? null : TerrainNames[index - 1];
-            chart.BeginTransition(terrain, distance, view != null ? view.Width : 20f, transitionWidth);
-        }
-
         void PollKeys()
         {
             Keyboard keyboard = Keyboard.current;
@@ -437,7 +454,7 @@ namespace Caravans.Play
                 return;
             if (keyboard.f1Key.wasPressedThisFrame && bench != null)
                 bench.Toggle();
-            if (chart == null || (seedField != null && seedField.isFocused))
+            if (chart == null || (seedField != null && seedField.isFocused) || PickerLocked())
                 return;
             if (keyboard.bKey.wasPressedThisFrame || keyboard.rightBracketKey.wasPressedThisFrame)
                 CycleBiome(1);
@@ -445,29 +462,43 @@ namespace Caravans.Play
                 CycleBiome(-1);
         }
 
+        public void PickEnabledNeighbour()
+        {
+            CycleBiome(1);
+        }
+
+        public bool BiomeCardReady
+        {
+            get { return fadePhase == FadePhase.Hold && blackAlpha >= 0.99f && textAlpha >= 0.99f; }
+        }
+
         void CycleBiome(int direction)
         {
-            if (chart == null)
+            if (PickerLocked() || chart == null || direction == 0)
                 return;
-            string picked = chart.PendingTerrain;
+            string shown = ShownTerrain();
             int current = -1;
             for (int i = 0; i < TerrainNames.Length; i++)
             {
-                if (TerrainNames[i] == picked)
+                if (TerrainNames[i] == shown)
                     current = i;
             }
 
             int count = TerrainNames.Length;
-            int next = current < 0 ? 0 : current + direction;
-            if (next >= count)
-                next = 0;
-            if (next < 0)
-                next = count - 1;
-            chart.BeginTransition(TerrainNames[next], distance, view != null ? view.Width : 20f, transitionWidth);
-            if (terrainDrop == null)
+            for (int step = 1; step <= count; step++)
+            {
+                int next = current < 0
+                    ? (direction > 0 ? step - 1 : count - step)
+                    : current + direction * step;
+                next %= count;
+                if (next < 0)
+                    next += count;
+                string name = TerrainNames[next];
+                if (!BiomeSelectable(name))
+                    continue;
+                PickZone(name);
                 return;
-            terrainDrop.SetValueWithoutNotify(next + 1);
-            terrainDrop.RefreshShownValue();
+            }
         }
 
         void BiomeButton(RectTransform parent)
@@ -478,12 +509,12 @@ namespace Caravans.Play
             fit.preferredHeight = 40f;
             var image = rect.gameObject.AddComponent<Image>();
             image.color = new Color(0.16f, 0.11f, 0.07f, 1f);
-            var label = Plain(rect, "Text", "Next biome", UiType.Small, UiType.Cream, TextAlignmentOptions.Center);
-            Stretch(label.rectTransform);
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.transition = Selectable.Transition.None;
-            button.onClick.AddListener(delegate { CycleBiome(1); });
+            nextLabel = Plain(rect, "Text", "Next biome", UiType.Small, UiType.Cream, TextAlignmentOptions.Center);
+            Stretch(nextLabel.rectTransform);
+            nextButton = rect.gameObject.AddComponent<Button>();
+            nextButton.targetGraphic = image;
+            nextButton.transition = Selectable.Transition.None;
+            nextButton.onClick.AddListener(delegate { CycleBiome(1); });
         }
 
         void OnSeed(string text)
@@ -516,25 +547,6 @@ namespace Caravans.Play
             };
             Fill(directionDrop, labels, chart.Forward ? 0 : 1);
             directionDrop.onValueChanged.AddListener(OnDirection);
-        }
-
-        void RefreshTerrainDropdown()
-        {
-            var labels = new List<string> { "Chart" };
-            for (int i = 0; i < TerrainNames.Length; i++)
-                labels.Add(TerrainNames[i]);
-            int index = 0;
-            if (!string.IsNullOrEmpty(chart.TerrainOverride))
-            {
-                for (int i = 0; i < TerrainNames.Length; i++)
-                {
-                    if (TerrainNames[i] == chart.TerrainOverride)
-                        index = i + 1;
-                }
-            }
-
-            Fill(terrainDrop, labels, index);
-            terrainDrop.onValueChanged.AddListener(OnTerrain);
         }
 
         internal static void FillDropdown(TMP_Dropdown dropdown, List<string> labels, int index)
@@ -749,7 +761,7 @@ namespace Caravans.Play
                     "steadyFoodPerSecond", "steadyWaterPerSecond",
                     "pushFoodPerSecond", "pushWaterPerSecond",
                     "barStep", "fullBarDays", "fullWaterLitres", "fullRationKg",
-                    "cargoSpace", "transitionWidth", "transitionRagged", "autoEvents");
+                    "cargoSpace", "fadeOutSeconds", "cardHoldSeconds", "fadeInSeconds", "pickerCooldownSeconds", "autoEvents");
                 campScroll = tuning.campScroll;
                 steadyScroll = tuning.steadyScroll;
                 pushScroll = tuning.pushScroll;
@@ -764,11 +776,10 @@ namespace Caravans.Play
                 fullWaterLitres = tuning.fullWaterLitres;
                 fullRationKg = tuning.fullRationKg;
                 cargoSpace = tuning.cargoSpace;
-                transitionWidth = tuning.transitionWidth;
-                transitionRagged = tuning.transitionRagged;
-                chart.SetTransitionWidth(transitionWidth);
-                if (view != null)
-                    view.SetRagged(transitionRagged);
+                fadeOutSeconds = tuning.fadeOutSeconds;
+                cardHoldSeconds = tuning.cardHoldSeconds;
+                fadeInSeconds = tuning.fadeInSeconds;
+                pickerCooldownSeconds = tuning.pickerCooldownSeconds;
                 autoEvents = tuning.autoEvents;
             }
             catch (FileNotFoundException)
@@ -782,8 +793,381 @@ namespace Caravans.Play
             Gate.ReturnToTitle();
         }
 
+        enum FadePhase
+        {
+            None,
+            Out,
+            Hold,
+            In,
+            Cool,
+        }
+
+        bool FadeHoldsRoad()
+        {
+            return fadePhase == FadePhase.Out || fadePhase == FadePhase.Hold || fadePhase == FadePhase.In;
+        }
+
+        bool PickerLocked()
+        {
+            return fadePhase != FadePhase.None;
+        }
+
+        void WatchChart()
+        {
+            if (chart == null || view == null || string.IsNullOrEmpty(view.ShownTerrain))
+                return;
+            if (!string.IsNullOrEmpty(chart.TerrainOverride))
+                return;
+            string segment = chart.SegmentTerrain(distance);
+            if (segment != view.ShownTerrain)
+                BeginFade(segment, true);
+        }
+
+        void PickZone(string terrain)
+        {
+            if (PickerLocked() || chart == null)
+                return;
+            bool toChart = string.IsNullOrEmpty(terrain);
+            string target = toChart ? chart.SegmentTerrain(distance) : terrain;
+            bool onChart = string.IsNullOrEmpty(chart.TerrainOverride);
+            if (toChart && onChart)
+                return;
+            if (!toChart && chart.TerrainOverride == terrain && ShownTerrain() == terrain)
+                return;
+            BeginFade(target, toChart);
+        }
+
+        void BeginFade(string terrain, bool toChart)
+        {
+            if (string.IsNullOrEmpty(terrain))
+                terrain = "Dune Sea";
+            fadePhase = FadePhase.Out;
+            fadeTime = 0f;
+            fadeTarget = terrain;
+            fadeToChart = toChart;
+            fadeRebuilt = false;
+            blackAlpha = 0f;
+            textAlpha = 0f;
+            if (fadeTitle != null)
+                fadeTitle.text = "Changing Biomes";
+            if (fadeName != null)
+                fadeName.text = terrain;
+            PaintFade();
+        }
+
+        void ClearFade()
+        {
+            fadePhase = FadePhase.None;
+            fadeTime = 0f;
+            fadeRebuilt = false;
+            blackAlpha = 0f;
+            textAlpha = 0f;
+            PaintFade();
+        }
+
+        void AdvanceFade(float delta)
+        {
+            if (fadePhase == FadePhase.Cool)
+            {
+                fadeTime += delta;
+                if (fadeTime >= pickerCooldownSeconds)
+                    ClearFade();
+                return;
+            }
+
+            if (fadePhase == FadePhase.Out)
+            {
+                fadeTime += delta;
+                float dur = Mathf.Max(0.01f, fadeOutSeconds);
+                blackAlpha = Mathf.Clamp01(fadeTime / dur);
+                textAlpha = 0f;
+                if (fadeTime >= dur)
+                    EnterHold();
+            }
+            else if (fadePhase == FadePhase.Hold)
+            {
+                fadeTime += delta;
+                blackAlpha = 1f;
+                float hold = Mathf.Max(0.01f, cardHoldSeconds);
+                float inDur = Mathf.Clamp(fadeOutSeconds, 0.05f, hold);
+                textAlpha = Mathf.Clamp01(fadeTime / inDur);
+                if (fadeTime >= hold)
+                {
+                    fadePhase = FadePhase.In;
+                    fadeTime = 0f;
+                }
+            }
+            else if (fadePhase == FadePhase.In)
+            {
+                fadeTime += delta;
+                float dur = Mathf.Max(0.01f, fadeInSeconds);
+                blackAlpha = 1f - Mathf.Clamp01(fadeTime / dur);
+                textAlpha = blackAlpha;
+                if (fadeTime >= dur)
+                {
+                    fadePhase = FadePhase.Cool;
+                    fadeTime = 0f;
+                    blackAlpha = 0f;
+                    textAlpha = 0f;
+                }
+            }
+
+            PaintFade();
+        }
+
+        void EnterHold()
+        {
+            fadePhase = FadePhase.Hold;
+            fadeTime = 0f;
+            blackAlpha = 1f;
+            textAlpha = 0f;
+            if (!fadeRebuilt && view != null && chart != null)
+            {
+                fadeRebuilt = true;
+                if (fadeToChart)
+                    chart.SetOverride(null);
+                else
+                    chart.SetOverride(fadeTarget);
+                view.ResetTo(fadeTarget);
+            }
+
+            PaintFade();
+        }
+
+        void PaintFade()
+        {
+            if (fadeImage != null)
+            {
+                fadeImage.color = new Color(0f, 0f, 0f, blackAlpha);
+                fadeImage.raycastTarget = blackAlpha > 0.01f;
+            }
+
+            Color cream = UiType.Cream;
+            cream.a = textAlpha;
+            if (fadeTitle != null)
+                fadeTitle.color = cream;
+            if (fadeName != null)
+                fadeName.color = cream;
+        }
+
+        float LockRemaining()
+        {
+            if (fadePhase == FadePhase.Out)
+                return Mathf.Max(0f, fadeOutSeconds - fadeTime) + cardHoldSeconds + fadeInSeconds + pickerCooldownSeconds;
+            if (fadePhase == FadePhase.Hold)
+                return Mathf.Max(0f, cardHoldSeconds - fadeTime) + fadeInSeconds + pickerCooldownSeconds;
+            if (fadePhase == FadePhase.In)
+                return Mathf.Max(0f, fadeInSeconds - fadeTime) + pickerCooldownSeconds;
+            if (fadePhase == FadePhase.Cool)
+                return Mathf.Max(0f, pickerCooldownSeconds - fadeTime);
+            return 0f;
+        }
+
+        void BuildZoneRow()
+        {
+            var row = FrontUi.Box(canvas, "ZoneRow", new Vector2(1920f, 52f));
+            row.anchorMin = new Vector2(0f, 1f);
+            row.anchorMax = new Vector2(1f, 1f);
+            row.pivot = new Vector2(0.5f, 1f);
+            row.anchoredPosition = new Vector2(0f, -96f);
+            row.sizeDelta = new Vector2(0f, 52f);
+            var backing = row.gameObject.AddComponent<Image>();
+            backing.color = new Color(0.08f, 0.05f, 0.03f, 0.88f);
+            backing.raycastTarget = false;
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(16, 16, 6, 6);
+            layout.spacing = 8f;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+
+            int count = 1 + TerrainNames.Length;
+            zoneButtons = new Button[count];
+            zoneLabels = new TextMeshProUGUI[count];
+            zoneCaptions = new string[count];
+            zoneCaptions[0] = "Chart";
+            zoneLabels[0] = ZoneButton(row, "Chart", null, out zoneButtons[0]);
+            for (int i = 0; i < TerrainNames.Length; i++)
+            {
+                string name = TerrainNames[i];
+                zoneCaptions[i + 1] = name;
+                zoneLabels[i + 1] = ZoneButton(row, name, name, out zoneButtons[i + 1]);
+            }
+        }
+
+        TextMeshProUGUI ZoneButton(RectTransform parent, string caption, string terrain, out Button button)
+        {
+            float width = Mathf.Max(128f, 28f + caption.Length * 13f);
+            var rect = FrontUi.Box(parent, "Zone" + caption.Replace(" ", ""), new Vector2(width, 40f));
+            var fit = rect.gameObject.AddComponent<LayoutElement>();
+            fit.preferredWidth = width;
+            fit.preferredHeight = 40f;
+            var image = rect.gameObject.AddComponent<Image>();
+            image.color = new Color(0.16f, 0.11f, 0.07f, 1f);
+            var label = Plain(rect, "Text", caption, UiType.Small, UiType.Cream, TextAlignmentOptions.Center);
+            Stretch(label.rectTransform);
+            button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            button.transition = Selectable.Transition.None;
+            string captured = terrain;
+            button.onClick.AddListener(delegate { PickZone(captured); });
+            return label;
+        }
+
+        void PaintZones()
+        {
+            if (zoneButtons == null)
+                return;
+            bool locked = PickerLocked();
+            int seconds = 0;
+            if (locked)
+            {
+                seconds = Mathf.CeilToInt(LockRemaining() - 0.001f);
+                if (seconds < 1)
+                    seconds = 1;
+            }
+
+            string count = seconds.ToString();
+            for (int i = 0; i < zoneButtons.Length; i++)
+            {
+                string caption = zoneCaptions[i];
+                bool chartButton = i == 0;
+                bool on = chartButton ? OnChart() : IsCurrentBiome(caption);
+                bool enabled = chartButton ? ChartSelectable() : BiomeSelectable(caption);
+                if (zoneButtons[i] != null)
+                {
+                    zoneButtons[i].interactable = !locked && enabled && !on;
+                    Image image = zoneButtons[i].targetGraphic as Image;
+                    if (image != null)
+                        image.color = !locked && (on || enabled)
+                            ? new Color(0.16f, 0.11f, 0.07f, 1f)
+                            : new Color(0.10f, 0.08f, 0.06f, 1f);
+                }
+                if (zoneLabels[i] == null)
+                    continue;
+                zoneLabels[i].text = locked ? count : caption;
+                if (locked)
+                    zoneLabels[i].color = FrontUi.Disabled;
+                else if (on)
+                    zoneLabels[i].color = FrontUi.Gold;
+                else if (enabled)
+                    zoneLabels[i].color = UiType.Cream;
+                else
+                    zoneLabels[i].color = FrontUi.Disabled;
+            }
+
+            if (nextButton != null)
+            {
+                nextButton.interactable = !locked && AnyCycleTarget();
+                Image image = nextButton.targetGraphic as Image;
+                if (image != null)
+                    image.color = nextButton.interactable
+                        ? new Color(0.16f, 0.11f, 0.07f, 1f)
+                        : new Color(0.10f, 0.08f, 0.06f, 1f);
+            }
+            if (nextLabel != null)
+            {
+                nextLabel.text = locked ? count : "Next biome";
+                nextLabel.color = nextButton != null && nextButton.interactable ? UiType.Cream : FrontUi.Disabled;
+            }
+        }
+
+        bool OnChart()
+        {
+            return chart == null || string.IsNullOrEmpty(chart.TerrainOverride);
+        }
+
+        bool IsCurrentBiome(string name)
+        {
+            return chart != null && chart.TerrainOverride == name;
+        }
+
+        bool ChartSelectable()
+        {
+            return chart != null && !string.IsNullOrEmpty(chart.TerrainOverride);
+        }
+
+        bool BiomeSelectable(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return false;
+            if (allowAnyJump)
+                return true;
+            return Adjacent(ShownTerrain(), name);
+        }
+
+        bool AnyCycleTarget()
+        {
+            string shown = ShownTerrain();
+            for (int i = 0; i < TerrainNames.Length; i++)
+            {
+                if (TerrainNames[i] == shown)
+                    continue;
+                if (BiomeSelectable(TerrainNames[i]))
+                    return true;
+            }
+
+            return false;
+        }
+
+        static bool Adjacent(string a, string b)
+        {
+            if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b) || a == b)
+                return false;
+            return Pair(a, b, "Dry Scrub", "Dune Sea")
+                || Pair(a, b, "Badlands", "Highlands")
+                || Pair(a, b, "Coast", "Dune Sea")
+                || Pair(a, b, "Badlands", "Dune Sea")
+                || Pair(a, b, "Dry Scrub", "Badlands")
+                || Pair(a, b, "Badlands", "Coast")
+                || Pair(a, b, "Dune Sea", "Salt Flats");
+        }
+
+        static bool Pair(string a, string b, string left, string right)
+        {
+            return (a == left && b == right) || (a == right && b == left);
+        }
+
+        void BuildFade()
+        {
+            fadeRoot = FrontUi.Box(canvas, "BiomeFade", new Vector2(1920f, 1080f));
+            fadeRoot.anchorMin = Vector2.zero;
+            fadeRoot.anchorMax = Vector2.one;
+            fadeRoot.offsetMin = Vector2.zero;
+            fadeRoot.offsetMax = Vector2.zero;
+            fadeImage = fadeRoot.gameObject.AddComponent<Image>();
+            fadeImage.color = new Color(0f, 0f, 0f, 0f);
+            fadeImage.raycastTarget = false;
+            fadeTitle = Plain(fadeRoot, "ChangingBiomes", "Changing Biomes", UiType.Header, UiType.Cream, TextAlignmentOptions.Center);
+            CentreLine(fadeTitle.rectTransform, 34f, 980f, 56f);
+            fadeName = Plain(fadeRoot, "BiomeName", "", UiType.Hud, UiType.Cream, TextAlignmentOptions.Center);
+            CentreLine(fadeName.rectTransform, -22f, 980f, 44f);
+            PaintFade();
+        }
+
+        static void CentreLine(RectTransform rect, float y, float width, float height)
+        {
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(width, height);
+            rect.anchoredPosition = new Vector2(0f, y);
+        }
+
+        void PlaceFade()
+        {
+            if (supply != null)
+                supply.SetSiblingIndex(0);
+            if (fadeRoot != null)
+                fadeRoot.SetSiblingIndex(1);
+        }
+
         internal string ShownTerrain()
         {
+            if (view != null && !string.IsNullOrEmpty(view.ShownTerrain))
+                return view.ShownTerrain;
             if (chart == null)
                 return "Dune Sea";
             return chart.TerrainAt(distance);
@@ -913,14 +1297,23 @@ namespace Caravans.Play
 
         internal void RandomEvent()
         {
-            if (events != null)
-                events.ShowRandom(ShownTerrain());
+            if (FadeHoldsRoad() || events == null)
+                return;
+            events.ShowRandom(ShownTerrain());
         }
 
         internal void FireEvent(int index)
         {
-            if (events != null)
-                events.ShowAt(index);
+            if (FadeHoldsRoad() || events == null)
+                return;
+            events.ShowAt(index);
+        }
+
+        internal void ToggleAnyJump()
+        {
+            allowAnyJump = !allowAnyJump;
+            if (bench != null)
+                bench.PaintAnyJump(allowAnyJump);
         }
 
         internal void ToggleAuto()
@@ -971,8 +1364,10 @@ namespace Caravans.Play
             public float fullWaterLitres;
             public float fullRationKg;
             public int cargoSpace;
-            public float transitionWidth;
-            public float transitionRagged;
+            public float fadeOutSeconds;
+            public float cardHoldSeconds;
+            public float fadeInSeconds;
+            public float pickerCooldownSeconds;
             public bool autoEvents;
         }
     }

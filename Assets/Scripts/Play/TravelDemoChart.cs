@@ -16,7 +16,7 @@ namespace Caravans.Play
             public float bWeight;
         }
 
-        // One overlap in route units. Weight 0 is the left edge (from), weight 1 the right edge (to).
+        // One terrain. Chart segments meet at a hard edge, so the span is never live and the weight stays 0.
         public struct Span
         {
             public string from;
@@ -35,14 +35,6 @@ namespace Caravans.Play
 
         readonly List<TravelSegmentsFile.Segment> order = new List<TravelSegmentsFile.Segment>();
         readonly List<PlacedProp> props = new List<PlacedProp>();
-        bool zone;
-        string zoneFrom;
-        string zoneTo;
-        string zoneTarget;
-        float zoneStart;
-        float zoneWidth;
-        float transitionWidth = 1f;
-        float viewWidth = 20f;
 
         public TravelSegmentsFile.Route[] Routes { get; private set; }
         public TravelKitsFile Kits { get; private set; }
@@ -61,15 +53,10 @@ namespace Caravans.Play
             get { return Mathf.Max(12f, Route.hoursClearSteady * 8f); }
         }
 
-        // The terrain a zone pick is heading for. Null while that pick is returning to the road.
+        // The terrain a zone pick is showing. Null while the road follows the chart.
         public string PendingTerrain
         {
-            get
-            {
-                if (zone)
-                    return zoneTarget;
-                return TerrainOverride;
-            }
+            get { return TerrainOverride; }
         }
 
         public static TravelDemoChart Load()
@@ -128,7 +115,6 @@ namespace Caravans.Play
             if (index < 0 || index >= Routes.Length)
                 index = 0;
             RouteIndex = index;
-            zone = false;
             RebuildProps();
         }
 
@@ -137,63 +123,14 @@ namespace Caravans.Play
             if (Forward == forward)
                 return;
             Forward = forward;
-            zone = false;
             RebuildProps();
         }
 
         public void SetOverride(string terrain)
         {
-            zone = false;
             if (terrain == "Chart")
                 terrain = null;
             TerrainOverride = string.IsNullOrEmpty(terrain) ? null : terrain;
-        }
-
-        public void SetTransitionWidth(float screens)
-        {
-            transitionWidth = screens > 0.01f ? screens : 1f;
-        }
-
-        // A zone pick at distance D. The overlap starts just off the right edge.
-        public void BeginTransition(string terrain, float distance, float width, float screens)
-        {
-            if (width > 1f)
-                viewWidth = width;
-            SetTransitionWidth(screens);
-            if (terrain == "Chart")
-                terrain = null;
-            string target = string.IsNullOrEmpty(terrain) ? null : terrain;
-            float half = viewWidth * 0.5f;
-            string from = TerrainAt(distance);
-            string to = target ?? SegmentAt(distance);
-            if (from == to)
-            {
-                SetOverride(target);
-                return;
-            }
-
-            zone = true;
-            zoneFrom = from;
-            zoneTo = to;
-            zoneTarget = target;
-            zoneStart = distance + half;
-            zoneWidth = transitionWidth * viewWidth;
-        }
-
-        // Ends a zone pick once the overlap has passed the left edge of the near layer.
-        public void Advance(float distance, float width, float nearParallax)
-        {
-            if (width > 1f)
-                viewWidth = width;
-            if (!zone)
-                return;
-            float half = viewWidth * 0.5f;
-            float parallax = nearParallax > 0.02f ? nearParallax : 1f;
-            if (zoneStart + zoneWidth < distance - half / parallax)
-            {
-                zone = false;
-                TerrainOverride = string.IsNullOrEmpty(zoneTarget) ? null : zoneTarget;
-            }
         }
 
         public string TerrainAt(float distance)
@@ -232,19 +169,13 @@ namespace Caravans.Play
             AddSpan(SpanAt(right), into);
         }
 
+        public string SegmentTerrain(float distance)
+        {
+            return SegmentAt(distance);
+        }
+
         public Span SpanAt(float routeX)
         {
-            if (zone)
-            {
-                Span span;
-                span.from = string.IsNullOrEmpty(zoneFrom) ? "Dune Sea" : zoneFrom;
-                span.to = string.IsNullOrEmpty(zoneTo) ? span.from : zoneTo;
-                span.startX = zoneStart;
-                span.width = zoneWidth;
-                span.live = span.from != span.to && span.width > 0.0001f;
-                return span;
-            }
-
             if (!string.IsNullOrEmpty(TerrainOverride))
             {
                 Span held;
@@ -259,18 +190,10 @@ namespace Caravans.Play
             return ChartSpan(routeX);
         }
 
-        // 0 is from, 1 is to. Smoothstep across the overlap. Outside it the sides are solid.
+        // The blend is gone. Every sample stays on from.
         public float WeightAt(float routeX)
         {
-            Span span = SpanAt(routeX);
-            if (!span.live || span.width <= 0.0001f)
-                return 0f;
-            float t = (routeX - span.startX) / span.width;
-            if (t <= 0f)
-                return 0f;
-            if (t >= 1f)
-                return 1f;
-            return t * t * (3f - 2f * t);
+            return routeX * 0f;
         }
 
         public IReadOnlyList<PlacedProp> Props
@@ -307,77 +230,14 @@ namespace Caravans.Play
 
         Span ChartSpan(float routeX)
         {
-            FillOrder();
-            float width = transitionWidth * viewWidth;
-            if (width < 0.5f)
-                width = viewWidth > 0.5f ? viewWidth : 20f;
-            Span span;
-            span.width = width;
-            span.startX = routeX;
-            if (order.Count == 0)
-            {
-                span.from = "Dune Sea";
-                span.to = "Dune Sea";
-                span.live = false;
-                return span;
-            }
-
-            float length = WorldLength;
-            float total = ShareTotal();
-            float cursor = 0f;
-            float best = float.MaxValue;
-            float bestAt = 0f;
-            string bestFrom = null;
-            string bestTo = null;
-            int count = order.Count;
-            for (int i = 0; i < count; i++)
-            {
-                int prev = i == 0 ? count - 1 : i - 1;
-                string from = NameOf(order[prev].terrain);
-                string to = NameOf(order[i].terrain);
-                if (from != to)
-                    Consider(routeX, length, cursor, from, to, ref best, ref bestAt, ref bestFrom, ref bestTo);
-                cursor += Mathf.Max(0, order[i].sharePercent) / total * length;
-            }
-
             string here = SegmentAt(routeX);
-            if (bestFrom == null || best > width * 0.5f)
-            {
-                span.from = here;
-                span.to = here;
-                span.live = false;
-                return span;
-            }
-
-            span.from = bestFrom;
-            span.to = bestTo;
-            span.startX = bestAt - width * 0.5f;
-            span.live = bestFrom != bestTo;
+            Span span;
+            span.from = here;
+            span.to = here;
+            span.startX = routeX;
+            span.width = 0f;
+            span.live = false;
             return span;
-        }
-
-        static void Consider(
-            float routeX,
-            float length,
-            float boundary,
-            string from,
-            string to,
-            ref float best,
-            ref float bestAt,
-            ref string bestFrom,
-            ref string bestTo)
-        {
-            if (length <= 0.01f)
-                return;
-            float cycles = Mathf.Round((routeX - boundary) / length);
-            float at = boundary + cycles * length;
-            float dist = Mathf.Abs(routeX - at);
-            if (dist >= best)
-                return;
-            best = dist;
-            bestAt = at;
-            bestFrom = from;
-            bestTo = to;
         }
 
         static void AddSpan(Span span, List<string> into)

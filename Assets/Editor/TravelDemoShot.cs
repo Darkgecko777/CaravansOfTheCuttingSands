@@ -20,6 +20,7 @@ public static class TravelDemoShot
     const string BackgroundKey = "Caravans.TravelDemoShot.Background";
     const string BackgroundOk = "Caravans.TravelDemoShot.BackgroundOk";
     const string FileName = "60_travel_demo.png";
+    const string CardFileName = "61_travel_biome_card.png";
     const int Width = 1920;
     const int Height = 1080;
 
@@ -145,6 +146,62 @@ public static class TravelDemoShot
             }
 
             Debug.Log("Captured travel demo to Screenshots/" + FileName + ".");
+            TravelDemo demo = UnityEngine.Object.FindAnyObjectByType<TravelDemo>();
+            if (demo == null)
+            {
+                Fail("Travel demo was gone before the biome card.");
+                return;
+            }
+
+            if (Gate.RunConfirmed)
+            {
+                Fail("Travel demo started a run.");
+                return;
+            }
+
+            demo.PickEnabledNeighbour();
+            phaseStart = EditorApplication.timeSinceStartup;
+            SessionState.SetString(PhaseKey, "card");
+            return;
+        }
+
+        if (phase == "card")
+        {
+            TravelDemo demo = UnityEngine.Object.FindAnyObjectByType<TravelDemo>();
+            if (demo == null || !demo.BiomeCardReady)
+                return;
+            if (Gate.RunConfirmed)
+            {
+                Fail("Travel demo started a run.");
+                return;
+            }
+
+            Time.timeScale = 0f;
+            string path = Path.Combine(ProjectRoot(), "Screenshots", CardFileName);
+            if (File.Exists(path))
+                File.Delete(path);
+            pendingFile = path;
+            pendingLength = 0;
+            pendingStable = 0;
+            ScreenCapture.CaptureScreenshot(path, 1);
+            phaseStart = EditorApplication.timeSinceStartup;
+            SessionState.SetString(PhaseKey, "cardfile");
+            return;
+        }
+
+        if (phase == "cardfile")
+        {
+            if (!FileSettled(pendingFile))
+                return;
+            int width;
+            int height;
+            if (!ReadPngSize(pendingFile, out width, out height) || width != Width || height != Height)
+            {
+                Fail("Travel biome card is " + width + "x" + height + ".");
+                return;
+            }
+
+            Debug.Log("Captured travel demo to Screenshots/" + CardFileName + ".");
             SessionState.SetBool(Key, false);
             RestoreSize();
             RestoreBackground();

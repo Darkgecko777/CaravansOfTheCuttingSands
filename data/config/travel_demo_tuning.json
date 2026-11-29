@@ -13,7 +13,9 @@
   "fullWaterLitres": 60,
   "fullRationKg": 20,
   "cargoSpace": 12,
-  "transitionWidth": 1.0,
-  "transitionRagged": 0.35,
+  "fadeOutSeconds": 0.5,
+  "cardHoldSeconds": 1.0,
+  "fadeInSeconds": 0.5,
+  "pickerCooldownSeconds": 3,
   "autoEvents": false
 }
