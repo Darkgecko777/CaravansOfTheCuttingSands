@@ -180,7 +180,7 @@ namespace Caravans.Play
                     return true;
                 case "07_inn_fill":
                     page = Page.Plaza;
-                    plazaSpot = PlazaSpot.Inn;
+                    plazaSpot = PlazaSpot.Tavern;
                     return true;
                 case "09_tavern_hire":
                 case "19_tavern_map_piece":

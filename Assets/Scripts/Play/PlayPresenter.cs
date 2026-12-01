@@ -14,7 +14,7 @@ namespace Caravans.Play
     public sealed partial class PlayPresenter : MonoBehaviour
     {
         const float TopBarHeight = UiType.Bar;
-        const float TabHeight = UiType.Bar;
+        const float DockHeight = 128f;
         const float WagonPanelWidth = 440f;
         const float DetailWidth = 300f;
         const float FrameGap = UiType.Gap;
@@ -30,7 +30,7 @@ namespace Caravans.Play
         const float LogGoodW = 240f;
         const float LogPriceW = 300f;
 
-        // Off hides the stables and the house room. The tavern is on at Kharûn. Options stays on the top bar.
+        // Off hides the stables and the house room. The tavern, with the kit actions, is on at every dock. Options stays on the top bar.
         public static bool ShowUnfinishedFeatures;
         const int ShopColumns = 8;
         const int WagonColumns = 2;
@@ -46,9 +46,8 @@ namespace Caravans.Play
         static readonly Color Field = new Color(0.28f, 0.21f, 0.16f, 1f);
         static readonly Color FaceDim = new Color(0.18f, 0.14f, 0.11f, 1f);
         static readonly Color WagonGround = new Color(0.32f, 0.23f, 0.16f, 1f);
-        static readonly Color ParchmentInk = new Color(0.28f, 0.16f, 0.09f, 1f);
         const string InkHex = "#EADCC0";
-        const string DayHex = "#E6C36A";
+        const string DayHex = "#C5BED6";
         const string NightHex = "#8EBFEE";
 
         readonly List<Button> buttons = new List<Button>();
@@ -70,7 +69,7 @@ namespace Caravans.Play
         int drawn = -1;
 
         enum Page { None, Market, Plaza, House }
-        enum PlazaSpot { Inn, Gates, Tavern, Stables }
+        enum PlazaSpot { Gates, Tavern, Stables }
         enum ShopSort { Catalog, Name, PriceHigh, PriceLow, Demand }
 
         Page page = Page.None;
@@ -91,8 +90,6 @@ namespace Caravans.Play
         bool roadLit;
         PlaceId pendingDest;
         RoadPace draftPace = RoadPace.Steady;
-        string listenLine = string.Empty;
-
         RectTransform dock;
         RectTransform travel;
         RectTransform mapFrame;
@@ -133,7 +130,6 @@ namespace Caravans.Play
         TextMeshProUGUI coinText;
         TextMeshProUGUI cargoText;
         TextMeshProUGUI outlookText;
-        TextMeshProUGUI listenText;
         TextMeshProUGUI legText;
         TextMeshProUGUI housePageText;
         TextMeshProUGUI standingText;
@@ -158,7 +154,7 @@ namespace Caravans.Play
         RawImage groundImage;
         AspectRatioFitter groundFit;
         RectTransform gatesColumn;
-        GameObject innSpot;
+        RectTransform tavernKit;
         GameObject gatesSpot;
         GameObject tavernSpot;
         GameObject stablesSpot;
@@ -169,7 +165,6 @@ namespace Caravans.Play
         Button buyButton;
         Button sellButton;
         Button sortButton;
-        Button innTab;
         Button gatesTab;
         Button tavernTab;
         Button stablesTab;
@@ -179,7 +174,6 @@ namespace Caravans.Play
         Button restButton;
         Button waterButton;
         Button foodButton;
-        Button listenButton;
         Button gatesCareful;
         Button gatesSteady;
         Button gatesRush;
@@ -358,12 +352,15 @@ namespace Caravans.Play
 
         void EnsureEventSystem()
         {
-            if (FindAnyObjectByType<EventSystem>() != null)
-                return;
-            var go = new GameObject("EventSystem");
-            go.AddComponent<EventSystem>();
-            var module = go.AddComponent<InputSystemUIInputModule>();
-            module.AssignDefaultActions();
+            if (FindAnyObjectByType<EventSystem>() == null)
+            {
+                var go = new GameObject("EventSystem");
+                go.AddComponent<EventSystem>();
+                var module = go.AddComponent<InputSystemUIInputModule>();
+                module.AssignDefaultActions();
+            }
+
+            ShimmerCursor.Install();
         }
 
         void Build()
@@ -416,7 +413,7 @@ namespace Caravans.Play
             var body = Child(dock, "Body");
             body.anchorMin = Vector2.zero;
             body.anchorMax = Vector2.one;
-            body.offsetMin = new Vector2(0f, TabHeight);
+            body.offsetMin = new Vector2(0f, DockHeight);
             body.offsetMax = Vector2.zero;
 
             marketPage = BuildMarket(body);
@@ -429,7 +426,7 @@ namespace Caravans.Play
             agentBar.pivot = new Vector2(0.5f, 1f);
             agentBar.anchoredPosition = new Vector2(0f, -8f);
             agentBar.sizeDelta = new Vector2(1100f, 48f);
-            DarkBar(agentBar, false);
+            FrameSheet(agentBar, false);
             RaiseCanvas(agentBar.gameObject, 40);
             agentToast = Body(agentBar, UiType.Small, TextAlignmentOptions.Center);
             agentToast.color = Ink;
@@ -438,22 +435,22 @@ namespace Caravans.Play
             agentToast.overflowMode = TextOverflowModes.Overflow;
             agentBar.gameObject.SetActive(false);
 
-            var tabs = DarkBar(Child(dock, "Tabs"), false);
-            BottomStrip(tabs.rectTransform, TabHeight);
+            var tabs = Child(dock, "Tabs");
+            FrameSheet(tabs, false);
+            BottomStrip(tabs, DockHeight);
             var row = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.spacing = UiType.Gap;
-            row.padding = new RectOffset(28, 28, 6, 6);
+            row.padding = new RectOffset(28, 28, 4, 8);
             row.childAlignment = TextAnchor.MiddleCenter;
             row.childControlWidth = true;
             row.childControlHeight = true;
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
-            marketTab = BarSeal(tabs.rectTransform, "Market", OpenMarket, UiType.Tab);
-            innTab = BarSeal(tabs.rectTransform, "Inn", OpenInn, UiType.Tab);
-            houseTab = BarSeal(tabs.rectTransform, "House", OpenHouse, UiType.Tab);
-            gatesTab = BarSeal(tabs.rectTransform, "Gates", OpenGates, UiType.Tab);
-            tavernTab = BarSeal(tabs.rectTransform, "Tavern", OpenTavern, UiType.Tab);
-            stablesTab = BarSeal(tabs.rectTransform, "Stables", OpenStables, UiType.Tab);
+            marketTab = DockSeal(tabs, "Market", "seal_market", OpenMarket);
+            tavernTab = DockSeal(tabs, "Tavern", "seal_tavern", OpenTavern);
+            gatesTab = DockSeal(tabs, "Gates", "seal_gates", OpenGates);
+            stablesTab = DockSeal(tabs, "Stables", "seal_stables", OpenStables);
+            houseTab = DockSeal(tabs, "House", "seal_house", OpenHouse);
         }
 
         GameObject BuildMarket(RectTransform body)
@@ -482,7 +479,7 @@ namespace Caravans.Play
             toastBar.pivot = new Vector2(0.5f, 1f);
             toastBar.anchoredPosition = new Vector2(0f, -48f);
             toastBar.sizeDelta = new Vector2(980f, 44f);
-            DarkBar(toastBar, false);
+            FrameSheet(toastBar, false);
             standingToast = Body(toastBar, UiType.Small, TextAlignmentOptions.Center);
             standingToast.color = Ink;
             Stretch(standingToast.rectTransform);
@@ -531,7 +528,7 @@ namespace Caravans.Play
             shopTitle.text = "Settlement Sells";
             shopTitle.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
             sortButton = Tab(shopHead, "Sort", ToggleSortMenu, true);
-            SquareSeal(sortButton, 64f);
+            ResizePlate(sortButton, 110f, 64f);
             var sortLabel = sortButton.GetComponentInChildren<TextMeshProUGUI>();
             if (sortLabel != null)
             {
@@ -626,7 +623,7 @@ namespace Caravans.Play
             wagonCol.childForceExpandHeight = false;
             var wagonTitle = Body(wagon, UiType.Header, TextAlignmentOptions.Center);
             wagonTitle.color = FrontUi.Gold;
-            wagonTitle.text = "Your Wagon";
+            wagonTitle.text = "Your Caravan";
             wagonTitle.textWrappingMode = TextWrappingModes.NoWrap;
             var wagonTitleFit = wagonTitle.gameObject.AddComponent<LayoutElement>();
             wagonTitleFit.preferredHeight = FrameHeader;
@@ -655,7 +652,7 @@ namespace Caravans.Play
 
             sortMenu = Child(shopHead, "SortMenu");
             sortMenu.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            DarkBar(sortMenu, true);
+            FrameSheet(sortMenu, true);
             sortMenu.anchorMin = new Vector2(1f, 0f);
             sortMenu.anchorMax = new Vector2(1f, 0f);
             sortMenu.pivot = new Vector2(1f, 1f);
@@ -677,7 +674,7 @@ namespace Caravans.Play
             sortMenu.gameObject.SetActive(false);
 
             hoverChip = Child(panel.rectTransform, "Hover");
-            DarkBar(hoverChip, false);
+            FrameSheet(hoverChip, false);
             hoverChip.anchorMin = new Vector2(0.5f, 0.5f);
             hoverChip.anchorMax = new Vector2(0.5f, 0.5f);
             hoverChip.pivot = new Vector2(0.5f, 0f);
@@ -694,11 +691,14 @@ namespace Caravans.Play
         {
             var rule = Child(row, "Rule");
             var image = rule.gameObject.AddComponent<Image>();
-            image.sprite = quad;
-            image.color = UiType.Umber;
+            Sprite sprite = Resources.Load<Sprite>("Ui/Locked/ui_shimmer_divider_v");
+            image.sprite = sprite != null ? sprite : quad;
+            image.type = sprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            image.color = sprite != null ? Color.white : FrontUi.SteelLine;
             image.raycastTarget = false;
+            image.pixelsPerUnitMultiplier = 1f;
             var fit = rule.gameObject.AddComponent<LayoutElement>();
-            fit.preferredWidth = 2f;
+            fit.preferredWidth = sprite != null ? 12f : 2f;
             fit.flexibleWidth = 0f;
             fit.flexibleHeight = 1f;
         }
@@ -716,16 +716,6 @@ namespace Caravans.Play
         {
             var page = Child(body, "Plaza");
             Stretch(page);
-
-            var inn = Spot(page, "Inn");
-            innSpot = inn.gameObject;
-            var innColumn = CompactCard(inn, 560f);
-            restButton = StackButton(innColumn, "Rest", () => session.TryRest());
-            innWaitButton = StackButton(innColumn, "Wait an hour", () => session.WaitOneHour());
-            innDawnButton = StackButton(innColumn, "Wait until dawn", () => session.WaitUntilDawn());
-            innDuskButton = StackButton(innColumn, "Wait until dusk", () => session.WaitUntilDusk());
-            waterButton = StackButton(innColumn, "Fill water", () => session.TryFillWater());
-            foodButton = StackButton(innColumn, "Fill food", () => session.TryFillFood());
 
             var gates = Spot(page, "Gates");
             gatesSpot = gates.gameObject;
@@ -762,9 +752,9 @@ namespace Caravans.Play
             gatesCareful = Tab(speeds, "Careful", () => PickPace(RoadPace.Careful), true);
             gatesSteady = Tab(speeds, "Steady", () => PickPace(RoadPace.Steady), true);
             gatesRush = Tab(speeds, "Rush", () => PickPace(RoadPace.Rush), true);
-            gatesCareful.GetComponent<LayoutElement>().flexibleWidth = 1f;
-            gatesSteady.GetComponent<LayoutElement>().flexibleWidth = 1f;
-            gatesRush.GetComponent<LayoutElement>().flexibleWidth = 1f;
+            ResizePlate(gatesCareful, 164f, 60f);
+            ResizePlate(gatesSteady, 164f, 60f);
+            ResizePlate(gatesRush, 164f, 60f);
             nextCampText = Body(gatesColumn, UiType.Body, TextAlignmentOptions.Center);
             nextCampText.color = Ink;
             nextCampText.richText = true;
@@ -775,20 +765,26 @@ namespace Caravans.Play
             scoutGatesText.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
             scoutGatesText.gameObject.SetActive(false);
             embarkButton = StackButton(gatesColumn, "Embark", Embark);
+            ResizePlate(embarkButton, 300f, 68f);
 
             var tavern = Spot(page, "Tavern");
             tavernSpot = tavern.gameObject;
-            var tavernColumn = CompactCard(tavern, UiType.CardMinH);
-            listenButton = StackButton(tavernColumn, "Listen", () =>
-            {
-                listenLine = "Socialize is not in this slice.";
-                Redraw();
-            });
-            listenText = Body(tavernColumn, UiType.Body, TextAlignmentOptions.Center);
-            listenText.color = Ink;
-            var listenFit = listenText.gameObject.AddComponent<LayoutElement>();
-            listenFit.preferredHeight = 72f;
-            tavernListen = tavernColumn.gameObject;
+            tavernKit = Child(tavern, "Kit");
+            FrameSheet(tavernKit, true);
+            var kitLayout = tavernKit.gameObject.AddComponent<VerticalLayoutGroup>();
+            kitLayout.spacing = UiType.Space;
+            kitLayout.padding = new RectOffset(32, 32, 32, 32);
+            kitLayout.childAlignment = TextAnchor.MiddleCenter;
+            kitLayout.childControlWidth = true;
+            kitLayout.childControlHeight = true;
+            kitLayout.childForceExpandWidth = true;
+            kitLayout.childForceExpandHeight = false;
+            restButton = StackButton(tavernKit, "Rest", () => session.TryRest());
+            innWaitButton = StackButton(tavernKit, "Wait an hour", () => session.WaitOneHour());
+            innDawnButton = StackButton(tavernKit, "Wait until dawn", () => session.WaitUntilDawn());
+            innDuskButton = StackButton(tavernKit, "Wait until dusk", () => session.WaitUntilDusk());
+            waterButton = StackButton(tavernKit, "Fill water", () => session.TryFillWater());
+            foodButton = StackButton(tavernKit, "Fill food", () => session.TryFillFood());
             BuildTavernBoard(tavern);
 
             var stables = Spot(page, "Stables");
@@ -817,7 +813,7 @@ namespace Caravans.Play
             card.pivot = new Vector2(0.5f, 0.5f);
             card.sizeDelta = new Vector2(UiType.CardMinW, Mathf.Max(height, UiType.CardMinH));
             card.anchoredPosition = Vector2.zero;
-            DarkBar(card, false);
+            FrameSheet(card, false);
             var layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = UiType.Space;
             layout.padding = new RectOffset(32, 32, 32, 32);
@@ -827,13 +823,6 @@ namespace Caravans.Play
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
             return card;
-        }
-
-        void OpenInn()
-        {
-            page = Page.Plaza;
-            plazaSpot = PlazaSpot.Inn;
-            Redraw();
         }
 
         void OpenGates()
@@ -873,16 +862,14 @@ namespace Caravans.Play
         {
             mapFrame = Child(travel, "MapFrame");
             Stretch(mapFrame, 12f);
-            var rod = mapFrame.gameObject.AddComponent<Image>();
-            rod.sprite = quad;
-            rod.color = Color.clear;
-            rod.raycastTarget = false;
+            var rim = mapFrame.gameObject.AddComponent<Image>();
+            Sprite rod = Resources.Load<Sprite>("Ui/shimmersteel-rod");
+            rim.sprite = rod != null ? rod : quad;
+            rim.type = Image.Type.Simple;
+            rim.color = Color.white;
+            rim.raycastTarget = false;
             mapRoot = Child(mapFrame, "Map");
             Stretch(mapRoot);
-            var edge = mapRoot.gameObject.AddComponent<Image>();
-            edge.sprite = quad;
-            edge.color = UiType.Rod;
-            edge.raycastTarget = false;
             var fit = mapRoot.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fit.aspectRatio = RoadPath.Aspect;
@@ -919,7 +906,7 @@ namespace Caravans.Play
             routeRoot = Child(mapSheet, "Route");
             Stretch(routeRoot);
             routeRoot.SetSiblingIndex(fogGo.GetSiblingIndex());
-            routeMark = ImageOn(Child(routeRoot, "Destination"), new Color(0.93f, 0.78f, 0.35f, 0.95f), false);
+            routeMark = ImageOn(Child(routeRoot, "Destination"), new Color(FrontUi.Hours.r, FrontUi.Hours.g, FrontUi.Hours.b, 0.95f), false);
             routeMark.sprite = ring;
             routeMark.rectTransform.sizeDelta = new Vector2(72f, 72f);
             routeRoot.gameObject.SetActive(false);
@@ -948,7 +935,7 @@ namespace Caravans.Play
             mapRoads.anchorMin = new Vector2(0f, 0f);
             mapRoads.anchorMax = new Vector2(0f, 1f);
             mapRoads.pivot = new Vector2(0f, 0.5f);
-            mapRoads.offsetMin = new Vector2(24f, 96f);
+            mapRoads.offsetMin = new Vector2(24f, DockHeight);
             mapRoads.offsetMax = new Vector2(444f, -52f);
             var roadLayout = mapRoads.gameObject.AddComponent<VerticalLayoutGroup>();
             roadLayout.spacing = 12f;
@@ -960,7 +947,7 @@ namespace Caravans.Play
             roadLayout.childForceExpandHeight = false;
             mapRoads.gameObject.SetActive(false);
 
-            var legBar = DarkBar(Child(travel, "Leg"), false);
+            var legBar = FrameSheet(Child(travel, "Leg"), false);
             TopStrip(legBar.rectTransform, 48f);
             legText = Body(legBar.rectTransform, UiType.Body, TextAlignmentOptions.Center);
             legText.color = Ink;
@@ -970,7 +957,7 @@ namespace Caravans.Play
             paceBar.transform.SetParent(travel, false);
             var paceRt = paceBar.GetComponent<RectTransform>();
             BottomStrip(paceRt, UiType.Bar);
-            DarkBar(paceRt, false);
+            FrameSheet(paceRt, false);
             var paceLayout = paceBar.AddComponent<HorizontalLayoutGroup>();
             paceLayout.spacing = 12f;
             paceLayout.childAlignment = TextAnchor.MiddleCenter;
@@ -1004,11 +991,13 @@ namespace Caravans.Play
 
         void BuildTopBar(RectTransform root)
         {
-            var bar = DarkBar(Child(root, "TopBar"), false);
-            TopStrip(bar.rectTransform, TopBarHeight);
+            var bar = Child(root, "TopBar");
+            var barImage = bar.gameObject.AddComponent<Image>();
+            FrontUi.HideBar(barImage, TopBarHeight);
+            TopStrip(bar, TopBarHeight);
             topBarCanvas = RaiseCanvas(bar.gameObject, 20);
 
-            placeText = Body(bar.rectTransform, UiType.Header, TextAlignmentOptions.MidlineLeft);
+            placeText = Body(bar, UiType.Header, TextAlignmentOptions.MidlineLeft);
             placeText.color = FrontUi.Gold;
             FitLine(placeText, UiType.Header);
             var placeRt = placeText.rectTransform;
@@ -1017,7 +1006,7 @@ namespace Caravans.Play
             placeRt.offsetMin = new Vector2(UiType.Gap, 4f);
             placeRt.offsetMax = new Vector2(-8f, -4f);
 
-            clockText = Body(bar.rectTransform, UiType.Hud, TextAlignmentOptions.Center);
+            clockText = Body(bar, UiType.Hud, TextAlignmentOptions.Center);
             clockText.color = Ink;
             FitLine(clockText, UiType.Hud);
             var clockRt = clockText.rectTransform;
@@ -1026,7 +1015,7 @@ namespace Caravans.Play
             clockRt.offsetMin = new Vector2(8f, 4f);
             clockRt.offsetMax = new Vector2(-8f, -4f);
 
-            var cluster = Child(bar.rectTransform, "Resources");
+            var cluster = Child(bar, "Resources");
             cluster.anchorMin = new Vector2(0.48f, 0f);
             cluster.anchorMax = Vector2.one;
             cluster.offsetMin = new Vector2(8f, 6f);
@@ -1052,18 +1041,16 @@ namespace Caravans.Play
             kitLayout.childForceExpandWidth = false;
             kitLayout.childForceExpandHeight = false;
             var kitElement = kitColumn.gameObject.AddComponent<LayoutElement>();
-            kitElement.preferredWidth = 248f;
-            waterText = Body(kitColumn, UiType.Small, TextAlignmentOptions.MidlineRight);
-            waterText.textWrappingMode = TextWrappingModes.NoWrap;
-            waterText.overflowMode = TextOverflowModes.Overflow;
-            rationText = Body(kitColumn, UiType.Small, TextAlignmentOptions.MidlineRight);
-            rationText.textWrappingMode = TextWrappingModes.NoWrap;
-            rationText.overflowMode = TextOverflowModes.Overflow;
+            kitElement.preferredWidth = 280f;
+            waterText = KitReadout(kitColumn, "Water", Resources.Load<Sprite>("Goods/Water"));
+            rationText = KitReadout(kitColumn, "Rations", Resources.Load<Sprite>("Goods/Rations"));
             HudIcon(cluster, art != null ? art.iconCapacity : null);
             cargoText = HudText(cluster, 70f, TextAlignmentOptions.MidlineLeft);
             cargoText.color = Ink;
             cargoText.fontSize = UiType.Hud;
             logbookButton = BarSeal(cluster, "Logbook", ToggleLogbook);
+            ResizePlate(logbookButton, 156f, 40f);
+            PadHit(logbookButton);
             var optionsGap = Child(cluster, "OptionsGap");
             var gapFit = optionsGap.gameObject.AddComponent<LayoutElement>();
             gapFit.preferredWidth = 32f;
@@ -1072,7 +1059,7 @@ namespace Caravans.Play
             gapFit.flexibleWidth = 0f;
             var optionsRule = Child(cluster, "OptionsRule");
             var ruleImage = optionsRule.gameObject.AddComponent<Image>();
-            ruleImage.color = FrontUi.Gold;
+            ruleImage.color = FrontUi.SteelLine;
             ruleImage.raycastTarget = false;
             var ruleFit = optionsRule.gameObject.AddComponent<LayoutElement>();
             ruleFit.preferredWidth = 2f;
@@ -1088,6 +1075,39 @@ namespace Caravans.Play
             optionsLayout.childForceExpandWidth = false;
             optionsLayout.childForceExpandHeight = false;
             gearButton = BarSeal(optionsGroup, "Options", TogglePause);
+            ResizePlate(gearButton, 147f, 40f);
+            PadHit(gearButton);
+        }
+
+        TextMeshProUGUI KitReadout(RectTransform column, string name, Sprite icon)
+        {
+            var row = Child(column, name);
+            var fit = row.gameObject.AddComponent<LayoutElement>();
+            fit.preferredHeight = 28f;
+            fit.preferredWidth = 280f;
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 6f;
+            layout.childAlignment = TextAnchor.MiddleRight;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            var iconRt = Child(row, "Icon");
+            var iconImage = iconRt.gameObject.AddComponent<Image>();
+            iconImage.sprite = icon != null ? icon : quad;
+            iconImage.preserveAspect = true;
+            iconImage.raycastTarget = false;
+            iconImage.color = icon != null ? Color.white : Color.clear;
+            var iconFit = iconRt.gameObject.AddComponent<LayoutElement>();
+            iconFit.preferredWidth = 28f;
+            iconFit.preferredHeight = 28f;
+            TextMeshProUGUI text = Body(row, UiType.Small, TextAlignmentOptions.MidlineRight);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
+            var textFit = text.gameObject.AddComponent<LayoutElement>();
+            textFit.flexibleWidth = 1f;
+            textFit.preferredHeight = 28f;
+            return text;
         }
 
         void BuildLogbook(RectTransform root)
@@ -1095,7 +1115,7 @@ namespace Caravans.Play
             logbookRoot = Child(root, "Logbook");
             logbookRoot.anchorMin = Vector2.zero;
             logbookRoot.anchorMax = Vector2.one;
-            logbookRoot.offsetMin = new Vector2(UiType.Gap, TabHeight + UiType.Gap);
+            logbookRoot.offsetMin = new Vector2(UiType.Gap, DockHeight + UiType.Gap);
             logbookRoot.offsetMax = new Vector2(-UiType.Gap, -(TopBarHeight + UiType.Gap));
             DocumentOn(logbookRoot, true);
             RaiseCanvas(logbookRoot.gameObject, 18);
@@ -1103,7 +1123,7 @@ namespace Caravans.Play
             var dateBand = Child(logbookRoot, "Date");
             TopStrip(dateBand, 48f);
             logbookDate = Body(dateBand, UiType.Body, TextAlignmentOptions.Center);
-            logbookDate.color = ParchmentInk;
+            logbookDate.color = FrontUi.LogHeader;
             Stretch(logbookDate.rectTransform, 4f);
 
             var header = Child(logbookRoot, "Header");
@@ -1122,9 +1142,9 @@ namespace Caravans.Play
             headerRow.childForceExpandHeight = true;
             var iconGap = Child(header, "IconGap");
             iconGap.gameObject.AddComponent<LayoutElement>().preferredWidth = 48f;
-            ChartLabel(header, "Good", LogGoodW);
-            ChartLabel(header, "Lowest buy", LogPriceW);
-            ChartLabel(header, "Highest sale", LogPriceW);
+            ChartLabel(header, "Good", LogGoodW).color = FrontUi.LogHeader;
+            ChartLabel(header, "Lowest buy", LogPriceW).color = FrontUi.LogHeader;
+            ChartLabel(header, "Highest sale", LogPriceW).color = FrontUi.LogHeader;
 
             var scrollRt = Child(logbookRoot, "Scroll");
             scrollRt.anchorMin = Vector2.zero;
@@ -1212,21 +1232,21 @@ namespace Caravans.Play
             campButton = ChoiceButton(panel, "Make camp", new Vector2(0f, -20f), () => session.MakeCamp());
             continueButton = ChoiceButton(panel, "Continue", new Vector2(0f, -20f), ContinueCard);
             backPaceButton = ChoiceButton(panel, "Back", new Vector2(300f, -120f), CloseRoadChoice);
-            dawnButton.GetComponent<RectTransform>().sizeDelta = new Vector2(320f, 64f);
-            duskButton.GetComponent<RectTransform>().sizeDelta = new Vector2(320f, 64f);
-            confirmPaceButton.GetComponent<RectTransform>().sizeDelta = new Vector2(360f, 96f);
-            backPaceButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(300f, -165f);
-            campButton.GetComponent<RectTransform>().sizeDelta = new Vector2(280f, 56f);
-            continueButton.GetComponent<RectTransform>().sizeDelta = new Vector2(280f, 56f);
+            ResizePlate(carefulButton, 164f, 60f);
+            ResizePlate(steadyButton, 164f, 60f);
+            ResizePlate(rushButton, 164f, 60f);
+            ResizePlate(campButton, 164f, 60f);
+            ResizePlate(dawnButton, 360f, 56f);
+            ResizePlate(duskButton, 360f, 56f);
+            ResizePlate(confirmPaceButton, 472f, 56f);
+            ResizePlate(continueButton, 472f, 56f);
+            backPaceButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -236f);
+            ResizePlate(backPaceButton, 200f, 56f);
             encounterChoiceA = ChoiceButton(panel, "ChoiceA", new Vector2(0f, -180f), () => PressRoadChoice(0));
             encounterChoiceB = ChoiceButton(panel, "ChoiceB", new Vector2(0f, -250f), () => PressRoadChoice(1));
-            encounterChoiceA.GetComponent<RectTransform>().sizeDelta = new Vector2(640f, 64f);
-            encounterChoiceB.GetComponent<RectTransform>().sizeDelta = new Vector2(640f, 64f);
             encounterChoiceA.gameObject.SetActive(false);
             encounterChoiceB.gameObject.SetActive(false);
-            backPaceButton.GetComponent<RectTransform>().sizeDelta = new Vector2(160f, 56f);
             supplyGoButton = ChoiceButton(panel, "Take the road anyway", new Vector2(0f, -200f), ConfirmDeparture);
-            supplyGoButton.GetComponent<RectTransform>().sizeDelta = new Vector2(460f, 56f);
             supplyGoButton.gameObject.SetActive(false);
             var confirmLabel = confirmPaceButton.GetComponentInChildren<TextMeshProUGUI>();
             confirmLabel.richText = true;
@@ -1263,7 +1283,7 @@ namespace Caravans.Play
         Button ChoiceButton(RectTransform panel, string label, Vector2 position, UnityEngine.Events.UnityAction action)
         {
             Button button = CardButton(panel, label, position, action);
-            button.GetComponent<RectTransform>().sizeDelta = new Vector2(200f, 56f);
+            ResizePlate(button, 472f, 56f);
             return button;
         }
 
@@ -1379,28 +1399,7 @@ namespace Caravans.Play
 
         void IntroBegin(RectTransform parent, float width)
         {
-            var rect = Child(parent, "Begin");
-            var element = rect.gameObject.AddComponent<LayoutElement>();
-            element.preferredWidth = width;
-            element.preferredHeight = 64f;
-            var hit = rect.gameObject.AddComponent<Image>();
-            hit.sprite = quad;
-            hit.color = new Color(1f, 1f, 1f, 0f);
-            hit.raycastTarget = true;
-            var shadow = AddIntroText(rect, IntroCardCopy.Begin, UiType.Body, FrontArt.Display(), FontStyles.Normal, FrontUi.Shadow);
-            var label = AddIntroText(rect, IntroCardCopy.Begin, UiType.Body, FrontArt.Display(), FontStyles.Normal, FrontUi.Gold);
-            shadow.textWrappingMode = TextWrappingModes.NoWrap;
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-            Pin(shadow.rectTransform, new Vector2(2f, -2f));
-            Pin(label.rectTransform, Vector2.zero);
-            var button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = hit;
-            button.transition = Selectable.Transition.None;
-            var nav = button.navigation;
-            nav.mode = Navigation.Mode.None;
-            button.navigation = nav;
-            button.onClick.AddListener(CloseIntro);
-            rect.gameObject.AddComponent<IntroWord>().Bind(label);
+            FrontUi.MenuItem(parent, IntroCardCopy.Begin, true, CloseIntro, width, 52f);
         }
 
         static TextMeshProUGUI AddIntroText(RectTransform parent, string copy, float size, TMP_FontAsset face, FontStyles style, Color color)
@@ -1527,7 +1526,7 @@ namespace Caravans.Play
             housePage.SetActive(page == Page.House);
             ShowPlazaSpot();
             houseTab.gameObject.SetActive(ShowUnfinishedFeatures && EconomyCatalog.IsCity(session.Dock));
-            tavernTab.gameObject.SetActive(ShowUnfinishedFeatures || session.Dock == PlaceId.Kharun);
+            tavernTab.gameObject.SetActive(true);
             stablesTab.gameObject.SetActive(ShowUnfinishedFeatures);
             TintPace(marketTab, page == Page.Market);
             TintPace(houseTab, page == Page.House);
@@ -1555,7 +1554,6 @@ namespace Caravans.Play
             outlookText.text = session.OutlookLine();
             nextCampText.text = NextCampLine();
             PaintScoutGates();
-            listenText.text = listenLine;
             waterButton.GetComponentInChildren<TextMeshProUGUI>().text = FillLabel("Fill water", GoodId.Water, session.WaterLitres, session.KitWaterCapacity);
             foodButton.GetComponentInChildren<TextMeshProUGUI>().text = FillLabel("Fill food", GoodId.Rations, session.RationKg, session.KitRationCapacity);
 
@@ -1604,9 +1602,7 @@ namespace Caravans.Play
             if (page == Page.House)
                 page = Page.Market;
             if (plazaSpot == PlazaSpot.Stables)
-                plazaSpot = PlazaSpot.Inn;
-            if (plazaSpot == PlazaSpot.Tavern && (session == null || session.Dock != PlaceId.Kharun))
-                plazaSpot = PlazaSpot.Inn;
+                plazaSpot = PlazaSpot.Gates;
         }
 
         void PaintTrade(Button button)
@@ -1874,7 +1870,11 @@ namespace Caravans.Play
             ShowDetail();
             sortMenu.gameObject.SetActive(sortMenuOpen);
             for (int i = 0; i < sortChoices.Count; i++)
-                TintPace(sortChoices[i], sortChoiceKinds[i] == shopSort);
+            {
+                bool chosen = sortChoiceKinds[i] == shopSort;
+                TintPace(sortChoices[i], chosen);
+                MarkSortRow(sortChoices[i], chosen);
+            }
         }
 
         List<GoodId> OrderShop()
@@ -2345,7 +2345,6 @@ namespace Caravans.Play
             sortButton.interactable = true;
             for (int i = 0; i < sortChoices.Count; i++)
                 sortChoices[i].interactable = true;
-            innTab.interactable = true;
             gatesTab.interactable = true;
             tavernTab.interactable = true;
             stablesTab.interactable = true;
@@ -2355,7 +2354,6 @@ namespace Caravans.Play
             restButton.interactable = session.CanRest();
             waterButton.interactable = session.CanFillWater();
             foodButton.interactable = session.CanFillFood();
-            listenButton.interactable = true;
             pauseButton.interactable = session.Traveling && !session.HoldTravel;
             pace1.interactable = session.Traveling && !session.HoldTravel;
             pace2.interactable = session.Traveling && !session.HoldTravel;
@@ -2521,7 +2519,7 @@ namespace Caravans.Play
 
             mapFrame.anchorMin = Vector2.zero;
             mapFrame.anchorMax = Vector2.one;
-            mapFrame.offsetMin = new Vector2(GatesPanelRight + UiType.Gap, TabHeight + UiType.Gap);
+            mapFrame.offsetMin = new Vector2(GatesPanelRight + UiType.Gap, DockHeight + UiType.Gap);
             mapFrame.offsetMax = new Vector2(-UiType.Gap, -UiType.Gap);
         }
 
@@ -2576,7 +2574,7 @@ namespace Caravans.Play
         {
             while (routeSegments.Count < count)
             {
-                Image segment = ImageOn(Child(routeRoot, "Leg"), new Color(0.93f, 0.78f, 0.35f, 0.95f), false);
+                Image segment = ImageOn(Child(routeRoot, "Leg"), new Color(FrontUi.Hours.r, FrontUi.Hours.g, FrontUi.Hours.b, 0.95f), false);
                 routeSegments.Add(segment);
             }
         }
@@ -2684,11 +2682,9 @@ namespace Caravans.Play
 
         void ShowPlazaSpot()
         {
-            innSpot.SetActive(plazaSpot == PlazaSpot.Inn);
             gatesSpot.SetActive(plazaSpot == PlazaSpot.Gates);
             tavernSpot.SetActive(plazaSpot == PlazaSpot.Tavern);
             stablesSpot.SetActive(plazaSpot == PlazaSpot.Stables);
-            TintPace(innTab, plazaSpot == PlazaSpot.Inn);
             TintPace(gatesTab, plazaSpot == PlazaSpot.Gates);
             TintPace(tavernTab, plazaSpot == PlazaSpot.Tavern);
             TintPace(stablesTab, plazaSpot == PlazaSpot.Stables);
@@ -2732,7 +2728,7 @@ namespace Caravans.Play
 
             mapRow.gameObject.AddComponent<LayoutElement>().preferredHeight = mapLines * 28f + 8f;
             TextMeshProUGUI mapText = Body(mapRow, UiType.LogRow, TextAlignmentOptions.TopLeft);
-            mapText.color = ParchmentInk;
+            mapText.color = FrontUi.LogBody;
             mapText.text = mapBlock;
             Stretch(mapText.rectTransform);
             mapText.textWrappingMode = TextWrappingModes.Normal;
@@ -2747,7 +2743,7 @@ namespace Caravans.Play
 
             noteRow.gameObject.AddComponent<LayoutElement>().preferredHeight = noteLines * 28f + 8f;
             TextMeshProUGUI noteText = Body(noteRow, UiType.LogRow, TextAlignmentOptions.TopLeft);
-            noteText.color = ParchmentInk;
+            noteText.color = FrontUi.LogBody;
             noteText.text = notes;
             Stretch(noteText.rectTransform);
             noteText.textWrappingMode = TextWrappingModes.Normal;
@@ -2787,15 +2783,13 @@ namespace Caravans.Play
 
         static Color LogInk(bool filled)
         {
-            return filled
-                ? ParchmentInk
-                : new Color(ParchmentInk.r, ParchmentInk.g, ParchmentInk.b, 0.45f);
+            return filled ? FrontUi.LogBody : FrontUi.LogSecondary;
         }
 
         TextMeshProUGUI ChartLabel(RectTransform parent, string label, float width)
         {
             var text = Body(parent, UiType.LogRow, TextAlignmentOptions.MidlineLeft);
-            text.color = ParchmentInk;
+            text.color = FrontUi.LogBody;
             text.text = label;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.overflowMode = TextOverflowModes.Ellipsis;
@@ -2823,6 +2817,13 @@ namespace Caravans.Play
         {
             if (button == null)
                 return;
+            DockMark mark = button.GetComponent<DockMark>();
+            if (mark != null)
+            {
+                mark.SetChosen(selected);
+                return;
+            }
+
             if (button.transition == Selectable.Transition.SpriteSwap)
             {
                 ButtonSkin.SetChosen(button, selected);
@@ -2881,8 +2882,8 @@ namespace Caravans.Play
             var button = go.AddComponent<Button>();
             button.onClick.AddListener(action);
             var element = go.AddComponent<LayoutElement>();
-            element.preferredWidth = 110f;
-            element.preferredHeight = 112f;
+            element.preferredWidth = 130f;
+            element.preferredHeight = 64f;
             var column = go.AddComponent<VerticalLayoutGroup>();
             column.padding = new RectOffset(8, 8, 8, 8);
             column.childAlignment = TextAnchor.MiddleCenter;
@@ -2912,8 +2913,8 @@ namespace Caravans.Play
             button.targetGraphic = image;
             var colors = button.colors;
             colors.normalColor = new Color(1f, 1f, 1f, 0.04f);
-            colors.highlightedColor = new Color(1f, 0.94f, 0.82f, 0.35f);
-            colors.pressedColor = new Color(0.78f, 0.68f, 0.48f, 0.5f);
+            colors.highlightedColor = new Color(0.88f, 0.89f, 0.94f, 0.28f);
+            colors.pressedColor = new Color(0.55f, 0.54f, 0.62f, 0.45f);
             colors.selectedColor = new Color(1f, 1f, 1f, 0.04f);
             colors.disabledColor = ButtonOff;
             colors.fadeDuration = 0.05f;
@@ -2924,6 +2925,16 @@ namespace Caravans.Play
             button.onClick.AddListener(action);
             var element = go.AddComponent<LayoutElement>();
             element.preferredHeight = 52f;
+            var select = Child(go.GetComponent<RectTransform>(), "Select");
+            Stretch(select);
+            var selectImage = select.gameObject.AddComponent<Image>();
+            Sprite line = Resources.Load<Sprite>("Ui/Locked/ui_shimmer_select_line");
+            selectImage.sprite = line;
+            selectImage.type = line != null ? Image.Type.Sliced : Image.Type.Simple;
+            selectImage.pixelsPerUnitMultiplier = 1f;
+            selectImage.raycastTarget = false;
+            selectImage.color = new Color(1f, 1f, 1f, 0f);
+            select.SetAsFirstSibling();
             var text = Body(go.GetComponent<RectTransform>(), UiType.Body, TextAlignmentOptions.MidlineLeft);
             text.text = label;
             text.color = Ink;
@@ -2954,6 +2965,7 @@ namespace Caravans.Play
                 }
             }
 
+            ButtonSkin.Fit(button);
             return button;
         }
 
@@ -2965,6 +2977,7 @@ namespace Caravans.Play
                 element.preferredWidth = width;
             var rect = button.GetComponent<RectTransform>();
             rect.sizeDelta = new Vector2(width, height);
+            ButtonSkin.Fit(button);
         }
 
         Button Tab(RectTransform parent, string label, UnityEngine.Events.UnityAction action, bool compact = false)
@@ -2997,8 +3010,161 @@ namespace Caravans.Play
         Button StackButton(RectTransform parent, string label, UnityEngine.Events.UnityAction action)
         {
             Button button = BarSeal(parent, label, action);
-            button.GetComponent<LayoutElement>().preferredHeight = 56f;
+            var element = button.GetComponent<LayoutElement>();
+            element.preferredHeight = 56f;
+            ButtonSkin.Fit(button);
             return button;
+        }
+
+        void ResizePlate(Button button, float width, float height)
+        {
+            if (button == null)
+                return;
+            var element = button.GetComponent<LayoutElement>();
+            if (element == null)
+                element = button.gameObject.AddComponent<LayoutElement>();
+            element.preferredWidth = width;
+            element.minWidth = width;
+            element.preferredHeight = height;
+            element.flexibleWidth = 0f;
+            var rect = button.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(width, height);
+            if (height <= 44f)
+            {
+                var row = button.GetComponent<HorizontalLayoutGroup>();
+                if (row != null)
+                    row.padding = new RectOffset(12, 12, 0, 0);
+            }
+
+            TextMeshProUGUI text = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (text != null)
+            {
+                var textFit = text.GetComponent<LayoutElement>();
+                if (textFit != null)
+                    textFit.preferredHeight = Mathf.Max(22f, height - 8f);
+            }
+
+            ButtonSkin.Fit(button);
+        }
+
+        static void PadHit(Button button)
+        {
+            if (button == null)
+                return;
+            Image image = button.GetComponent<Image>();
+            if (image != null)
+                image.raycastPadding = new Vector4(0f, -8f, 0f, -8f);
+        }
+
+        static void MarkSortRow(Button button, bool selected)
+        {
+            if (button == null)
+                return;
+            Transform line = button.transform.Find("Select");
+            if (line == null)
+                return;
+            Image image = line.GetComponent<Image>();
+            if (image != null)
+                image.color = selected ? Color.white : new Color(1f, 1f, 1f, 0f);
+        }
+
+        Button DockSeal(RectTransform parent, string label, string sealName, UnityEngine.Events.UnityAction action)
+        {
+            var go = new GameObject(label, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var hit = go.AddComponent<Image>();
+            hit.color = new Color(1f, 1f, 1f, 0.01f);
+            var button = go.AddComponent<Button>();
+            button.targetGraphic = hit;
+            button.transition = Selectable.Transition.None;
+            var nav = button.navigation;
+            nav.mode = Navigation.Mode.None;
+            button.navigation = nav;
+            button.onClick.AddListener(action);
+            var element = go.AddComponent<LayoutElement>();
+            element.preferredWidth = 250f;
+            element.preferredHeight = 120f;
+            var row = go.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 8f;
+            row.padding = new RectOffset(4, 8, 0, 0);
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = false;
+
+            var mark = Child(go.GetComponent<RectTransform>(), "Mark");
+            var markFit = mark.gameObject.AddComponent<LayoutElement>();
+            markFit.preferredWidth = 120f;
+            markFit.preferredHeight = 120f;
+            var recess = Child(mark, "Recess");
+            var recessImage = recess.gameObject.AddComponent<Image>();
+            recessImage.sprite = Resources.Load<Sprite>("Ui/Locked/Seals/ui_seal_recess");
+            recessImage.type = Image.Type.Simple;
+            recessImage.preserveAspect = true;
+            recessImage.raycastTarget = false;
+            recess.anchorMin = new Vector2(0.5f, 0.5f);
+            recess.anchorMax = new Vector2(0.5f, 0.5f);
+            recess.pivot = new Vector2(0.5f, 0.5f);
+            recess.sizeDelta = new Vector2(110f * 1.08f, 112f * 1.08f);
+            recess.anchoredPosition = new Vector2(0f, -2f);
+            recess.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            var sealRt = Child(mark, "Seal");
+            var seal = sealRt.gameObject.AddComponent<Image>();
+            seal.sprite = Resources.Load<Sprite>("Ui/Locked/Seals/" + sealName);
+            seal.type = Image.Type.Simple;
+            seal.preserveAspect = true;
+            seal.raycastTarget = false;
+            sealRt.anchorMin = new Vector2(0.5f, 0.5f);
+            sealRt.anchorMax = new Vector2(0.5f, 0.5f);
+            sealRt.pivot = new Vector2(0.5f, 0.5f);
+            sealRt.sizeDelta = new Vector2(110f, 112f);
+            sealRt.anchoredPosition = Vector2.zero;
+            sealRt.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+
+            var text = Body(go.GetComponent<RectTransform>(), UiType.Tab, TextAlignmentOptions.MidlineLeft);
+            text.text = label;
+            text.color = ButtonSkin.LabelNormal;
+            text.raycastTarget = false;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            var textFit = text.gameObject.AddComponent<LayoutElement>();
+            textFit.preferredWidth = 110f;
+            textFit.preferredHeight = 36f;
+            go.AddComponent<DockMark>().Bind(seal, text);
+            buttons.Add(button);
+            return button;
+        }
+
+        void PlaceTavernKit(bool kharun)
+        {
+            if (tavernKit == null)
+                return;
+            if (kharun)
+            {
+                tavernKit.anchorMin = new Vector2(0f, 0f);
+                tavernKit.anchorMax = new Vector2(0f, 1f);
+                tavernKit.pivot = new Vector2(0f, 0.5f);
+                tavernKit.anchoredPosition = Vector2.zero;
+                tavernKit.offsetMin = new Vector2(FrameGap, FrameGap);
+                tavernKit.offsetMax = new Vector2(FrameGap + 420f, -FrameGap);
+                if (tavernBoard != null)
+                {
+                    var board = tavernBoard.GetComponent<RectTransform>();
+                    board.anchorMin = Vector2.zero;
+                    board.anchorMax = Vector2.one;
+                    board.pivot = new Vector2(0.5f, 0.5f);
+                    board.offsetMin = new Vector2(FrameGap + 436f, FrameGap);
+                    board.offsetMax = new Vector2(-FrameGap, -FrameGap);
+                }
+
+                return;
+            }
+
+            tavernKit.anchorMin = new Vector2(0.5f, 0.5f);
+            tavernKit.anchorMax = new Vector2(0.5f, 0.5f);
+            tavernKit.pivot = new Vector2(0.5f, 0.5f);
+            tavernKit.anchoredPosition = Vector2.zero;
+            tavernKit.sizeDelta = new Vector2(560f, 640f);
         }
 
         Button CardButton(RectTransform parent, string label, Vector2 position, UnityEngine.Events.UnityAction action)
@@ -3201,7 +3367,11 @@ namespace Caravans.Play
 
         Image DocumentOn(RectTransform rect, bool raycast)
         {
-            return SheetOn(rect, FrontArt.Parchment(), raycast);
+            Sprite slate = Resources.Load<Sprite>("Ui/Locked/ui_palestone_slate");
+            Image image = SheetOn(rect, slate, raycast);
+            image.type = slate != null ? Image.Type.Sliced : Image.Type.Simple;
+            image.pixelsPerUnitMultiplier = 1f;
+            return image;
         }
 
         Image DarkBar(RectTransform rect, bool raycast)
@@ -3431,7 +3601,7 @@ namespace Caravans.Play
                     FinishShot();
                     return session.Dock == PlaceId.Ridgewatch && !session.Traveling;
                 case "inn":
-                    return ShotPlaza(PlazaSpot.Inn, false, false);
+                    return ShotPlaza(PlazaSpot.Tavern, false, false);
                 case "gates":
                     return ShotPlaza(PlazaSpot.Gates, false, false);
                 case "tavern":
@@ -3688,7 +3858,6 @@ namespace Caravans.Play
             roadLit = false;
             sarnRoadLit = false;
             landmarkDepart = LandmarkDepart.None;
-            listenLine = string.Empty;
             departureOpen = false;
             shotDeparture = false;
             standingToastHold = false;
@@ -3842,55 +4011,76 @@ namespace Caravans.Play
             if (agentToast != null)
                 agentToast.transform.parent.gameObject.SetActive(false);
         }
-    }
 
-    sealed class IntroWord : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
-    {
-        TextMeshProUGUI label;
-        bool over;
-        bool pressed;
-
-        public void Bind(TextMeshProUGUI text)
+        sealed class DockMark : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
         {
-            label = text;
-            Paint();
-        }
+            Image seal;
+            TextMeshProUGUI label;
+            bool over;
+            bool down;
+            bool chosen;
 
-        public void OnPointerEnter(PointerEventData eventData)
-        {
-            over = true;
-            Paint();
-        }
+            public void Bind(Image face, TextMeshProUGUI text)
+            {
+                seal = face;
+                label = text;
+                Paint();
+            }
 
-        public void OnPointerExit(PointerEventData eventData)
-        {
-            over = false;
-            pressed = false;
-            Paint();
-        }
+            public void SetChosen(bool value)
+            {
+                chosen = value;
+                Paint();
+            }
 
-        public void OnPointerDown(PointerEventData eventData)
-        {
-            pressed = true;
-            Paint();
-        }
+            public void OnPointerEnter(PointerEventData eventData)
+            {
+                over = true;
+                Paint();
+            }
 
-        public void OnPointerUp(PointerEventData eventData)
-        {
-            pressed = false;
-            Paint();
-        }
+            public void OnPointerExit(PointerEventData eventData)
+            {
+                over = false;
+                down = false;
+                Paint();
+            }
 
-        void Paint()
-        {
-            if (label == null)
-                return;
-            if (pressed)
-                label.color = FrontUi.GoldDim;
-            else if (over)
-                label.color = FrontUi.GoldBright;
-            else
-                label.color = FrontUi.Gold;
+            public void OnPointerDown(PointerEventData eventData)
+            {
+                down = true;
+                Paint();
+            }
+
+            public void OnPointerUp(PointerEventData eventData)
+            {
+                down = false;
+                Paint();
+            }
+
+            void Paint()
+            {
+                if (seal != null)
+                {
+                    if (down)
+                        seal.color = new Color(0.72f, 0.70f, 0.78f, 1f);
+                    else if (over || chosen)
+                        seal.color = new Color(0.94f, 0.95f, 1f, 1f);
+                    else
+                        seal.color = Color.white;
+                }
+
+                if (label == null)
+                    return;
+                if (chosen)
+                    label.color = FrontUi.Gold;
+                else if (over)
+                    label.color = ButtonSkin.LabelHover;
+                else if (down)
+                    label.color = ButtonSkin.LabelPressed;
+                else
+                    label.color = ButtonSkin.LabelNormal;
+            }
         }
     }
 

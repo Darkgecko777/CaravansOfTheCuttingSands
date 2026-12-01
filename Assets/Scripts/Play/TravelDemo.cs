@@ -4,6 +4,7 @@ using System.IO;
 using Caravans.FrontDoor;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -42,9 +43,8 @@ namespace Caravans.Play
             "Dune Sea", "Salt Flats", "Badlands", "Dry Scrub", "Highlands", "Coast",
         };
 
-        static readonly Color BarInk = new Color(0.12f, 0.09f, 0.07f, 0.96f);
-        static readonly Color BoneRule = new Color32(169, 157, 137, 255);
-        static readonly Color HoursLeft = new Color32(0xE6, 0xC3, 0x6A, 0xFF);
+        const float PanelHeight = 152f;
+        const float TopInset = 76f;
 
         TravelDemoChart chart;
         TravelDemoView view;
@@ -64,7 +64,6 @@ namespace Caravans.Play
         TextMeshProUGUI rationText;
         TextMeshProUGUI cargoText;
         TextMeshProUGUI nextPlace;
-        TextMeshProUGUI hoursLeft;
         TextMeshProUGUI originLabel;
         TextMeshProUGUI destLabel;
         TextMeshProUGUI roadLogText;
@@ -79,7 +78,8 @@ namespace Caravans.Play
         bool forwardStamp = true;
         string overrideStamp = "";
         readonly Button[] paceButtons = new Button[4];
-        readonly Button[] speedButtons = new Button[3];
+        Button fastButton;
+        FastMark fastMark;
         int timeIndex;
         readonly string[] roadLines = new string[2];
         int roadCount;
@@ -121,6 +121,7 @@ namespace Caravans.Play
         void Start()
         {
             FrontUi.EnsureEventSystem();
+            ShimmerCursor.Install();
             cam = Camera.main;
             if (cam == null)
             {
@@ -133,7 +134,7 @@ namespace Caravans.Play
             var world = new GameObject("TravelWorld");
             world.transform.SetParent(transform, false);
             view = world.AddComponent<TravelDemoView>();
-            cam.rect = new Rect(0f, 240f / 1080f, 1f, 762f / 1080f);
+            cam.rect = new Rect(0f, PanelHeight / 1080f, 1f, (1080f - PanelHeight - TopInset) / 1080f);
             view.Build(cam);
             canvas = FrontUi.Canvas("TravelDemoCanvas", 40);
             canvas.SetParent(transform, false);
@@ -340,7 +341,7 @@ namespace Caravans.Play
             bar.anchorMin = new Vector2(0f, 1f);
             bar.anchorMax = new Vector2(1f, 1f);
             bar.pivot = new Vector2(0.5f, 1f);
-            bar.anchoredPosition = new Vector2(0f, -78f);
+            bar.anchoredPosition = new Vector2(0f, -TopInset);
             bar.sizeDelta = new Vector2(0f, 96f);
             var backing = bar.gameObject.AddComponent<Image>();
             backing.color = new Color(0.08f, 0.05f, 0.03f, 0.88f);
@@ -398,10 +399,18 @@ namespace Caravans.Play
                 MarkPlate(paceButtons[i], i == pace);
         }
 
+        void ToggleFast()
+        {
+            SetTimeIndex(timeIndex == 0 ? 2 : 0);
+        }
+
         void PaintSpeed()
         {
-            for (int i = 0; i < speedButtons.Length; i++)
-                MarkPlate(speedButtons[i], i == timeIndex);
+            bool hot = timeIndex == 1 || timeIndex == 2;
+            if (fastButton != null)
+                ButtonSkin.SetChosen(fastButton, hot);
+            if (fastMark != null)
+                fastMark.SetHot(hot);
         }
 
         static void MarkPlate(Button button, bool chosen)
@@ -713,6 +722,35 @@ namespace Caravans.Play
             return trackSprite;
         }
 
+        static Sprite discSprite;
+
+        static Sprite DiscSprite()
+        {
+            if (discSprite != null)
+                return discSprite;
+            const int size = 32;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            var pixels = new Color[size * size];
+            float radius = (size - 1) * 0.5f;
+            var center = new Vector2(radius, radius);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float distance = Vector2.Distance(new Vector2(x, y), center);
+                    float alpha = Mathf.Clamp01(radius - distance + 0.5f);
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+                }
+            }
+
+            texture.SetPixels(pixels);
+            texture.Apply(false);
+            texture.hideFlags = HideFlags.HideAndDontSave;
+            discSprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size);
+            discSprite.hideFlags = HideFlags.HideAndDontSave;
+            return discSprite;
+        }
+
         static TextMeshProUGUI Plain(RectTransform parent, string name, string text, float size, Color color, TextAlignmentOptions align)
         {
             var rect = FrontUi.Box(parent, name, new Vector2(40f, 28f));
@@ -790,32 +828,20 @@ namespace Caravans.Play
 
         void BuildTopBar()
         {
-            var band = FrontUi.Box(canvas, "TopBand", new Vector2(1920f, 78f));
+            var band = FrontUi.Box(canvas, "TopBand", new Vector2(1920f, TopInset));
             band.anchorMin = new Vector2(0f, 1f);
             band.anchorMax = new Vector2(1f, 1f);
             band.pivot = new Vector2(0.5f, 1f);
             band.anchoredPosition = Vector2.zero;
-            band.sizeDelta = new Vector2(0f, 78f);
+            band.sizeDelta = new Vector2(0f, TopInset);
 
             var bar = FrontUi.Box(band, "TopBar", new Vector2(1920f, UiType.Bar));
-            bar.anchorMin = new Vector2(0f, 1f);
-            bar.anchorMax = new Vector2(1f, 1f);
-            bar.pivot = new Vector2(0.5f, 1f);
-            bar.anchoredPosition = Vector2.zero;
-            bar.sizeDelta = new Vector2(0f, UiType.Bar);
+            bar.anchorMin = Vector2.zero;
+            bar.anchorMax = Vector2.one;
+            bar.offsetMin = Vector2.zero;
+            bar.offsetMax = Vector2.zero;
             var ink = bar.gameObject.AddComponent<Image>();
-            ink.color = BarInk;
-            ink.raycastTarget = false;
-
-            var rule = FrontUi.Box(band, "BoneRule", new Vector2(1920f, 2f));
-            rule.anchorMin = new Vector2(0f, 0f);
-            rule.anchorMax = new Vector2(1f, 0f);
-            rule.pivot = new Vector2(0.5f, 0f);
-            rule.anchoredPosition = Vector2.zero;
-            rule.sizeDelta = new Vector2(0f, 2f);
-            var ruleImage = rule.gameObject.AddComponent<Image>();
-            ruleImage.color = BoneRule;
-            ruleImage.raycastTarget = false;
+            FrontUi.HideBar(ink, TopInset);
 
             var place = FrontUi.Box(bar, "Place", Vector2.zero);
             place.anchorMin = Vector2.zero;
@@ -864,7 +890,7 @@ namespace Caravans.Play
             coinText.color = UiType.Cream;
             coinText.fontSize = UiType.Hud;
 
-            var kitColumn = FrontUi.Box(cluster, "Kit", new Vector2(248f, 52f));
+            var kitColumn = FrontUi.Box(cluster, "Kit", new Vector2(280f, 56f));
             var kitLayout = kitColumn.gameObject.AddComponent<VerticalLayoutGroup>();
             kitLayout.spacing = 0f;
             kitLayout.childAlignment = TextAnchor.MiddleRight;
@@ -873,19 +899,15 @@ namespace Caravans.Play
             kitLayout.childForceExpandWidth = false;
             kitLayout.childForceExpandHeight = false;
             var kitElement = kitColumn.gameObject.AddComponent<LayoutElement>();
-            kitElement.preferredWidth = 248f;
-            waterText = Plain(kitColumn, "Water", "", UiType.Small, UiType.Cream, TextAlignmentOptions.MidlineRight);
-            waterText.textWrappingMode = TextWrappingModes.NoWrap;
-            waterText.overflowMode = TextOverflowModes.Overflow;
-            rationText = Plain(kitColumn, "Rations", "", UiType.Small, UiType.Cream, TextAlignmentOptions.MidlineRight);
-            rationText.textWrappingMode = TextWrappingModes.NoWrap;
-            rationText.overflowMode = TextOverflowModes.Overflow;
+            kitElement.preferredWidth = 280f;
+            waterText = KitReadout(kitColumn, "Water", Resources.Load<Sprite>("Goods/Water"));
+            rationText = KitReadout(kitColumn, "Rations", Resources.Load<Sprite>("Goods/Rations"));
 
             HudIcon(cluster, art != null ? art.iconCapacity : null, 52f);
             cargoText = HudText(cluster, 70f, TextAlignmentOptions.MidlineLeft);
             cargoText.color = UiType.Cream;
             cargoText.fontSize = UiType.Hud;
-            WidePlate(cluster, "Logbook");
+            WidePlate(cluster, "Logbook", 156f, 40f);
 
             var optionsGap = FrontUi.Box(cluster, "OptionsGap", new Vector2(32f, 40f));
             var gapFit = optionsGap.gameObject.AddComponent<LayoutElement>();
@@ -895,7 +917,7 @@ namespace Caravans.Play
             gapFit.flexibleWidth = 0f;
             var optionsRule = FrontUi.Box(cluster, "OptionsRule", new Vector2(2f, 40f));
             var optionsRuleImage = optionsRule.gameObject.AddComponent<Image>();
-            optionsRuleImage.color = FrontUi.Gold;
+            optionsRuleImage.color = FrontUi.SteelLine;
             optionsRuleImage.raycastTarget = false;
             var ruleFit = optionsRule.gameObject.AddComponent<LayoutElement>();
             ruleFit.preferredWidth = 2f;
@@ -910,7 +932,30 @@ namespace Caravans.Play
             optionsLayout.childControlHeight = true;
             optionsLayout.childForceExpandWidth = false;
             optionsLayout.childForceExpandHeight = false;
-            WidePlate(optionsGroup, "Options");
+            WidePlate(optionsGroup, "Options", 147f, 40f);
+        }
+
+        static TextMeshProUGUI KitReadout(RectTransform column, string name, Sprite icon)
+        {
+            var row = FrontUi.Box(column, name, new Vector2(280f, 28f));
+            var fit = row.gameObject.AddComponent<LayoutElement>();
+            fit.preferredHeight = 28f;
+            fit.preferredWidth = 280f;
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 6f;
+            layout.childAlignment = TextAnchor.MiddleRight;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            HudIcon(row, icon, 28f);
+            TextMeshProUGUI text = Plain(row, "Text", "", UiType.Small, UiType.Cream, TextAlignmentOptions.MidlineRight);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
+            var textFit = text.gameObject.AddComponent<LayoutElement>();
+            textFit.flexibleWidth = 1f;
+            textFit.preferredHeight = 28f;
+            return text;
         }
 
         static void FitLine(TextMeshProUGUI text, float maxSize)
@@ -944,21 +989,20 @@ namespace Caravans.Play
             return text;
         }
 
-        static Button WidePlate(RectTransform parent, string caption)
+        static Button WidePlate(RectTransform parent, string caption, float width, float height)
         {
             var go = new GameObject(caption, typeof(RectTransform));
             go.transform.SetParent(parent, false);
-            go.AddComponent<Image>();
+            var image = go.AddComponent<Image>();
             var button = go.AddComponent<Button>();
             float size = UiType.Body;
-            float textW = Mathf.Ceil(caption.Length * size * 0.62f);
             var element = go.AddComponent<LayoutElement>();
-            element.preferredHeight = 64f;
-            element.minWidth = 64f + textW;
-            element.preferredWidth = element.minWidth;
+            element.preferredHeight = height;
+            element.minWidth = width;
+            element.preferredWidth = width;
             var row = go.AddComponent<HorizontalLayoutGroup>();
             row.spacing = 0f;
-            row.padding = new RectOffset(18, 18, 4, 4);
+            row.padding = new RectOffset(12, 12, 0, 0);
             row.childAlignment = TextAnchor.MiddleCenter;
             row.childControlWidth = true;
             row.childControlHeight = true;
@@ -969,11 +1013,12 @@ namespace Caravans.Play
             text.textWrappingMode = TextWrappingModes.NoWrap;
             Shade(text);
             var textFit = text.gameObject.AddComponent<LayoutElement>();
-            textFit.minWidth = textW;
-            textFit.preferredWidth = textW;
-            textFit.preferredHeight = 40f;
+            textFit.flexibleWidth = 1f;
+            textFit.preferredHeight = Mathf.Max(22f, height - 4f);
             button.interactable = false;
             ButtonSkin.ApplyWide(button);
+            ButtonSkin.Fit(button);
+            image.raycastPadding = new Vector4(0f, -8f, 0f, -8f);
             return button;
         }
 
@@ -988,67 +1033,84 @@ namespace Caravans.Play
 
         void BuildPanel()
         {
-            panel = FrontUi.Box(canvas, "TravelPanel", new Vector2(1920f, 240f));
+            panel = FrontUi.Box(canvas, "TravelPanel", new Vector2(1920f, PanelHeight));
             panel.anchorMin = new Vector2(0f, 0f);
             panel.anchorMax = new Vector2(1f, 0f);
             panel.pivot = new Vector2(0.5f, 0f);
             panel.anchoredPosition = Vector2.zero;
-            panel.sizeDelta = new Vector2(0f, 240f);
+            panel.sizeDelta = new Vector2(0f, PanelHeight);
             FrontUi.FrameSheet(panel);
 
-            var inner = FrontUi.Box(panel, "Inner", Vector2.zero);
-            inner.anchorMin = Vector2.zero;
-            inner.anchorMax = Vector2.one;
-            inner.offsetMin = new Vector2(22f, 20f);
-            inner.offsetMax = new Vector2(-22f, -20f);
+            var route = FrontUi.Box(panel, "Route", new Vector2(0f, 52f));
+            route.anchorMin = new Vector2(0f, 1f);
+            route.anchorMax = new Vector2(1f, 1f);
+            route.pivot = new Vector2(0.5f, 1f);
+            route.anchoredPosition = new Vector2(0f, -8f);
+            route.sizeDelta = new Vector2(-36f, 52f);
+            BuildRoute(route);
 
-            BuildSupplies(Zone(inner, "Supplies", 0f, 407f));
-            BuildRoute(Zone(inner, "Route", 415f, 593f));
-            BuildControls(Zone(inner, "Controls", 1016f, 482f));
-            BuildRoadLog(Zone(inner, "RoadLog", 1506f, 370f));
-            Divider(433f);
-            Divider(1034f);
-            Divider(1524f);
+            var rule = FrontUi.Box(panel, "Divider", new Vector2(0f, 6f));
+            rule.anchorMin = new Vector2(0f, 1f);
+            rule.anchorMax = new Vector2(1f, 1f);
+            rule.pivot = new Vector2(0.5f, 1f);
+            rule.anchoredPosition = new Vector2(0f, -62f);
+            rule.sizeDelta = new Vector2(-48f, 6f);
+            var ruleImage = rule.gameObject.AddComponent<Image>();
+            Sprite divider = Resources.Load<Sprite>("Ui/Locked/ui_shimmer_divider");
+            ruleImage.sprite = divider;
+            ruleImage.type = divider != null ? Image.Type.Sliced : Image.Type.Simple;
+            ruleImage.color = divider != null ? Color.white : FrontUi.SteelLine;
+            ruleImage.raycastTarget = false;
+            ruleImage.pixelsPerUnitMultiplier = 1f;
 
-            Transform bone = panel.Find("Bone");
-            if (bone != null)
-                bone.SetAsLastSibling();
+            var row = FrontUi.Box(panel, "Row", Vector2.zero);
+            row.anchorMin = Vector2.zero;
+            row.anchorMax = Vector2.one;
+            row.offsetMin = new Vector2(16f, 6f);
+            row.offsetMax = new Vector2(-16f, -72f);
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 10f;
+            layout.padding = new RectOffset(4, 4, 0, 0);
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+            BuildSupplies(Column(row, "Supplies", 340f));
+            VRule(row);
+            BuildRoadLog(Column(row, "RoadLog", 380f));
+            VRule(row);
+            RectTransform controls = Column(row, "Controls", 860f);
+            controls.GetComponent<LayoutElement>().flexibleWidth = 1f;
+            BuildControls(controls);
+
+            Transform edge = panel.Find("Edge");
+            if (edge != null)
+                edge.SetAsLastSibling();
         }
 
-        static RectTransform Zone(RectTransform parent, string name, float x, float width)
+        static RectTransform Column(RectTransform parent, string name, float width)
         {
-            var zone = FrontUi.Box(parent, name, new Vector2(width, 0f));
-            zone.anchorMin = new Vector2(0f, 0f);
-            zone.anchorMax = new Vector2(0f, 1f);
-            zone.pivot = new Vector2(0f, 0.5f);
-            zone.anchoredPosition = new Vector2(x, 0f);
-            zone.sizeDelta = new Vector2(width, 0f);
-            return zone;
+            var column = FrontUi.Box(parent, name, new Vector2(width, 0f));
+            var fit = column.gameObject.AddComponent<LayoutElement>();
+            fit.preferredWidth = width;
+            fit.flexibleHeight = 1f;
+            return column;
         }
 
-        static void ZoneHeader(RectTransform zone, string caption)
+        static void VRule(RectTransform parent)
         {
-            RectTransform rect = Dock(zone, "Header", 0f, 32f);
-            var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
-            label.font = FrontArt.Display();
-            label.fontSize = 22f;
-            label.color = FrontUi.TitleGold;
-            label.alignment = TextAlignmentOptions.MidlineLeft;
-            label.text = caption;
-            label.raycastTarget = false;
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-            label.overflowMode = TextOverflowModes.Overflow;
-            label.margin = new Vector4(4f, 0f, 4f, 0f);
-        }
-
-        static RectTransform ZoneBody(RectTransform zone)
-        {
-            var body = FrontUi.Box(zone, "Body", Vector2.zero);
-            body.anchorMin = Vector2.zero;
-            body.anchorMax = Vector2.one;
-            body.offsetMin = Vector2.zero;
-            body.offsetMax = new Vector2(0f, -32f);
-            return body;
+            var rule = FrontUi.Box(parent, "Rule", new Vector2(8f, 0f));
+            var fit = rule.gameObject.AddComponent<LayoutElement>();
+            fit.preferredWidth = 8f;
+            fit.flexibleWidth = 0f;
+            var image = rule.gameObject.AddComponent<Image>();
+            Sprite sprite = Resources.Load<Sprite>("Ui/Locked/ui_shimmer_divider_v");
+            image.sprite = sprite;
+            image.type = sprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            image.color = sprite != null ? Color.white : FrontUi.SteelLine;
+            image.raycastTarget = false;
+            image.pixelsPerUnitMultiplier = 1f;
         }
 
         static RectTransform Dock(RectTransform parent, string name, float y, float height)
@@ -1062,25 +1124,9 @@ namespace Caravans.Play
             return rect;
         }
 
-        void Divider(float screenX)
-        {
-            var rect = FrontUi.Box(panel, "Divider", new Vector2(1f, 220f));
-            float x = screenX / 1920f;
-            rect.anchorMin = new Vector2(x, 10f / 240f);
-            rect.anchorMax = new Vector2(x, 230f / 240f);
-            rect.offsetMin = new Vector2(-0.5f, 0f);
-            rect.offsetMax = new Vector2(0.5f, 0f);
-            var image = rect.gameObject.AddComponent<Image>();
-            Color ink = FrontUi.GoldDim;
-            ink.a = 140f / 255f;
-            image.color = ink;
-            image.raycastTarget = false;
-        }
-
         void BuildSupplies(RectTransform zone)
         {
-            ZoneHeader(zone, "SUPPLIES");
-            RectTransform body = ZoneBody(zone);
+            RectTransform body = zone;
             var layout = body.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(4, 4, 4, 0);
             layout.spacing = 6f;
@@ -1203,36 +1249,19 @@ namespace Caravans.Play
 
         void BuildRoute(RectTransform zone)
         {
-            ZoneHeader(zone, "ROUTE");
-            RectTransform next = Dock(zone, "Next", 36f, 32f);
-            var nextLeft = FrontUi.Box(next, "Place", Vector2.zero);
-            nextLeft.anchorMin = Vector2.zero;
-            nextLeft.anchorMax = new Vector2(0.68f, 1f);
-            nextLeft.offsetMin = new Vector2(4f, 0f);
-            nextLeft.offsetMax = Vector2.zero;
-            nextPlace = nextLeft.gameObject.AddComponent<TextMeshProUGUI>();
-            nextPlace.font = FrontArt.Regular();
-            nextPlace.fontSize = UiType.Small;
-            nextPlace.color = FrontUi.Gold;
-            nextPlace.alignment = TextAlignmentOptions.MidlineLeft;
-            nextPlace.raycastTarget = false;
-            nextPlace.textWrappingMode = TextWrappingModes.NoWrap;
-            nextPlace.overflowMode = TextOverflowModes.Ellipsis;
-            var nextRight = FrontUi.Box(next, "Hours", Vector2.zero);
-            nextRight.anchorMin = new Vector2(0.68f, 0f);
-            nextRight.anchorMax = Vector2.one;
-            nextRight.offsetMin = Vector2.zero;
-            nextRight.offsetMax = new Vector2(-4f, 0f);
-            hoursLeft = nextRight.gameObject.AddComponent<TextMeshProUGUI>();
-            hoursLeft.font = FrontArt.Regular();
-            hoursLeft.fontSize = UiType.Small;
-            hoursLeft.color = HoursLeft;
-            hoursLeft.alignment = TextAlignmentOptions.MidlineRight;
-            hoursLeft.raycastTarget = false;
-            hoursLeft.textWrappingMode = TextWrappingModes.NoWrap;
-            hoursLeft.overflowMode = TextOverflowModes.Overflow;
+            RectTransform next = Dock(zone, "Next", 0f, 24f);
+            originLabel = Plain(next, "Origin", "", UiType.Small, FrontUi.Gold, TextAlignmentOptions.MidlineLeft);
+            originLabel.rectTransform.anchorMin = Vector2.zero;
+            originLabel.rectTransform.anchorMax = new Vector2(0.34f, 1f);
+            originLabel.rectTransform.offsetMin = new Vector2(4f, 0f);
+            originLabel.rectTransform.offsetMax = Vector2.zero;
+            nextPlace = Plain(next, "Next", "", UiType.Small, FrontUi.Hours, TextAlignmentOptions.MidlineRight);
+            nextPlace.rectTransform.anchorMin = new Vector2(0.34f, 0f);
+            nextPlace.rectTransform.anchorMax = Vector2.one;
+            nextPlace.rectTransform.offsetMin = Vector2.zero;
+            nextPlace.rectTransform.offsetMax = new Vector2(-4f, 0f);
 
-            RectTransform strip = Dock(zone, "Strip", 72f, 36f);
+            RectTransform strip = Dock(zone, "Strip", 26f, 22f);
             routeTrack = FrontUi.Box(strip, "Track", new Vector2(0f, 18f));
             routeTrack.anchorMin = new Vector2(0f, 0.5f);
             routeTrack.anchorMax = new Vector2(1f, 0.5f);
@@ -1240,68 +1269,65 @@ namespace Caravans.Play
             routeTrack.anchoredPosition = Vector2.zero;
             routeTrack.sizeDelta = new Vector2(0f, 18f);
             PaintTrack(routeTrack.gameObject.AddComponent<Image>());
-            routeFill = SlicedFill(routeTrack, "travel_fill_food", FrontUi.Gold);
+            routeFill = SlicedFill(routeTrack, "travel_fill_food", FrontUi.Hours);
             routeFill.sprite = TrackSprite();
             routeFill.type = Image.Type.Simple;
-            routeFill.color = FrontUi.Gold;
+            routeFill.color = FrontUi.Hours;
 
-            routeMarker = FrontUi.Box(strip, "Marker", new Vector2(28f, 28f));
+            routeMarker = FrontUi.Box(strip, "Marker", new Vector2(16f, 16f));
             routeMarker.anchorMin = new Vector2(0f, 0.5f);
             routeMarker.anchorMax = new Vector2(0f, 0.5f);
             routeMarker.pivot = new Vector2(0.5f, 0.5f);
             routeMarker.anchoredPosition = Vector2.zero;
-            routeMarker.sizeDelta = new Vector2(28f, 28f);
+            routeMarker.sizeDelta = new Vector2(16f, 16f);
             var markerImage = routeMarker.gameObject.AddComponent<Image>();
-            Sprite markerSprite = TravelSprite("travel_route_marker");
-            markerImage.sprite = markerSprite != null ? markerSprite : TrackSprite();
+            markerImage.sprite = DiscSprite();
             markerImage.preserveAspect = true;
             markerImage.raycastTarget = false;
-            markerImage.color = markerSprite != null ? Color.white : Color.clear;
+            markerImage.color = FrontUi.Gold;
             routeMarker.SetAsLastSibling();
-
-            routeNames = Dock(zone, "Legs", 112f, 28f);
-            RectTransform places = Dock(zone, "Places", 144f, 28f);
-            originLabel = Plain(places, "Origin", "", UiType.Small, FrontUi.Subtitle, TextAlignmentOptions.MidlineLeft);
-            originLabel.rectTransform.anchorMin = Vector2.zero;
-            originLabel.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            originLabel.rectTransform.offsetMin = new Vector2(4f, 0f);
-            originLabel.rectTransform.offsetMax = Vector2.zero;
-            destLabel = Plain(places, "Dest", "", UiType.Small, FrontUi.Subtitle, TextAlignmentOptions.MidlineRight);
-            destLabel.rectTransform.anchorMin = new Vector2(0.5f, 0f);
-            destLabel.rectTransform.anchorMax = Vector2.one;
-            destLabel.rectTransform.offsetMin = Vector2.zero;
-            destLabel.rectTransform.offsetMax = new Vector2(-4f, 0f);
         }
 
         void BuildControls(RectTransform zone)
         {
-            ZoneHeader(zone, "CONTROLS");
-            RectTransform paces = ButtonRow(zone, "Paces", 40f);
-            paceButtons[3] = CompactPlate(paces, "Careful", 148f, () => SetPace(3));
-            paceButtons[1] = CompactPlate(paces, "Steady", 148f, () => SetPace(1));
-            paceButtons[2] = CompactPlate(paces, "Rush", 148f, () => SetPace(2));
-            RectTransform speeds = ButtonRow(zone, "Speeds", 96f);
-            paceButtons[0] = CompactPlate(speeds, "Camp", 148f, () => SetPace(0));
-            speedButtons[0] = CompactPlate(speeds, "\u00d71", 96f, () => SetTimeIndex(0));
-            speedButtons[1] = CompactPlate(speeds, "\u00d72", 96f, () => SetTimeIndex(1));
-            speedButtons[2] = CompactPlate(speeds, "\u00d74", 96f, () => SetTimeIndex(2));
-        }
-
-        static RectTransform ButtonRow(RectTransform zone, string name, float y)
-        {
-            RectTransform row = Dock(zone, name, y, 48f);
-            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            var layout = zone.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 8f;
-            layout.padding = new RectOffset(11, 11, 0, 0);
             layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
-            return row;
+            paceButtons[3] = CompactPlate(zone, "Careful", 164f, 60f, () => SetPace(3));
+            paceButtons[1] = CompactPlate(zone, "Steady", 164f, 60f, () => SetPace(1));
+            paceButtons[2] = CompactPlate(zone, "Rush", 164f, 60f, () => SetPace(2));
+            paceButtons[0] = CompactPlate(zone, "Camp", 164f, 60f, () => SetPace(0));
+            fastButton = FastPlate(zone);
         }
 
-        static Button CompactPlate(RectTransform parent, string caption, float width, UnityEngine.Events.UnityAction action)
+        Button FastPlate(RectTransform parent)
+        {
+            Button button = CompactPlate(parent, "", 176f, 60f, ToggleFast);
+            TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (label != null)
+                label.gameObject.SetActive(false);
+            var iconRt = FrontUi.Box(button.GetComponent<RectTransform>(), "Icon", new Vector2(28f, 28f));
+            iconRt.anchorMin = new Vector2(0.5f, 0.5f);
+            iconRt.anchorMax = new Vector2(0.5f, 0.5f);
+            iconRt.pivot = new Vector2(0.5f, 0.5f);
+            iconRt.anchoredPosition = Vector2.zero;
+            iconRt.sizeDelta = new Vector2(28f, 28f);
+            iconRt.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            var icon = iconRt.gameObject.AddComponent<Image>();
+            icon.sprite = Resources.Load<Sprite>("Ui/Locked/icon_fastforward_normal");
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            icon.color = FrontUi.Hours;
+            fastMark = button.gameObject.AddComponent<FastMark>();
+            fastMark.Bind(icon);
+            return button;
+        }
+
+        static Button CompactPlate(RectTransform parent, string caption, float width, float height, UnityEngine.Events.UnityAction action)
         {
             var go = new GameObject(caption, typeof(RectTransform));
             go.transform.SetParent(parent, false);
@@ -1309,7 +1335,7 @@ namespace Caravans.Play
             var button = go.AddComponent<Button>();
             var element = go.AddComponent<LayoutElement>();
             element.preferredWidth = width;
-            element.preferredHeight = 48f;
+            element.preferredHeight = height;
             element.minWidth = width;
             TextMeshProUGUI text = Plain(go.GetComponent<RectTransform>(), "Text", caption, UiType.Small, ButtonSkin.LabelNormal, TextAlignmentOptions.Center);
             Stretch(text.rectTransform, 6f, 2f, -6f, -2f);
@@ -1320,13 +1346,13 @@ namespace Caravans.Play
             if (action != null)
                 button.onClick.AddListener(action);
             ButtonSkin.ApplyCompact(button);
+            ButtonSkin.Fit(button);
             return button;
         }
 
         void BuildRoadLog(RectTransform zone)
         {
-            ZoneHeader(zone, "ROAD LOG");
-            RectTransform body = ZoneBody(zone);
+            RectTransform body = zone;
             body.gameObject.AddComponent<RectMask2D>();
             roadLogText = Plain(body, "Lines", "", UiType.LogRow, UiType.Cream, TextAlignmentOptions.BottomLeft);
             Stretch(roadLogText.rectTransform, 4f, 4f, -4f, -4f);
@@ -1357,12 +1383,9 @@ namespace Caravans.Play
                 routeMarker.anchoredPosition = Vector2.zero;
             }
 
-            nextPlace.text = "Next " + DestName();
-            if (hoursLeft != null)
-            {
-                float left = (1f - progress) * chart.Route.hoursClearSteady;
-                hoursLeft.text = Amount(left) + " h left";
-            }
+            float left = (1f - progress) * chart.Route.hoursClearSteady;
+            nextPlace.text = "Next " + DestName() + "  ·  " + Amount(left) + " h left";
+            nextPlace.color = FrontUi.Hours;
 
             if (originLabel != null)
                 originLabel.text = OriginName();
@@ -1428,7 +1451,7 @@ namespace Caravans.Play
                 tick.anchoredPosition = Vector2.zero;
                 tick.sizeDelta = new Vector2(2f, 0f);
                 var image = tick.gameObject.AddComponent<Image>();
-                image.color = FrontUi.GoldDim;
+                image.color = FrontUi.SteelLine;
                 image.raycastTarget = false;
                 var ignore = tick.gameObject.AddComponent<LayoutElement>();
                 ignore.ignoreLayout = true;
@@ -1871,8 +1894,8 @@ namespace Caravans.Play
             fadeRoot = FrontUi.Box(canvas, "BiomeFade", new Vector2(1920f, 1080f));
             fadeRoot.anchorMin = Vector2.zero;
             fadeRoot.anchorMax = Vector2.one;
-            fadeRoot.offsetMin = new Vector2(0f, 240f);
-            fadeRoot.offsetMax = new Vector2(0f, -78f);
+            fadeRoot.offsetMin = new Vector2(0f, PanelHeight);
+            fadeRoot.offsetMax = new Vector2(0f, -TopInset);
             fadeImage = fadeRoot.gameObject.AddComponent<Image>();
             fadeImage.color = new Color(0f, 0f, 0f, 0f);
             fadeImage.raycastTarget = false;
@@ -2112,6 +2135,44 @@ namespace Caravans.Play
             public float fadeInSeconds;
             public float pickerCooldownSeconds;
             public bool autoEvents;
+        }
+
+        sealed class FastMark : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+        {
+            Image icon;
+            bool over;
+            bool hot;
+
+            public void Bind(Image face)
+            {
+                icon = face;
+                Paint();
+            }
+
+            public void SetHot(bool value)
+            {
+                hot = value;
+                Paint();
+            }
+
+            public void OnPointerEnter(PointerEventData eventData)
+            {
+                over = true;
+                Paint();
+            }
+
+            public void OnPointerExit(PointerEventData eventData)
+            {
+                over = false;
+                Paint();
+            }
+
+            void Paint()
+            {
+                if (icon == null)
+                    return;
+                icon.color = over || hot ? FrontUi.Gold : FrontUi.Hours;
+            }
         }
     }
 }

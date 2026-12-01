@@ -17,7 +17,6 @@ namespace Caravans.Play
             Return
         }
 
-        GameObject tavernListen;
         GameObject tavernBoard;
         RectTransform tavernRows;
         ScrollRect tavernScroll;
@@ -79,7 +78,7 @@ namespace Caravans.Play
             endRoot = Child(root, "EndScreen");
             Stretch(endRoot);
             RaiseCanvas(endRoot.gameObject, 70);
-            FrameSheet(endRoot, true);
+            FrontUi.WoodSheet(endRoot);
             var layout = endRoot.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = 8f;
             layout.padding = new RectOffset(72, 72, 28, 24);
@@ -103,8 +102,7 @@ namespace Caravans.Play
         void RefreshMapChrome()
         {
             bool kharun = session != null && session.Dock == PlaceId.Kharun;
-            if (tavernListen != null)
-                tavernListen.SetActive(!kharun);
+            PlaceTavernKit(kharun);
             if (tavernBoard != null)
                 tavernBoard.SetActive(kharun);
             if (kharun)

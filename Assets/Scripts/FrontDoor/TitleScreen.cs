@@ -33,6 +33,7 @@ namespace Caravans.FrontDoor
         void Start()
         {
             FrontUi.EnsureEventSystem();
+            ShimmerCursor.Install();
             BuildDesert();
             var canvas = FrontUi.Canvas("TitleCanvas", 20);
             canvas.SetParent(transform, false);

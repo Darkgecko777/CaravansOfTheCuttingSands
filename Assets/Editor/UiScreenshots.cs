@@ -18,6 +18,8 @@ public static class UiScreenshots
     const string SandboxKey = "Caravans.UiShots.SaveDir";
     const string PrevKey = "Caravans.UiShots.PrevSize";
     const string PrevOk = "Caravans.UiShots.PrevOk";
+    const string BackgroundKey = "Caravans.UiShots.Background";
+    const string BackgroundOk = "Caravans.UiShots.BackgroundOk";
     const string TitleScenePath = "Assets/Scenes/TitleScreen.unity";
     const int Width = 1920;
     const int Height = 1080;
@@ -39,22 +41,22 @@ public static class UiScreenshots
 
     static readonly Shot[] Shots =
     {
-        ShotOf("title", "01_title.png", "TitleScreen", "Compact wood panel under the tagline, desert around it. No save on disk, so the menu is text-only NEW GAME, OPTIONS, and EXIT, with NEW GAME selected. No row bars. A bone tick marks the selected row. Options closed. The sand is blowing.", Kind.Title, Kind.Title),
-        ShotOf("title-options", "02_title_options.png", "TitleScreen", "Options open on the wood panel over the main menu. Master, music, and SFX sliders, fullscreen, resolution, and Show intro again as text rows, and Close. No row bars. A bone tick marks a checked row. No bone frame.", Kind.Title, Kind.Title),
-        ShotOf("title-continue", "04_title_continue.png", "TitleScreen", "A valid save exists. The wood panel grows to four text-only rows: CONTINUE, NEW GAME, OPTIONS, and EXIT. CONTINUE sits above NEW GAME in the same style and carries the bone tick. No row bars. Options closed.", Kind.Title, Kind.Title),
-        ShotOf("title-new-confirm", "05_title_new_confirm.png", "TitleScreen", "NEW GAME pressed with a save on disk. A wood confirmation over a dark backdrop reads 'Start a new run?' and 'This overwrites your saved run.', with text-only NEW GAME and BACK rows. BACK carries the bone tick. No row bars.", Kind.Title, Kind.Title),
+        ShotOf("title", "01_title.png", "TitleScreen", "Compact wood panel under the tagline, desert around it. No save on disk, so the menu is text-only NEW GAME, OPTIONS, and EXIT, with NEW GAME selected. A shimmer tick marks the selected row, and a hover strip sits behind it. Options closed. The sand is blowing.", Kind.Title, Kind.Title),
+        ShotOf("title-options", "02_title_options.png", "TitleScreen", "Options open on the wood panel over the main menu. Master, music, and SFX sliders, fullscreen, resolution, and Show intro again as text rows, and Close. A shimmer tick marks a checked row, and a hover strip sits behind a hovered, selected, or checked row. No bone frame.", Kind.Title, Kind.Title),
+        ShotOf("title-continue", "04_title_continue.png", "TitleScreen", "A valid save exists. The wood panel grows to four text-only rows: CONTINUE, NEW GAME, OPTIONS, and EXIT. CONTINUE sits above NEW GAME in the same style and carries the shimmer tick, and a hover strip sits behind it. Options closed.", Kind.Title, Kind.Title),
+        ShotOf("title-new-confirm", "05_title_new_confirm.png", "TitleScreen", "NEW GAME pressed with a save on disk. A wood confirmation over a dark backdrop reads 'Start a new run?' and 'This overwrites your saved run.', with text-only NEW GAME and BACK rows. BACK carries the shimmer tick, and a hover strip sits behind it.", Kind.Title, Kind.Title),
         ShotOf("show-play", null, null, null, Kind.Title, Kind.Play),
-        ShotOf("intro", "03_intro_card.png", "SampleScene", "First-run intro card centred over the Kharûn market. Header, body, tagline, and a text-only BEGIN. Play input is locked.", Kind.Play, Kind.Play),
+        ShotOf("intro", "03_intro_card.png", "SampleScene", "First-run intro card centred over the Kharûn market. Header, body, tagline, and BEGIN as a menu row. Play input is locked.", Kind.Play, Kind.Play),
         ShotOf("seed", null, null, null, Kind.Play, Kind.Play),
         ShotOf("market-empty", "10_market_empty.png", "SampleScene", "Market at Kharûn. No cell is selected. The wagon holds the seeded cargo. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 4/10. The rank line is off the top bar.", Kind.Play, Kind.Play),
         ShotOf("market-buy", "11_market_selected_buy.png", "SampleScene", "Market at Kharûn. A shop cell with stock is selected. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 4/10.", Kind.Play, Kind.Play),
         ShotOf("market-sort", "12_market_sort_menu.png", "SampleScene", "Market at Kharûn. The sort menu is open. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 4/10.", Kind.Play, Kind.Play),
         ShotOf("market-wagon", "13_market_selected_wagon.png", "SampleScene", "Market at Kharûn. A wagon cell is selected. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 4/10.", Kind.Play, Kind.Play),
         ShotOf("ridgewatch", "15_market_ridgewatch.png", "SampleScene", "Market parked at Ridgewatch, so the top bar shows that longer name beside the water and rations readout. The town panel shows House Kharûn, Rank 0, and progress 0 / 100, and that line does not clip the Ridgewatch name. The cargo cap is 4/10. The wagon still holds the seeded cargo.", Kind.Play, Kind.Play),
-        ShotOf("inn", "20_plaza_inn.png", "SampleScene", "Plaza, Inn, at Kharûn. The top bar shows water and rations, and the cargo cap is 4/10.", Kind.Play, Kind.Play),
+        ShotOf("inn", "20_plaza_inn.png", "SampleScene", "Tavern at Kharûn. Rest, Wait an hour, Wait until dawn, Wait until dusk, Fill water, and Fill food sit beside the hire and map board. The top bar shows water and rations, and the cargo cap is 4/10.", Kind.Play, Kind.Play),
         ShotOf("gates", "21_plaza_gates.png", "SampleScene", "Plaza, Gates, at Kharûn. No road is lit. Neighbour road buttons sit inside the gates panel. The top bar shows water and rations, and the cargo cap is 4/10. The three weather masses show as soft static haze patches where a new game places them.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("logbook", "40_logbook.png", "SampleScene", "Logbook open over the market at Kharûn, between the bars. A Sarn's map block lists one owned piece and the day it was bought. Seeded buy and sale figures are on the rows. An unseen price is a dash.", Kind.Play, Kind.Play),
-        ShotOf("options", "41_pause_menu.png", "SampleScene", "Pause menu open over the Kharûn market. Compact wood panel, text-only RESUME, OPTIONS, MAIN MENU, and QUIT. No row bars. A bone tick marks the selected row. Options sits at the far right of the top bar, past a gold divider.", Kind.Play, Kind.Play),
+        ShotOf("options", "41_pause_menu.png", "SampleScene", "Pause menu open over the Kharûn market. Compact wood panel, text-only RESUME, OPTIONS, MAIN MENU, and QUIT. A shimmer tick marks the selected row, and a hover strip sits behind it. Options sits at the far right of the top bar, past a steel line.", Kind.Play, Kind.Play),
         ShotOf("travel", "30_travel_map.png", "SampleScene", "Gates at Kharûn with the Draven road lit. The painted trail and the destination circle are up. The player token is the thrask. NPC merchants are static duzhu tokens. Neighbour road buttons stay on the gates panel. The top bar shows water and rations, and the cargo cap is 4/10.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("road", "31_road_choice.png", "SampleScene", "Gates at Kharûn with the Draven road lit. Careful, Steady, and Rush sit on the panel. Embark is live. The player token is the thrask. No card covers the map.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("depart", "32_departure.png", "SampleScene", "En route to Draven, paused at the Kharûn dock. The route line is drawn and the wagon has not moved. The top bar shows water and rations, and the cargo cap is 4/10.", Kind.PlayMap, Kind.PlayMap),
@@ -62,18 +64,18 @@ public static class UiScreenshots
         ShotOf("camp", "34_camp.png", "SampleScene", "Make camp card open on the Draven road.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("resume", "35_resume_pace.png", "SampleScene", "Pace card after camp on the Draven road. Dawn and dusk are offered. The camp has advanced the clock.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("supplies-hud", "36_supplies_hud.png", "SampleScene", "Market at Kharûn. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows one water skin in the packs, more than four days of water, four days of rations, and cargo 1/4. The weight cap is 10.", Kind.Play, Kind.Play),
-        ShotOf("skins-low", "37_skins_low.png", "SampleScene", "The Skins Run Low card on the Draven road. One frame, the title and the body in full, cream and gold, and one Continue.", Kind.PlayMap, Kind.PlayMap),
+        ShotOf("skins-low", "37_skins_low.png", "SampleScene", "The Skins Run Low card on the Draven road. One hide sheet with a shimmer edge, the title and the body in full, cream type and a shimmer header, and one Continue.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("departure-short", "38_departure_short.png", "SampleScene", "You will run dry, before Brineford, with haul 1 water and 1 rations. Take the road anyway and Back are on the card.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("rescue", "39_rescue.png", "SampleScene", "Dry, the lead, and the first highlands rescue line. One Continue. The backdrop does not dismiss it.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("standing-ranks", "42_standing_ranks.png", "SampleScene", "Market at Kharûn. The town panel shows House Kharûn, a forced mid rank (e.g. Rank 5), and progress to the next rank (e.g. 40 / 100). Cream / ink text, circumflex on Kharûn, no toast covering the grid.", Kind.Play, Kind.Play),
-        ShotOf("standing-rankup", "43_standing_rankup.png", "SampleScene", "Rank-up toast over the market or dock: 'Your standing with House Kharûn has risen to rank 1.' Short toast, not a modal, hide-and-bone play chrome, not the wood pause panel.", Kind.Play, Kind.Play),
+        ShotOf("standing-rankup", "43_standing_rankup.png", "SampleScene", "Rank-up toast over the market or dock: 'Your standing with House Kharûn has risen to rank 1.' Short toast, not a modal, hide with a shimmer edge, not the wood pause panel.", Kind.Play, Kind.Play),
         ShotOf("tavern-locked", "45_tavern_locked.png", "SampleScene", "Kharûn tavern. All six pieces of Sarn's map are listed. Rank is 0, so the first piece reads Needs Kharûn rank 1. No Buy is live. The fragment line is on each row. No named seller.", Kind.Play, Kind.Play),
         ShotOf("tavern-buy", "46_tavern_buy.png", "SampleScene", "Kharûn tavern at rank 1 with one lead banked. Piece 1 is on sale at 540 coin, the lead line is visible, and Buy is live. Later pieces stay locked.", Kind.Play, Kind.Play),
         ShotOf("tavern-owned", "47_tavern_owned.png", "SampleScene", "Kharûn tavern after the first piece is bought. Piece 1 reads Owned. Piece 2 reads Needs Kharûn rank 3. Rank is still 1.", Kind.Play, Kind.Play),
         ShotOf("westmark-gate", "48_westmark_gate.png", "SampleScene", "Gates at Westmark with all six pieces owned. The road to Sarn's Rest sits with the ordinary neighbours. No card covers the map.", Kind.PlayMap, Kind.PlayMap),
-        ShotOf("sarns-rest", "49_sarns_rest.png", "SampleScene", "Sarn's Rest arrival card. Title and both choices, Embark and Return later, are readable. Hide-and-bone frame, not the wood pause panel.", Kind.Play, Kind.Play),
-        ShotOf("end-screen", "50_end_screen.png", "SampleScene", "Embarked ledger. Dates, rank, villages and posts won, coin paid for the map, and Return to the title are readable. Hide-and-bone, not the wood pause panel.", Kind.Play, Kind.Play),
-        ShotOf("tavern-agents", "51_tavern_agents.png", "SampleScene", "Tavern at Kharûn. The Agents block lists Scout, Haggler, and Guard, unhired, with hire costs (40 / 80 / 60) and a live Hire on each. The map-piece list is still visible. Hide-and-bone, cream on hide, one frame, type at least 22.", Kind.Play, Kind.Play),
+        ShotOf("sarns-rest", "49_sarns_rest.png", "SampleScene", "Sarn's Rest arrival card. Title and both choices, Embark and Return later, are readable. Hide with a shimmer edge, not the wood pause panel.", Kind.Play, Kind.Play),
+        ShotOf("end-screen", "50_end_screen.png", "SampleScene", "Embarked ledger. Dates, rank, villages and posts won, coin paid for the map, and Return to the title are readable. Living lumber, the same wood as the pause panel.", Kind.Play, Kind.Play),
+        ShotOf("tavern-agents", "51_tavern_agents.png", "SampleScene", "Tavern at Kharûn. The Agents block lists Scout, Haggler, and Guard, unhired, with hire costs (40 / 80 / 60) and a live Hire on each. The map-piece list is still visible. Hide with a shimmer edge, cream on hide, one frame, type at least 22.", Kind.Play, Kind.Play),
         ShotOf("tavern-agents-hired", "52_tavern_agents_hired.png", "SampleScene", "Tavern at Kharûn with the scout hired. The scout row shows the dawn wage and a live Dismiss; the other two still show Hire. No modal.", Kind.Play, Kind.Play),
         ShotOf("gates-scout", "53_gates_scout.png", "SampleScene", "Gates at Kharûn with the Draven road lit, a scout hired, and Rush selected. The scout line reads 'Scout: 65% chance of an encounter at Rush.' Careful, Steady, and Rush are on the panel. Embark is live. No card covers the map.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("map-sandstorm", "54_map_sandstorm.png", "SampleScene", "On the Draven road, paused just out of Kharûn, inside a sandstorm. The vision circle is at its tightest. The map has a warm ochre grade and a static dust haze, darker toward the frame edges. The thrask token at the centre stays about 96 px, planted on the road, and the route line reads clearly. The leg line reads On this leg: Sandstorm. The leg takes longer.", Kind.PlayMap, Kind.PlayMap),
@@ -88,9 +90,9 @@ public static class UiScreenshots
         "The encounter card shows a title, a scene, and two choices. It is 33_encounter.png. The camp card and the after-camp pace card are 34_camp.png and 35_resume_pace.png. Play has no tooltip type and no separate dialog type.\n\n"
         + "21_plaza_gates.png is the gates with no road lit. 30_travel_map.png is those same gates with the Kharûn to Draven road lit. That gates view is the travel map the player opens, and the neighbour road buttons stay on its panel.\n\n"
         + "31_road_choice.png is the gates panel with the Draven road lit. Careful, Steady, and Rush are on that panel, and Embark leaves. No card covers the map. The pace card opens after camp, which is 35_resume_pace.png, in the order Careful, Steady, Rush.\n\n"
-        + "House and Stables stay off the layout while ShowUnfinishedFeatures is off. The Tavern is on at Kharûn and sells the six pieces of Sarn's map, gated by House Kharûn rank. Leads discount the next piece. The logbook lists owned pieces. All six open the Westmark road to Sarn's Rest. The run ends on the Embarked ledger. Options stays on the top bar and opens the pause menu, which is part of play. The title menu is a compact wood panel under the tagline. The title, title Options, and the pause menu use that wood panel and text-only items, with a bone tick and no row bars. Title Options includes Show intro again.\n\n"
-        + "03_intro_card.png is the first-run intro card, one wood panel over the Kharûn market. It shows the header, the body, the tagline, and a text-only BEGIN. Play input is locked. Later New Games skip the card unless Show intro again is on.\n\n"
-        + "15_market_ridgewatch.png is the long dock name. Sarn's Rest is a landmark. House and Stables are off the bar in this capture. The Tavern is off at Ridgewatch.\n\n"
+        + "House and Stables stay off the layout while ShowUnfinishedFeatures is off. The Tavern is on at every dock. Rest, Wait an hour, Wait until dawn, Wait until dusk, Fill water, and Fill food sit on it everywhere. At Kharûn the hire and map board sits beside that kit and sells the six pieces of Sarn's map, gated by House Kharûn rank. Leads discount the next piece. The logbook lists owned pieces. All six open the Westmark road to Sarn's Rest. The run ends on the Embarked ledger. Options stays on the top bar and opens the pause menu, which is part of play. The title menu is a compact wood panel under the tagline. The title, title Options, and the pause menu use that wood panel and text-only items, with a shimmer tick and a hover strip behind a hovered, selected, or checked row. Title Options includes Show intro again.\n\n"
+        + "03_intro_card.png is the first-run intro card, one wood panel over the Kharûn market. It shows the header, the body, the tagline, and BEGIN as a menu row. Play input is locked. Later New Games skip the card unless Show intro again is on.\n\n"
+        + "15_market_ridgewatch.png is the long dock name. Sarn's Rest is a landmark. House and Stables are off the bar in this capture. The Tavern is on at Ridgewatch, with the kit actions and without the Kharûn board.\n\n"
         + "The caravan is House Kharûn. This run buys the first goods Kharûn will sell until four units are aboard, and it records the buy and sale figures the market would show. The clock stays at the new-game hour until the camp card. A new game cargo cap is 4 slots and 10 weight. The top bar shows water and rations beside the coin.\n\n"
         + "36_supplies_hud.png is the market with one water skin aboard, so the top bar reads 1/4 and the water line names the pack. 37_skins_low.png is The Skins Run Low. 38_departure_short.png is You will run dry before Brineford. 39_rescue.png is Dry and the first highlands line. Each of those cards is one frame.\n\n"
         + "The market panel shows standing with House Kharûn and progress to the next rank. That line stays off the top bar. 42_standing_ranks.png is Rank 5 with 40 / 100 still to go inside the rank. 43_standing_rankup.png is the short toast, Your standing with House Kharûn has risen to rank 1. A rank-up fires that toast. It is not the wood pause panel.\n\n"
@@ -210,6 +212,12 @@ public static class UiScreenshots
             step = 0;
             phase = Phase.Wait;
             stepStart = EditorApplication.timeSinceStartup;
+            if (!SessionState.GetBool(BackgroundOk, false))
+            {
+                SessionState.SetBool(BackgroundKey, Application.runInBackground);
+                SessionState.SetBool(BackgroundOk, true);
+            }
+
             Application.runInBackground = true;
             try
             {
@@ -405,6 +413,7 @@ public static class UiScreenshots
         UnityEngine.Debug.Log("Captured " + count + " screenshots to Screenshots/.");
         SessionState.SetString(RunKey, "done");
         EditorSceneManager.playModeStartScene = null;
+        RestoreBackground();
         RestoreSize();
         if (EditorApplication.isPlaying)
             EditorApplication.isPlaying = false;
@@ -415,6 +424,7 @@ public static class UiScreenshots
         UnityEngine.Debug.LogError("UI screenshot capture failed. " + reason);
         SessionState.SetString(RunKey, "");
         EditorSceneManager.playModeStartScene = null;
+        RestoreBackground();
         RestoreSize();
         if (EditorApplication.isPlaying)
             EditorApplication.isPlaying = false;
@@ -737,6 +747,14 @@ public static class UiScreenshots
         }
 
         SessionState.SetBool(PrevOk, false);
+    }
+
+    static void RestoreBackground()
+    {
+        if (!SessionState.GetBool(BackgroundOk, false))
+            return;
+        Application.runInBackground = SessionState.GetBool(BackgroundKey, false);
+        SessionState.SetBool(BackgroundOk, false);
     }
 
     static EditorWindow GameView()

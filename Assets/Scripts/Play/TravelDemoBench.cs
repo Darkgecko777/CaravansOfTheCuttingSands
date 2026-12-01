@@ -30,7 +30,7 @@ namespace Caravans.Play
             rect.anchorMin = new Vector2(1f, 0f);
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 1f);
-            rect.offsetMin = new Vector2(-372f, 16f);
+            rect.offsetMin = new Vector2(-372f, 152f);
             rect.offsetMax = new Vector2(-12f, -234f);
             var back = rect.gameObject.AddComponent<Image>();
             back.color = new Color(0.08f, 0.05f, 0.03f, 0.92f);

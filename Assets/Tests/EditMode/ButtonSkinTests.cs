@@ -26,30 +26,26 @@ namespace Caravans.Play.Tests
         [Test]
         public void WideAndCompactPlatesAreSlicedSpriteSwaps()
         {
-            // FrontUi.MenuItem, MenuLine, IntroBegin, the options backdrop, the pause
-            // backdrop, and MakeSquare goods cells are not resin seals. They stay off
-            // this skin: text rows, a full-screen dimmer, or a goods tile. A full
-            // PlayPresenter is not built here. Awake starts a caravan. BarSeal,
-            // StackButton, and RoadRow call ApplyWide. TradeSeal calls ApplyCompact.
-            // Tab calls ApplyWide, and Sort plus the gates paces call ApplyCompact.
-            Sprite wide = Resources.Load<Sprite>("Ui/Buttons/wide_normal");
-            Sprite compact = Resources.Load<Sprite>("Ui/Buttons/compact_normal");
-            Assert.IsNotNull(wide);
-            Assert.IsNotNull(compact);
-            Assert.AreEqual(24f, wide.border.x, 0.5f);
-            Assert.AreEqual(24f, wide.border.y, 0.5f);
-            Assert.AreEqual(24f, wide.border.z, 0.5f);
-            Assert.AreEqual(24f, wide.border.w, 0.5f);
-            Assert.AreEqual(24f, compact.border.x, 0.5f);
+            // FrontUi.MenuItem, MenuLine, the options backdrop, the pause backdrop,
+            // and MakeSquare goods cells stay off this skin. A full PlayPresenter is
+            // not built here. Awake starts a caravan. BarSeal, StackButton, RoadRow,
+            // and Tab call ApplyWide. TradeSeal and the gates paces call ApplyCompact.
+            // Both skins share one plate.
+            Sprite plate = Resources.Load<Sprite>("Ui/Locked/ui_button_plate_normal");
+            Assert.IsNotNull(plate);
+            Assert.AreEqual(28f, plate.border.x, 0.5f);
+            Assert.AreEqual(36f, plate.border.y, 0.5f);
+            Assert.AreEqual(28f, plate.border.z, 0.5f);
+            Assert.AreEqual(36f, plate.border.w, 0.5f);
 
             Button wideButton = Make("Logbook", 64f);
             ButtonSkin.ApplyWide(wideButton);
-            AssertPlate(wideButton, "Ui/Buttons/wide_");
+            AssertPlate(wideButton, "Ui/Locked/ui_button_plate_");
             Assert.Greater(wideButton.GetComponent<Image>().pixelsPerUnitMultiplier, 1.5f);
 
             Button compactButton = Make("Buy", 112f);
             ButtonSkin.ApplyCompact(compactButton);
-            AssertPlate(compactButton, "Ui/Buttons/compact_");
+            AssertPlate(compactButton, "Ui/Locked/ui_button_plate_");
             Assert.AreEqual(1f, compactButton.GetComponent<Image>().pixelsPerUnitMultiplier, 0.05f);
         }
 
@@ -59,10 +55,10 @@ namespace Caravans.Play.Tests
             Button button = Make("Steady", 64f);
             ButtonSkin.ApplyCompact(button);
             ButtonSkin.SetChosen(button, true);
-            Assert.AreEqual(Resources.Load<Sprite>("Ui/Buttons/compact_selected"), button.GetComponent<Image>().sprite);
+            Assert.AreEqual(Resources.Load<Sprite>("Ui/Locked/ui_button_plate_selected"), button.GetComponent<Image>().sprite);
             Assert.AreEqual(ButtonSkin.LabelSelected, LabelColor(button));
             ButtonSkin.SetChosen(button, false);
-            Assert.AreEqual(Resources.Load<Sprite>("Ui/Buttons/compact_normal"), button.GetComponent<Image>().sprite);
+            Assert.AreEqual(Resources.Load<Sprite>("Ui/Locked/ui_button_plate_normal"), button.GetComponent<Image>().sprite);
             Assert.AreEqual(ButtonSkin.LabelNormal, LabelColor(button));
         }
 
@@ -74,7 +70,7 @@ namespace Caravans.Play.Tests
             button.interactable = false;
             ButtonSkin.Refresh(button);
             Assert.AreEqual(ButtonSkin.LabelDisabled, LabelColor(button));
-            Assert.AreEqual(Resources.Load<Sprite>("Ui/Buttons/compact_disabled"), button.spriteState.disabledSprite);
+            Assert.AreEqual(Resources.Load<Sprite>("Ui/Locked/ui_button_plate_disabled"), button.spriteState.disabledSprite);
         }
 
         [Test]

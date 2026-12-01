@@ -5,6 +5,7 @@ using System.Text;
 using Caravans.FrontDoor;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace Caravans.Play
@@ -20,7 +21,7 @@ namespace Caravans.Play
         System.Random random = new System.Random(112);
         RectTransform card;
         GameObject[] choiceRoots;
-        MenuRow[] choiceRows;
+        TextMeshProUGUI[] choiceLabels;
         TextMeshProUGUI[] hints;
         GameObject resultRoot;
         TextMeshProUGUI resultLabel;
@@ -109,10 +110,8 @@ namespace Caravans.Play
             card.anchorMin = new Vector2(0.5f, 0.5f);
             card.anchorMax = new Vector2(0.5f, 0.5f);
             card.pivot = new Vector2(0.5f, 0.5f);
-            card.anchoredPosition = new Vector2(0f, 81f);
-            var back = card.gameObject.AddComponent<Image>();
-            back.color = new Color(0.08f, 0.05f, 0.03f, 0.94f);
-            back.raycastTarget = true;
+            card.anchoredPosition = new Vector2(0f, 38f);
+            FrontUi.FrameSheet(card);
             var layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(28, 28, 24, 24);
             layout.spacing = 10f;
@@ -137,25 +136,26 @@ namespace Caravans.Play
             sceneLabel = scene;
 
             choiceRoots = new GameObject[ChoiceSlots];
-            choiceRows = new MenuRow[ChoiceSlots];
+            choiceLabels = new TextMeshProUGUI[ChoiceSlots];
             hints = new TextMeshProUGUI[ChoiceSlots];
             for (int i = 0; i < ChoiceSlots; i++)
             {
-                var root = FrontUi.Box(card, "Choice" + i, new Vector2(700f, 96f));
+                var root = FrontUi.Box(card, "Choice" + i, new Vector2(472f, 96f));
                 var rootFit = root.gameObject.AddComponent<LayoutElement>();
-                rootFit.preferredWidth = 700f;
+                rootFit.preferredWidth = 472f;
+                rootFit.minWidth = 200f;
                 rootFit.preferredHeight = 96f;
                 var column = root.gameObject.AddComponent<VerticalLayoutGroup>();
                 column.spacing = 2f;
                 column.childAlignment = TextAnchor.UpperCenter;
                 column.childControlWidth = true;
                 column.childControlHeight = true;
-                column.childForceExpandWidth = true;
+                column.childForceExpandWidth = false;
                 column.childForceExpandHeight = false;
                 int captured = i;
-                choiceRows[i] = FrontUi.MenuItem(root, "Choice", true, delegate { Choose(captured); }, 700f, 52f);
+                choiceLabels[i] = Plate(root, "Choice", delegate { Choose(captured); }, 472f, 56f);
                 hints[i] = Label(root, "Hint", "", UiType.Small, UiType.Cream, TextAlignmentOptions.Center);
-                Prefer(hints[i], 700f, 32f);
+                Prefer(hints[i], 472f, 32f);
                 choiceRoots[i] = root.gameObject;
             }
 
@@ -169,7 +169,7 @@ namespace Caravans.Play
             resultColumn.childAlignment = TextAnchor.UpperCenter;
             resultColumn.childControlWidth = true;
             resultColumn.childControlHeight = true;
-            resultColumn.childForceExpandWidth = true;
+            resultColumn.childForceExpandWidth = false;
             resultColumn.childForceExpandHeight = false;
             resultLabel = Label(resultRect, "ResultText", "", UiType.Body, UiType.Cream, TextAlignmentOptions.Center);
             resultLabel.textWrappingMode = TextWrappingModes.Normal;
@@ -177,9 +177,37 @@ namespace Caravans.Play
             summaryLabel = Label(resultRect, "Summary", "", UiType.Small, FrontUi.Gold, TextAlignmentOptions.Center);
             summaryLabel.textWrappingMode = TextWrappingModes.Normal;
             Prefer(summaryLabel, 700f, 36f);
-            FrontUi.MenuItem(resultRect, "Continue", true, Continue, 700f, 52f);
+            Plate(resultRect, "Continue", Continue, 472f, 56f);
             resultRoot.SetActive(false);
+            Transform edge = card.Find("Edge");
+            if (edge != null)
+                edge.SetAsLastSibling();
             card.gameObject.SetActive(false);
+        }
+
+        static TextMeshProUGUI Plate(RectTransform parent, string caption, UnityAction action, float width, float height)
+        {
+            var go = new GameObject(caption, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            go.AddComponent<Image>();
+            var button = go.AddComponent<Button>();
+            var element = go.AddComponent<LayoutElement>();
+            element.preferredWidth = width;
+            element.minWidth = 200f;
+            element.preferredHeight = height;
+            element.minHeight = 56f;
+            TextMeshProUGUI text = Label(go.GetComponent<RectTransform>(), "Text", caption, 26f, ButtonSkin.LabelNormal, TextAlignmentOptions.Center);
+            var textRect = text.rectTransform;
+            textRect.anchorMin = Vector2.zero;
+            textRect.anchorMax = Vector2.one;
+            textRect.offsetMin = new Vector2(16f, 4f);
+            textRect.offsetMax = new Vector2(-16f, -4f);
+            text.raycastTarget = false;
+            if (action != null)
+                button.onClick.AddListener(action);
+            ButtonSkin.ApplyCompact(button);
+            ButtonSkin.Fit(button);
+            return text;
         }
 
         TextMeshProUGUI titleLabel;
@@ -350,7 +378,8 @@ namespace Caravans.Play
                     choiceRoots[i].SetActive(on);
                 if (!on)
                     continue;
-                choiceRows[i].SetText(Fill(row.choices[i].label));
+                if (choiceLabels[i] != null)
+                    choiceLabels[i].text = Fill(row.choices[i].label);
                 hints[i].text = Fill(row.choices[i].hint);
             }
 

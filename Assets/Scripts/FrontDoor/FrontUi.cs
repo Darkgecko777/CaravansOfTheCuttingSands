@@ -48,12 +48,18 @@ namespace Caravans.FrontDoor
 
     public static class FrontUi
     {
-        public static readonly Color Gold = new Color(0.91f, 0.78f, 0.42f, 1f);
-        public static readonly Color GoldBright = new Color(0.98f, 0.88f, 0.55f, 1f);
+        public static readonly Color Shimmer = new Color32(0xE0, 0xE4, 0xF0, 0xFF);
+        public static readonly Color Hours = new Color32(0xC5, 0xBE, 0xD6, 0xFF);
+        public static readonly Color SteelLine = new Color32(0x68, 0x67, 0x78, 0xFF);
+        public static readonly Color LogBody = new Color32(0x3A, 0x24, 0x10, 0xFF);
+        public static readonly Color LogSecondary = new Color32(0x60, 0x46, 0x2C, 0xFF);
+        public static readonly Color LogHeader = new Color32(0x46, 0x2E, 0x1A, 0xFF);
+        public static readonly Color Gold = Shimmer;
+        public static readonly Color GoldBright = Shimmer;
         public static readonly Color GoldDim = new Color(0.75f, 0.62f, 0.32f, 1f);
-        public static readonly Color TitleGold = new Color(0.95f, 0.85f, 0.55f, 1f);
+        public static readonly Color TitleGold = Shimmer;
         public static readonly Color Subtitle = new Color(0.85f, 0.72f, 0.5f, 1f);
-        public static readonly Color HouseTitle = new Color(0.92f, 0.78f, 0.45f, 1f);
+        public static readonly Color HouseTitle = Shimmer;
         public static readonly Color HouseSubtitle = new Color(0.7f, 0.55f, 0.35f, 1f);
         public static readonly Color Shadow = new Color(0.08f, 0.05f, 0.02f, 0.85f);
         public static readonly Color Disabled = new Color(0.55f, 0.5f, 0.42f, 0.85f);
@@ -155,6 +161,24 @@ namespace Caravans.FrontDoor
             return image;
         }
 
+        // Bone caps stay in proportion when the bar is shorter than the source.
+        public static void HideBar(Image image, float height)
+        {
+            if (image == null)
+                return;
+            ApprovedArt art = ApprovedArt.Load();
+            Sprite bar = art != null ? art.hideBar : null;
+            image.sprite = bar;
+            image.type = bar != null ? Image.Type.Sliced : Image.Type.Simple;
+            image.color = Color.white;
+            image.raycastTarget = false;
+            if (bar == null || height <= 1f)
+                return;
+            float unit = Mathf.Max(bar.pixelsPerUnit, 0.01f);
+            float native = bar.rect.height * (100f / unit);
+            image.pixelsPerUnitMultiplier = native / height;
+        }
+
         public static MenuRow MenuItem(
             RectTransform parent, string text, bool enabled, UnityAction click, float width, float height)
         {
@@ -177,12 +201,12 @@ namespace Caravans.FrontDoor
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
 
-            var tickGo = Box(rect, "Tick", new Vector2(36f, 36f));
+            var tickGo = Box(rect, "Tick", new Vector2(26f, 29f));
             var tickFit = tickGo.gameObject.AddComponent<LayoutElement>();
-            tickFit.preferredWidth = 36f;
-            tickFit.preferredHeight = 36f;
+            tickFit.preferredWidth = 26f;
+            tickFit.preferredHeight = 29f;
             var tick = tickGo.gameObject.AddComponent<Image>();
-            tick.sprite = FrontArt.BoneTick();
+            tick.sprite = Resources.Load<Sprite>("Ui/Locked/menu_tick_shimmer");
             tick.type = Image.Type.Simple;
             tick.preserveAspect = true;
             tick.raycastTarget = false;
@@ -192,6 +216,15 @@ namespace Caravans.FrontDoor
             var hostFit = host.gameObject.AddComponent<LayoutElement>();
             hostFit.flexibleWidth = 1f;
             hostFit.preferredHeight = height;
+            var stripGo = Box(host, "Strip", Vector2.zero);
+            Stretch(stripGo, Vector2.zero);
+            var strip = stripGo.gameObject.AddComponent<Image>();
+            strip.sprite = Resources.Load<Sprite>("FrontDoor/ui_hover_strip");
+            strip.type = strip.sprite != null ? Image.Type.Sliced : Image.Type.Simple;
+            strip.pixelsPerUnitMultiplier = 1f;
+            strip.raycastTarget = false;
+            strip.color = new Color(1f, 1f, 1f, 0f);
+            stripGo.SetAsFirstSibling();
             var font = FrontArt.Display();
             var shadow = MakeText(host, "Shadow", text, UiType.Body, font, Shadow, false);
             Stretch(shadow.rectTransform, new Vector2(2f, -2f));
@@ -206,7 +239,7 @@ namespace Caravans.FrontDoor
             nav.mode = Navigation.Mode.None;
             button.navigation = nav;
             var menu = rect.gameObject.AddComponent<MenuRow>();
-            menu.Bind(button, label, shadow, tick, enabled);
+            menu.Bind(button, label, shadow, tick, strip, enabled);
             if (click != null)
             {
                 button.onClick.AddListener(() =>
@@ -220,7 +253,7 @@ namespace Caravans.FrontDoor
             return menu;
         }
 
-        // One bone edge over a dark hide sheet. The hide rim is tucked under the bone.
+        // Hide fill with a shimmer edge. The edge does not take layout space.
         public static Image FrameSheet(RectTransform rect)
         {
             var sheet = rect.gameObject.AddComponent<Image>();
@@ -232,22 +265,22 @@ namespace Caravans.FrontDoor
             if (hide != null)
                 sheet.pixelsPerUnitMultiplier = UiType.Tuck(hide, 28f);
 
-            var boneGo = new GameObject("Bone", typeof(RectTransform));
-            boneGo.transform.SetParent(rect, false);
-            var boneRt = boneGo.GetComponent<RectTransform>();
-            boneRt.anchorMin = Vector2.zero;
-            boneRt.anchorMax = Vector2.one;
-            boneRt.offsetMin = Vector2.zero;
-            boneRt.offsetMax = Vector2.zero;
-            var bone = boneGo.AddComponent<Image>();
-            Sprite frame = FrontArt.BoneFrame();
-            bone.sprite = frame;
-            bone.type = frame != null ? Image.Type.Sliced : Image.Type.Simple;
-            bone.fillCenter = false;
-            bone.raycastTarget = false;
-            bone.color = Color.white;
-            bone.pixelsPerUnitMultiplier = UiType.Tuck(frame, UiType.BoneEdge);
-            boneGo.AddComponent<LayoutElement>().ignoreLayout = true;
+            var edgeGo = new GameObject("Edge", typeof(RectTransform));
+            edgeGo.transform.SetParent(rect, false);
+            var edgeRt = edgeGo.GetComponent<RectTransform>();
+            edgeRt.anchorMin = Vector2.zero;
+            edgeRt.anchorMax = Vector2.one;
+            edgeRt.offsetMin = Vector2.zero;
+            edgeRt.offsetMax = Vector2.zero;
+            var edge = edgeGo.AddComponent<Image>();
+            Sprite line = Resources.Load<Sprite>("Ui/Locked/ui_shimmer_edge_line");
+            edge.sprite = line;
+            edge.type = line != null ? Image.Type.Sliced : Image.Type.Simple;
+            edge.fillCenter = false;
+            edge.raycastTarget = false;
+            edge.color = Color.white;
+            edge.pixelsPerUnitMultiplier = 1f;
+            edgeGo.AddComponent<LayoutElement>().ignoreLayout = true;
             return sheet;
         }
     }
@@ -257,6 +290,7 @@ namespace Caravans.FrontDoor
         TextMeshProUGUI label;
         TextMeshProUGUI shadow;
         Image tick;
+        Image strip;
         Button button;
         bool live;
         bool over;
@@ -266,12 +300,13 @@ namespace Caravans.FrontDoor
 
         public Button Button => button;
 
-        public void Bind(Button host, TextMeshProUGUI text, TextMeshProUGUI shade, Image bone, bool enabled)
+        public void Bind(Button host, TextMeshProUGUI text, TextMeshProUGUI shade, Image bone, Image hover, bool enabled)
         {
             button = host;
             label = text;
             shadow = shade;
             tick = bone;
+            strip = hover;
             live = enabled;
             Paint();
         }
@@ -348,14 +383,17 @@ namespace Caravans.FrontDoor
 
         void Paint()
         {
+            bool shown = live && (selected || marked);
             if (tick != null)
-                tick.color = live && (selected || marked) ? Color.white : new Color(1f, 1f, 1f, 0f);
+                tick.color = shown ? Color.white : new Color(1f, 1f, 1f, 0f);
+            if (strip != null)
+                strip.color = live && (over || selected || marked) ? Color.white : new Color(1f, 1f, 1f, 0f);
             if (label == null)
                 return;
             if (!live)
                 label.color = FrontUi.Disabled;
             else if (pressed)
-                label.color = FrontUi.GoldDim;
+                label.color = ButtonSkin.LabelPressed;
             else if (over)
                 label.color = FrontUi.GoldBright;
             else
@@ -503,7 +541,7 @@ namespace Caravans.FrontDoor
     public static class IntroCardCopy
     {
         public const string Header = "Kharûn, at the edge of the Cutting Sands.";
-        public const string Body = "Your House has given you one wagon, a few agents and a purse of scrubstone. Buy where goods are cheap, cross the sands, and sell where they're dear. Watch your water and rations, because the desert takes payment from anyone who forgets them. Prices change as towns run short or grow full, and your logbook remembers what you've seen.";
+        public const string Body = "Your House has given you one caravan, a few agents and a purse of scrubstone. Buy where goods are cheap, cross the sands, and sell where they're dear. Watch your water and rations, because the desert takes payment from anyone who forgets them. Prices change as towns run short or grow full, and your logbook remembers what you've seen.";
         public const string Tagline = "Every road has a price.";
         public const string Begin = "BEGIN";
     }

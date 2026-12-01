@@ -96,8 +96,16 @@ public class UiTextureImporter : AssetPostprocessor
         return false;
     }
 
+    static bool IsShimmerCursor(string path)
+    {
+        string name = Path.GetFileName(path);
+        return name == "cursor_shimmer_normal_64.png" || name == "cursor_shimmer_hover_64.png";
+    }
+
     static bool NeedsReadable(string path)
     {
+        if (IsShimmerCursor(path))
+            return true;
         string name = Path.GetFileName(path);
         if (name == "parchment-plain.png" || name == "duzhu-hide-panel.png"
             || name == "banner.png" || name == "hide-header.png" || name == "bone-frame.png")
@@ -148,6 +156,50 @@ public class UiTextureImporter : AssetPostprocessor
                 border = new Vector4(16f, 0f, 16f, 0f);
             else
                 border = Vector4.zero;
+            return true;
+        }
+
+        if (name.StartsWith("ui_button_plate_") && slash.Contains("/Ui/Locked/"))
+        {
+            border = new Vector4(28f, 36f, 28f, 36f);
+            return true;
+        }
+
+        if (name == "ui_palestone_slate.png")
+        {
+            border = new Vector4(48f, 48f, 48f, 48f);
+            return true;
+        }
+
+        if (name == "ui_shimmer_divider.png" || name == "ui_shimmer_select_line.png")
+        {
+            border = new Vector4(24f, 0f, 24f, 0f);
+            return true;
+        }
+
+        if (name == "ui_shimmer_divider_v.png")
+        {
+            border = new Vector4(0f, 24f, 0f, 24f);
+            return true;
+        }
+
+        if (name == "ui_shimmer_edge_line.png")
+        {
+            border = new Vector4(16f, 16f, 16f, 16f);
+            return true;
+        }
+
+        if (name == "ui_hover_strip.png")
+        {
+            border = new Vector4(60f, 4f, 60f, 4f);
+            return true;
+        }
+
+        if (name == "menu_tick_shimmer.png"
+            || name.StartsWith("icon_fastforward_")
+            || slash.Contains("/Ui/Locked/Seals/"))
+        {
+            border = Vector4.zero;
             return true;
         }
 
@@ -236,6 +288,12 @@ public class UiTextureImporter : AssetPostprocessor
 
     static void Apply(TextureImporter importer)
     {
+        if (IsShimmerCursor(importer.assetPath))
+        {
+            ApplyCursor(importer);
+            return;
+        }
+
         importer.textureType = TextureImporterType.Sprite;
         importer.spriteImportMode = SpriteImportMode.Single;
         importer.mipmapEnabled = true;
@@ -319,6 +377,45 @@ public class UiTextureImporter : AssetPostprocessor
         SetPlatform(standalone, importer);
     }
 
+    static void ApplyCursor(TextureImporter importer)
+    {
+        importer.textureType = TextureImporterType.Cursor;
+        importer.mipmapEnabled = false;
+        importer.streamingMipmaps = false;
+        importer.filterMode = FilterMode.Bilinear;
+        importer.anisoLevel = 1;
+        importer.wrapMode = TextureWrapMode.Clamp;
+        importer.npotScale = TextureImporterNPOTScale.None;
+        importer.alphaIsTransparency = true;
+        importer.isReadable = true;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.crunchedCompression = false;
+        importer.compressionQuality = 100;
+        importer.maxTextureSize = 64;
+
+        var settings = new TextureImporterSettings();
+        importer.ReadTextureSettings(settings);
+        settings.textureType = TextureImporterType.Cursor;
+        settings.mipmapEnabled = false;
+        settings.filterMode = FilterMode.Bilinear;
+        settings.wrapMode = TextureWrapMode.Clamp;
+        settings.alphaIsTransparency = true;
+        settings.readable = true;
+        settings.npotScale = TextureImporterNPOTScale.None;
+        importer.SetTextureSettings(settings);
+
+        SetPlatform(importer.GetDefaultPlatformTextureSettings(), importer);
+        var standalone = importer.GetPlatformTextureSettings("Standalone");
+        standalone.name = "Standalone";
+        standalone.overridden = true;
+        standalone.maxTextureSize = 64;
+        standalone.textureCompression = TextureImporterCompression.Uncompressed;
+        standalone.crunchedCompression = false;
+        standalone.compressionQuality = 100;
+        standalone.format = TextureImporterFormat.RGBA32;
+        importer.SetPlatformTextureSettings(standalone);
+    }
+
     static void SetPlatform(TextureImporterPlatformSettings platform, TextureImporter importer)
     {
         platform.maxTextureSize = 4096;
@@ -331,6 +428,20 @@ public class UiTextureImporter : AssetPostprocessor
 
     static bool Matches(TextureImporter importer)
     {
+        if (IsShimmerCursor(importer.assetPath))
+        {
+            TextureImporterPlatformSettings cursorPlatform = importer.GetPlatformTextureSettings("Standalone");
+            return importer.textureType == TextureImporterType.Cursor
+                && !importer.mipmapEnabled
+                && importer.alphaIsTransparency
+                && importer.isReadable
+                && importer.textureCompression == TextureImporterCompression.Uncompressed
+                && !importer.crunchedCompression
+                && cursorPlatform.overridden
+                && cursorPlatform.textureCompression == TextureImporterCompression.Uncompressed
+                && !cursorPlatform.crunchedCompression;
+        }
+
         if (importer.textureType != TextureImporterType.Sprite)
             return false;
         if (importer.spriteImportMode != SpriteImportMode.Single)
