@@ -6,11 +6,12 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Caravans.Play
 {
-    // Editor travel sandbox. It does not start a run and does not retune live travel.
+    // Sandbox when this scene is opened alone. BindSession plays one session leg under the play bars.
     public sealed class TravelDemo : MonoBehaviour
     {
         // Placeholder rates. Systems will balance them later.
@@ -115,11 +116,81 @@ namespace Caravans.Play
         string shownMessage = "";
         string shownCargo = "";
         string notice = "";
+        bool live;
+        bool liveChrome;
+        static bool pendingLive;
+        CaravanSession boundSession;
+        int liveUsed;
+        string liveLine = "";
 
         public bool ShotReady { get; private set; }
 
+        public bool OpeningShown
+        {
+            get { return live && view != null && !string.IsNullOrEmpty(view.ShownTerrain); }
+        }
+
+        // The second chart segment is on screen, and the Changing Biomes card is not covering it.
+        public bool SecondLegShown
+        {
+            get
+            {
+                if (!live || view == null || chart == null)
+                    return false;
+                if (fadePhase != FadePhase.Cool && fadePhase != FadePhase.None)
+                    return false;
+                chart.Legs(legs);
+                if (legs.Count < 2)
+                    return false;
+                return view.ShownTerrain == legs[1].terrain;
+            }
+        }
+
+        public static void PrepareLive()
+        {
+            pendingLive = true;
+        }
+
+        public static void CancelLive()
+        {
+            pendingLive = false;
+        }
+
+        void Awake()
+        {
+            if (!pendingLive)
+                return;
+            Scene scene = gameObject.scene;
+            if (!scene.IsValid() || !scene.isLoaded)
+                return;
+            GameObject[] roots = scene.GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+            {
+                if (roots[i] == null)
+                    continue;
+                AudioListener[] ears = roots[i].GetComponentsInChildren<AudioListener>(true);
+                for (int j = 0; j < ears.Length; j++)
+                {
+                    if (ears[j] != null)
+                        ears[j].enabled = false;
+                }
+            }
+        }
+
+        public void BindSession(CaravanSession session, TravelDemoChart bound)
+        {
+            live = true;
+            pendingLive = false;
+            boundSession = session;
+            if (bound != null)
+                chart = bound;
+            EnterLive();
+        }
+
         void Start()
         {
+            if (live || pendingLive)
+                return;
             FrontUi.EnsureEventSystem();
             ShimmerCursor.Install();
             cam = Camera.main;
@@ -161,6 +232,12 @@ namespace Caravans.Play
 
         void Update()
         {
+            if (live)
+            {
+                LiveUpdate();
+                return;
+            }
+
             if (chart == null || view == null)
                 return;
             float delta = Time.deltaTime;
@@ -299,7 +376,7 @@ namespace Caravans.Play
                 foodValue.text = KitLine(food * fullRationKg, "kg", food);
             if (waterValue != null)
                 waterValue.text = KitLine(water * fullWaterLitres, "L", water);
-            int used = events != null ? events.CargoUsed : 0;
+            int used = live ? liveUsed : (events != null ? events.CargoUsed : 0);
             if (cargoCount != null)
                 cargoCount.text = used + "/" + cargoSpace;
             if (coinText != null)
@@ -324,7 +401,7 @@ namespace Caravans.Play
                     LogRoad(line);
             }
 
-            string cargo = events != null ? events.CargoLine() : "";
+            string cargo = live ? (liveLine ?? "") : (events != null ? events.CargoLine() : "");
             if (cargoLine != null && cargo != shownCargo)
             {
                 shownCargo = cargo;
@@ -824,6 +901,156 @@ namespace Caravans.Play
         {
             Time.timeScale = 1f;
             Gate.ReturnToTitle();
+        }
+
+        void EnterLive()
+        {
+            if (liveChrome)
+                return;
+            liveChrome = true;
+            if (canvas != null)
+            {
+                Destroy(canvas.gameObject);
+                canvas = null;
+            }
+
+            for (int i = transform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = transform.GetChild(i);
+                if (child != null && child.name == "TravelWorld")
+                    Destroy(child.gameObject);
+            }
+
+            view = null;
+            Scene scene = gameObject.scene;
+            cam = null;
+            Camera[] cameras = FindObjectsByType<Camera>(FindObjectsInactive.Exclude);
+            for (int i = 0; i < cameras.Length; i++)
+            {
+                Camera camera = cameras[i];
+                if (camera == null)
+                    continue;
+                if (camera.gameObject.scene == scene)
+                {
+                    if (cam == null)
+                        cam = camera;
+                }
+                else
+                    camera.rect = new Rect(0f, 0f, 1f, 1f);
+            }
+
+            if (cam == null)
+            {
+                var cameraObject = new GameObject("Travel Camera");
+                cameraObject.transform.SetParent(transform, false);
+                cam = cameraObject.AddComponent<Camera>();
+            }
+
+            cam.depth = 20f;
+            cam.rect = new Rect(0f, PanelHeight / 1080f, 1f, (1080f - PanelHeight - TopInset) / 1080f);
+            AudioListener[] listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude);
+            for (int i = 0; i < listeners.Length; i++)
+            {
+                AudioListener listener = listeners[i];
+                if (listener != null && listener.gameObject.scene == scene)
+                    listener.enabled = false;
+            }
+
+            EventSystem[] systems = FindObjectsByType<EventSystem>(FindObjectsInactive.Exclude);
+            for (int i = 0; i < systems.Length; i++)
+            {
+                EventSystem system = systems[i];
+                if (system != null && system.gameObject.scene == scene)
+                    system.enabled = false;
+            }
+
+            var world = new GameObject("TravelWorld");
+            world.transform.SetParent(transform, false);
+            view = world.AddComponent<TravelDemoView>();
+            view.Build(cam);
+            canvas = FrontUi.Canvas("TravelDemoCanvas", 10);
+            canvas.SetParent(transform, false);
+            LoadTuning();
+            BuildPanel();
+            HoldPlates();
+            BuildFade();
+            PlaceFade();
+            if (chart != null)
+                LogBiome(chart.TerrainAt(distance));
+        }
+
+        void LiveUpdate()
+        {
+            if (chart == null || view == null || boundSession == null)
+                return;
+            float delta = Time.unscaledDeltaTime;
+            float next = Mathf.Min(boundSession.LegProgress, 0.999f) * chart.WorldLength;
+            float scroll = 0f;
+            if (!boundSession.HoldTravel && boundSession.Pace != 0 && delta > 0.00001f)
+            {
+                scroll = (next - distance) / delta;
+                if (scroll < 0f)
+                    scroll = 0f;
+            }
+
+            distance = next;
+            if (fadePhase != FadePhase.None)
+                AdvanceFade(delta);
+            if (!FadeHoldsRoad())
+                WatchChart();
+            view.Show(chart, distance, boundSession.Hour, scroll);
+            PullKit();
+            RefreshHud();
+        }
+
+        void PullKit()
+        {
+            float waterCap = boundSession.KitWaterCapacity;
+            float foodCap = boundSession.KitRationCapacity;
+            water = waterCap > 0.001f ? Mathf.Clamp01(boundSession.WaterLitres / waterCap) : 0f;
+            food = foodCap > 0.001f ? Mathf.Clamp01(boundSession.RationKg / foodCap) : 0f;
+            if (waterCap > 0.001f)
+                fullWaterLitres = waterCap;
+            if (foodCap > 0.001f)
+                fullRationKg = foodCap;
+            cargoSpace = Mathf.Max(1, boundSession.CargoSpaceCap);
+            liveUsed = boundSession.CargoSpace();
+            liveLine = SessionCargoLine();
+        }
+
+        string SessionCargoLine()
+        {
+            int count = boundSession.CargoCount;
+            if (count <= 0)
+                return "";
+            var text = new System.Text.StringBuilder();
+            for (int i = 0; i < count; i++)
+            {
+                if (i > 0)
+                    text.Append(", ");
+                text.Append(CaravanSession.GoodName(boundSession.CargoGoodAt(i)));
+            }
+
+            return text.ToString();
+        }
+
+        void HoldPlates()
+        {
+            for (int i = 0; i < paceButtons.Length; i++)
+                GreyPlate(paceButtons[i]);
+            GreyPlate(fastButton);
+        }
+
+        static void GreyPlate(Button button)
+        {
+            if (button == null)
+                return;
+            button.onClick.RemoveAllListeners();
+            button.interactable = false;
+            ButtonSkin.SetChosen(button, false);
+            TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (label != null)
+                label.color = ButtonSkin.LabelDisabled;
         }
 
         void BuildTopBar()

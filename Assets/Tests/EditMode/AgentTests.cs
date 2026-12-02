@@ -380,6 +380,8 @@ namespace Caravans.Play.Tests
             string note = session.RoadNote(0);
             session.SetKit(0f, 0f);
             session.SpendRoadHours(1f);
+            Assert.IsFalse(session.DeathPending);
+            session.ShotOpenDeath();
             Assert.IsTrue(session.DeathPending);
             session.ContinueDeath();
             Assert.IsTrue(session.ScoutHired);

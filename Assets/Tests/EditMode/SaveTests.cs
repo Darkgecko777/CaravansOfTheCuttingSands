@@ -85,6 +85,8 @@ namespace Caravans.Play.Tests
             session.ChooseRoadPace(RoadPace.Steady);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.SpendRoadHours(1f);
+            Assert.IsFalse(session.DeathPending);
+            session.ShotOpenDeath();
             Assert.IsTrue(session.DeathPending);
             session.ContinueDeath();
             Assert.AreEqual(PlaceId.Kharun, session.Dock);
@@ -243,6 +245,8 @@ namespace Caravans.Play.Tests
             session.ChooseRoadPace(RoadPace.Steady);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.SpendRoadHours(1f);
+            Assert.IsFalse(session.DeathPending);
+            session.ShotOpenDeath();
             Assert.IsTrue(session.DeathPending);
             PlayPresenter.SaveOnLeave(session);
             Assert.IsFalse(session.DeathPending);
@@ -421,7 +425,7 @@ namespace Caravans.Play.Tests
         {
             var session = new CaravanSession();
             Leave(session, PlaceId.Draven);
-            Assert.Greater(session.StretchChecks, 0);
+            Assert.AreEqual(0, session.StretchChecks);
             Assert.IsTrue(session.AtSafePoint);
             Assert.IsTrue(RunSaveStore.TryWrite(session));
             CaravanSession first;
@@ -443,7 +447,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.AtSafePoint);
             long state = session.encounterRandom.State;
             var fresh = new CaravanSession(session.RunSeed);
-            Assert.AreNotEqual(state, fresh.encounterRandom.State);
+            Assert.AreEqual(state, fresh.encounterRandom.State);
             Assert.IsTrue(RunSaveStore.TryWrite(session));
             CaravanSession loaded;
             Assert.IsTrue(RunSaveStore.TryLoad(out loaded));
@@ -559,7 +563,7 @@ namespace Caravans.Play.Tests
             Assert.GreaterOrEqual(session.RescueCount, 1);
             Assert.GreaterOrEqual(save.rescueCount, 1);
             Assert.IsFalse(string.IsNullOrEmpty(save.lastRescueText));
-            Assert.Greater(session.StretchChecks, 0);
+            Assert.AreEqual(0, session.StretchChecks);
             Assert.AreEqual(session.StretchChecks, save.stretchChecks);
             Assert.AreEqual((int)RoadPace.Careful, save.chosenPace);
             Assert.Greater(save.legsTravelled, 0);

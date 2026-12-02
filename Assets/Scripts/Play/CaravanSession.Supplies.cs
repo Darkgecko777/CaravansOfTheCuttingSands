@@ -362,6 +362,8 @@ namespace Caravans.Play
 
         void CheckDeath()
         {
+            if (!TravelConsequences && Traveling)
+                return;
             if (suppressDeath || deathPending || !Traveling || edgeLength <= 0.000001f)
                 return;
             bool dryWater = WaterLitres <= 0.0001f && CargoOf(GoodId.Water) == 0;
@@ -797,6 +799,7 @@ namespace Caravans.Play
             rescueTitle = "Dry";
             rescueLead = "The skins are empty. The sand is not.";
             rescueBody = HighlandsText();
+            lastRescueText = rescueBody;
             pendingRescueDays = 2;
             deathPending = true;
             criticalPending = false;

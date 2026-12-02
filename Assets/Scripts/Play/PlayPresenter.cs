@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Caravans.Play
@@ -197,6 +198,12 @@ namespace Caravans.Play
         GameObject plazaPage;
         GameObject housePage;
         GameObject paceBar;
+        GameObject groundRoot;
+        GameObject legStrip;
+        TravelDemoChart travelChart;
+        TravelDemo travelDemo;
+        bool sideScrollerUp;
+        bool travelLoadPending;
 
         void Awake()
         {
@@ -272,8 +279,13 @@ namespace Caravans.Play
 #else
                 session.Tick(Time.unscaledDeltaTime);
 #endif
-            if (session.Revision != drawn)
+            SyncTravelScene();
+            bool side = travelDemo != null;
+            if (session.Revision != drawn || side != sideScrollerUp)
+            {
+                sideScrollerUp = side;
                 Redraw();
+            }
 #if UNITY_EDITOR
             StepWeatherLook(Caravans.FrontDoor.TrailerClock.Delta(Time.unscaledDeltaTime));
 #else
@@ -380,6 +392,7 @@ namespace Caravans.Play
             Stretch(root);
 
             var ground = Child(root, "Ground");
+            groundRoot = ground.gameObject;
             Stretch(ground);
             var plate = Child(ground, "Plate");
             Stretch(plate);
@@ -948,6 +961,7 @@ namespace Caravans.Play
             mapRoads.gameObject.SetActive(false);
 
             var legBar = FrameSheet(Child(travel, "Leg"), false);
+            legStrip = legBar.gameObject;
             TopStrip(legBar.rectTransform, 48f);
             legText = Body(legBar.rectTransform, UiType.Body, TextAlignmentOptions.Center);
             legText.color = Ink;
@@ -1512,6 +1526,85 @@ namespace Caravans.Play
             Gate.ReturnToTitle();
         }
 
+        void SyncTravelScene()
+        {
+            if (session == null)
+                return;
+            if (WantSideScroller())
+            {
+                if (travelDemo == null)
+                    OpenSideScroller();
+            }
+            else if (travelDemo != null)
+                CloseSideScroller();
+        }
+
+        bool WantSideScroller()
+        {
+            if (!session.Traveling)
+                return false;
+            Vector2 from;
+            Vector2 to;
+            if (session.OnMapRoute(out from, out to))
+                return false;
+            if (travelChart == null)
+                travelChart = TravelDemoChart.Load();
+            return travelChart != null && travelChart.TrySelectLeg(session.LegOrigin, session.LegDestination);
+        }
+
+        void OpenSideScroller()
+        {
+            Scene loaded = SceneManager.GetSceneByName(Gate.TravelDemoScene);
+            if (!loaded.isLoaded)
+            {
+                if (!travelLoadPending)
+                {
+                    TravelDemo.PrepareLive();
+                    travelLoadPending = true;
+                    SceneManager.LoadScene(Gate.TravelDemoScene, LoadSceneMode.Additive);
+                    loaded = SceneManager.GetSceneByName(Gate.TravelDemoScene);
+                }
+
+                if (!loaded.isLoaded)
+                    return;
+            }
+
+            GameObject[] roots = loaded.GetRootGameObjects();
+            if (roots == null || roots.Length == 0)
+                return;
+
+            TravelDemo demo = null;
+            for (int i = 0; i < roots.Length; i++)
+            {
+                if (roots[i] == null)
+                    continue;
+                demo = roots[i].GetComponentInChildren<TravelDemo>(true);
+                if (demo != null)
+                    break;
+            }
+
+            if (demo == null)
+            {
+                TravelDemo.CancelLive();
+                travelLoadPending = false;
+                return;
+            }
+
+            travelLoadPending = false;
+            travelDemo = demo;
+            demo.BindSession(session, travelChart);
+        }
+
+        void CloseSideScroller()
+        {
+            travelDemo = null;
+            travelLoadPending = false;
+            TravelDemo.CancelLive();
+            Scene loaded = SceneManager.GetSceneByName(Gate.TravelDemoScene);
+            if (loaded.IsValid() && loaded.isLoaded)
+                SceneManager.UnloadSceneAsync(loaded);
+        }
+
         void Redraw()
         {
             drawn = session.Revision;
@@ -1530,7 +1623,14 @@ namespace Caravans.Play
             stablesTab.gameObject.SetActive(ShowUnfinishedFeatures);
             TintPace(marketTab, page == Page.Market);
             TintPace(houseTab, page == Page.House);
-            paceBar.SetActive(session.Traveling && !session.CampPending && !session.AwaitingPace && !session.EncounterPending);
+            bool side = travelDemo != null;
+            if (groundRoot != null)
+                groundRoot.SetActive(!side);
+            if (mapFrame != null)
+                mapFrame.gameObject.SetActive(!side);
+            if (legStrip != null)
+                legStrip.SetActive(!side);
+            paceBar.SetActive(session.Traveling && !side && !session.CampPending && !session.AwaitingPace && !session.EncounterPending);
             backButton.gameObject.SetActive(lookingAtMap && !session.Traveling);
             bool roadChoice = !session.EndScreenUp && (SupplyCardUp() || session.RestPending || session.CampPending || session.AwaitingPace || session.EncounterPending);
             cardRoot.gameObject.SetActive(roadChoice && !introOpen);
@@ -3553,6 +3653,8 @@ namespace Caravans.Play
 
 #if UNITY_EDITOR
         bool shotSeeded;
+        bool travelRoadShot;
+        bool roadPushed;
 
         public bool ShotMapReady => mapImage != null && mapImage.texture != null;
 
@@ -3783,9 +3885,48 @@ namespace Caravans.Play
                     return ShotMountedTravel(3);
                 case "travel-npcs":
                     return ShotNpcTokens();
+                case "travel-road":
+                    return ShotTravelRoad();
                 default:
                     return false;
             }
+        }
+
+        bool ShotTravelRoad()
+        {
+            if (!travelRoadShot)
+            {
+                ShotClearOverlays();
+                if (session.Dock != PlaceId.Kharun || session.Traveling)
+                    session.ShotDockAt(PlaceId.Kharun);
+                session.ChooseRoadPace(RoadPace.Steady);
+                if (!session.DepartTo(PlaceId.Kaleth))
+                    return false;
+                session.ChoosePace(1);
+                page = Page.Plaza;
+                travelRoadShot = true;
+                roadPushed = false;
+                FinishShot();
+                return false;
+            }
+
+            if (travelDemo == null || !travelDemo.OpeningShown)
+                return false;
+            if (!roadPushed)
+            {
+                int guard = 0;
+                while (session.Traveling && !session.HoldTravel && session.LegProgress < 0.72f && guard < 8000)
+                {
+                    session.Tick(0.5f);
+                    guard++;
+                }
+
+                session.SetPaused(true);
+                roadPushed = true;
+                FinishShot();
+            }
+
+            return travelDemo != null && travelDemo.SecondLegShown;
         }
 
         bool ShotMountedTravel(int tier)

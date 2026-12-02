@@ -20,7 +20,7 @@ namespace Caravans.Play.Tests
                     seen.Add(id);
             }
 
-            Assert.GreaterOrEqual(seen.Count, 4);
+            Assert.AreEqual(0, seen.Count);
 
             var first = new CaravanSession();
             var second = new CaravanSession();

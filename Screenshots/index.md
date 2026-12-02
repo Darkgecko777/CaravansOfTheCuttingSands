@@ -1,6 +1,6 @@
 # UI screenshots
 
-Captured 2026-12-01 at commit 52d85ac (working tree).
+Captured 2026-12-02 at commit 783f3e7 (working tree).
 
 | File | Scene | State |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Captured 2026-12-01 at commit 52d85ac (working tree).
 | 41_pause_menu.png | SampleScene | Pause menu open over the Kharûn market. Compact wood panel, text-only RESUME, OPTIONS, MAIN MENU, and QUIT. A shimmer tick marks the selected row, and a hover strip sits behind it. Options sits at the far right of the top bar, past a steel line. |
 | 30_travel_map.png | SampleScene | Gates at Kharûn with the Draven road lit. The painted trail and the destination circle are up. The player token is the thrask. NPC merchants are static duzhu tokens. Neighbour road buttons stay on the gates panel. The top bar shows water and rations, and the cargo cap is 4/10. |
 | 31_road_choice.png | SampleScene | Gates at Kharûn with the Draven road lit. Careful, Steady, and Rush sit on the panel. Embark is live. The player token is the thrask. No card covers the map. |
-| 32_departure.png | SampleScene | En route to Draven, paused at the Kharûn dock. The route line is drawn and the wagon has not moved. The top bar shows water and rations, and the cargo cap is 4/10. |
+| 32_departure.png | SampleScene | En route to Draven, paused. The side-scroller fills the band between the top bar and the travel panel. Careful, Steady, Rush, Camp, and Fast are grey. The top bar shows water and rations, and the cargo cap is 4/10. |
 | 33_encounter.png | SampleScene | Encounter card open on the Draven road. The title is Soft Ground. The scene and two choices are visible. |
 | 34_camp.png | SampleScene | Make camp card open on the Draven road. |
 | 35_resume_pace.png | SampleScene | Pace card after camp on the Draven road. Dawn and dusk are offered. The camp has advanced the clock. |
@@ -39,12 +39,13 @@ Captured 2026-12-01 at commit 52d85ac (working tree).
 | 51_tavern_agents.png | SampleScene | Tavern at Kharûn. The Agents block lists Scout, Haggler, and Guard, unhired, with hire costs (40 / 80 / 60) and a live Hire on each. The map-piece list is still visible. Hide with a shimmer edge, cream on hide, one frame, type at least 22. |
 | 52_tavern_agents_hired.png | SampleScene | Tavern at Kharûn with the scout hired. The scout row shows the dawn wage and a live Dismiss; the other two still show Hire. No modal. |
 | 53_gates_scout.png | SampleScene | Gates at Kharûn with the Draven road lit, a scout hired, and Rush selected. The scout line reads 'Scout: 65% chance of an encounter at Rush.' Careful, Steady, and Rush are on the panel. Embark is live. No card covers the map. |
-| 54_map_sandstorm.png | SampleScene | On the Draven road, paused just out of Kharûn, inside a sandstorm. The vision circle is at its tightest. The map has a warm ochre grade and a static dust haze, darker toward the frame edges. The thrask token at the centre stays about 96 px, planted on the road, and the route line reads clearly. The leg line reads On this leg: Sandstorm. The leg takes longer. |
-| 55_map_heat.png | SampleScene | On the Draven road, paused just out of Kharûn, in heat. The map is washed paler than in clear weather, with a faint cream wash toward the edges. The vision circle is its usual size for that hour. The leg line reads On this leg: Heat. The leg takes longer. |
+| 54_map_sandstorm.png | SampleScene | On the Draven road, paused just out of Kharûn, inside a sandstorm. The side-scroller carries a warm ochre grade. Careful, Steady, Rush, Camp, and Fast are grey. The leg takes longer. |
+| 55_map_heat.png | SampleScene | On the Draven road, paused just out of Kharûn, in heat. The side-scroller is washed paler than the clear road. Careful, Steady, Rush, Camp, and Fast are grey. The leg takes longer. |
 | 56_gates_storm_road.png | SampleScene | Gates at Kharûn with the Draven road lit and a sandstorm sitting across the middle of it. The storm is a soft ochre haze patch on the painted map, under the lit trail and the destination circle. The thrask token sits above the patch. Heat and wind show as paler patches where they sit. The weather line reads The road ahead is Sandstorm. |
 | 57_travel_duzhu.png | SampleScene | Gates at Kharûn with the Draven road lit. The player token is the duzhu. No highlight and no animation. |
 | 58_travel_pincer.png | SampleScene | Gates at Kharûn with the Draven road lit. The player token is the pincer beast. No highlight and no animation. |
 | 59_travel_npcs.png | SampleScene | Gates at Kharûn with the Draven road lit. Three NPC merchants sit on that road as darkhide, rust, and ivory duzhu tokens. The player token is the thrask. |
+| 62_travel_road.png | SampleScene | On the road from Kharûn to Kaleth. The side-scroller fills the band between the shared top bar and the 152 px travel panel. The second stretch, Dune Sea, is in view. Careful, Steady, Rush, Camp, and Fast stay on that panel and are grey. The painted map and the pace bar are hidden. |
 
 The encounter card shows a title, a scene, and two choices. It is 33_encounter.png. The camp card and the after-camp pace card are 34_camp.png and 35_resume_pace.png. Play has no tooltip type and no separate dialog type.
 
@@ -70,6 +71,8 @@ Kharûn's Tavern hires a scout, a haggler, and a guard. 51_tavern_agents.png lis
 
 The run autosaves one slot on arrival in a town, at dawn, and on quit. The title shows CONTINUE above NEW GAME only when a valid save exists. NEW GAME over a save asks first. The Embarked ending clears the save.
 
-Weather is drawn statically. On the road, a sandstorm grades the map ochre and adds a dust haze darker at the edges, and heat or wind pale the map; the change fades in about 0.8 s. Each weather mass shows as a soft haze patch at its real place and size, under the roads and tokens, and the fog hides patches past the vision circle. Nothing on the map animates.
+Weather is drawn statically. On a travel-scene road the side-scroller takes the band, and a sandstorm grades that view ochre while heat or wind pale it. On the gates map, a sea opening, or a Sarn's Rest leg, a sandstorm grades the painted map ochre and adds a dust haze darker at the edges, and heat or wind pale the map. The change fades in about 0.8 s. Each weather mass shows as a soft haze patch at its real place and size, under the roads and tokens, and the fog hides patches past the vision circle. Nothing on the map animates.
 
 The travel map and the Gates map use static caravan tokens. The player token follows the mount (thrask, duzhu, pincer beast) and survives Continue. NPC merchants are gear-coloured duzhus. Tokens sit above weather mass patches and the sight circle, and remain readable under the view-space haze. 57_travel_duzhu.png, 58_travel_pincer.png, and 59_travel_npcs.png show the other mounts and the three pack colours.
+
+62_travel_road.png is the Kharûn to Kaleth road in play. The side-scroller sits between the shared top bar and the 152 px travel panel, with Dune Sea in view after Dry Scrub. Careful, Steady, Rush, Camp, and Fast are grey. The painted map and the pace bar stay hidden on that road.

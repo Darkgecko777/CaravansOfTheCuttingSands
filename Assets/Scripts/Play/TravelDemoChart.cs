@@ -88,8 +88,6 @@ namespace Caravans.Play
                 TravelSegmentsFile.Route route = file.routes[i];
                 if (route == null || !route.travelScene)
                     continue;
-                if (route.segments == null || route.segments.Length == 0)
-                    continue;
                 kept.Add(route);
             }
 
@@ -124,6 +122,34 @@ namespace Caravans.Play
                 return;
             Forward = forward;
             RebuildProps();
+        }
+
+        // Match a travel-scene road in either direction. A miss leaves the chart where it was.
+        public bool TrySelectLeg(PlaceId from, PlaceId to)
+        {
+            if (Routes == null || Routes.Length == 0)
+                return false;
+            string start = from.ToString().ToLowerInvariant();
+            string end = to.ToString().ToLowerInvariant();
+            for (int i = 0; i < Routes.Length; i++)
+            {
+                TravelSegmentsFile.Route route = Routes[i];
+                if (route == null || string.IsNullOrEmpty(route.from) || string.IsNullOrEmpty(route.to))
+                    continue;
+                bool forward = route.from == start && route.to == end;
+                bool back = route.from == end && route.to == start;
+                if (!forward && !back)
+                    continue;
+                if (!forward)
+                    SetForward(false);
+                else
+                    SetForward(true);
+                if (RouteIndex != i)
+                    SelectRoute(i);
+                return true;
+            }
+
+            return false;
         }
 
         public void SetOverride(string terrain)
@@ -374,23 +400,63 @@ namespace Caravans.Play
         {
             order.Clear();
             TravelSegmentsFile.Segment[] segments = Route.segments;
-            if (segments == null)
-                return;
-            if (Forward)
+            if (segments != null && segments.Length > 0)
             {
-                for (int i = 0; i < segments.Length; i++)
+                if (Forward)
                 {
-                    if (segments[i] != null)
-                        order.Add(segments[i]);
+                    for (int i = 0; i < segments.Length; i++)
+                    {
+                        if (segments[i] != null)
+                            order.Add(segments[i]);
+                    }
+                }
+                else
+                {
+                    for (int i = segments.Length - 1; i >= 0; i--)
+                    {
+                        if (segments[i] != null)
+                            order.Add(segments[i]);
+                    }
                 }
             }
-            else
+
+            if (order.Count > 0)
+                return;
+            var whole = new TravelSegmentsFile.Segment();
+            whole.sharePercent = 100;
+            whole.terrain = TerrainForTown(Forward ? Route.from : Route.to);
+            order.Add(whole);
+        }
+
+        static string TerrainForTown(string place)
+        {
+            switch (place)
             {
-                for (int i = segments.Length - 1; i >= 0; i--)
-                {
-                    if (segments[i] != null)
-                        order.Add(segments[i]);
-                }
+                case "kharun":
+                case "ghorath":
+                    return "Dry Scrub";
+                case "kaleth":
+                case "moraq":
+                case "southmark":
+                case "zamath":
+                    return "Dune Sea";
+                case "draven":
+                case "torvern":
+                case "thalor":
+                case "highmark":
+                    return "Highlands";
+                case "brineford":
+                case "westmark":
+                case "ridgewatch":
+                case "kethra":
+                case "veythar":
+                    return "Badlands";
+                case "ghul":
+                    return "Coast";
+                case "sorel":
+                    return "Salt Flats";
+                default:
+                    return "Dune Sea";
             }
         }
 

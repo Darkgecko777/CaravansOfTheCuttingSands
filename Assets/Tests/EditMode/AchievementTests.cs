@@ -170,6 +170,8 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.SetKit(0.05f, 0.05f);
             session.SpendRoadHours(1f);
+            Assert.IsFalse(session.DeathPending);
+            session.ShotOpenDeath();
             Assert.IsTrue(session.DeathPending);
             session.ContinueDeath();
             Assert.IsFalse(session.DeathPending);

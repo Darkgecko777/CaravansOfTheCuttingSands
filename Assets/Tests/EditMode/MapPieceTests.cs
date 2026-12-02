@@ -173,6 +173,8 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(gate.TryStartGateRoad());
             gate.SetKit(0.05f, 0.05f);
             gate.SpendRoadHours(1f);
+            Assert.IsFalse(gate.DeathPending);
+            gate.ShotOpenDeath();
             Assert.IsTrue(gate.DeathPending);
             int coin = gate.Coin;
             gate.ContinueDeath();
@@ -194,6 +196,8 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(finalRun.TryStartFinalRun());
             finalRun.SetKit(0.05f, 0.05f);
             finalRun.SpendRoadHours(1f);
+            Assert.IsFalse(finalRun.DeathPending);
+            finalRun.ShotOpenDeath();
             Assert.IsTrue(finalRun.DeathPending);
             finalRun.ContinueDeath();
             Assert.AreEqual(PlaceId.Kharun, finalRun.Dock);

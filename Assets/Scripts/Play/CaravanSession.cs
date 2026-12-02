@@ -119,9 +119,26 @@ namespace Caravans.Play
         public WeatherKind LegWeather { get; private set; }
         public float LegScale { get; private set; }
         public HouseId? House { get; private set; }
+        public const bool TravelConsequences = false;
+
+        public PlaceId LegOrigin
+        {
+            get { return travelFrom; }
+        }
+
         public PlaceId LegDestination
         {
             get { return travelTo; }
+        }
+
+        public float LegProgress
+        {
+            get
+            {
+                if (edgeLength <= 0.000001f)
+                    return 0f;
+                return TravelDistance / edgeLength;
+            }
         }
 
         float kitFactor = 1f;
@@ -955,7 +972,7 @@ namespace Caravans.Play
             float room = TravelHours - TravelScale.ReserveHours;
             if (room <= 0.00001f)
             {
-                OpenCamp();
+                ReachCamp();
                 return;
             }
 
@@ -970,7 +987,7 @@ namespace Caravans.Play
             if (hours > room + 0.00001f)
             {
                 MoveRoadHours(room);
-                OpenCamp();
+                ReachCamp();
                 return;
             }
 
@@ -1008,6 +1025,8 @@ namespace Caravans.Play
 
         void OpenScheduledEncounter()
         {
+            if (!TravelConsequences && Traveling)
+                return;
             encounterArmed = false;
             if (mapLeg == MapLegKind.Final)
             {
@@ -1331,6 +1350,8 @@ namespace Caravans.Play
 
         void CheckLeg()
         {
+            if (!TravelConsequences && Traveling)
+                return;
             StretchChecks++;
             string scripted;
             if (mapLeg == MapLegKind.None && EncounterCards.ScriptedReplacement(travelFrom, travelTo, HasRunFlag, out scripted))
@@ -1703,6 +1724,33 @@ namespace Caravans.Play
             Touch();
         }
 
+        // Tick reaches camp here. With consequences off, the rest passes and the pace stays.
+        void ReachCamp()
+        {
+            if (!TravelConsequences)
+            {
+                RestWithoutCamp();
+                return;
+            }
+
+            OpenCamp();
+        }
+
+        void RestWithoutCamp()
+        {
+            kitFactor = 1f;
+            roadDrink = false;
+            AdvanceClock(TravelScale.CampHours);
+            if (deathPending)
+            {
+                Touch();
+                return;
+            }
+
+            TravelHours = TravelScale.WindowHours;
+            Touch();
+        }
+
         // The hour reserve stops the leg. A later weather pass will also force camp in a sandstorm.
         void OpenCamp()
         {
@@ -1847,6 +1895,8 @@ namespace Caravans.Play
 
         void Drink(float hours)
         {
+            if (!TravelConsequences && Traveling)
+                return;
             float day = EconomyRates.DayHours;
             if (hours <= 0f || day <= 0f)
                 return;
