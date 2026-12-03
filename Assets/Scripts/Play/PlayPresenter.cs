@@ -187,6 +187,9 @@ namespace Caravans.Play
         Button gearButton;
         Button logbookButton;
         RectTransform logbookRoot;
+        RectTransform logbookNotes;
+        RectTransform logbookHeader;
+        RectTransform logbookScroll;
         RectTransform logbookRows;
         TextMeshProUGUI logbookDate;
         Button pauseButton;
@@ -1145,12 +1148,25 @@ namespace Caravans.Play
             logbookDate.color = FrontUi.LogHeader;
             Stretch(logbookDate.rectTransform, 4f);
 
+            logbookNotes = Child(logbookRoot, "Notes");
+            logbookNotes.anchorMin = new Vector2(0f, 1f);
+            logbookNotes.anchorMax = Vector2.one;
+            logbookNotes.pivot = new Vector2(0.5f, 1f);
+            var notesLayout = logbookNotes.gameObject.AddComponent<VerticalLayoutGroup>();
+            notesLayout.spacing = 2f;
+            notesLayout.padding = new RectOffset(16, 16, 4, 4);
+            notesLayout.childAlignment = TextAnchor.UpperLeft;
+            notesLayout.childControlWidth = true;
+            notesLayout.childControlHeight = true;
+            notesLayout.childForceExpandWidth = true;
+            notesLayout.childForceExpandHeight = false;
+
             var header = Child(logbookRoot, "Header");
+            logbookHeader = header;
             header.anchorMin = new Vector2(0f, 1f);
             header.anchorMax = Vector2.one;
             header.pivot = new Vector2(0.5f, 1f);
             header.sizeDelta = new Vector2(0f, 52f);
-            header.anchoredPosition = new Vector2(0f, -48f);
             var headerRow = header.gameObject.AddComponent<HorizontalLayoutGroup>();
             headerRow.padding = new RectOffset(16, 16, 8, 8);
             headerRow.spacing = 12f;
@@ -1166,10 +1182,10 @@ namespace Caravans.Play
             ChartLabel(header, "Highest sale", LogPriceW).color = FrontUi.LogHeader;
 
             var scrollRt = Child(logbookRoot, "Scroll");
+            logbookScroll = scrollRt;
             scrollRt.anchorMin = Vector2.zero;
             scrollRt.anchorMax = Vector2.one;
-            scrollRt.offsetMin = new Vector2(8f, 8f);
-            scrollRt.offsetMax = new Vector2(-8f, -108f);
+            PlaceLogbookTable(96f);
             var scroll = scrollRt.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false;
             scroll.vertical = true;
@@ -2864,48 +2880,27 @@ namespace Caravans.Play
 
         void RebuildLogbook()
         {
-            if (!logbookOpen || logbookRows == null)
+            if (!logbookOpen || logbookRows == null || logbookNotes == null)
                 return;
 
+            ClearChildren(logbookNotes);
             ClearChildren(logbookRows);
             string mapBlock = session.MapLogbookBlock();
-            var mapRow = Child(logbookRows, "SarnsMap");
-            int mapLines = 1;
-            for (int n = 0; n < mapBlock.Length; n++)
-            {
-                if (mapBlock[n] == '\n')
-                    mapLines++;
-            }
-
-            mapRow.gameObject.AddComponent<LayoutElement>().preferredHeight = mapLines * 28f + 8f;
-            TextMeshProUGUI mapText = Body(mapRow, UiType.LogRow, TextAlignmentOptions.TopLeft);
-            mapText.color = FrontUi.LogBody;
-            mapText.text = mapBlock;
-            Stretch(mapText.rectTransform);
-            mapText.textWrappingMode = TextWrappingModes.Normal;
             string notes = session.RoadNotesBlock();
-            var noteRow = Child(logbookRows, "RoadNotes");
-            int noteLines = 1;
-            for (int n = 0; n < notes.Length; n++)
-            {
-                if (notes[n] == '\n')
-                    noteLines++;
-            }
-
-            noteRow.gameObject.AddComponent<LayoutElement>().preferredHeight = noteLines * 28f + 8f;
-            TextMeshProUGUI noteText = Body(noteRow, UiType.LogRow, TextAlignmentOptions.TopLeft);
-            noteText.color = FrontUi.LogBody;
-            noteText.text = notes;
-            Stretch(noteText.rectTransform);
-            noteText.textWrappingMode = TextWrappingModes.Normal;
+            float notesHeight = LogbookBlock(logbookNotes, "SarnsMap", mapBlock)
+                + LogbookBlock(logbookNotes, "RoadNotes", notes)
+                + 10f;
+            PlaceLogbookTable(notesHeight);
             for (int i = 0; i < WorldIds.GoodCount; i++)
             {
                 GoodId good = (GoodId)i;
+                if (good == GoodId.Rations)
+                    continue;
                 var row = Child(logbookRows, good.ToString());
                 row.gameObject.AddComponent<LayoutElement>().preferredHeight = 72f;
                 var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
                 layout.spacing = 12f;
-                layout.padding = new RectOffset(8, 8, 4, 4);
+                layout.padding = new RectOffset(0, 0, 4, 4);
                 layout.childAlignment = TextAnchor.MiddleCenter;
                 layout.childControlWidth = true;
                 layout.childControlHeight = true;
@@ -2915,6 +2910,51 @@ namespace Caravans.Play
                 ChartLabel(row, CaravanSession.GoodName(good), LogGoodW);
                 ChartLabel(row, LoggedBuyText(good), LogPriceW).color = LogInk(session.HasLoggedBuy(good));
                 ChartLabel(row, LoggedSaleText(good), LogPriceW).color = LogInk(session.HasLoggedSale(good));
+            }
+        }
+
+        float LogbookBlock(RectTransform parent, string name, string block)
+        {
+            int lines = 1;
+            if (block != null)
+            {
+                for (int n = 0; n < block.Length; n++)
+                {
+                    if (block[n] == '\n')
+                        lines++;
+                }
+            }
+
+            float height = lines * 28f + 8f;
+            var row = Child(parent, name);
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
+            TextMeshProUGUI text = Body(row, UiType.LogRow, TextAlignmentOptions.TopLeft);
+            text.color = FrontUi.LogBody;
+            text.text = block;
+            Stretch(text.rectTransform);
+            text.textWrappingMode = TextWrappingModes.Normal;
+            return height;
+        }
+
+        void PlaceLogbookTable(float notesHeight)
+        {
+            const float dateH = 48f;
+            const float headerH = 52f;
+            if (notesHeight < 36f)
+                notesHeight = 36f;
+            if (logbookNotes != null)
+            {
+                logbookNotes.anchoredPosition = new Vector2(0f, -dateH);
+                logbookNotes.sizeDelta = new Vector2(0f, notesHeight);
+            }
+
+            float headerY = -(dateH + notesHeight);
+            if (logbookHeader != null)
+                logbookHeader.anchoredPosition = new Vector2(0f, headerY);
+            if (logbookScroll != null)
+            {
+                logbookScroll.offsetMin = new Vector2(8f, 8f);
+                logbookScroll.offsetMax = new Vector2(-8f, headerY - headerH - 8f);
             }
         }
 

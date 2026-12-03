@@ -154,12 +154,12 @@ namespace Caravans.Play
 
         public string HudWater
         {
-            get { return StoreLine(WaterLitres, CargoOf(GoodId.Water), SupplyLitres(GoodId.Water), DailyWater, "L", !Traveling, "Buy water", Traveling); }
+            get { return StoreLine(WaterLitres, CargoOf(GoodId.Water), SupplyLitres(GoodId.Water), DailyWater, "L", !Traveling, "Buy water"); }
         }
 
         public string HudRations
         {
-            get { return StoreLine(RationKg, CargoOf(GoodId.Rations), SupplyKg(GoodId.Rations), DailyRations, "kg", !Traveling, "Fill food at the Gates", Traveling); }
+            get { return StoreLine(RationKg, CargoOf(GoodId.Rations), SupplyKg(GoodId.Rations), DailyRations, "kg", !Traveling, "Fill food at the Gates"); }
         }
 
         public SupplyForecast ForecastRoad(PlaceId destination, RoadPace pace)
@@ -572,14 +572,14 @@ namespace Caravans.Play
             return supply / perHour;
         }
 
-        static string StoreLine(float kit, int packs, float supply, float daily, string unit, bool docked, string empty, bool days)
+        static string StoreLine(float kit, int packs, float supply, float daily, string unit, bool docked, string empty)
         {
             if (docked && supply <= 0.05f)
                 return empty;
             string amount = kit.ToString("0.#", CultureInfo.InvariantCulture) + " " + unit;
             if (packs > 0)
                 amount += " +" + packs + " in packs";
-            return amount + " · " + (days ? DaysLeft(supply, daily) : TimeLeft(supply, daily));
+            return amount + " · " + DaysLeft(supply, daily);
         }
 
         static string DaysLeft(float supply, float daily)
@@ -590,18 +590,6 @@ namespace Caravans.Play
             if (days < 0.05f)
                 return "0 d";
             return days.ToString("0.#", CultureInfo.InvariantCulture) + " d";
-        }
-
-        static string TimeLeft(float supply, float daily)
-        {
-            if (daily <= 0f)
-                return "0 h";
-            float hours = supply / daily * 24f;
-            if (hours < 0.05f)
-                return "0 h";
-            if (hours < 24f)
-                return hours.ToString("0.#", CultureInfo.InvariantCulture) + " h";
-            return (hours / 24f).ToString("0.#", CultureInfo.InvariantCulture) + " d";
         }
 
         float SumDaily(bool water)

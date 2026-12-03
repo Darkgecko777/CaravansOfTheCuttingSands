@@ -183,13 +183,25 @@ namespace Caravans.Play
                     status = session.MapPieceLock(i);
                 TextMeshProUGUI line = Body(row, UiType.Small, TextAlignmentOptions.MidlineLeft);
                 line.color = Ink;
-                line.text = title + "\n" + body + "\n" + status;
-                line.textWrappingMode = TextWrappingModes.Normal;
-                float height = onSale ? 148f : 78f;
-                line.gameObject.AddComponent<LayoutElement>().preferredHeight = onSale ? 72f : height;
-                row.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
+                string full = title + "\n" + body + "\n" + status;
+                if (onSale)
+                {
+                    line.text = full;
+                    line.textWrappingMode = TextWrappingModes.Normal;
+                    line.gameObject.AddComponent<LayoutElement>().preferredHeight = 72f;
+                    row.gameObject.AddComponent<LayoutElement>().preferredHeight = 148f;
+                }
+                else
+                {
+                    line.text = title + "  ·  " + body + "  ·  " + status;
+                    line.textWrappingMode = TextWrappingModes.NoWrap;
+                    line.overflowMode = TextOverflowModes.Overflow;
+                    line.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+                    row.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+                }
+
                 copy.Append('\n');
-                copy.Append(line.text);
+                copy.Append(full);
                 if (!onSale)
                     continue;
                 int piece = i;
@@ -200,8 +212,11 @@ namespace Caravans.Play
                 buyLayout.childControlHeight = true;
                 buyLayout.childForceExpandWidth = false;
                 buyLayout.childForceExpandHeight = false;
-                buyRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
+                var buyFit = buyRow.gameObject.AddComponent<LayoutElement>();
+                buyFit.preferredHeight = 64f;
+                buyFit.minHeight = 64f;
                 Button buy = TradeSeal(buyRow, "Buy", () => BuyShownPiece(piece));
+                ResizePlate(buy, 130f, 64f);
                 buy.interactable = session.Coin >= session.NextMapPiecePrice() && session.NextMapPiecePrice() >= 0;
                 PaintTrade(buy);
                 tavernBuys.Add(buy);

@@ -700,9 +700,9 @@ namespace Caravans.Play
         {
             RectTransform body = zone;
             var layout = body.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(4, 4, 4, 0);
-            layout.spacing = 6f;
-            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.padding = new RectOffset(4, 4, 2, 8);
+            layout.spacing = 2f;
+            layout.childAlignment = TextAnchor.MiddleLeft;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
@@ -711,17 +711,11 @@ namespace Caravans.Play
             SupplyBar(body, "Food", "Food", "Rations", "travel_fill_food", true);
             SupplyBar(body, "Water", "Water", "Water", "travel_fill_water", false);
             CargoRow(body);
-            cargoLine = Plain(body, "CargoLine", "", UiType.Small, UiType.Cream, TextAlignmentOptions.MidlineLeft);
-            cargoLine.textWrappingMode = TextWrappingModes.NoWrap;
-            cargoLine.overflowMode = TextOverflowModes.Ellipsis;
-            var lineFit = cargoLine.gameObject.AddComponent<LayoutElement>();
-            lineFit.preferredHeight = 28f;
-            lineFit.flexibleWidth = 1f;
         }
 
         void SupplyBar(RectTransform parent, string rowName, string caption, string good, string fillName, bool food)
         {
-            RectTransform row = BarRow(parent, rowName, 36f);
+            RectTransform row = BarRow(parent, rowName, 20f);
             GoodsIcon(row, good);
             TextMeshProUGUI title = Plain(row, "Caption", caption, UiType.Small, UiType.Cream, TextAlignmentOptions.MidlineLeft);
             var titleFit = title.gameObject.AddComponent<LayoutElement>();
@@ -750,17 +744,19 @@ namespace Caravans.Play
 
         void CargoRow(RectTransform parent)
         {
-            RectTransform row = BarRow(parent, "Cargo", 36f);
+            RectTransform row = BarRow(parent, "Cargo", 20f);
             ApprovedArt art = ApprovedArt.Load();
             HudIcon(row, art != null ? art.iconCapacity : null, 32f);
             TextMeshProUGUI title = Plain(row, "Caption", "Cargo", UiType.Small, UiType.Cream, TextAlignmentOptions.MidlineLeft);
             var titleFit = title.gameObject.AddComponent<LayoutElement>();
             titleFit.preferredWidth = 78f;
-            titleFit.preferredHeight = 32f;
-            var spacer = FrontUi.Box(row, "Gap", new Vector2(8f, 8f));
-            var gap = spacer.gameObject.AddComponent<LayoutElement>();
-            gap.flexibleWidth = 1f;
-            gap.preferredHeight = 8f;
+            titleFit.preferredHeight = 18f;
+            cargoLine = Plain(row, "CargoLine", "", UiType.Small, UiType.Cream, TextAlignmentOptions.MidlineLeft);
+            cargoLine.textWrappingMode = TextWrappingModes.NoWrap;
+            cargoLine.overflowMode = TextOverflowModes.Ellipsis;
+            var lineFit = cargoLine.gameObject.AddComponent<LayoutElement>();
+            lineFit.flexibleWidth = 1f;
+            lineFit.preferredHeight = 18f;
             cargoCount = Plain(row, "Count", "", UiType.Small, UiType.Cream, TextAlignmentOptions.MidlineRight);
             var countFit = cargoCount.gameObject.AddComponent<LayoutElement>();
             countFit.preferredWidth = 88f;
@@ -772,6 +768,8 @@ namespace Caravans.Play
             var row = FrontUi.Box(parent, name, new Vector2(0f, height));
             var fit = row.gameObject.AddComponent<LayoutElement>();
             fit.preferredHeight = height;
+            fit.minHeight = height;
+            fit.flexibleHeight = 1f;
             fit.flexibleWidth = 1f;
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 8f;

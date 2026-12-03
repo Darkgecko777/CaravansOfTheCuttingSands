@@ -358,7 +358,7 @@ namespace Caravans.Play
             Color day = DayTint(hour);
             Color zenith = Zenith(hour);
             Color horizon = Color.Lerp(HorizonColor(mix.a, hour), HorizonColor(mix.b, hour), mix.bWeight);
-            ShowSky(chart, mix, zenith, horizon, day);
+            ShowSky(zenith, horizon);
             if (cam != null)
                 cam.backgroundColor = zenith;
             ShowSand(chart, mix, day);
@@ -523,52 +523,20 @@ namespace Caravans.Play
             return colors[0];
         }
 
-        void ShowSky(TravelDemoChart chart, TravelDemoChart.Mix mix, Color zenith, Color horizon, Color day)
+        void ShowSky(Color zenith, Color horizon)
         {
-            Sprite art = SkyArt(chart, mix);
-            if (art != null)
-            {
-                if (skyRenderer.sprite != art)
-                    skyRenderer.sprite = art;
-                skyRenderer.color = SkyTint(mix, day);
-                return;
-            }
-
             if (proceduralSky != null && skyRenderer.sprite != proceduralSky)
                 skyRenderer.sprite = proceduralSky;
             skyRenderer.color = Color.white;
             PaintSky(zenith, horizon);
         }
 
-        static Sprite SkyArt(TravelDemoChart chart, TravelDemoChart.Mix mix)
-        {
-            string terrain = mix.bWeight > 0.5f ? mix.b : mix.a;
-            TravelKitsFile.Terrain kit = chart.Kits != null ? chart.Kits.Find(terrain) : null;
-            if (kit == null)
-                return null;
-            Sprite sprite = TravelDemoSprites.LoadOrNull(kit.sky);
-            if (sprite == null)
-                sprite = TravelDemoSprites.LoadOrNull(kit.skyStrip);
-            return sprite;
-        }
-
-        // Steady sky stays the day colour. A live overlap leans each side toward its ground.
-        static Color SkyTint(TravelDemoChart.Mix mix, Color day)
-        {
-            if (mix.a == mix.b)
-                return day;
-            Color a = Color.Lerp(day, TravelDemoSprites.TerrainColor(mix.a), 0.18f);
-            Color b = Color.Lerp(day, TravelDemoSprites.TerrainColor(mix.b), 0.18f);
-            return Color.Lerp(a, b, mix.bWeight);
-        }
-
         void PaintSky(Color zenith, Color horizon)
         {
-            if (skyTexture == null || cam == null)
+            if (skyTexture == null)
                 return;
-            float view = cam.orthographicSize * 2f;
-            float horizonV = Mathf.Clamp01((Horizon - (cam.transform.position.y - cam.orthographicSize)) / view);
-            TravelDemoSprites.PaintSky(skyTexture, horizon, zenith, horizonV);
+            // Full height. A flat shelf of horizon colour under a tinted kit sky reads as a band at dawn.
+            TravelDemoSprites.PaintSky(skyTexture, horizon, zenith, 0f);
         }
 
         void FitSky()
