@@ -159,7 +159,7 @@ namespace Caravans.Play
 
         public string HudRations
         {
-            get { return StoreLine(RationKg, CargoOf(GoodId.Rations), SupplyKg(GoodId.Rations), DailyRations, "kg", !Traveling, "Buy food"); }
+            get { return StoreLine(RationKg, CargoOf(GoodId.Rations), SupplyKg(GoodId.Rations), DailyRations, "kg", !Traveling, "Fill food at the Gates"); }
         }
 
         public SupplyForecast ForecastRoad(PlaceId destination, RoadPace pace)

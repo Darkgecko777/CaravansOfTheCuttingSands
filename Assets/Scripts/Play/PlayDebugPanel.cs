@@ -515,6 +515,8 @@ namespace Caravans.Play
             if (placeIndex < 0 || placeIndex >= WorldIds.PlaceCount)
                 return;
             session.ShotDockAt((PlaceId)placeIndex);
+            if (host != null)
+                host.OpenGates();
         }
 
         void ToggleConsequences()

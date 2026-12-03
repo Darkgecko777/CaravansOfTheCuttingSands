@@ -19,8 +19,6 @@ namespace Caravans.FrontDoor
         StormFade musicFade;
         Camera stormCamera;
         AudioSource theme;
-        TitleWind wind;
-        float heldGust;
         Mesh mesh;
         MeshRenderer grains;
         Vector3[] vertices;
@@ -49,9 +47,6 @@ namespace Caravans.FrontDoor
             fade.Resume();
             musicFade.Resume();
             sim.ResetMotion();
-            heldGust = 0f;
-            if (wind != null)
-                wind.Resume();
             visualsHidden = false;
             fadeSettled = false;
             if (theme.clip == null)
@@ -75,8 +70,6 @@ namespace Caravans.FrontDoor
                     theme.Play();
                 musicFade.Begin(theme.volume, MusicFadeSeconds);
             }
-            if (wind != null)
-                wind.BeginFade();
         }
 
         void Awake()
@@ -99,7 +92,7 @@ namespace Caravans.FrontDoor
             int seed = System.Environment.TickCount;
 #endif
             sim = new SandBedSim(seed);
-            wind = new TitleWind(seed + 101);
+            // Title wind returns after the sandstorm design.
             BuildRig();
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
@@ -140,7 +133,7 @@ namespace Caravans.FrontDoor
             }
 
             // A domain reload clears these fields and may not run Awake again.
-            if (fade == null || musicFade == null || sim == null || wind == null)
+            if (fade == null || musicFade == null || sim == null)
                 Recover();
             if (fade == null)
                 return;
@@ -160,8 +153,6 @@ namespace Caravans.FrontDoor
                 if (fadeSettled)
                     return;
                 HideVisuals();
-                if (wind != null)
-                    wind.Halt();
                 fadeSettled = true;
                 return;
             }
@@ -209,9 +200,7 @@ namespace Caravans.FrontDoor
             float delta = live ? Time.unscaledDeltaTime : step;
 #endif
             if (live)
-                heldGust = sim.Tick(delta);
-            if (wind != null)
-                wind.Tick(delta, heldGust, SessionSettings.Sfx);
+                sim.Tick(delta);
         }
 
         void HideVisuals()
@@ -233,13 +222,9 @@ namespace Caravans.FrontDoor
 #if UNITY_EDITOR
             if (sim == null)
                 sim = new SandBedSim(TrailerClock.Active ? TrailerClock.StormSeed : System.Environment.TickCount);
-            if (wind == null)
-                wind = new TitleWind((TrailerClock.Active ? TrailerClock.StormSeed : System.Environment.TickCount) + 101);
 #else
             if (sim == null)
                 sim = new SandBedSim(System.Environment.TickCount);
-            if (wind == null)
-                wind = new TitleWind(System.Environment.TickCount + 101);
 #endif
             ClearRig();
             BuildRig();
@@ -275,8 +260,6 @@ namespace Caravans.FrontDoor
             mesh = null;
             theme = null;
             vertices = null;
-            if (wind != null)
-                wind.Detach();
         }
 
         void BuildRig()
@@ -302,8 +285,6 @@ namespace Caravans.FrontDoor
             theme.spatialBlend = 0f;
             theme.dopplerLevel = 0f;
             theme.volume = SessionSettings.Music;
-            if (wind != null)
-                wind.Attach(gameObject);
 
             int quads = sim.GrainCount;
             vertices = new Vector3[quads * 4];

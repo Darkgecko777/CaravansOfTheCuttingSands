@@ -1,6 +1,6 @@
 # UI screenshots
 
-Captured 2026-12-02 at commit 783f3e7 (working tree).
+Captured 2026-12-03 at commit 794b9f4 (working tree).
 
 | File | Scene | State |
 | --- | --- | --- |
@@ -8,18 +8,18 @@ Captured 2026-12-02 at commit 783f3e7 (working tree).
 | 02_title_options.png | TitleScreen | Options open on the wood panel over the main menu. Master, music, and SFX sliders, fullscreen, resolution, and Show intro again as text rows, and Close. A shimmer tick marks a checked row, and a hover strip sits behind a hovered, selected, or checked row. No bone frame. |
 | 04_title_continue.png | TitleScreen | A valid save exists. The wood panel grows to four text-only rows: CONTINUE, NEW GAME, OPTIONS, and EXIT. CONTINUE sits above NEW GAME in the same style and carries the shimmer tick, and a hover strip sits behind it. Options closed. |
 | 05_title_new_confirm.png | TitleScreen | NEW GAME pressed with a save on disk. A wood confirmation over a dark backdrop reads 'Start a new run?' and 'This overwrites your saved run.', with text-only NEW GAME and BACK rows. BACK carries the shimmer tick, and a hover strip sits behind it. |
-| 03_intro_card.png | SampleScene | First-run intro card centred over the Kharûn market. Header, body, tagline, and BEGIN as a menu row. Play input is locked. |
+| 03_intro_card.png | SampleScene | First-run intro card centred over the Gates at Kharûn. Header, body, tagline, and BEGIN as a menu row. Play input is locked. |
 | 10_market_empty.png | SampleScene | Market at Kharûn. No cell is selected. The wagon holds the seeded cargo. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 4/10. The rank line is off the top bar. |
 | 11_market_selected_buy.png | SampleScene | Market at Kharûn. A shop cell with stock is selected. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 4/10. |
 | 12_market_sort_menu.png | SampleScene | Market at Kharûn. The sort menu is open. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 4/10. |
 | 13_market_selected_wagon.png | SampleScene | Market at Kharûn. A wagon cell is selected. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 4/10. |
 | 15_market_ridgewatch.png | SampleScene | Market parked at Ridgewatch, so the top bar shows that longer name beside the water and rations readout. The town panel shows House Kharûn, Rank 0, and progress 0 / 100, and that line does not clip the Ridgewatch name. The cargo cap is 4/10. The wagon still holds the seeded cargo. |
-| 20_plaza_inn.png | SampleScene | Tavern at Kharûn. Rest, Wait an hour, Wait until dawn, Wait until dusk, Fill water, and Fill food sit beside the hire and map board. The top bar shows water and rations, and the cargo cap is 4/10. |
-| 21_plaza_gates.png | SampleScene | Plaza, Gates, at Kharûn. No road is lit. Neighbour road buttons sit inside the gates panel. The top bar shows water and rations, and the cargo cap is 4/10. The three weather masses show as soft static haze patches where a new game places them. |
+| 20_plaza_inn.png | SampleScene | Tavern at Kharûn. Rest, Wait an hour, Wait until dawn, and Wait until dusk sit beside the hire and map board. Fill water and Fill food are on the Gates. The top bar shows water and rations, and the cargo cap is 4/10. |
+| 21_plaza_gates.png | SampleScene | Plaza, Gates, at Kharûn. No road is lit. Neighbour road buttons sit inside the gates panel. Fill water and Fill food sit above Embark. There is no pace row. The House seal is on the dock. The top bar shows water and rations, and the cargo cap is 4/10. The three weather masses show as soft static haze patches where a new game places them. |
 | 40_logbook.png | SampleScene | Logbook open over the market at Kharûn, between the bars. A Sarn's map block lists one owned piece and the day it was bought. Seeded buy and sale figures are on the rows. An unseen price is a dash. |
 | 41_pause_menu.png | SampleScene | Pause menu open over the Kharûn market. Compact wood panel, text-only RESUME, OPTIONS, MAIN MENU, and QUIT. A shimmer tick marks the selected row, and a hover strip sits behind it. Options sits at the far right of the top bar, past a steel line. |
 | 30_travel_map.png | SampleScene | Gates at Kharûn with the Draven road lit. The painted trail and the destination circle are up. The player token is the thrask. NPC merchants are static duzhu tokens. Neighbour road buttons stay on the gates panel. The top bar shows water and rations, and the cargo cap is 4/10. |
-| 31_road_choice.png | SampleScene | Gates at Kharûn with the Draven road lit. Careful, Steady, and Rush sit on the panel. Embark is live. The player token is the thrask. No card covers the map. |
+| 31_road_choice.png | SampleScene | Gates at Kharûn with the Draven road lit. Fill water and Fill food sit above Embark. There is no pace row on this panel. Embark is live. The player token is the thrask. No card covers the map. |
 | 32_departure.png | SampleScene | En route to Draven, paused. The side-scroller fills the band between the top bar and the travel panel. Careful, Steady, Rush, Camp, and Fast are grey. The top bar shows water and rations, and the cargo cap is 4/10. |
 | 33_encounter.png | SampleScene | Encounter card open on the Draven road. The title is Soft Ground. The scene and two choices are visible. |
 | 34_camp.png | SampleScene | Make camp card open on the Draven road. |
@@ -38,7 +38,7 @@ Captured 2026-12-02 at commit 783f3e7 (working tree).
 | 50_end_screen.png | SampleScene | Embarked ledger. Dates, rank, villages and posts won, coin paid for the map, and Return to the title are readable. Living lumber, the same wood as the pause panel. |
 | 51_tavern_agents.png | SampleScene | Tavern at Kharûn. The Agents block lists Scout, Haggler, and Guard, unhired, with hire costs (40 / 80 / 60) and a live Hire on each. The map-piece list is still visible. Hide with a shimmer edge, cream on hide, one frame, type at least 22. |
 | 52_tavern_agents_hired.png | SampleScene | Tavern at Kharûn with the scout hired. The scout row shows the dawn wage and a live Dismiss; the other two still show Hire. No modal. |
-| 53_gates_scout.png | SampleScene | Gates at Kharûn with the Draven road lit, a scout hired, and Rush selected. The scout line reads 'Scout: 65% chance of an encounter at Rush.' Careful, Steady, and Rush are on the panel. Embark is live. No card covers the map. |
+| 53_gates_scout.png | SampleScene | Gates at Kharûn with the Draven road lit, a scout hired, and Rush selected. The scout line reads 'Scout: 65% chance of an encounter at Rush.' The pace plates are not on this panel. Embark is live. No card covers the map. |
 | 54_map_sandstorm.png | SampleScene | On the Draven road, paused just out of Kharûn, inside a sandstorm. The side-scroller carries a warm ochre grade. Careful, Steady, Rush, Camp, and Fast are grey. The leg takes longer. |
 | 55_map_heat.png | SampleScene | On the Draven road, paused just out of Kharûn, in heat. The side-scroller is washed paler than the clear road. Careful, Steady, Rush, Camp, and Fast are grey. The leg takes longer. |
 | 56_gates_storm_road.png | SampleScene | Gates at Kharûn with the Draven road lit and a sandstorm sitting across the middle of it. The storm is a soft ochre haze patch on the painted map, under the lit trail and the destination circle. The thrask token sits above the patch. Heat and wind show as paler patches where they sit. The weather line reads The road ahead is Sandstorm. |
@@ -51,13 +51,13 @@ The encounter card shows a title, a scene, and two choices. It is 33_encounter.p
 
 21_plaza_gates.png is the gates with no road lit. 30_travel_map.png is those same gates with the Kharûn to Draven road lit. That gates view is the travel map the player opens, and the neighbour road buttons stay on its panel.
 
-31_road_choice.png is the gates panel with the Draven road lit. Careful, Steady, and Rush are on that panel, and Embark leaves. No card covers the map. The pace card opens after camp, which is 35_resume_pace.png, in the order Careful, Steady, Rush.
+31_road_choice.png is the gates panel with the Draven road lit. Fill water and Fill food sit above Embark. The pace plates are not on that panel. Embark leaves. No card covers the map. The pace card opens after camp, which is 35_resume_pace.png, in the order Careful, Steady, Rush.
 
-House and Stables stay off the layout while ShowUnfinishedFeatures is off. The Tavern is on at every dock. Rest, Wait an hour, Wait until dawn, Wait until dusk, Fill water, and Fill food sit on it everywhere. At Kharûn the hire and map board sits beside that kit and sells the six pieces of Sarn's map, gated by House Kharûn rank. Leads discount the next piece. The logbook lists owned pieces. All six open the Westmark road to Sarn's Rest. The run ends on the Embarked ledger. Options stays on the top bar and opens the pause menu, which is part of play. The title menu is a compact wood panel under the tagline. The title, title Options, and the pause menu use that wood panel and text-only items, with a shimmer tick and a hover strip behind a hovered, selected, or checked row. Title Options includes Show intro again.
+The House seal shows at Kharûn and opens a room with standing and the line The hall of House Kharûn. Stables, and the House seal at every other city, stay off while ShowUnfinishedFeatures is off. The Tavern is on at every dock. Rest, Wait an hour, Wait until dawn, and Wait until dusk sit on it. Fill water and Fill food sit on the Gates. At Kharûn the hire and map board sits beside those waits and sells the six pieces of Sarn's map, gated by House Kharûn rank. Leads discount the next piece. The logbook lists owned pieces. All six open the Westmark road to Sarn's Rest. The run ends on the Embarked ledger. Options stays on the top bar and opens the pause menu, which is part of play. The title menu is a compact wood panel under the tagline. The title, title Options, and the pause menu use that wood panel and text-only items, with a shimmer tick and a hover strip behind a hovered, selected, or checked row. Title Options includes Show intro again. A click on the dimmer closes Options. Moving a volume slider leaves it open.
 
-03_intro_card.png is the first-run intro card, one wood panel over the Kharûn market. It shows the header, the body, the tagline, and BEGIN as a menu row. Play input is locked. Later New Games skip the card unless Show intro again is on.
+03_intro_card.png is the first-run intro card, one wood panel over the Gates at Kharûn. It shows the header, the body, the tagline, and BEGIN as a menu row. Play input is locked. Later New Games skip the card unless Show intro again is on.
 
-15_market_ridgewatch.png is the long dock name. Sarn's Rest is a landmark. House and Stables are off the bar in this capture. The Tavern is on at Ridgewatch, with the kit actions and without the Kharûn board.
+15_market_ridgewatch.png is the long dock name. Sarn's Rest is a landmark. House and Stables are off the bar in this capture. The Tavern is on at Ridgewatch, with Rest and the waits, and without the Kharûn board. Fill water and Fill food are on the Gates.
 
 The caravan is House Kharûn. This run buys the first goods Kharûn will sell until four units are aboard, and it records the buy and sale figures the market would show. The clock stays at the new-game hour until the camp card. A new game cargo cap is 4 slots and 10 weight. The top bar shows water and rations beside the coin.
 
@@ -76,5 +76,3 @@ Weather is drawn statically. On a travel-scene road the side-scroller takes the 
 The travel map and the Gates map use static caravan tokens. The player token follows the mount (thrask, duzhu, pincer beast) and survives Continue. NPC merchants are gear-coloured duzhus. Tokens sit above weather mass patches and the sight circle, and remain readable under the view-space haze. 57_travel_duzhu.png, 58_travel_pincer.png, and 59_travel_npcs.png show the other mounts and the three pack colours.
 
 62_travel_road.png is the Kharûn to Kaleth road in play. The side-scroller sits between the shared top bar and the 152 px travel panel, with Dune Sea in view after Dry Scrub. Careful, Steady, Rush, Camp, and Fast are grey. The painted map and the pace bar stay hidden on that road.
-
-63_debug_panel.png is the debug overlay on the Kharûn market in SampleScene, with the intro skipped. F1 opens it in the Editor and in a development build. The playtest player is built without it.

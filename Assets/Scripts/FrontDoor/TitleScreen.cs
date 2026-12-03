@@ -161,11 +161,19 @@ namespace Caravans.FrontDoor
             root.anchorMax = Vector2.one;
             root.offsetMin = Vector2.zero;
             root.offsetMax = Vector2.zero;
-            var backdrop = root.gameObject.AddComponent<Image>();
+            var backdropRt = FrontUi.Box(root, "Backdrop", new Vector2(1920f, 1080f));
+            backdropRt.anchorMin = Vector2.zero;
+            backdropRt.anchorMax = Vector2.one;
+            backdropRt.offsetMin = Vector2.zero;
+            backdropRt.offsetMax = Vector2.zero;
+            var backdrop = backdropRt.gameObject.AddComponent<Image>();
             backdrop.color = UiType.Backdrop;
-            var backdropButton = root.gameObject.AddComponent<Button>();
+            var backdropButton = backdropRt.gameObject.AddComponent<Button>();
             backdropButton.targetGraphic = backdrop;
             backdropButton.transition = Selectable.Transition.None;
+            var backdropNav = backdropButton.navigation;
+            backdropNav.mode = Navigation.Mode.None;
+            backdropButton.navigation = backdropNav;
             backdropButton.onClick.AddListener(CloseOptions);
 
             var frame = FrontUi.Box(root, "MenuFrame", new Vector2(680f, 760f));

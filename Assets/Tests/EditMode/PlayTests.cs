@@ -1448,7 +1448,7 @@ namespace Caravans.Play.Tests
             Assert.IsFalse(docked.DeathPending);
             Assert.AreEqual(PlaceId.Kharun, docked.Dock);
             Assert.AreEqual("Buy water", docked.HudWater);
-            Assert.AreEqual("Buy food", docked.HudRations);
+            Assert.AreEqual("Fill food at the Gates", docked.HudRations);
 
             var sea = new CaravanSession();
             sea.ShotDockAt(PlaceId.Zamath);
