@@ -129,9 +129,9 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(string.Empty, session.ScoutLine(RoadPace.Rush, true));
             Assert.IsTrue(session.TryHireAgent("Scout"));
             Assert.AreEqual(string.Empty, session.ScoutLine(RoadPace.Rush, false));
-            AssertLine(session, RoadPace.Careful, 35, "Careful");
-            AssertLine(session, RoadPace.Steady, 50, "Steady");
-            AssertLine(session, RoadPace.Rush, 65, "Rush");
+            AssertLine(session, RoadPace.Careful, 35);
+            AssertLine(session, RoadPace.Steady, 50);
+            AssertLine(session, RoadPace.Rush, 65);
         }
 
         [Test]
@@ -417,11 +417,11 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(before - cost, session.Coin);
         }
 
-        static void AssertLine(CaravanSession session, RoadPace pace, int percent, string name)
+        static void AssertLine(CaravanSession session, RoadPace pace, int percent)
         {
             int live = Mathf.RoundToInt(EncounterTable.Chance(pace) * 100f);
             Assert.AreEqual(percent, live);
-            Assert.AreEqual("Scout: " + percent + "% chance of an encounter at " + name + ".", session.ScoutLine(pace, true));
+            Assert.AreEqual("Scout: " + percent + "% chance of an encounter.", session.ScoutLine(pace, true));
         }
 
         static int Shelf(GoodId good, int stock)

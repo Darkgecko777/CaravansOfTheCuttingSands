@@ -118,6 +118,11 @@ namespace Caravans.FrontDoor
             newGame = FrontUi.MenuItem(menuFrame, "NEW GAME", true, StartNewGame, itemWidth, itemHeight).Button;
             FrontUi.MenuItem(menuFrame, "OPTIONS", true, OpenOptions, itemWidth, itemHeight);
             FrontUi.MenuItem(menuFrame, "EXIT", true, Quit, itemWidth, itemHeight);
+            if (confirmRoot != null && confirmRoot.activeSelf)
+            {
+                menuFrame.gameObject.SetActive(false);
+                confirmRoot.transform.SetAsLastSibling();
+            }
         }
 
         void SelectDefault()
@@ -227,6 +232,9 @@ namespace Caravans.FrontDoor
             if (confirmRoot == null)
                 return;
             confirmRoot.SetActive(true);
+            confirmRoot.transform.SetAsLastSibling();
+            if (menuFrame != null)
+                menuFrame.gameObject.SetActive(false);
             if (EventSystem.current != null && confirmBack != null)
                 EventSystem.current.SetSelectedGameObject(confirmBack.gameObject);
         }
@@ -235,6 +243,8 @@ namespace Caravans.FrontDoor
         {
             if (confirmRoot != null)
                 confirmRoot.SetActive(false);
+            if (menuFrame != null)
+                menuFrame.gameObject.SetActive(true);
             if (EventSystem.current != null && newGame != null)
                 EventSystem.current.SetSelectedGameObject(newGame.gameObject);
         }
@@ -328,7 +338,7 @@ namespace Caravans.FrontDoor
             if (open)
                 OpenConfirm();
             else
-                confirmRoot.SetActive(false);
+                CloseConfirm();
         }
 #endif
     }

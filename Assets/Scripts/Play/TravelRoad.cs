@@ -39,7 +39,8 @@ namespace Caravans.Play
         TextMeshProUGUI nextPlace;
         TextMeshProUGUI originLabel;
         TextMeshProUGUI destLabel;
-        TextMeshProUGUI roadLogText;
+        TextMeshProUGUI roadLogOlder;
+        TextMeshProUGUI roadLogNewer;
         Image routeFill;
         RectTransform routeTrack;
         RectTransform routeMarker;
@@ -76,6 +77,8 @@ namespace Caravans.Play
         string notice = "";
         bool live;
         bool liveChrome;
+        bool platesSynced;
+        bool platesLive;
         static bool pendingLive;
         CaravanSession boundSession;
         int liveUsed;
@@ -236,13 +239,26 @@ namespace Caravans.Play
 
         internal void SetPace(int index)
         {
-            if (index < 0 || index > 3)
+            if (boundSession == null || !boundSession.TravelConsequences)
+                return;
+            if (index == 0)
+            {
+                if (!boundSession.CampPending)
+                    return;
+                boundSession.MakeCamp();
+                LogRoad("Camp pace.");
+                PaintSessionPace();
+                return;
+            }
+
+            if (index < 1 || index > 3)
                 index = 1;
-            bool changed = pace != index;
-            pace = index;
-            PaintPace();
+            RoadPace road = index == 3 ? RoadPace.Careful : index == 2 ? RoadPace.Rush : RoadPace.Steady;
+            bool changed = boundSession.ChosenPace != road || boundSession.AwaitingPace;
+            boundSession.ChooseRoadPace(road);
+            PaintSessionPace();
             if (changed)
-                LogRoad(PaceName(pace) + " pace.");
+                LogRoad(PaceName(index) + " pace.");
         }
 
         void PaintPace()
@@ -430,7 +446,7 @@ namespace Caravans.Play
             canvas.SetParent(transform, false);
             LoadTuning();
             BuildPanel();
-            HoldPlates();
+            SyncPlates();
             BuildFade();
             PlaceFade();
             if (chart != null)
@@ -452,6 +468,7 @@ namespace Caravans.Play
             }
 
             distance = next;
+            SyncPlates();
             if (fadePhase != FadePhase.None)
                 AdvanceFade(delta);
             if (!FadeHoldsRoad())
@@ -490,6 +507,59 @@ namespace Caravans.Play
             }
 
             return text.ToString();
+        }
+
+        void SyncPlates()
+        {
+            bool on = boundSession != null && boundSession.TravelConsequences;
+            if (!platesSynced || on != platesLive)
+            {
+                platesSynced = true;
+                platesLive = on;
+                if (on)
+                    WirePlates();
+                else
+                    HoldPlates();
+            }
+
+            if (on)
+                PaintSessionPace();
+        }
+
+        void WirePlates()
+        {
+            BindPlate(paceButtons[3], () => SetPace(3));
+            BindPlate(paceButtons[1], () => SetPace(1));
+            BindPlate(paceButtons[2], () => SetPace(2));
+            BindPlate(paceButtons[0], () => SetPace(0));
+            BindPlate(fastButton, ToggleFast);
+            PaintSpeed();
+        }
+
+        static void BindPlate(Button button, UnityEngine.Events.UnityAction action)
+        {
+            if (button == null)
+                return;
+            button.onClick.RemoveAllListeners();
+            button.interactable = true;
+            TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (label != null)
+                label.color = ButtonSkin.LabelNormal;
+            if (action != null)
+                button.onClick.AddListener(action);
+        }
+
+        void PaintSessionPace()
+        {
+            int shown = 1;
+            if (boundSession.CampPending)
+                shown = 0;
+            else if (boundSession.ChosenPace == RoadPace.Careful)
+                shown = 3;
+            else if (boundSession.ChosenPace == RoadPace.Rush)
+                shown = 2;
+            pace = shown;
+            PaintPace();
         }
 
         void HoldPlates()
@@ -854,13 +924,29 @@ namespace Caravans.Play
 
         void BuildRoadLog(RectTransform zone)
         {
-            RectTransform body = zone;
-            body.gameObject.AddComponent<RectMask2D>();
-            roadLogText = Plain(body, "Lines", "", UiType.LogRow, UiType.Cream, TextAlignmentOptions.BottomLeft);
-            Stretch(roadLogText.rectTransform, 4f, 4f, -4f, -4f);
-            roadLogText.textWrappingMode = TextWrappingModes.Normal;
-            roadLogText.overflowMode = TextOverflowModes.Overflow;
+            zone.gameObject.AddComponent<RectMask2D>();
+            var layout = zone.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(8, 8, 4, 4);
+            layout.spacing = 2f;
+            layout.childAlignment = TextAnchor.LowerLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            roadLogOlder = RoadLine(zone, "Older");
+            roadLogNewer = RoadLine(zone, "Newer");
             PaintRoadLog();
+        }
+
+        static TextMeshProUGUI RoadLine(RectTransform parent, string name)
+        {
+            TextMeshProUGUI text = Plain(parent, name, "", UiType.LogRow, UiType.Cream, TextAlignmentOptions.MidlineLeft);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Truncate;
+            var fit = text.gameObject.AddComponent<LayoutElement>();
+            fit.preferredHeight = 28f;
+            fit.flexibleWidth = 1f;
+            return text;
         }
 
         void RefreshRoute()
@@ -1012,12 +1098,23 @@ namespace Caravans.Play
 
         void PaintRoadLog()
         {
-            if (roadLogText == null)
+            SetRoadLine(roadLogOlder, roadCount > 1 ? roadLines[0] : "");
+            SetRoadLine(roadLogNewer, roadLines[1] ?? "");
+            if (roadLogOlder != null)
+                roadLogOlder.gameObject.SetActive(roadCount > 1);
+        }
+
+        static void SetRoadLine(TextMeshProUGUI label, string line)
+        {
+            if (label == null)
                 return;
-            if (roadCount <= 1)
-                roadLogText.text = roadLines[1] ?? "";
-            else
-                roadLogText.text = roadLines[0] + "\n" + roadLines[1];
+            string next = line ?? "";
+            if (label.text == next)
+                return;
+            label.text = "";
+            label.ForceMeshUpdate(true);
+            label.text = next;
+            label.ForceMeshUpdate(true);
         }
 
         void LogBiome(string terrain)

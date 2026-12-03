@@ -26,8 +26,10 @@ namespace Caravans.Play
         bool sarnRoadLit;
         LandmarkDepart landmarkDepart;
         RectTransform endRoot;
+        RectTransform endRows;
         TextMeshProUGUI endTitleText;
         TextMeshProUGUI endBodyText;
+        Button endTitleButton;
 
         void BuildTavernBoard(RectTransform spot)
         {
@@ -90,12 +92,27 @@ namespace Caravans.Play
             endTitleText = Body(endRoot, UiType.Header, TextAlignmentOptions.Center);
             endTitleText.color = FrontUi.Gold;
             endTitleText.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
+            endRows = Child(endRoot, "Ledger");
+            var rows = endRows.gameObject.AddComponent<VerticalLayoutGroup>();
+            rows.spacing = 6f;
+            rows.childAlignment = TextAnchor.UpperCenter;
+            rows.childControlWidth = true;
+            rows.childControlHeight = true;
+            rows.childForceExpandWidth = true;
+            rows.childForceExpandHeight = false;
+            var rowsFit = endRows.gameObject.AddComponent<LayoutElement>();
+            rowsFit.flexibleHeight = 1f;
+            rowsFit.preferredHeight = 760f;
             endBodyText = Body(endRoot, UiType.Small, TextAlignmentOptions.TopLeft);
-            endBodyText.color = Ink;
-            endBodyText.textWrappingMode = TextWrappingModes.Normal;
-            endBodyText.gameObject.AddComponent<LayoutElement>().preferredHeight = 820f;
-            Button titleButton = StackButton(endRoot, "Return to the title", ReturnFromLedger);
-            titleButton.GetComponent<LayoutElement>().preferredHeight = 56f;
+            endBodyText.gameObject.SetActive(false);
+            var slot = Child(endRoot, "TitleButton");
+            slot.gameObject.AddComponent<LayoutElement>().preferredHeight = 80f;
+            endTitleButton = BarSeal(slot, "Return to the title", ReturnFromLedger);
+            var buttonRt = endTitleButton.GetComponent<RectTransform>();
+            buttonRt.anchorMin = buttonRt.anchorMax = new Vector2(0.5f, 0.5f);
+            buttonRt.pivot = new Vector2(0.5f, 0.5f);
+            buttonRt.anchoredPosition = Vector2.zero;
+            ResizePlate(endTitleButton, 360f, 64f);
             endRoot.gameObject.SetActive(false);
         }
 
@@ -168,7 +185,7 @@ namespace Caravans.Play
                 line.color = Ink;
                 line.text = title + "\n" + body + "\n" + status;
                 line.textWrappingMode = TextWrappingModes.Normal;
-                float height = onSale ? 118f : 78f;
+                float height = onSale ? 148f : 78f;
                 line.gameObject.AddComponent<LayoutElement>().preferredHeight = onSale ? 72f : height;
                 row.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
                 copy.Append('\n');
@@ -176,7 +193,15 @@ namespace Caravans.Play
                 if (!onSale)
                     continue;
                 int piece = i;
-                Button buy = StackButton(row, "Buy", () => BuyShownPiece(piece));
+                var buyRow = Child(row, "BuyRow");
+                var buyLayout = buyRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+                buyLayout.childAlignment = TextAnchor.MiddleLeft;
+                buyLayout.childControlWidth = true;
+                buyLayout.childControlHeight = true;
+                buyLayout.childForceExpandWidth = false;
+                buyLayout.childForceExpandHeight = false;
+                buyRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
+                Button buy = TradeSeal(buyRow, "Buy", () => BuyShownPiece(piece));
                 buy.interactable = session.Coin >= session.NextMapPiecePrice() && session.NextMapPiecePrice() >= 0;
                 PaintTrade(buy);
                 tavernBuys.Add(buy);
@@ -285,16 +310,91 @@ namespace Caravans.Play
                 endTitleText.text = session.EndTitle;
             if (endBodyText != null)
                 endBodyText.text = session.EndLedger();
-            if (endRoot == null)
-                return;
-            var labels = endRoot.GetComponentsInChildren<TextMeshProUGUI>(true);
-            for (int i = 0; i < labels.Length; i++)
+            if (endTitleButton != null)
             {
-                if (labels[i] == endTitleText || labels[i] == endBodyText)
-                    continue;
-                labels[i].text = session.EndButtonLabel;
-                labels[i].color = Ink;
+                TextMeshProUGUI label = endTitleButton.GetComponentInChildren<TextMeshProUGUI>();
+                if (label != null)
+                {
+                    label.text = session.EndButtonLabel;
+                    label.color = Ink;
+                }
             }
+
+            RebuildEndRows();
+        }
+
+        void RebuildEndRows()
+        {
+            if (endRows == null || session == null)
+                return;
+            ClearChildren(endRows);
+            EndScreenFile file = GameConfig.EndScreen;
+            if (file != null && file.lines != null)
+            {
+                for (int i = 0; i < file.lines.Length; i++)
+                    LedgerLine(file.lines[i], false);
+            }
+
+            if (file != null && !string.IsNullOrEmpty(file.footer))
+                LedgerLine(file.footer, false);
+            if (file != null && !string.IsNullOrEmpty(file.statsHeading))
+                LedgerLine(file.statsHeading, true);
+            if (file == null || file.stats == null)
+                return;
+            for (int i = 0; i < file.stats.Length; i++)
+            {
+                EndScreenFile.Stat stat = file.stats[i];
+                if (stat == null || string.IsNullOrEmpty(stat.key))
+                    continue;
+                LedgerStat(stat.label, session.EndStat(stat.key));
+            }
+        }
+
+        void LedgerLine(string text, bool heading)
+        {
+            TextMeshProUGUI line = Body(endRows, heading ? UiType.Body : UiType.Small, TextAlignmentOptions.Center);
+            line.color = heading ? FrontUi.Gold : Ink;
+            line.text = text;
+            line.textWrappingMode = TextWrappingModes.Normal;
+            line.gameObject.AddComponent<LayoutElement>().preferredHeight = heading ? 40f : 32f;
+        }
+
+        void LedgerStat(string label, string value)
+        {
+            const float valueWidth = 760f;
+            RectTransform row = Child(endRows, "Stat");
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 16f;
+            layout.padding = new RectOffset(24, 24, 2, 2);
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            TextMeshProUGUI name = Body(row, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            name.color = Ink;
+            name.text = label;
+            name.textWrappingMode = TextWrappingModes.Normal;
+            var nameFit = name.gameObject.AddComponent<LayoutElement>();
+            nameFit.flexibleWidth = 1f;
+            TextMeshProUGUI figure = Body(row, UiType.Small, TextAlignmentOptions.MidlineRight);
+            figure.color = Ink;
+            figure.text = value;
+            figure.textWrappingMode = TextWrappingModes.Normal;
+            figure.overflowMode = TextOverflowModes.Overflow;
+            float textH = figure.GetPreferredValues(value, valueWidth, 0f).y;
+            if (textH < 32f)
+                textH = 32f;
+            textH = Mathf.Ceil(textH);
+            var rowFit = row.gameObject.AddComponent<LayoutElement>();
+            rowFit.preferredHeight = textH + 4f;
+            rowFit.minHeight = textH + 4f;
+            nameFit.preferredHeight = textH;
+            var figureFit = figure.gameObject.AddComponent<LayoutElement>();
+            figureFit.preferredWidth = valueWidth;
+            figureFit.minWidth = valueWidth;
+            figureFit.preferredHeight = textH;
+            figureFit.minHeight = textH;
         }
 
         void ShowRestCard()
@@ -651,15 +751,15 @@ namespace Caravans.Play
                 return false;
             pendingDest = PlaceId.Draven;
             roadLit = true;
-            draftPace = RoadPace.Rush;
+            draftPace = RoadPace.Steady;
             choosingRoad = false;
             FinishShot();
             return roadLit
                 && pendingDest == PlaceId.Draven
-                && draftPace == RoadPace.Rush
+                && draftPace == RoadPace.Steady
                 && scoutGatesText != null
                 && scoutGatesText.gameObject.activeSelf
-                && scoutGatesText.text == "Scout: 65% chance of an encounter at Rush."
+                && scoutGatesText.text == "Scout: 50% chance of an encounter."
                 && embarkButton != null
                 && embarkButton.interactable
                 && cardRoot != null

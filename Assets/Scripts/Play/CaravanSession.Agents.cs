@@ -94,7 +94,7 @@ namespace Caravans.Play
             if (!scoutHired || !roadLit)
                 return string.Empty;
             int percent = Mathf.RoundToInt(EncounterTable.Chance(pace) * 100f);
-            return "Scout: " + percent + "% chance of an encounter at " + PaceLabel(pace) + ".";
+            return "Scout: " + percent + "% chance of an encounter.";
         }
 
         public void ClearAgentNotice()
@@ -369,13 +369,5 @@ namespace Caravans.Play
             return false;
         }
 
-        static string PaceLabel(RoadPace pace)
-        {
-            if (pace == RoadPace.Careful)
-                return "Careful";
-            if (pace == RoadPace.Rush)
-                return "Rush";
-            return "Steady";
-        }
     }
 }

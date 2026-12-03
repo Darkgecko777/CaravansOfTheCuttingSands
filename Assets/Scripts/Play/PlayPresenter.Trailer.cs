@@ -527,9 +527,10 @@ namespace Caravans.Play
             PickPace(RoadPace.Rush);
             FinishShot();
             string line = session.ScoutLine(draftPace, roadLit || sarnRoadLit);
-            if (string.IsNullOrEmpty(line) || line.IndexOf("Rush", System.StringComparison.Ordinal) < 0)
+            if (string.IsNullOrEmpty(line) || line.IndexOf("chance of an encounter", System.StringComparison.Ordinal) < 0
+                || line.IndexOf("Rush", System.StringComparison.Ordinal) >= 0)
             {
-                FailTrailer("The scout line did not name Rush.");
+                FailTrailer("The scout line still names a pace.");
                 return;
             }
 

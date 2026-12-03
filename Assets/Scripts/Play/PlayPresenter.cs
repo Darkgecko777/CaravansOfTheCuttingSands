@@ -28,8 +28,8 @@ namespace Caravans.Play
         const float WagonCellH = 140f;
         const float RoadPanelWidth = 540f;
         const float GatesPanelRight = UiType.Gap + RoadPanelWidth;
-        const float LogGoodW = 240f;
-        const float LogPriceW = 300f;
+        const float LogGoodW = 520f;
+        const float LogPriceW = 340f;
 
         // Off hides the stables and the house room. The tavern, with the kit actions, is on at every dock. Options stays on the top bar.
         public static bool ShowUnfinishedFeatures;
@@ -49,7 +49,7 @@ namespace Caravans.Play
         static readonly Color WagonGround = new Color(0.32f, 0.23f, 0.16f, 1f);
         const string InkHex = "#EADCC0";
         const string DayHex = "#C5BED6";
-        const string NightHex = "#8EBFEE";
+        const string NightHex = "#C5BED6";
 
         readonly List<Button> buttons = new List<Button>();
         readonly List<GameObject> raised = new List<GameObject>();
@@ -180,6 +180,7 @@ namespace Caravans.Play
         TextMeshProUGUI nextCampText;
         TextMeshProUGUI scoutGatesText;
         TextMeshProUGUI scoutPaceText;
+        TextMeshProUGUI paceHoursText;
         TextMeshProUGUI agentToast;
         float agentToastLeft;
         Button backButton;
@@ -1241,6 +1242,16 @@ namespace Caravans.Play
             scoutPaceRt.sizeDelta = new Vector2(-96f, 34f);
             scoutPaceRt.anchoredPosition = new Vector2(0f, -186f);
             scoutPaceText.gameObject.SetActive(false);
+            paceHoursText = Body(panel, UiType.Small, TextAlignmentOptions.Center);
+            paceHoursText.richText = true;
+            paceHoursText.color = Color.white;
+            paceHoursText.raycastTarget = false;
+            var paceHoursRt = paceHoursText.rectTransform;
+            paceHoursRt.anchorMin = paceHoursRt.anchorMax = new Vector2(0.5f, 0.5f);
+            paceHoursRt.pivot = new Vector2(0.5f, 0.5f);
+            paceHoursRt.sizeDelta = new Vector2(720f, 40f);
+            paceHoursRt.anchoredPosition = new Vector2(0f, -108f);
+            paceHoursText.gameObject.SetActive(false);
             carefulButton = ChoiceButton(panel, "Careful", new Vector2(-240f, 10f), () => PickPace(RoadPace.Careful));
             steadyButton = ChoiceButton(panel, "Steady", new Vector2(0f, 10f), () => PickPace(RoadPace.Steady));
             rushButton = ChoiceButton(panel, "Rush", new Vector2(240f, 10f), () => PickPace(RoadPace.Rush));
@@ -1256,7 +1267,7 @@ namespace Caravans.Play
             ResizePlate(campButton, 164f, 60f);
             ResizePlate(dawnButton, 360f, 56f);
             ResizePlate(duskButton, 360f, 56f);
-            ResizePlate(confirmPaceButton, 472f, 56f);
+            ResizePlate(confirmPaceButton, 472f, 64f);
             ResizePlate(continueButton, 472f, 56f);
             backPaceButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -236f);
             ResizePlate(backPaceButton, 200f, 56f);
@@ -1664,7 +1675,8 @@ namespace Caravans.Play
                 legStrip.SetActive(!side);
             paceBar.SetActive(session.Traveling && !side && !session.CampPending && !session.AwaitingPace && !session.EncounterPending);
             backButton.gameObject.SetActive(lookingAtMap && !session.Traveling);
-            bool roadChoice = !session.EndScreenUp && (SupplyCardUp() || session.RestPending || session.CampPending || session.AwaitingPace || session.EncounterPending);
+            bool campPaceCard = session.Traveling && !WantSideScroller() && (session.CampPending || session.AwaitingPace);
+            bool roadChoice = !session.EndScreenUp && (SupplyCardUp() || session.RestPending || session.EncounterPending || campPaceCard);
             cardRoot.gameObject.SetActive(roadChoice && !introOpen);
             optionsRoot.gameObject.SetActive(optionsOpen && !introOpen);
             if (topBarCanvas != null)
@@ -1887,11 +1899,11 @@ namespace Caravans.Play
             var label = confirmPaceButton.GetComponentInChildren<TextMeshProUGUI>();
             label.richText = true;
             label.color = Color.white;
+            label.text = "<color=" + InkHex + ">Take the road</color>";
+            if (paceHoursText != null)
+                paceHoursText.gameObject.SetActive(false);
             if (!pace)
-            {
-                label.text = "<color=" + InkHex + ">Take the road</color>";
                 return;
-            }
 
             PlaceId dest = session.AwaitingPace ? session.LegDestination : pendingDest;
             float dayHours;
@@ -1903,7 +1915,11 @@ namespace Caravans.Play
                 return;
             }
 
-            label.text = "<color=" + InkHex + ">Take the road</color>\n<color=" + DayHex + ">"
+            label.text = "<color=" + InkHex + ">Take the road</color>";
+            if (paceHoursText == null)
+                return;
+            paceHoursText.gameObject.SetActive(true);
+            paceHoursText.text = "<color=" + DayHex + ">"
                 + Amount(dayHours) + " h day</color>  <color=" + NightHex + ">"
                 + Amount(nightHours) + " h night</color>";
         }
@@ -2437,9 +2453,9 @@ namespace Caravans.Play
             float dayHours;
             float nightHours;
             if (sarnRoadLit)
-                session.SplitLandmarkHours(session.GateSteadyHours, draftPace, out dayHours, out nightHours);
+                session.SplitLandmarkHours(session.GateSteadyHours, RoadPace.Steady, out dayHours, out nightHours);
             else
-                session.SplitUntilStop(pendingDest, draftPace, out dayHours, out nightHours);
+                session.SplitUntilStop(pendingDest, RoadPace.Steady, out dayHours, out nightHours);
             if (dayHours + nightHours <= 0.001f)
                 return "Travel to next camp";
             return "Travel to next camp\n<color=" + DayHex + ">"
@@ -2812,9 +2828,10 @@ namespace Caravans.Play
             gatesSpot.SetActive(plazaSpot == PlazaSpot.Gates);
             tavernSpot.SetActive(plazaSpot == PlazaSpot.Tavern);
             stablesSpot.SetActive(plazaSpot == PlazaSpot.Stables);
-            TintPace(gatesTab, plazaSpot == PlazaSpot.Gates);
-            TintPace(tavernTab, plazaSpot == PlazaSpot.Tavern);
-            TintPace(stablesTab, plazaSpot == PlazaSpot.Stables);
+            bool plaza = page == Page.Plaza;
+            TintPace(gatesTab, plaza && plazaSpot == PlazaSpot.Gates);
+            TintPace(tavernTab, plaza && plazaSpot == PlazaSpot.Tavern);
+            TintPace(stablesTab, plaza && plazaSpot == PlazaSpot.Stables);
         }
 
         void OpenHouse()
@@ -2885,7 +2902,7 @@ namespace Caravans.Play
             {
                 GoodId good = (GoodId)i;
                 var row = Child(logbookRows, good.ToString());
-                row.gameObject.AddComponent<LayoutElement>().preferredHeight = 56f;
+                row.gameObject.AddComponent<LayoutElement>().preferredHeight = 72f;
                 var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
                 layout.spacing = 12f;
                 layout.padding = new RectOffset(8, 8, 4, 4);
@@ -2925,11 +2942,11 @@ namespace Caravans.Play
             var text = Body(parent, UiType.LogRow, TextAlignmentOptions.MidlineLeft);
             text.color = FrontUi.LogBody;
             text.text = label;
-            text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.overflowMode = TextOverflowModes.Ellipsis;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.overflowMode = TextOverflowModes.Overflow;
             var element = text.gameObject.AddComponent<LayoutElement>();
             element.preferredWidth = width;
-            element.minWidth = 0f;
+            element.minWidth = width;
             return text;
         }
 
@@ -3712,6 +3729,8 @@ namespace Caravans.Play
         bool shotSeeded;
         bool travelRoadShot;
         bool roadPushed;
+        bool campShotReady;
+        bool resumeShotReady;
 
         public bool ShotMapReady => mapImage != null && mapImage.texture != null;
 
@@ -3780,7 +3799,10 @@ namespace Caravans.Play
                         session.ShotDockAt(PlaceId.Kharun);
                     page = Page.House;
                     FinishShot();
-                    return page == Page.House && EconomyCatalog.IsCity(session.Dock);
+                    return page == Page.House
+                        && EconomyCatalog.IsCity(session.Dock)
+                        && housePageText != null
+                        && housePageText.text.Contains("The hall of House Kharûn.");
                 case "logbook":
                     ShotClearOverlays();
                     session.ShotOwnPieces(1, false);
@@ -3825,21 +3847,9 @@ namespace Caravans.Play
                     FinishShot();
                     return session.EncounterPending && !session.EncounterResolved && session.EncounterId == "CA-03";
                 case "camp":
-                    ShotClearOverlays();
-                    if (!session.CampPending)
-                        session.ShotCamp();
-                    page = Page.Plaza;
-                    plazaSpot = PlazaSpot.Gates;
-                    FinishShot();
-                    return session.CampPending && !session.EncounterPending;
+                    return ShotRoadCamp(false);
                 case "resume":
-                    ShotClearOverlays();
-                    if (!session.AwaitingPace)
-                        session.ShotResumePace();
-                    page = Page.Plaza;
-                    plazaSpot = PlazaSpot.Gates;
-                    FinishShot();
-                    return session.AwaitingPace && !session.CampPending;
+                    return ShotRoadCamp(true);
                 case "supplies-hud":
                     ShotClearOverlays();
                     if (session.Traveling || session.Dock != PlaceId.Kharun)
@@ -3954,6 +3964,40 @@ namespace Caravans.Play
                 default:
                     return false;
             }
+        }
+
+        bool ShotRoadCamp(bool resume)
+        {
+            bool armed = resume ? resumeShotReady : campShotReady;
+            if (!armed)
+            {
+                ShotClearOverlays();
+                session.TravelConsequences = true;
+                session.ChooseRoadPace(RoadPace.Steady);
+                if (!session.ShotDepartPaused(PlaceId.Draven))
+                    return false;
+                if (resume)
+                    session.ShotResumePace();
+                else
+                    session.ShotCamp();
+                if (resume)
+                    resumeShotReady = true;
+                else
+                    campShotReady = true;
+                page = Page.Plaza;
+                plazaSpot = PlazaSpot.Gates;
+                FinishShot();
+                return false;
+            }
+
+            if (travelDemo == null || !travelDemo.OpeningShown)
+                return false;
+            if (cardRoot != null && cardRoot.gameObject.activeSelf)
+                return false;
+            FinishShot();
+            if (resume)
+                return session.Traveling && session.AwaitingPace && !session.CampPending;
+            return session.Traveling && session.CampPending && !session.EncounterPending;
         }
 
         bool ShotTravelRoad()
@@ -4076,6 +4120,7 @@ namespace Caravans.Play
                 session.ShotClearAgents();
                 session.ShotClearNpcTokens();
                 session.SetCaravan(1, 0);
+                session.TravelConsequences = false;
             }
 
             caravanFacing = 1f;
@@ -4153,7 +4198,7 @@ namespace Caravans.Play
         {
             if (scoutGatesText == null || session == null)
                 return;
-            string line = session.ScoutLine(draftPace, roadLit || sarnRoadLit);
+            string line = session.ScoutLine(RoadPace.Steady, roadLit || sarnRoadLit);
             bool show = !string.IsNullOrEmpty(line);
             scoutGatesText.gameObject.SetActive(show);
             if (show)
