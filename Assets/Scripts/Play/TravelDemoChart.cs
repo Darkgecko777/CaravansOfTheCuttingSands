@@ -428,7 +428,12 @@ namespace Caravans.Play
             order.Add(whole);
         }
 
-        static string TerrainForTown(string place)
+        public static string TerrainForTown(PlaceId place)
+        {
+            return TerrainForTown(place.ToString().ToLowerInvariant());
+        }
+
+        public static string TerrainForTown(string place)
         {
             switch (place)
             {
@@ -440,6 +445,7 @@ namespace Caravans.Play
                 case "southmark":
                 case "zamath":
                     return "Dune Sea";
+                case "ashar":
                 case "draven":
                 case "torvern":
                 case "thalor":
@@ -452,6 +458,8 @@ namespace Caravans.Play
                 case "veythar":
                     return "Badlands";
                 case "ghul":
+                case "neth":
+                case "rukh":
                     return "Coast";
                 case "sorel":
                     return "Salt Flats";

@@ -94,9 +94,15 @@ namespace Caravans.Play
             endBodyText.color = Ink;
             endBodyText.textWrappingMode = TextWrappingModes.Normal;
             endBodyText.gameObject.AddComponent<LayoutElement>().preferredHeight = 820f;
-            Button titleButton = StackButton(endRoot, "Return to the title", () => Gate.ReturnToTitle());
+            Button titleButton = StackButton(endRoot, "Return to the title", ReturnFromLedger);
             titleButton.GetComponent<LayoutElement>().preferredHeight = 56f;
             endRoot.gameObject.SetActive(false);
+        }
+
+        void ReturnFromLedger()
+        {
+            GameMusic.StopForTitle();
+            Gate.ReturnToTitle();
         }
 
         void RefreshMapChrome()

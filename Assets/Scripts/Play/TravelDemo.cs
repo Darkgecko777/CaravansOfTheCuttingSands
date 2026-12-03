@@ -124,6 +124,11 @@ namespace Caravans.Play
 
         public bool ShotReady { get; private set; }
 
+        internal float SandboxHour
+        {
+            get { return hour; }
+        }
+
         public bool OpeningShown
         {
             get { return live && view != null && !string.IsNullOrEmpty(view.ShownTerrain); }
@@ -184,6 +189,7 @@ namespace Caravans.Play
             if (bound != null)
                 chart = bound;
             EnterLive();
+            GameMusic.Attach(this);
         }
 
         void Start()
@@ -227,6 +233,8 @@ namespace Caravans.Play
             }
 
             ShotReady = chart != null;
+            if (chart != null)
+                GameMusic.Ensure().BindSandbox(this);
         }
 
         void Update()
@@ -275,6 +283,7 @@ namespace Caravans.Play
         void OnDestroy()
         {
             Time.timeScale = 1f;
+            GameMusic.Detach(this);
             TravelDemoSprites.Clear();
         }
 
@@ -888,6 +897,7 @@ namespace Caravans.Play
         void Leave()
         {
             Time.timeScale = 1f;
+            GameMusic.StopForTitle();
             Gate.ReturnToTitle();
         }
 
@@ -1826,6 +1836,7 @@ namespace Caravans.Play
             if (fadeName != null)
                 fadeName.text = terrain;
             PaintFade();
+            GameMusic.OnBiomeCard(fadeTarget, false);
         }
 
         void ClearFade()
@@ -1903,6 +1914,7 @@ namespace Caravans.Play
                     chart.SetOverride(fadeTarget);
                 view.ResetTo(fadeTarget);
                 LogBiome(fadeTarget);
+                GameMusic.OnBiomeCard(fadeTarget, true);
             }
 
             PaintFade();

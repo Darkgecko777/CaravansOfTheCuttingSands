@@ -234,6 +234,7 @@ namespace Caravans.Play
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.backgroundColor = new Color(0.62f, 0.48f, 0.32f, 1f);
             }
+            GameMusic.Ensure().Bind(session);
             MarketSounds.Bind(gameObject);
             Build();
             if (continued)
@@ -1531,6 +1532,7 @@ namespace Caravans.Play
             SaveOnLeave(session);
             optionsOpen = false;
             optionsPage = false;
+            GameMusic.StopForTitle();
             Gate.ReturnToTitle();
         }
 

@@ -25,6 +25,7 @@ namespace Caravans.Play
             source.playOnAwake = false;
             source.loop = false;
             source.spatialBlend = 0f;
+            GameMusic.RouteEffects(source);
         }
 
         public static void PlayBuy(GoodId good)
