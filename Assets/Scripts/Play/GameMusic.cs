@@ -32,7 +32,7 @@ namespace Caravans.Play
         AudioMixerGroup musicGroup;
         AudioMixerGroup sfxGroup;
         CaravanSession session;
-        TravelDemo road;
+        TravelRoad road;
         string cardTerrain = "";
         bool cardShown;
         bool holdTitle;
@@ -75,21 +75,14 @@ namespace Caravans.Play
             session = next;
         }
 
-        public void BindSandbox(TravelDemo demo)
-        {
-            holdTitle = false;
-            session = null;
-            road = demo;
-        }
-
-        public static void Attach(TravelDemo demo)
+        public static void Attach(TravelRoad demo)
         {
             if (instance == null || demo == null)
                 return;
             instance.road = demo;
         }
 
-        public static void Detach(TravelDemo demo)
+        public static void Detach(TravelRoad demo)
         {
             if (instance == null || instance.road != demo)
                 return;
@@ -241,14 +234,6 @@ namespace Caravans.Play
                 }
 
                 resource = TownClip(session.Dock);
-                return Pick.Play;
-            }
-
-            if (road != null)
-            {
-                hour = road.SandboxHour;
-                resource = RoadClip(RoadTerrain(), false);
-                fade = RoadFadeSeconds;
                 return Pick.Play;
             }
 

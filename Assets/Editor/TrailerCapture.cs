@@ -201,7 +201,7 @@ public static class TrailerCapture
         failed = true;
         StopRecorder();
         SessionState.SetString(RunKey, "stop");
-        EditorSceneManager.playModeStartScene = null;
+        EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         if (EditorApplication.isPlaying)
             EditorApplication.isPlaying = false;
         else
@@ -322,7 +322,7 @@ public static class TrailerCapture
             return;
 
         string key = SessionState.GetString(RunKey, "");
-        EditorSceneManager.playModeStartScene = null;
+        EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         if (key == "exit")
         {
             EndSaveSandbox();
@@ -689,7 +689,7 @@ public static class TrailerCapture
         WriteManifest();
         UnityEngine.Debug.Log("Trailer capture wrote " + Shots.Length + " clips to Recordings/Trailer/.");
         SessionState.SetString(RunKey, "done");
-        EditorSceneManager.playModeStartScene = null;
+        EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         RestoreSize();
         if (EditorApplication.isPlaying)
             EditorApplication.isPlaying = false;
@@ -712,7 +712,7 @@ public static class TrailerCapture
         UnityEngine.Debug.LogError("Trailer capture failed on " + name + ". " + reason);
         StopRecorder();
         SessionState.SetString(RunKey, "abort");
-        EditorSceneManager.playModeStartScene = null;
+        EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         if (EditorApplication.isPlaying)
             EditorApplication.isPlaying = false;
         else

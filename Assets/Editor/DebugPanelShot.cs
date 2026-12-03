@@ -155,7 +155,7 @@ public static class DebugPanelShot
             return;
 
         string key = SessionState.GetString(RunKey, "");
-        EditorSceneManager.playModeStartScene = null;
+        EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         if (key == "exit")
         {
             Begin();
@@ -372,7 +372,7 @@ public static class DebugPanelShot
 
     static void Cleanup()
     {
-        EditorSceneManager.playModeStartScene = null;
+        EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         EndSaveSandbox();
         RestoreSize();
         RestoreBackground();

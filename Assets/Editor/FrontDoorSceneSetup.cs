@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 static class FrontDoorSceneSetup
 {
     const string TitlePath = "Assets/Scenes/TitleScreen.unity";
-    const string TravelPath = "Assets/Scenes/TravelDemo.unity";
+    const string TravelPath = "Assets/Scenes/TravelRoad.unity";
     const string MaterialPath = "Assets/Resources/FrontDoor/SandGrain.mat";
 
     [InitializeOnLoadMethod]
@@ -29,6 +29,8 @@ static class FrontDoorSceneSetup
         // Drop the play-mode scene hook before the editor restores the open scene.
         if (state == PlayModeStateChange.ExitingPlayMode)
             PlayBootstrap.StopListening();
+        if (state == PlayModeStateChange.EnteredEditMode)
+            EnsurePlayStartsAtTitle();
     }
 
     static void Tick()
@@ -45,7 +47,7 @@ static class FrontDoorSceneSetup
     {
 
         EnsureScene(TitlePath, "TitleScreen", new Color(0.45f, 0.32f, 0.18f, 1f), typeof(TitleScreen));
-        EnsureScene(TravelPath, "TravelDemo", new Color(0.42f, 0.55f, 0.78f, 1f), typeof(TravelDemo));
+        EnsureScene(TravelPath, "TravelRoad", new Color(0.42f, 0.55f, 0.78f, 1f), typeof(TravelRoad));
         EnsureMaterial();
         EnsureBuildSettings();
         EnsurePlayStartsAtTitle();

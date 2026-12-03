@@ -199,7 +199,7 @@ namespace Caravans.Play
         GameObject groundRoot;
         GameObject legStrip;
         TravelDemoChart travelChart;
-        TravelDemo travelDemo;
+        TravelRoad travelDemo;
         bool sideScrollerUp;
         bool travelLoadPending;
 
@@ -1585,15 +1585,15 @@ namespace Caravans.Play
 
         void OpenSideScroller()
         {
-            Scene loaded = SceneManager.GetSceneByName(Gate.TravelDemoScene);
+            Scene loaded = SceneManager.GetSceneByName(Gate.TravelRoadScene);
             if (!loaded.isLoaded)
             {
                 if (!travelLoadPending)
                 {
-                    TravelDemo.PrepareLive();
+                    TravelRoad.PrepareLive();
                     travelLoadPending = true;
-                    SceneManager.LoadScene(Gate.TravelDemoScene, LoadSceneMode.Additive);
-                    loaded = SceneManager.GetSceneByName(Gate.TravelDemoScene);
+                    SceneManager.LoadScene(Gate.TravelRoadScene, LoadSceneMode.Additive);
+                    loaded = SceneManager.GetSceneByName(Gate.TravelRoadScene);
                 }
 
                 if (!loaded.isLoaded)
@@ -1604,19 +1604,19 @@ namespace Caravans.Play
             if (roots == null || roots.Length == 0)
                 return;
 
-            TravelDemo demo = null;
+            TravelRoad demo = null;
             for (int i = 0; i < roots.Length; i++)
             {
                 if (roots[i] == null)
                     continue;
-                demo = roots[i].GetComponentInChildren<TravelDemo>(true);
+                demo = roots[i].GetComponentInChildren<TravelRoad>(true);
                 if (demo != null)
                     break;
             }
 
             if (demo == null)
             {
-                TravelDemo.CancelLive();
+                TravelRoad.CancelLive();
                 travelLoadPending = false;
                 return;
             }
@@ -1630,8 +1630,8 @@ namespace Caravans.Play
         {
             travelDemo = null;
             travelLoadPending = false;
-            TravelDemo.CancelLive();
-            Scene loaded = SceneManager.GetSceneByName(Gate.TravelDemoScene);
+            TravelRoad.CancelLive();
+            Scene loaded = SceneManager.GetSceneByName(Gate.TravelRoadScene);
             if (loaded.IsValid() && loaded.isLoaded)
                 SceneManager.UnloadSceneAsync(loaded);
         }

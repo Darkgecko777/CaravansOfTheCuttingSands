@@ -237,7 +237,7 @@ public static class UiScreenshots
             return;
 
         string key = SessionState.GetString(RunKey, "");
-        EditorSceneManager.playModeStartScene = null;
+        EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         if (key == "exit")
         {
             EndSaveSandbox();
@@ -421,7 +421,7 @@ public static class UiScreenshots
         WriteIndex();
         UnityEngine.Debug.Log("Captured " + count + " screenshots to Screenshots/.");
         SessionState.SetString(RunKey, "done");
-        EditorSceneManager.playModeStartScene = null;
+        EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         RestoreBackground();
         RestoreSize();
         if (EditorApplication.isPlaying)
@@ -432,7 +432,7 @@ public static class UiScreenshots
     {
         UnityEngine.Debug.LogError("UI screenshot capture failed. " + reason);
         SessionState.SetString(RunKey, "");
-        EditorSceneManager.playModeStartScene = null;
+        EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         RestoreBackground();
         RestoreSize();
         if (EditorApplication.isPlaying)
