@@ -31,17 +31,17 @@ namespace Caravans.Play
             float h = hour % 24f;
             if (h < 0f)
                 h += 24f;
-            if (h >= 6f && h < 9f)
+            if (h >= 5f && h < 6f)
                 return "Dawn";
-            if (h >= 9f && h < 12f)
+            if (h >= 6f && h < 12f)
                 return "Morning";
             if (h >= 12f && h < 15f)
                 return "Midday";
-            if (h >= 15f && h < 18f)
+            if (h >= 15f && h < 17f)
                 return "Afternoon";
-            if (h >= 18f && h < 21f)
+            if (h >= 17f && h < 18f)
                 return "Dusk";
-            if (h >= 21f)
+            if (h >= 18f)
                 return "Evening";
             if (h < 3f)
                 return "Night";

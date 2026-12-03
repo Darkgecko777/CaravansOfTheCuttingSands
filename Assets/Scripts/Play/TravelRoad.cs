@@ -239,11 +239,11 @@ namespace Caravans.Play
 
         internal void SetPace(int index)
         {
-            if (boundSession == null || !boundSession.TravelConsequences)
+            if (boundSession == null)
                 return;
             if (index == 0)
             {
-                if (!boundSession.CampPending)
+                if (!boundSession.TravelConsequences || !boundSession.CampPending)
                     return;
                 boundSession.MakeCamp();
                 LogRoad("Camp pace.");
@@ -251,9 +251,9 @@ namespace Caravans.Play
                 return;
             }
 
-            if (index < 1 || index > 3)
+            if (index != 2)
                 index = 1;
-            RoadPace road = index == 3 ? RoadPace.Careful : index == 2 ? RoadPace.Rush : RoadPace.Steady;
+            RoadPace road = index == 2 ? RoadPace.Rush : RoadPace.Steady;
             bool changed = boundSession.ChosenPace != road || boundSession.AwaitingPace;
             boundSession.ChooseRoadPace(road);
             PaintSessionPace();
@@ -264,7 +264,21 @@ namespace Caravans.Play
         void PaintPace()
         {
             for (int i = 0; i < paceButtons.Length; i++)
-                MarkPlate(paceButtons[i], i == pace);
+            {
+                Button button = paceButtons[i];
+                if (button == null)
+                    continue;
+                if (!button.interactable)
+                {
+                    ButtonSkin.SetChosen(button, false);
+                    TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>(true);
+                    if (label != null)
+                        label.color = ButtonSkin.LabelDisabled;
+                    continue;
+                }
+
+                MarkPlate(button, i == pace);
+            }
         }
 
         void ToggleFast()
@@ -296,9 +310,7 @@ namespace Caravans.Play
             if (index == 0)
                 return "Camp";
             if (index == 2)
-                return "Rush";
-            if (index == 3)
-                return "Careful";
+                return "Push";
             return "Steady";
         }
 
@@ -516,23 +528,21 @@ namespace Caravans.Play
             {
                 platesSynced = true;
                 platesLive = on;
-                if (on)
-                    WirePlates();
-                else
-                    HoldPlates();
+                WirePlates();
             }
 
-            if (on)
-                PaintSessionPace();
+            PaintSessionPace();
         }
 
         void WirePlates()
         {
-            BindPlate(paceButtons[3], () => SetPace(3));
             BindPlate(paceButtons[1], () => SetPace(1));
             BindPlate(paceButtons[2], () => SetPace(2));
-            BindPlate(paceButtons[0], () => SetPace(0));
             BindPlate(fastButton, ToggleFast);
+            if (platesLive)
+                BindPlate(paceButtons[0], () => SetPace(0));
+            else
+                GreyPlate(paceButtons[0]);
             PaintSpeed();
         }
 
@@ -551,22 +561,15 @@ namespace Caravans.Play
 
         void PaintSessionPace()
         {
+            if (boundSession == null)
+                return;
             int shown = 1;
-            if (boundSession.CampPending)
+            if (platesLive && boundSession.CampPending)
                 shown = 0;
-            else if (boundSession.ChosenPace == RoadPace.Careful)
-                shown = 3;
             else if (boundSession.ChosenPace == RoadPace.Rush)
                 shown = 2;
             pace = shown;
             PaintPace();
-        }
-
-        void HoldPlates()
-        {
-            for (int i = 0; i < paceButtons.Length; i++)
-                GreyPlate(paceButtons[i]);
-            GreyPlate(fastButton);
         }
 
         static void GreyPlate(Button button)
@@ -867,10 +870,9 @@ namespace Caravans.Play
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
-            paceButtons[3] = CompactPlate(zone, "Careful", 164f, 60f, () => SetPace(3));
-            paceButtons[1] = CompactPlate(zone, "Steady", 164f, 60f, () => SetPace(1));
-            paceButtons[2] = CompactPlate(zone, "Rush", 164f, 60f, () => SetPace(2));
             paceButtons[0] = CompactPlate(zone, "Camp", 164f, 60f, () => SetPace(0));
+            paceButtons[1] = CompactPlate(zone, "Steady", 164f, 60f, () => SetPace(1));
+            paceButtons[2] = CompactPlate(zone, "Push", 164f, 60f, () => SetPace(2));
             fastButton = FastPlate(zone);
         }
 

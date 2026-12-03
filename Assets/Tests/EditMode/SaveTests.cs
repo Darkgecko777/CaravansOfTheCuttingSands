@@ -138,6 +138,8 @@ namespace Caravans.Play.Tests
             CaravanSession loaded;
             Assert.IsTrue(RunSaveStore.TryLoad(out loaded));
             AssertPlanted(loaded);
+            Assert.AreEqual(RoadPace.Steady, loaded.ChosenPace);
+            before.chosenPace = (int)RoadPace.Steady;
             Same(before, loaded.CaptureSave());
             Assert.IsTrue(loaded.AtSafePoint);
             Assert.IsTrue(loaded.SaveDue);
@@ -565,7 +567,7 @@ namespace Caravans.Play.Tests
             Assert.IsFalse(string.IsNullOrEmpty(save.lastRescueText));
             Assert.AreEqual(0, session.StretchChecks);
             Assert.AreEqual(session.StretchChecks, save.stretchChecks);
-            Assert.AreEqual((int)RoadPace.Careful, save.chosenPace);
+            Assert.AreEqual((int)session.ChosenPace, save.chosenPace);
             Assert.Greater(save.legsTravelled, 0);
             Assert.AreEqual(RunSave.CurrentVersion, save.saveVersion);
         }

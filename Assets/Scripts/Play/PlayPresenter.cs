@@ -1269,8 +1269,9 @@ namespace Caravans.Play
             paceHoursRt.anchoredPosition = new Vector2(0f, -108f);
             paceHoursText.gameObject.SetActive(false);
             carefulButton = ChoiceButton(panel, "Careful", new Vector2(-240f, 10f), () => PickPace(RoadPace.Careful));
+            carefulButton.gameObject.SetActive(false);
             steadyButton = ChoiceButton(panel, "Steady", new Vector2(0f, 10f), () => PickPace(RoadPace.Steady));
-            rushButton = ChoiceButton(panel, "Rush", new Vector2(240f, 10f), () => PickPace(RoadPace.Rush));
+            rushButton = ChoiceButton(panel, "Push", new Vector2(240f, 10f), () => PickPace(RoadPace.Rush));
             dawnButton = ChoiceButton(panel, "Wait until dawn", new Vector2(-200f, -70f), () => session.WaitUntilDawn());
             duskButton = ChoiceButton(panel, "Wait until dusk", new Vector2(200f, -70f), () => session.WaitUntilDusk());
             confirmPaceButton = ChoiceButton(panel, "Take the road", new Vector2(0f, -165f), ConfirmPace);
@@ -1321,6 +1322,8 @@ namespace Caravans.Play
 
         void PickPace(RoadPace pace)
         {
+            if (pace == RoadPace.Careful)
+                pace = RoadPace.Steady;
             draftPace = pace;
             Redraw();
         }
@@ -1811,7 +1814,7 @@ namespace Caravans.Play
             cardBody.font = FrontArt.Regular();
             rushButton.gameObject.SetActive(pace);
             steadyButton.gameObject.SetActive(pace);
-            carefulButton.gameObject.SetActive(pace);
+            carefulButton.gameObject.SetActive(false);
             dawnButton.gameObject.SetActive(resume);
             duskButton.gameObject.SetActive(resume);
             confirmPaceButton.gameObject.SetActive(pace);
@@ -1832,9 +1835,11 @@ namespace Caravans.Play
             ShowDeparture(pace);
             if (!pace)
                 return;
+            if (draftPace == RoadPace.Careful)
+                draftPace = RoadPace.Steady;
             TintPace(rushButton, draftPace == RoadPace.Rush);
             TintPace(steadyButton, draftPace == RoadPace.Steady);
-            TintPace(carefulButton, draftPace == RoadPace.Careful);
+            TintPace(carefulButton, false);
             string scoutLine = session.ScoutLine(draftPace, session.Traveling || session.AwaitingPace);
             if (scoutPaceText != null && !string.IsNullOrEmpty(scoutLine))
             {
