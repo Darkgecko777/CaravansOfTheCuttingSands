@@ -105,6 +105,9 @@ namespace Caravans.Play
         void OnDestroy()
         {
             ReleaseSteamSync();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            PlayDebugPanel.ResetTickScale();
+#endif
             if (hazeTexture != null)
                 Destroy(hazeTexture);
             if (massTexture != null)

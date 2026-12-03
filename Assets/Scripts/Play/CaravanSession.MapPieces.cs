@@ -1001,7 +1001,9 @@ namespace Caravans.Play
             TravelDistance = edgeLength;
             FinishMapLegIfAny();
         }
+#endif
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal void ShotOwnPieces(int count, bool stampDays)
         {
             EnsureHeld();
@@ -1025,7 +1027,9 @@ namespace Caravans.Play
 
             Touch();
         }
+#endif
 
+#if UNITY_EDITOR
         internal void ShotClearMapState()
         {
             ClearMapProgress();

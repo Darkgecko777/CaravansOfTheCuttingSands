@@ -119,7 +119,8 @@ namespace Caravans.Play
         public WeatherKind LegWeather { get; private set; }
         public float LegScale { get; private set; }
         public HouseId? House { get; private set; }
-        public const bool TravelConsequences = false;
+        public bool TravelConsequences { get; set; }
+        public bool SuppressEncounters { get; set; }
 
         public PlaceId LegOrigin
         {
@@ -777,6 +778,74 @@ namespace Caravans.Play
             RationKg = rations < 0f ? 0f : rations;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        System.Random debugPick;
+
+        internal void DebugSetKit(float water, float rations)
+        {
+            float waterCap = KitWaterCapacity;
+            float rationCap = KitRationCapacity;
+            if (water < 0f)
+                water = 0f;
+            if (water > waterCap)
+                water = waterCap;
+            if (rations < 0f)
+                rations = 0f;
+            if (rations > rationCap)
+                rations = rationCap;
+            SetKit(water, rations);
+            Touch();
+        }
+
+        internal void DebugSetCoin(int coin)
+        {
+            SetCoin(coin);
+            Touch();
+        }
+
+        internal void DebugClearCargo()
+        {
+            stacks.Clear();
+            Touch();
+        }
+
+        internal bool DebugAddRandomCargo()
+        {
+            int used = CargoSpace();
+            int cap = CargoSpaceCap;
+            var fits = new List<GoodId>();
+            for (int i = 0; i < WorldIds.GoodCount; i++)
+            {
+                GoodId good = (GoodId)i;
+                if (good == GoodId.Water || good == GoodId.Rations || good == GoodId.SeaWater)
+                    continue;
+                int space = EconomyCatalog.Space(good);
+                if (space <= 0 || used + space > cap)
+                    continue;
+                fits.Add(good);
+            }
+
+            if (fits.Count == 0)
+                return false;
+            if (debugPick == null)
+                debugPick = new System.Random();
+            GiveCargo(fits[debugPick.Next(fits.Count)], 1f);
+            return true;
+        }
+
+        internal void DebugSetProgress(float t)
+        {
+            if (!Traveling)
+                return;
+            if (t < 0f)
+                t = 0f;
+            if (t > 0.999f)
+                t = 0.999f;
+            TravelDistance = t * edgeLength;
+            Touch();
+        }
+#endif
+
         internal void ApplyCardKit(float waterLitres, float rationKg)
         {
             ApplyKitDelta(waterLitres, rationKg);
@@ -1025,6 +1094,12 @@ namespace Caravans.Play
 
         void OpenScheduledEncounter()
         {
+            if (SuppressEncounters)
+            {
+                encounterArmed = false;
+                return;
+            }
+
             if (!TravelConsequences && Traveling)
                 return;
             encounterArmed = false;
@@ -1350,7 +1425,7 @@ namespace Caravans.Play
 
         void CheckLeg()
         {
-            if (!TravelConsequences && Traveling)
+            if (SuppressEncounters || (!TravelConsequences && Traveling))
                 return;
             StretchChecks++;
             string scripted;

@@ -76,3 +76,5 @@ Weather is drawn statically. On a travel-scene road the side-scroller takes the 
 The travel map and the Gates map use static caravan tokens. The player token follows the mount (thrask, duzhu, pincer beast) and survives Continue. NPC merchants are gear-coloured duzhus. Tokens sit above weather mass patches and the sight circle, and remain readable under the view-space haze. 57_travel_duzhu.png, 58_travel_pincer.png, and 59_travel_npcs.png show the other mounts and the three pack colours.
 
 62_travel_road.png is the Kharûn to Kaleth road in play. The side-scroller sits between the shared top bar and the 152 px travel panel, with Dune Sea in view after Dry Scrub. Careful, Steady, Rush, Camp, and Fast are grey. The painted map and the pace bar stay hidden on that road.
+
+63_debug_panel.png is the debug overlay on the Kharûn market in SampleScene, with the intro skipped. F1 opens it in the Editor and in a development build. The playtest player is built without it.

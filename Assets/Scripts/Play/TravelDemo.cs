@@ -85,7 +85,6 @@ namespace Caravans.Play
         readonly string[] roadLines = new string[2];
         int roadCount;
         TravelDemoEvents events;
-        TravelDemoBench bench;
         TMP_Dropdown routeDrop;
         TMP_Dropdown directionDrop;
         Button[] zoneButtons;
@@ -248,8 +247,6 @@ namespace Caravans.Play
                 distance += ScrollSpeed() * Time.smoothDeltaTime;
                 if (distance < 0f)
                     distance = 0f;
-                food = Mathf.Max(0f, food - FoodRate() * delta);
-                water = Mathf.Max(0f, water - WaterRate() * delta);
                 if (events != null)
                     events.TickTravel(delta, pace != 0, ShownTerrain());
             }
@@ -308,11 +305,6 @@ namespace Caravans.Play
             timeIndex = 0;
             Time.timeScale = 1f;
             PaintSpeed();
-            if (bench != null)
-            {
-                bench.SetOpen(false);
-                bench.PaintTime(0);
-            }
 
             if (events != null)
                 events.SeedCargo(112, 3);
@@ -450,8 +442,6 @@ namespace Caravans.Play
             PaintSpeed();
             if (events != null)
                 events.BuildCard(canvas);
-            bench = new TravelDemoBench();
-            bench.Build(this, canvas, bar);
             BuildFade();
             PlaceFade();
             RefreshHud();
@@ -529,8 +519,6 @@ namespace Caravans.Play
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null)
                 return;
-            if (keyboard.f1Key.wasPressedThisFrame && bench != null)
-                bench.Toggle();
             if (chart == null || (seedField != null && seedField.isFocused) || PickerLocked())
                 return;
             if (keyboard.bKey.wasPressedThisFrame || keyboard.rightBracketKey.wasPressedThisFrame)
@@ -2148,8 +2136,6 @@ namespace Caravans.Play
                 panel.SetSiblingIndex(0);
             if (fadeRoot != null)
                 fadeRoot.SetSiblingIndex(1);
-            if (bench != null)
-                bench.BringToFront();
         }
 
         internal string ShownTerrain()
@@ -2300,8 +2286,6 @@ namespace Caravans.Play
         internal void ToggleAnyJump()
         {
             allowAnyJump = !allowAnyJump;
-            if (bench != null)
-                bench.PaintAnyJump(allowAnyJump);
         }
 
         internal void ToggleAuto()
@@ -2309,8 +2293,6 @@ namespace Caravans.Play
             if (events == null)
                 return;
             events.Auto = !events.Auto;
-            if (bench != null)
-                bench.PaintAuto(events.Auto);
         }
 
         internal void SetTimeIndex(int index)
@@ -2320,8 +2302,6 @@ namespace Caravans.Play
                 index = 0;
             timeIndex = index;
             Time.timeScale = scales[index];
-            if (bench != null)
-                bench.PaintTime(index);
             PaintSpeed();
         }
 

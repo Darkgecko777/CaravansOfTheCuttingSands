@@ -244,6 +244,9 @@ namespace Caravans.Play
                 page = Page.Market;
             }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            PlayDebugPanel.Spawn(this, session);
+#endif
             Redraw();
         }
 
@@ -274,11 +277,16 @@ namespace Caravans.Play
                 ReadEscape();
             introClosedThisFrame = false;
             if (!introOpen && !departureOpen && session.Traveling && !session.HoldTravel && !optionsOpen && !lookingAtMap)
+            {
+                float step = Time.unscaledDeltaTime;
 #if UNITY_EDITOR
-                session.Tick(Caravans.FrontDoor.TrailerClock.Delta(Time.unscaledDeltaTime));
-#else
-                session.Tick(Time.unscaledDeltaTime);
+                step = Caravans.FrontDoor.TrailerClock.Delta(step);
 #endif
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                step *= PlayDebugPanel.TickScale;
+#endif
+                session.Tick(step);
+            }
             SyncTravelScene();
             bool side = travelDemo != null;
             if (session.Revision != drawn || side != sideScrollerUp)
@@ -1551,6 +1559,26 @@ namespace Caravans.Play
                 travelChart = TravelDemoChart.Load();
             return travelChart != null && travelChart.TrySelectLeg(session.LegOrigin, session.LegDestination);
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal bool OnTravelSceneRoad
+        {
+            get { return WantSideScroller(); }
+        }
+
+        internal void CopyRouteLegs(List<TravelDemoChart.Leg> into)
+        {
+            if (into == null)
+                return;
+            if (!OnTravelSceneRoad || travelChart == null)
+            {
+                into.Clear();
+                return;
+            }
+
+            travelChart.Legs(into);
+        }
+#endif
 
         void OpenSideScroller()
         {
@@ -3657,6 +3685,12 @@ namespace Caravans.Play
         bool roadPushed;
 
         public bool ShotMapReady => mapImage != null && mapImage.texture != null;
+
+        public void ShotSkipIntro()
+        {
+            introOpen = false;
+            Redraw();
+        }
 
         public bool Shot(string id)
         {
