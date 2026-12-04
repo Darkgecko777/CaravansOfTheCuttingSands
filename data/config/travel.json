@@ -5,7 +5,7 @@
   "dayHours": 24,
   "morningHour": 6,
   "nightHour": 18,
-  "realSeconds": 36,
+  "realSeconds": 90,
   "seaHourFloor": 1,
   "travelWindowHours": 12,
   "reserveHours": 3,

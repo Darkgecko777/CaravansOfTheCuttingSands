@@ -546,7 +546,7 @@ namespace Caravans.Play
 
             if (trailerShot == "13_guard_save")
             {
-                if (result != "Three hours of digging and hauling before every foot stands on firm ground."
+                if (result != "Three hours with bare hands and a pack-board before every foot stands on rock."
                     || result.IndexOf("rush cost", System.StringComparison.Ordinal) >= 0
                     || session.CargoCount != before)
                 {

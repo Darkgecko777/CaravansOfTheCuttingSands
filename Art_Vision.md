@@ -151,7 +151,7 @@ The same bladder. The picture is `Assets/Resources/Goods/SeaWater.png`. It is th
 
 ### Lurkthorn Flesh
 
-A wedge of dense, juicy crimson fruit-like pulp with glistening cells, pale branching fibre veins and dark glossy seeds, under a thick olive-green rind studded with hooked brown thorns, on a scrap of dark brown hide. There is no wrap, cord, or plug. The picture is `Assets/Resources/Goods/TigerCactusFlesh.png`. It is the file on the Lurkthorn Flesh cell.
+A wedge of dense, juicy crimson fruit-like pulp with glistening cells, pale branching fibre veins and dark glossy seeds, under a thick olive-green rind studded with hooked brown thorns, on a scrap of dark brown hide. There is no wrap, cord, or plug. The picture is `Assets/Resources/Goods/LurkthornFlesh.png`. It is the file on the Lurkthorn Flesh cell.
 
 ### Khor Crafted Tools
 

@@ -1,6 +1,6 @@
 # UI screenshots
 
-Captured 2026-12-04 at commit 474c4e9 (working tree).
+Captured 2026-12-04 at commit 6826dab (working tree).
 
 | File | Scene | State |
 | --- | --- | --- |
@@ -22,7 +22,8 @@ Captured 2026-12-04 at commit 474c4e9 (working tree).
 | 30_travel_map.png | SampleScene | Gates at Kharûn with the Draven road lit. The painted trail and the destination circle are up. The player token is the thrask. NPC merchants are static duzhu tokens. Neighbour road buttons stay on the gates panel. The top bar shows water and rations, and the cargo cap is 4/10. |
 | 31_road_choice.png | SampleScene | Gates at Kharûn with the Draven road lit. Fill water and Fill food sit above Embark. There is no pace row on this panel. Embark is live. The player token is the thrask. No card covers the map. |
 | 32_departure.png | SampleScene | En route to Draven, paused. The side-scroller fills the band between the top bar and the travel panel. Camp is live. Steady and Push are live, and Fast is live. There is no Careful plate. The top bar shows water and rations, and the cargo cap is 4/10. |
-| 33_encounter.png | SampleScene | Encounter card open on the Draven road. The title is Soft Ground. The scene and two choices are visible. |
+| 33_encounter.png | SampleScene | Encounter card open on the Draven road. The title is Soft Ground. The scene, two choices, and a hint under each choice are visible. |
+| 33b_event_card.png | SampleScene | On the Draven road, mid-leg, the side-scroller is up. Glints on the Ridge is open: the title, the scene, and three choices with a hint under each. |
 | 34_camp.png | SampleScene | On the road from Kharûn to Draven. Camp is pressed on the 152 px travel panel. Steady, Push, and Fast sit on that panel. There is no Careful plate. The top bar shows days of water and rations. The road is clear of the Make camp card. |
 | 35_resume_pace.png | SampleScene | On the road from Kharûn to Draven after camp. The clock has advanced. Steady is available on the travel panel. Dawn and dusk stay off that panel. The road is clear of the pace card. |
 | 36_supplies_hud.png | SampleScene | Market at Kharûn. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows one water skin in the packs, more than four days of water, four days of rations, and cargo 1/4. The weight cap is 10. |
@@ -55,7 +56,7 @@ Captured 2026-12-04 at commit 474c4e9 (working tree).
 | 69_tavern_entry.png | SampleScene | Kharûn tavern at midday. A wood card over the tavern reads Kharûn Tavern, the two midday paragraphs, and a text-only Continue. |
 | 70_sarns_rest_locked.png | SampleScene | Sarn's Rest arrival card with two pieces held. Embark is grey, and the card says Embark is locked until you hold all six pieces of Sarn's map. You hold 2 of 6. Return later stays live. The dock seals are hidden. |
 
-The encounter card shows a title, a scene, and two choices. It is 33_encounter.png. 34_camp.png is the Draven road with Camp pressed on the travel panel. 35_resume_pace.png is that road after camp, with the clock advanced and Steady available on the panel. Play has no tooltip type and no separate dialog type.
+The encounter card shows a title, a scene, and two or three choices. A hint can sit under a choice. 33_encounter.png is Soft Ground with hints under both choices. 33b_event_card.png is Glints on the Ridge, mid-leg on the Draven road, with three choices and their hints. 34_camp.png is the Draven road with Camp pressed on the travel panel. 35_resume_pace.png is that road after camp, with the clock advanced and Steady available on the panel. Play has no tooltip type and no separate dialog type.
 
 21_plaza_gates.png is the gates with no road lit. 30_travel_map.png is those same gates with the Kharûn to Draven road lit. That gates view is the travel map the player opens, and the neighbour road buttons stay on its panel.
 

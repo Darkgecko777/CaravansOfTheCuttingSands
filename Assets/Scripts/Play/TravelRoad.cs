@@ -472,6 +472,13 @@ namespace Caravans.Play
         {
             if (chart == null || view == null || boundSession == null)
                 return;
+            for (int n = 0; n < 4; n++)
+            {
+                string line = boundSession.TakeRoadLine();
+                if (string.IsNullOrEmpty(line))
+                    break;
+                LogRoad(line);
+            }
             float delta = Time.unscaledDeltaTime;
             float next = Mathf.Min(boundSession.LegProgress, 0.999f) * chart.WorldLength;
             float scroll = 0f;

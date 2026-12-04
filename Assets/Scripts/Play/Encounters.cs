@@ -468,6 +468,9 @@ namespace Caravans.Play
         {
             if (string.IsNullOrEmpty(id))
                 return null;
+            EncounterCard live = TravelEvents.Find(id);
+            if (live != null)
+                return live;
             EnsureLoaded();
             for (int i = 0; i < cards.Count; i++)
             {
@@ -542,16 +545,57 @@ namespace Caravans.Play
             return false;
         }
 
-        public static EncounterOutcome[] Adjust(EncounterCard card, EncounterChoice choice, bool trait, bool skill)
+        public static EncounterOutcome[] Adjust(EncounterCard card, EncounterChoice choice, bool trait, bool skill, int badShift = 0)
         {
             var outcomes = new EncounterOutcome[choice.outcomes.Length];
             for (int i = 0; i < choice.outcomes.Length; i++)
                 outcomes[i] = Clone(choice.outcomes[i]);
+            ApplyBadShift(outcomes, badShift);
             if (trait)
                 ApplyMode(outcomes, choice.traitMode, choice.skillShift, choice.traitReplaces, choice.traitOutcome);
             if (skill)
                 ApplyMode(outcomes, choice.skillMode, choice.skillShift, null, null);
             return outcomes;
+        }
+
+        static void ApplyBadShift(EncounterOutcome[] outcomes, int shift)
+        {
+            if (shift <= 0 || outcomes == null)
+                return;
+            int good = -1;
+            int bad = -1;
+            int goodCount = 0;
+            int badCount = 0;
+            for (int i = 0; i < outcomes.Length; i++)
+            {
+                if (outcomes[i] == null)
+                    continue;
+                if (string.Equals(outcomes[i].tone, "good", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    good = i;
+                    goodCount++;
+                }
+                else if (string.Equals(outcomes[i].tone, "bad", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    bad = i;
+                    badCount++;
+                }
+            }
+
+            if (goodCount != 1 || badCount != 1)
+                return;
+            int room = TravelEvents.BadShiftCap - outcomes[bad].weight;
+            if (room < 0)
+                room = 0;
+            int move = shift;
+            if (move > outcomes[good].weight)
+                move = outcomes[good].weight;
+            if (move > room)
+                move = room;
+            if (move < 0)
+                move = 0;
+            outcomes[good].weight -= move;
+            outcomes[bad].weight += move;
         }
 
         public static EncounterOutcome Roll(EncounterOutcome[] outcomes, System.Random random)
@@ -966,12 +1010,54 @@ namespace Caravans.Play
         public string scene;
         public EncounterChoice[] choices;
         public string notes;
+        public string status;
+        public int severity;
+        public int ffDefault;
+        public string see;
+        public string tell;
+        public string legacyCategory;
+        public TravelDraw draw;
+    }
+
+    [Serializable]
+    public class TravelDraw
+    {
+        public string[] biomes;
+        public string when;
+        public string[] weather;
+        public string[] paces;
+        public string[] nearPlaces;
+        public string[] requireRoads;
+        public string requireFlag;
+        public string blockFlag;
+        public string trigger;
+        public float weight;
+        public string twilight;
+        public TravelTransition[] transitions;
+    }
+
+    [Serializable]
+    public class TravelTransition
+    {
+        public string from;
+        public string to;
+    }
+
+    [Serializable]
+    public class TravelPriceMod
+    {
+        public string place;
+        public string good;
+        public float pct;
+        public float days;
+        public float truth;
     }
 
     [Serializable]
     public class EncounterChoice
     {
         public string label;
+        public string hint;
         public string skillMode;
         public int skillShift;
         public string traitMode;
@@ -997,6 +1083,9 @@ namespace Caravans.Play
         public int coin;
         public float waterLitres;
         public float rationKg;
+        public float waterDays;
+        public float rationDays;
+        public float ageDays;
         public float delayHours;
         public float shortcutHours;
         public bool camp;
@@ -1007,6 +1096,8 @@ namespace Caravans.Play
         public int kharunPoints;
         public string[] setFlags;
         public string[] clearFlags;
+        public bool turnBack;
+        public TravelPriceMod[] priceMods;
     }
 
     [Serializable]
@@ -1017,5 +1108,6 @@ namespace Caravans.Play
         public int units;
         public float integrityHit;
         public int fallbackCoin;
+        public string whenFull;
     }
 }

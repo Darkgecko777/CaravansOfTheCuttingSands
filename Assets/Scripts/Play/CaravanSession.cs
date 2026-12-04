@@ -854,7 +854,7 @@ namespace Caravans.Play
             EncounterCard card = EncounterCards.Find(EncounterId);
             if (card == null || card.choices == null || choice < 0 || choice >= card.choices.Length)
                 return;
-            EncounterOutcome[] outcomes = EncounterCards.Adjust(card, card.choices[choice], HasTrait(card.traitTag), HasSkill(card.skillTag));
+            EncounterOutcome[] outcomes = EncounterCards.Adjust(card, card.choices[choice], HasTrait(card.traitTag), HasSkill(card.skillTag), BadShiftNow());
             EncounterOutcome picked = EncounterCards.Roll(outcomes, encounterRandom);
             if (picked == null)
                 return;
@@ -866,7 +866,7 @@ namespace Caravans.Play
             EncounterCard card = EncounterCards.Find(EncounterId);
             if (card == null || card.choices == null || choice < 0 || choice >= card.choices.Length)
                 throw new System.InvalidOperationException("No encounter choice to resolve.");
-            EncounterOutcome[] outcomes = EncounterCards.Adjust(card, card.choices[choice], HasTrait(card.traitTag), HasSkill(card.skillTag));
+            EncounterOutcome[] outcomes = EncounterCards.Adjust(card, card.choices[choice], HasTrait(card.traitTag), HasSkill(card.skillTag), BadShiftNow());
             for (int i = 0; i < outcomes.Length; i++)
             {
                 if (outcomes[i].key != key)
@@ -1015,7 +1015,7 @@ namespace Caravans.Play
                     return scriptTitle;
                 EncounterCard card = EncounterCards.Find(EncounterId);
                 if (card != null && !string.IsNullOrEmpty(card.title))
-                    return card.title;
+                    return FillTravelText(card.title);
                 return "On the Road";
             }
         }
@@ -1025,12 +1025,12 @@ namespace Caravans.Play
             get
             {
                 if (EncounterResolved && !string.IsNullOrEmpty(EncounterResult))
-                    return EncounterResult;
+                    return FillTravelText(EncounterResult);
                 if (scriptCard && !string.IsNullOrEmpty(scriptBody))
                     return scriptBody;
                 EncounterCard card = EncounterCards.Find(EncounterId);
                 if (card != null && !string.IsNullOrEmpty(card.scene))
-                    return card.scene;
+                    return FillTravelText(card.scene);
                 return "Nothing comes of this yet.";
             }
         }
@@ -1053,7 +1053,7 @@ namespace Caravans.Play
             EncounterCard card = EncounterCards.Find(EncounterId);
             if (card == null || card.choices == null || index < 0 || index >= card.choices.Length)
                 return "";
-            return card.choices[index].label;
+            return FillTravelText(card.choices[index].label);
         }
 
         void DismissEncounter()
@@ -1064,6 +1064,12 @@ namespace Caravans.Play
             EncounterResult = null;
             EncounterId = null;
             ClearScriptCard();
+            if (!string.IsNullOrEmpty(heldArmId))
+            {
+                EncounterId = heldArmId;
+                heldArmId = null;
+            }
+
             if (!CampPending)
                 HoldTravel = false;
             if (mapLeg == MapLegKind.Final && !CampPending)
@@ -1153,18 +1159,48 @@ namespace Caravans.Play
                 next = edgeLength;
 
             float moved = next - TravelDistance;
-            float hours = HoursForDistance(moved);
-            float untilEvent = HoursUntilEncounter();
-            if (untilEvent <= hours + 0.00001f)
+            float left = HoursForDistance(moved);
+            int guard = 0;
+            while (left > 0.00001f && guard < 8)
             {
-                MoveRoadHours(untilEvent);
-                OpenScheduledEncounter();
-                return;
+                guard++;
+                float untilEvent = HoursUntilEncounter();
+                float untilCross = HoursUntilCrossing();
+                bool crossFirst = untilCross <= left + 0.00001f && untilCross + 0.00001f < untilEvent;
+                if (crossFirst)
+                {
+                    if (untilCross > 0.00001f)
+                        MoveRoadHours(untilCross);
+                    left -= untilCross;
+                    if (left < 0f)
+                        left = 0f;
+                    if (deathPending)
+                        return;
+                    RollCrossing();
+                    if (HoldTravel || deathPending)
+                        return;
+                    continue;
+                }
+
+                if (untilEvent <= left + 0.00001f)
+                {
+                    if (untilEvent > 0.00001f)
+                        MoveRoadHours(untilEvent);
+                    left -= untilEvent;
+                    if (left < 0f)
+                        left = 0f;
+                    if (deathPending)
+                        return;
+                    OpenScheduledEncounter();
+                    if (HoldTravel || deathPending)
+                        return;
+                    continue;
+                }
+
+                MoveRoadHours(left);
+                left = 0f;
             }
 
-            TravelDistance = next;
-            SpendWindow(hours, TravelScale.Kit(ChosenPace), true);
-            LegTravelHours += hours;
             if (deathPending)
                 return;
             if (TravelDistance >= edgeLength - 0.000001f && !FinishMapLegIfAny())
@@ -1204,6 +1240,12 @@ namespace Caravans.Play
 
             if (!TravelConsequences && Traveling)
                 return;
+            if (beatSchedule && mapLeg == MapLegKind.None)
+            {
+                StepBeat();
+                return;
+            }
+
             encounterArmed = false;
             if (mapLeg == MapLegKind.Final)
             {
@@ -1543,6 +1585,12 @@ namespace Caravans.Play
                 return;
             }
 
+            if (mapLeg == MapLegKind.None && TravelEvents.HasChart(travelFrom, travelTo))
+            {
+                BeginBeats();
+                return;
+            }
+
             float chance = EncounterTable.Chance(ChosenPace);
             if (encounterRandom.NextDouble() >= chance)
             {
@@ -1555,6 +1603,7 @@ namespace Caravans.Play
 
         void ArmEncounter(string lockedId)
         {
+            ResetBeatArm();
             int min = GameConfig.Encounters.fireHourMin;
             int max = GameConfig.Encounters.fireHourMax;
             if (min < 1)
@@ -1580,11 +1629,13 @@ namespace Caravans.Play
             EncounterId = null;
             EncounterHour = -1f;
             ClearScriptCard();
+            ResetBeatArm();
         }
 
         void ApplyOutcome(EncounterOutcome outcome)
         {
             bool camp = false;
+            cargoNoRoom = false;
             EncounterEffects effects = outcome == null ? null : outcome.effects;
             if (effects != null)
             {
@@ -1600,7 +1651,9 @@ namespace Caravans.Play
                 float waterPacks = PourableLitres(GoodId.Water);
                 float foodPacks = PourableKg(GoodId.Rations);
                 suppressDeath = true;
-                ApplyKitDelta(effects.waterLitres, effects.rationKg);
+                ApplyKitDelta(
+                    effects.waterLitres + effects.waterDays * DailyWater,
+                    effects.rationKg + effects.rationDays * DailyRations);
                 if (effects.delayHours > 0f)
                 {
                     float room = TravelHours - TravelScale.ReserveHours;
@@ -1634,6 +1687,8 @@ namespace Caravans.Play
                 suppressDeath = false;
                 CheckDeath();
 
+                if (effects.ageDays > 0f)
+                    AgePerishables(effects.ageDays);
                 if (effects.cargo != null)
                 {
                     for (int i = 0; i < effects.cargo.Length; i++)
@@ -1665,7 +1720,9 @@ namespace Caravans.Play
                 }
             }
 
-            EncounterResult = outcome == null ? null : outcome.result;
+            EncounterResult = outcome == null ? null : FillTravelText(outcome.result);
+            if (cargoNoRoom)
+                EncounterResult = string.IsNullOrEmpty(EncounterResult) ? "No room to carry it." : EncounterResult + " No room to carry it.";
             EncounterResolved = true;
             if (camp)
                 OpenCamp();
@@ -1697,6 +1754,24 @@ namespace Caravans.Play
         {
             if (op == null || string.IsNullOrEmpty(op.select))
                 return;
+            if (op.units > 0 && op.select == "good")
+            {
+                GoodId added;
+                if (!System.Enum.TryParse(op.good, false, out added))
+                    return;
+                int space = EconomyCatalog.Space(added) * op.units;
+                int weight = EconomyCatalog.Weight(added) * op.units;
+                if (CargoSpace() + space > CargoSpaceCap || CargoWeight() + weight > CargoWeightCap)
+                {
+                    cargoNoRoom = true;
+                    return;
+                }
+
+                for (int n = 0; n < op.units; n++)
+                    GiveCargo(added, 1f);
+                return;
+            }
+
             if (op.select == "mostValuable" || op.select == "heaviest")
             {
                 int need = op.units < 0 ? -op.units : 0;

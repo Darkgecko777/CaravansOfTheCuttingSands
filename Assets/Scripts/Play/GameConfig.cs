@@ -162,6 +162,7 @@ namespace Caravans.Play
             global::Caravans.Play.WeatherLook.Forget();
             EconomyCatalog.ForgetLoaded();
             EncounterCards.ForgetLoaded();
+            TravelEvents.ForgetLoaded();
         }
 
         public static void EnsureLoaded()
@@ -225,6 +226,7 @@ namespace Caravans.Play
             global::Caravans.Play.WeatherLook.Validate(weatherLook);
             mapTokens = TryRead<MapTokenFile>("map_tokens.json", "schemaVersion", "pixelSize");
             EncounterCards.EnsureLoaded();
+            TravelEvents.EnsureLoaded();
             loaded = true;
         }
 

@@ -194,7 +194,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(guard.TrailerApply("13_guard_save"));
             int held = guard.CargoCount;
             string saved = guard.TrailerResolveTone(0, false);
-            Assert.AreEqual("Three hours of digging and hauling before every foot stands on firm ground.", saved);
+            Assert.AreEqual("Three hours with bare hands and a pack-board before every foot stands on rock.", saved);
             Assert.IsFalse(saved.Contains("rush cost"));
             Assert.AreEqual(held, guard.CargoCount);
         }

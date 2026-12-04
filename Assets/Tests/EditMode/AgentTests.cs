@@ -234,7 +234,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(1, "b1");
-            Assert.AreEqual("Her words follow you a while, then the road swallows them.", session.EncounterResult);
+            Assert.AreEqual("Her words follow you a while. Then the road swallows them. Not the god. Not yet.", session.EncounterResult);
             Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
             Assert.IsTrue(session.HasRunFlag("prophet_ignored"));
             Assert.AreEqual(water, session.WaterLitres, 0.001f);
@@ -271,7 +271,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(1, "b1");
-            Assert.AreEqual("Her words follow you a while, then the road swallows them.", session.EncounterResult);
+            Assert.AreEqual("Her words follow you a while. Then the road swallows them. Not the god. Not yet.", session.EncounterResult);
             Assert.IsTrue(session.HasRunFlag("prophet_ignored"));
             Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
             Assert.AreEqual(0, session.RoadNoteCount);
@@ -289,7 +289,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(1, "b1");
-            Assert.AreEqual("Her words follow you a while, then the road swallows them.", session.EncounterResult);
+            Assert.AreEqual("Her words follow you a while. Then the road swallows them. Not the god. Not yet.", session.EncounterResult);
             Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
             session.ShotOwnPieces(6, true);
             session.ShotDockAt(PlaceId.Westmark);
@@ -302,7 +302,7 @@ namespace Caravans.Play.Tests
             session.ChooseRoadPace(RoadPace.Rush);
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(1, "b1");
-            Assert.AreEqual("Her words follow you a while, then the road swallows them.", session.EncounterResult);
+            Assert.AreEqual("Her words follow you a while. Then the road swallows them. Not the god. Not yet.", session.EncounterResult);
             Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
             Assert.AreEqual(0, session.RoadNoteCount);
         }
@@ -412,7 +412,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(coin, empty.Coin);
             Assert.AreEqual(water, empty.WaterLitres, 0.001f);
             Assert.AreEqual(food, empty.RationKg, 0.001f);
-            Assert.AreEqual("Her words follow you a while, then the road swallows them.", empty.EncounterResult);
+            Assert.AreEqual("Her words follow you a while. Then the road swallows them. Not the god. Not yet.", empty.EncounterResult);
             Assert.AreEqual(0, empty.RoadNoteCount);
 
             var missed = Ride(RoadPace.Rush, GoodId.MorRoot, GoodId.MorRoot);

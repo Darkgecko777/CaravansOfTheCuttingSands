@@ -121,6 +121,7 @@ namespace Caravans.Play
         Button continueButton;
         Button encounterChoiceA;
         Button encounterChoiceB;
+        Button encounterChoiceC;
         Button backPaceButton;
         Canvas topBarCanvas;
         RectTransform optionsRoot;
@@ -232,6 +233,7 @@ namespace Caravans.Play
                 session = new CaravanSession();
             }
 
+            session.TravelConsequences = true;
             SteamAchievements.StatsReceived += PushSteamAchievements;
             PushSteamAchievements();
 
@@ -1327,8 +1329,10 @@ namespace Caravans.Play
             BuildEncounterHint(panel);
             encounterChoiceA = ChoiceButton(panel, "ChoiceA", new Vector2(0f, -180f), () => PressRoadChoice(0));
             encounterChoiceB = ChoiceButton(panel, "ChoiceB", new Vector2(0f, -250f), () => PressRoadChoice(1));
+            encounterChoiceC = ChoiceButton(panel, "ChoiceC", new Vector2(0f, -320f), () => PressRoadChoice(2));
             encounterChoiceA.gameObject.SetActive(false);
             encounterChoiceB.gameObject.SetActive(false);
+            encounterChoiceC.gameObject.SetActive(false);
             supplyGoButton = ChoiceButton(panel, "Take the road anyway", new Vector2(0f, -200f), ConfirmDeparture);
             supplyGoButton.gameObject.SetActive(false);
             var confirmLabel = confirmPaceButton.GetComponentInChildren<TextMeshProUGUI>();
@@ -1988,14 +1992,19 @@ namespace Caravans.Play
             backPaceButton.gameObject.SetActive(choosingRoad && !session.AwaitingPace && !encounter);
             campButton.gameObject.SetActive(camp);
             continueButton.gameObject.SetActive(encounter && !choices);
+            bool third = choices && session.EncounterChoiceCount >= 3;
             if (encounterChoiceA != null)
                 encounterChoiceA.gameObject.SetActive(choices);
             if (encounterChoiceB != null)
                 encounterChoiceB.gameObject.SetActive(choices);
+            if (encounterChoiceC != null)
+                encounterChoiceC.gameObject.SetActive(third);
             if (choices)
             {
-                SetChoiceLabel(encounterChoiceA, session.EncounterChoiceLabel(0));
-                SetChoiceLabel(encounterChoiceB, session.EncounterChoiceLabel(1));
+                SetChoiceLabel(encounterChoiceA, session.EncounterChoiceLabel(0), session.EncounterChoiceHint(0));
+                SetChoiceLabel(encounterChoiceB, session.EncounterChoiceLabel(1), session.EncounterChoiceHint(1));
+                if (third)
+                    SetChoiceLabel(encounterChoiceC, session.EncounterChoiceLabel(2), session.EncounterChoiceHint(2));
             }
 
             FitEncounterCard(encounter, choices);
@@ -2046,42 +2055,68 @@ namespace Caravans.Play
             textH = Mathf.Max(96f, textH + 8f);
             bodyRt.sizeDelta = new Vector2(-96f, textH);
             bodyRt.anchoredPosition = new Vector2(0f, -112f);
-            float buttonBlock = choices ? 140f : 64f;
+            bool third = encounterChoiceC != null && encounterChoiceC.gameObject.activeSelf;
+            int rows = third ? 3 : 2;
+            bool hinted = false;
+            if (choices && session != null)
+            {
+                int count = session.EncounterChoiceCount;
+                for (int i = 0; i < count; i++)
+                {
+                    if (!string.IsNullOrEmpty(session.EncounterChoiceHint(i)))
+                        hinted = true;
+                }
+            }
+
+            float rowH = hinted ? 76f : 64f;
+            float step = hinted ? 88f : 76f;
+            float buttonBlock = choices ? rowH + step * (rows - 1) : 64f;
             float panelH = 112f + textH + 28f + buttonBlock + 56f;
             if (panelH < 520f)
                 panelH = 520f;
             cardPanel.sizeDelta = new Vector2(860f, panelH);
             float top = -112f - textH - 24f;
-            PlaceEncounterChoice(encounterChoiceA, top);
-            PlaceEncounterChoice(encounterChoiceB, top - 76f);
+            PlaceEncounterChoice(encounterChoiceA, top, rowH);
+            PlaceEncounterChoice(encounterChoiceB, top - step, rowH);
+            if (third)
+                PlaceEncounterChoice(encounterChoiceC, top - step * 2f, rowH);
             continueRt.anchorMin = continueRt.anchorMax = new Vector2(0.5f, 1f);
             continueRt.pivot = new Vector2(0.5f, 1f);
             continueRt.sizeDelta = new Vector2(320f, 56f);
             continueRt.anchoredPosition = new Vector2(0f, top);
         }
 
-        static void PlaceEncounterChoice(Button button, float top)
+        static void PlaceEncounterChoice(Button button, float top, float height)
         {
             if (button == null)
                 return;
             var rect = button.GetComponent<RectTransform>();
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.sizeDelta = new Vector2(640f, 64f);
+            rect.sizeDelta = new Vector2(640f, height);
             rect.anchoredPosition = new Vector2(0f, top);
         }
 
-        static void SetChoiceLabel(Button button, string label)
+        static void SetChoiceLabel(Button button, string label, string hint = null)
         {
             var text = button.GetComponentInChildren<TextMeshProUGUI>();
             if (text == null)
                 return;
-            text.text = label;
             text.font = FrontArt.Regular();
             text.fontSize = UiType.Body;
-            text.textWrappingMode = TextWrappingModes.NoWrap;
             text.overflowMode = TextOverflowModes.Overflow;
             text.alignment = TextAlignmentOptions.MidlineLeft;
+            if (string.IsNullOrEmpty(hint))
+            {
+                text.richText = false;
+                text.textWrappingMode = TextWrappingModes.NoWrap;
+                text.text = label;
+                return;
+            }
+
+            text.richText = true;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.text = label + "\n<size=70%>" + hint + "</size>";
         }
 
         void ShowDeparture(bool pace)
@@ -2144,6 +2179,8 @@ namespace Caravans.Play
                 {
                     encounterChoiceA.interactable = true;
                     encounterChoiceB.interactable = true;
+                    if (encounterChoiceC != null)
+                        encounterChoiceC.interactable = session.EncounterChoiceCount >= 3;
                 }
                 else
                     continueButton.interactable = true;
@@ -3964,6 +4001,8 @@ namespace Caravans.Play
         bool shotSeeded;
         bool travelRoadShot;
         bool roadPushed;
+        bool eventCardShot;
+        bool eventCardPushed;
         bool campShotReady;
         bool resumeShotReady;
 
@@ -4084,6 +4123,8 @@ namespace Caravans.Play
                     plazaSpot = PlazaSpot.Gates;
                     FinishShot();
                     return session.EncounterPending && !session.EncounterResolved && session.EncounterId == "CA-03";
+                case "event-card":
+                    return ShotEventCard();
                 case "camp":
                     return ShotRoadCamp(false);
                 case "resume":
@@ -4284,6 +4325,51 @@ namespace Caravans.Play
             }
 
             return travelDemo != null && travelDemo.SecondLegShown;
+        }
+
+        bool ShotEventCard()
+        {
+            if (!eventCardShot)
+            {
+                ShotClearOverlays();
+                if (session.Dock != PlaceId.Kharun || session.Traveling)
+                    session.ShotDockAt(PlaceId.Kharun);
+                session.ChooseRoadPace(RoadPace.Steady);
+                if (!session.DepartTo(PlaceId.Draven))
+                    return false;
+                session.ChoosePace(1);
+                page = Page.Plaza;
+                plazaSpot = PlazaSpot.Gates;
+                eventCardShot = true;
+                eventCardPushed = false;
+                FinishShot();
+                return false;
+            }
+
+            if (travelDemo == null || !travelDemo.OpeningShown)
+                return false;
+            if (!eventCardPushed)
+            {
+                int guard = 0;
+                while (session.Traveling && !session.HoldTravel && session.LegProgress < 0.5f && guard < 8000)
+                {
+                    session.Tick(0.5f);
+                    guard++;
+                }
+
+                session.SetPaused(true);
+                session.ShotEncounter("TE-BL-02");
+                eventCardPushed = true;
+                page = Page.Plaza;
+                plazaSpot = PlazaSpot.Gates;
+                FinishShot();
+            }
+
+            return session.EncounterPending
+                && !session.EncounterResolved
+                && session.EncounterId == "TE-BL-02"
+                && session.EncounterTitle == "Glints on the Ridge"
+                && session.EncounterChoiceCount >= 3;
         }
 
         bool ShotTravelAt(float hour)

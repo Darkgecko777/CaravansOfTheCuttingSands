@@ -1015,15 +1015,27 @@ namespace Caravans.Play.Tests
         [Test]
         public void RoadFiltersKeepWrittenCardsOnTheirRoads()
         {
-            Assert.IsTrue(EncounterCards.Fits(EncounterCards.Find("CA-03"), PlaceId.Kharun, PlaceId.Draven, 8f, flag => false));
-            Assert.IsTrue(EncounterCards.Fits(EncounterCards.Find("BA-01"), PlaceId.Kharun, PlaceId.Draven, 8f, flag => false));
-            Assert.IsFalse(EncounterCards.Fits(EncounterCards.Find("CA-01"), PlaceId.Kharun, PlaceId.Draven, 20f, flag => false));
-            EncounterCard kulva = EncounterCards.Find("CZ-03");
+            EncounterCard Written(string id)
+            {
+                var all = EncounterCards.All;
+                for (int n = 0; n < all.Count; n++)
+                {
+                    if (all[n].id == id)
+                        return all[n];
+                }
+
+                return null;
+            }
+
+            Assert.IsTrue(EncounterCards.Fits(Written("CA-03"), PlaceId.Kharun, PlaceId.Draven, 8f, flag => false));
+            Assert.IsTrue(EncounterCards.Fits(Written("BA-01"), PlaceId.Kharun, PlaceId.Draven, 8f, flag => false));
+            Assert.IsFalse(EncounterCards.Fits(Written("CA-01"), PlaceId.Kharun, PlaceId.Draven, 20f, flag => false));
+            EncounterCard kulva = Written("CZ-03");
             Assert.IsTrue(EncounterCards.Fits(kulva, PlaceId.Kaleth, PlaceId.Zamath, 10f, flag => false));
             Assert.IsTrue(EncounterCards.Fits(kulva, PlaceId.Zamath, PlaceId.Southmark, 10f, flag => false));
             Assert.IsFalse(EncounterCards.Fits(kulva, PlaceId.Kharun, PlaceId.Draven, 10f, flag => false));
             Assert.IsFalse(EncounterCards.Fits(kulva, PlaceId.Kaleth, PlaceId.Zamath, 10f, flag => flag == "prophet_ignored"));
-            Assert.AreEqual("scripted", EncounterCards.Find("FU-01").pool);
+            Assert.AreEqual("scripted", Written("FU-01").pool);
             Assert.IsFalse(EncounterCards.IsRoadPool("FU-01"));
 
             var random = new System.Random(3);
@@ -1031,7 +1043,7 @@ namespace Caravans.Play.Tests
             for (int i = 0; i < 24; i++)
             {
                 string id = EncounterCards.Pick(pool, PlaceId.Kharun, PlaceId.Draven, 8f, flag => false, random);
-                EncounterCard card = EncounterCards.Find(id);
+                EncounterCard card = Written(id);
                 EncounterCategory category = EncounterCards.CategoryOf(card);
                 Assert.IsTrue(category == EncounterCategory.Catchall || category == EncounterCategory.Bandits);
                 Assert.AreNotEqual("FU-01", id);

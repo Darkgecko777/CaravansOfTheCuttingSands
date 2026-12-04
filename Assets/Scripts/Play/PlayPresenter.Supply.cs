@@ -98,6 +98,8 @@ namespace Caravans.Play
                 encounterChoiceA.gameObject.SetActive(false);
             if (encounterChoiceB != null)
                 encounterChoiceB.gameObject.SetActive(false);
+            if (encounterChoiceC != null)
+                encounterChoiceC.gameObject.SetActive(false);
 
             bool departure = !death && !critical;
             continueButton.gameObject.SetActive(!departure);

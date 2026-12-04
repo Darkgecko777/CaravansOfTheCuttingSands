@@ -511,6 +511,8 @@ namespace Caravans.Play
                 encounterChoiceA.gameObject.SetActive(true);
             if (encounterChoiceB != null)
                 encounterChoiceB.gameObject.SetActive(true);
+            if (encounterChoiceC != null)
+                encounterChoiceC.gameObject.SetActive(false);
             SetChoiceLabel(encounterChoiceA, session.RestEmbarkLabel);
             SetChoiceLabel(encounterChoiceB, session.RestReturnLabel);
             FitEncounterCard(true, true);

@@ -64,7 +64,7 @@ namespace Caravans.Play
         GiantDuzhuHide,
         PincerBeastFur,
         ClackFiendMoltSkin,
-        TigerCactusFlesh,
+        LurkthornFlesh,
         KelEelFlesh,
         ClackFiendLarvae,
         MoonSoakedZethiBulb,

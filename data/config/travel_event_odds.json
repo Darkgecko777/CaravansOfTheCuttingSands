@@ -1,0 +1,104 @@
+{
+ "schemaVersion": 1,
+ "status": "Reshaped from Systems' travel_events_v2/travel_tuning.json (3 Dec). Arrays because JsonUtility has no dictionaries. Odds multiply; badShift adds.",
+ "beatFirstHour": 4.5,
+ "beatEveryHours": 9.0,
+ "tellLeadHours": 1.0,
+ "oddsBase": 0.6,
+ "oddsFloor": 0.15,
+ "oddsCap": 0.9,
+ "transitionOdds": 0.5,
+ "badShiftCap": 90,
+ "rows": [
+  {
+   "group": "pace",
+   "key": "Steady",
+   "odds": 1.0,
+   "badShift": 0
+  },
+  {
+   "group": "pace",
+   "key": "Rush",
+   "odds": 1.3,
+   "badShift": 5
+  },
+  {
+   "group": "time",
+   "key": "day",
+   "odds": 1.0,
+   "badShift": 0
+  },
+  {
+   "group": "time",
+   "key": "night",
+   "odds": 1.35,
+   "badShift": 10
+  },
+  {
+   "group": "weather",
+   "key": "clear",
+   "odds": 1.0,
+   "badShift": 0
+  },
+  {
+   "group": "weather",
+   "key": "heat",
+   "odds": 1.1,
+   "badShift": 0
+  },
+  {
+   "group": "weather",
+   "key": "wind",
+   "odds": 1.15,
+   "badShift": 5
+  },
+  {
+   "group": "weather",
+   "key": "sandstorm",
+   "odds": 1.4,
+   "badShift": 10
+  },
+  {
+   "group": "biome",
+   "key": "Dune Sea",
+   "odds": 1.0,
+   "badShift": 0
+  },
+  {
+   "group": "biome",
+   "key": "Salt Flats",
+   "odds": 0.9,
+   "badShift": 0
+  },
+  {
+   "group": "biome",
+   "key": "Badlands",
+   "odds": 1.2,
+   "badShift": 0
+  },
+  {
+   "group": "biome",
+   "key": "Dry Scrub",
+   "odds": 0.95,
+   "badShift": 0
+  },
+  {
+   "group": "biome",
+   "key": "Highlands",
+   "odds": 1.1,
+   "badShift": 0
+  },
+  {
+   "group": "biome",
+   "key": "Coast",
+   "odds": 1.0,
+   "badShift": 0
+  },
+  {
+   "group": "spent",
+   "key": "Spent",
+   "odds": 1.2,
+   "badShift": 10
+  }
+ ]
+}

@@ -324,7 +324,7 @@ namespace Caravans.Play
         {
             switch (good)
             {
-                case GoodId.TigerCactusFlesh:
+                case GoodId.LurkthornFlesh:
                 case GoodId.MoonSoakedZethiBulb:
                 case GoodId.FingerFungus:
                 case GoodId.FireSalt:
@@ -457,7 +457,7 @@ namespace Caravans.Play
         static void MarkProducers()
         {
             Produces(GoodId.ShimmersteelJars, PlaceId.Kharun);
-            Produces(GoodId.TigerCactusFlesh, PlaceId.Kharun);
+            Produces(GoodId.LurkthornFlesh, PlaceId.Kharun);
             Produces(GoodId.KhorCraftedTools, PlaceId.Kharun);
             Produces(GoodId.ScrubcastResin, PlaceId.Kharun);
             Produces(GoodId.DreamLotusNectar, PlaceId.Ghorath);
@@ -665,8 +665,8 @@ namespace Caravans.Play
             map["Giant Duzhu Hide"] = GoodId.GiantDuzhuHide;
             map["Pincer Beast Fur"] = GoodId.PincerBeastFur;
             map["Clack Fiend Molt-skin"] = GoodId.ClackFiendMoltSkin;
-            map["Lurkthorn Flesh"] = GoodId.TigerCactusFlesh;
-            map["Tiger Cactus Flesh"] = GoodId.TigerCactusFlesh;
+            map["Lurkthorn Flesh"] = GoodId.LurkthornFlesh;
+            map["Tiger Cactus Flesh"] = GoodId.LurkthornFlesh;
             map["Kel Eel Flesh"] = GoodId.KelEelFlesh;
             map["Clack Fiend Larvae"] = GoodId.ClackFiendLarvae;
             map["Moon Soaked Zethi-Bulb"] = GoodId.MoonSoakedZethiBulb;

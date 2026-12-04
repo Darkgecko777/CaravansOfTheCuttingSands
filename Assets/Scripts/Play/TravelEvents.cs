@@ -1,0 +1,540 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace Caravans.Play
+{
+    // Live road events from data/config/travel_events.json and travel_event_odds.json.
+    public static class TravelEvents
+    {
+        const float BeatCapHours = 200f;
+
+        static bool loaded;
+        static readonly List<EncounterCard> cards = new List<EncounterCard>();
+        static TravelOddsFile odds;
+        static TravelSegmentsFile segments;
+
+        public static void ForgetLoaded()
+        {
+            loaded = false;
+            cards.Clear();
+            odds = null;
+            segments = null;
+        }
+
+        public static void EnsureLoaded()
+        {
+            if (loaded)
+                return;
+            cards.Clear();
+            TravelEventsFile file = Read<TravelEventsFile>("travel_events.json");
+            if (file == null || file.events == null)
+                throw new InvalidOperationException("travel_events.json did not parse.");
+            if (file.schemaVersion != 2)
+                throw new InvalidOperationException("travel_events.json schemaVersion must be 2.");
+            for (int i = 0; i < file.events.Length; i++)
+            {
+                EncounterCard card = file.events[i];
+                if (card == null || string.IsNullOrEmpty(card.id) || Skip(card))
+                    continue;
+                cards.Add(card);
+            }
+
+            odds = Read<TravelOddsFile>("travel_event_odds.json");
+            if (odds == null || odds.rows == null)
+                throw new InvalidOperationException("travel_event_odds.json did not parse.");
+            if (odds.schemaVersion != 1)
+                throw new InvalidOperationException("travel_event_odds.json schemaVersion must be 1.");
+            segments = Read<TravelSegmentsFile>("travel_segments.json");
+            loaded = true;
+        }
+
+        public static EncounterCard Find(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return null;
+            EnsureLoaded();
+            for (int i = 0; i < cards.Count; i++)
+            {
+                if (cards[i].id == id)
+                    return cards[i];
+            }
+
+            return null;
+        }
+
+        public static float BeatHour(int index)
+        {
+            EnsureLoaded();
+            if (index < 0)
+                index = 0;
+            return odds.beatFirstHour + index * odds.beatEveryHours;
+        }
+
+        public static float TellLeadHours
+        {
+            get
+            {
+                EnsureLoaded();
+                return odds.tellLeadHours;
+            }
+        }
+
+        public static float TransitionOdds
+        {
+            get
+            {
+                EnsureLoaded();
+                return odds.transitionOdds;
+            }
+        }
+
+        public static int BadShiftCap
+        {
+            get
+            {
+                EnsureLoaded();
+                return odds.badShiftCap > 0 ? odds.badShiftCap : 90;
+            }
+        }
+
+        public static float BeatCap
+        {
+            get { return BeatCapHours; }
+        }
+
+        public static bool HasChart(PlaceId from, PlaceId to)
+        {
+            return Ordered(from, to) != null;
+        }
+
+        public static string Biome(PlaceId from, PlaceId to, float fraction)
+        {
+            string terrain;
+            string near;
+            if (!Locate(from, to, fraction, out terrain, out near))
+                return "";
+            return terrain ?? "";
+        }
+
+        public static string Near(PlaceId from, PlaceId to, float fraction)
+        {
+            string terrain;
+            string near;
+            if (!Locate(from, to, fraction, out terrain, out near))
+                return "";
+            return near ?? "";
+        }
+
+        public static bool NextCrossing(PlaceId from, PlaceId to, float fraction, HashSet<int> crossed, out int index, out float boundary, out string fromTerrain, out string toTerrain)
+        {
+            index = -1;
+            boundary = 0f;
+            fromTerrain = "";
+            toTerrain = "";
+            TravelSegmentsFile.Segment[] order = Ordered(from, to);
+            if (order == null)
+                return false;
+            float acc = 0f;
+            string prev = null;
+            for (int i = 0; i < order.Length; i++)
+            {
+                TravelSegmentsFile.Segment segment = order[i];
+                if (segment == null)
+                    continue;
+                float end = acc + segment.sharePercent / 100f;
+                string terrain = segment.terrain ?? "";
+                if (prev != null && !string.Equals(terrain, prev, StringComparison.Ordinal))
+                {
+                    bool seen = crossed != null && crossed.Contains(i);
+                    if (!seen && fraction <= acc + 0.0002f)
+                    {
+                        index = i;
+                        boundary = acc;
+                        fromTerrain = prev;
+                        toTerrain = terrain;
+                        return true;
+                    }
+                }
+
+                prev = terrain;
+                acc = end;
+            }
+
+            return false;
+        }
+
+        public static float Odds(string pace, string time, string weather, string biome, bool spent)
+        {
+            EnsureLoaded();
+            float value = odds.oddsBase;
+            value *= RowOdds("pace", pace);
+            value *= RowOdds("time", time);
+            value *= RowOdds("weather", weather);
+            value *= RowOdds("biome", biome);
+            if (spent)
+                value *= RowOdds("spent", "Spent");
+            if (value < odds.oddsFloor)
+                value = odds.oddsFloor;
+            if (value > odds.oddsCap)
+                value = odds.oddsCap;
+            return value;
+        }
+
+        public static int BadShift(string pace, string time, string weather, bool spent)
+        {
+            EnsureLoaded();
+            int shift = RowShift("pace", pace) + RowShift("time", time) + RowShift("weather", weather);
+            if (spent)
+                shift += RowShift("spent", "Spent");
+            if (shift < 0)
+                shift = 0;
+            return shift;
+        }
+
+        public static EncounterCard DrawBeat(PlaceId from, PlaceId to, float hour, string biome, string near, WeatherKind weather, Func<string, bool> hasFlag, HashSet<string> drawn, System.Random random)
+        {
+            EnsureLoaded();
+            return Draw(true, from, to, hour, biome, near, weather, null, null, hasFlag, drawn, random);
+        }
+
+        public static EncounterCard DrawCrossing(string fromTerrain, string toTerrain, System.Random random)
+        {
+            EnsureLoaded();
+            return Draw(false, PlaceId.Kharun, PlaceId.Kharun, 0f, "", "", WeatherKind.Clear, fromTerrain, toTerrain, null, null, random);
+        }
+
+        static EncounterCard Draw(bool beat, PlaceId from, PlaceId to, float hour, string biome, string near, WeatherKind weather, string fromTerrain, string toTerrain, Func<string, bool> hasFlag, HashSet<string> drawn, System.Random random)
+        {
+            var ready = new List<EncounterCard>();
+            var weights = new List<float>();
+            float sum = 0f;
+            string weatherName = weather.ToString().ToLowerInvariant();
+            for (int i = 0; i < cards.Count; i++)
+            {
+                EncounterCard card = cards[i];
+                if (!string.Equals(card.status, "live", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                TravelDraw draw = card.draw;
+                if (draw == null || string.IsNullOrEmpty(draw.trigger))
+                    continue;
+                if (beat)
+                {
+                    if (!string.Equals(draw.trigger, "beat", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (drawn != null && drawn.Contains(card.id))
+                        continue;
+                    if (!Listed(draw.biomes, biome))
+                        continue;
+                    if (!WhenOk(draw, hour))
+                        continue;
+                    if (!Listed(draw.weather, weatherName))
+                        continue;
+                    if (draw.nearPlaces != null && draw.nearPlaces.Length > 0 && !Contains(draw.nearPlaces, near))
+                        continue;
+                    if (!RoadOk(draw.requireRoads, from, to))
+                        continue;
+                    if (!string.IsNullOrEmpty(draw.requireFlag) && (hasFlag == null || !hasFlag(draw.requireFlag)))
+                        continue;
+                    if (!string.IsNullOrEmpty(draw.blockFlag) && hasFlag != null && hasFlag(draw.blockFlag))
+                        continue;
+                }
+                else
+                {
+                    if (!string.Equals(draw.trigger, "crossing", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (!TransitionOk(draw, fromTerrain, toTerrain))
+                        continue;
+                }
+
+                float weight = draw.weight > 0f ? draw.weight : 1f;
+                ready.Add(card);
+                weights.Add(weight);
+                sum += weight;
+            }
+
+            if (ready.Count == 0 || sum <= 0f)
+                return null;
+            if (random == null)
+                random = new System.Random();
+            double roll = random.NextDouble() * sum;
+            float acc = 0f;
+            for (int i = 0; i < ready.Count; i++)
+            {
+                acc += weights[i];
+                if (roll < acc)
+                    return ready[i];
+            }
+
+            return ready[ready.Count - 1];
+        }
+
+        static bool Skip(EncounterCard card)
+        {
+            if (card.draw != null && Contains(card.draw.paces, "Camp"))
+                return true;
+            if (card.choices == null)
+                return false;
+            for (int c = 0; c < card.choices.Length; c++)
+            {
+                EncounterChoice choice = card.choices[c];
+                if (choice == null)
+                    continue;
+                if (Blocked(choice.traitOutcome))
+                    return true;
+                if (choice.outcomes == null)
+                    continue;
+                for (int o = 0; o < choice.outcomes.Length; o++)
+                {
+                    if (choice.outcomes[o] != null && Blocked(choice.outcomes[o]))
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
+        static bool Blocked(EncounterOutcome outcome)
+        {
+            if (outcome == null || outcome.effects == null)
+                return false;
+            if (outcome.effects.turnBack)
+                return true;
+            return outcome.effects.priceMods != null && outcome.effects.priceMods.Length > 0;
+        }
+
+        static bool WhenOk(TravelDraw draw, float hour)
+        {
+            string when = draw.when;
+            if (string.Equals(when, "twilight", StringComparison.OrdinalIgnoreCase))
+            {
+                bool dawn = hour >= 5f && hour < 6f;
+                bool dusk = hour >= 17f && hour < 18f;
+                if (string.Equals(draw.twilight, "dawn", StringComparison.OrdinalIgnoreCase))
+                    return dawn;
+                if (string.Equals(draw.twilight, "dusk", StringComparison.OrdinalIgnoreCase))
+                    return dusk;
+                return dawn || dusk;
+            }
+
+            if (string.IsNullOrEmpty(when) || string.Equals(when, "either", StringComparison.OrdinalIgnoreCase))
+                return true;
+            bool day = TravelScale.IsDayHour(hour);
+            if (string.Equals(when, "day", StringComparison.OrdinalIgnoreCase))
+                return day;
+            if (string.Equals(when, "night", StringComparison.OrdinalIgnoreCase))
+                return !day;
+            return false;
+        }
+
+        static bool Listed(string[] list, string value)
+        {
+            if (list == null || list.Length == 0)
+                return false;
+            for (int i = 0; i < list.Length; i++)
+            {
+                if (string.Equals(list[i], "any", StringComparison.OrdinalIgnoreCase))
+                    return true;
+                if (!string.IsNullOrEmpty(value) && string.Equals(list[i], value, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
+
+        static bool Contains(string[] list, string value)
+        {
+            if (list == null || string.IsNullOrEmpty(value))
+                return false;
+            for (int i = 0; i < list.Length; i++)
+            {
+                if (string.Equals(list[i], value, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
+
+        static bool RoadOk(string[] roads, PlaceId a, PlaceId b)
+        {
+            if (roads == null || roads.Length == 0)
+                return true;
+            for (int i = 0; i < roads.Length; i++)
+            {
+                PlaceId left;
+                PlaceId right;
+                if (!TryRoad(roads[i], out left, out right))
+                    continue;
+                if ((left == a && right == b) || (left == b && right == a))
+                    return true;
+            }
+
+            return false;
+        }
+
+        static bool TryRoad(string road, out PlaceId a, out PlaceId b)
+        {
+            a = PlaceId.Kharun;
+            b = PlaceId.Kharun;
+            if (string.IsNullOrEmpty(road))
+                return false;
+            int dash = road.IndexOf('-');
+            if (dash <= 0 || dash >= road.Length - 1)
+                return false;
+            return Enum.TryParse(road.Substring(0, dash), false, out a)
+                && Enum.TryParse(road.Substring(dash + 1), false, out b);
+        }
+
+        static bool TransitionOk(TravelDraw draw, string fromTerrain, string toTerrain)
+        {
+            if (draw.transitions == null)
+                return false;
+            for (int i = 0; i < draw.transitions.Length; i++)
+            {
+                TravelTransition pair = draw.transitions[i];
+                if (pair == null)
+                    continue;
+                if (string.Equals(pair.from, fromTerrain, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(pair.to, toTerrain, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
+
+        static bool Locate(PlaceId from, PlaceId to, float fraction, out string terrain, out string near)
+        {
+            terrain = "";
+            near = "";
+            TravelSegmentsFile.Segment[] order = Ordered(from, to);
+            if (order == null || order.Length == 0)
+                return false;
+            if (fraction < 0f)
+                fraction = 0f;
+            if (fraction > 1f)
+                fraction = 1f;
+            float acc = 0f;
+            for (int i = 0; i < order.Length; i++)
+            {
+                TravelSegmentsFile.Segment segment = order[i];
+                if (segment == null)
+                    continue;
+                acc += segment.sharePercent / 100f;
+                if (fraction < acc - 0.0000001f || i == order.Length - 1)
+                {
+                    terrain = segment.terrain ?? "";
+                    near = segment.near ?? "";
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        static TravelSegmentsFile.Segment[] Ordered(PlaceId from, PlaceId to)
+        {
+            EnsureLoaded();
+            if (segments == null || segments.routes == null)
+                return null;
+            string left = from.ToString();
+            string right = to.ToString();
+            for (int i = 0; i < segments.routes.Length; i++)
+            {
+                TravelSegmentsFile.Route route = segments.routes[i];
+                if (route == null || !route.travelScene || route.segments == null || route.segments.Length == 0)
+                    continue;
+                bool forward = Same(route.from, left) && Same(route.to, right);
+                bool back = Same(route.from, right) && Same(route.to, left);
+                if (!forward && !back)
+                    continue;
+                if (forward)
+                    return route.segments;
+                var copy = new TravelSegmentsFile.Segment[route.segments.Length];
+                for (int s = 0; s < copy.Length; s++)
+                    copy[s] = route.segments[route.segments.Length - 1 - s];
+                return copy;
+            }
+
+            return null;
+        }
+
+        static bool Same(string road, string place)
+        {
+            return string.Equals(road, place, StringComparison.OrdinalIgnoreCase);
+        }
+
+        static float RowOdds(string group, string key)
+        {
+            TravelOddsRow row = Row(group, key);
+            if (row == null || row.odds <= 0f)
+                return 1f;
+            return row.odds;
+        }
+
+        static int RowShift(string group, string key)
+        {
+            TravelOddsRow row = Row(group, key);
+            return row == null ? 0 : row.badShift;
+        }
+
+        static TravelOddsRow Row(string group, string key)
+        {
+            if (odds == null || odds.rows == null || string.IsNullOrEmpty(key))
+                return null;
+            for (int i = 0; i < odds.rows.Length; i++)
+            {
+                TravelOddsRow row = odds.rows[i];
+                if (row == null)
+                    continue;
+                if (string.Equals(row.group, group, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(row.key, key, StringComparison.OrdinalIgnoreCase))
+                    return row;
+            }
+
+            return null;
+        }
+
+        static T Read<T>(string file) where T : class
+        {
+            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "data", "config", file));
+            if (!File.Exists(path))
+                throw new FileNotFoundException(file + " was not found.", path);
+            string text = File.ReadAllText(path);
+            if (!string.IsNullOrEmpty(text) && text[0] == '\uFEFF')
+                text = text.Substring(1);
+            return JsonUtility.FromJson<T>(text);
+        }
+
+        [Serializable]
+        class TravelEventsFile
+        {
+            public int schemaVersion;
+            public EncounterCard[] events;
+        }
+
+        [Serializable]
+        class TravelOddsFile
+        {
+            public int schemaVersion;
+            public float beatFirstHour;
+            public float beatEveryHours;
+            public float tellLeadHours;
+            public float oddsBase;
+            public float oddsFloor;
+            public float oddsCap;
+            public float transitionOdds;
+            public int badShiftCap;
+            public TravelOddsRow[] rows;
+        }
+
+        [Serializable]
+        class TravelOddsRow
+        {
+            public string group;
+            public string key;
+            public float odds;
+            public int badShift;
+        }
+    }
+}
