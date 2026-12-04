@@ -15,7 +15,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(60, EconomyRates.GuardHire);
             Assert.AreEqual(8, EconomyRates.GuardWage);
             Assert.AreEqual(0.10f, EconomyRates.HagglerSpread, 0.0001f);
-            Assert.AreEqual(1f, EconomyRates.RushCargoLossChance, 0.0001f);
+            Assert.AreEqual(0.25f, EconomyRates.RushCargoLossChance, 0.0001f);
             Assert.AreEqual(0.15f, EconomyRates.MerchantSpread, 0.0001f);
         }
 
@@ -252,6 +252,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.TryParkAgent("Guard"));
             Assert.IsFalse(session.HasSkill("Guard"));
             session.ChooseRoadPace(RoadPace.Rush);
+            session.ForceRushCargoLossChance(1f);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(1, "b1");
@@ -371,6 +372,7 @@ namespace Caravans.Play.Tests
         public void RushDropsOnePackUnitAndQuieterPacesDoNot()
         {
             var rush = Ride(RoadPace.Rush, GoodId.MorRoot, GoodId.MorRoot);
+            rush.ForceRushCargoLossChance(1f);
             rush.ForceRushCargoIndex(0);
             ResolveBad(rush);
             Assert.AreEqual(1, rush.CargoCount);
@@ -423,6 +425,7 @@ namespace Caravans.Play.Tests
 
             var waterPack = Ride(RoadPace.Rush, GoodId.Water);
             float litres = waterPack.WaterLitres;
+            waterPack.ForceRushCargoLossChance(1f);
             waterPack.ForceRushCargoIndex(0);
             ResolveBad(waterPack);
             Assert.AreEqual(0, waterPack.CargoOf(GoodId.Water));
@@ -451,6 +454,7 @@ namespace Caravans.Play.Tests
             session.ChooseRoadPace(RoadPace.Rush);
             session.GiveCargo(GoodId.MorRoot, 1f);
             session.GiveCargo(GoodId.MorRoot, 1f);
+            session.ForceRushCargoLossChance(1f);
             session.ForceRushCargoIndex(0);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");

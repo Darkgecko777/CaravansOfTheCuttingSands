@@ -43,5 +43,19 @@ namespace Caravans.Play
                 return "Dusk";
             return "Night";
         }
+
+        public static string TavernTime(float hour)
+        {
+            float h = hour % 24f;
+            if (h < 0f)
+                h += 24f;
+            if (h >= 5f && h < 7f)
+                return "dawn";
+            if (h >= 7f && h < 17f)
+                return "midday";
+            if (h >= 17f && h < 19f)
+                return "dusk";
+            return "night";
+        }
     }
 }

@@ -22,6 +22,7 @@ namespace Caravans.Play
         static MapPieceFile mapPieces;
         static EndScreenFile endScreen;
         static AgentFile agents;
+        static TavernEntriesFile tavernEntries;
         static WeatherLookFile weatherLook;
         static MapTokenFile mapTokens;
 
@@ -95,6 +96,44 @@ namespace Caravans.Play
             get { EnsureLoaded(); return agents; }
         }
 
+        public static TavernEntriesFile TavernEntries
+        {
+            get { EnsureLoaded(); return tavernEntries; }
+        }
+
+        public static string TavernEntry(PlaceId dock, string watch)
+        {
+            EnsureLoaded();
+            if (tavernEntries == null || tavernEntries.places == null)
+                return string.Empty;
+            string place = dock.ToString();
+            TavernEntriesFile.Place row = null;
+            for (int i = 0; i < tavernEntries.places.Length; i++)
+            {
+                TavernEntriesFile.Place candidate = tavernEntries.places[i];
+                if (candidate != null && candidate.place == place)
+                {
+                    row = candidate;
+                    break;
+                }
+            }
+
+            if (row == null)
+                return string.Empty;
+            string[] lines = row.night;
+            if (watch == "dawn")
+                lines = row.dawn;
+            else if (watch == "midday")
+                lines = row.midday;
+            else if (watch == "dusk")
+                lines = row.dusk;
+            if (lines == null || lines.Length == 0)
+                return string.Empty;
+            if (lines.Length == 1)
+                return lines[0] ?? string.Empty;
+            return (lines[0] ?? string.Empty) + "\n\n" + (lines[1] ?? string.Empty);
+        }
+
         public static WeatherLookFile WeatherLook
         {
             get { EnsureLoaded(); return weatherLook; }
@@ -117,6 +156,7 @@ namespace Caravans.Play
             mapPieces = null;
             endScreen = null;
             agents = null;
+            tavernEntries = null;
             weatherLook = null;
             mapTokens = null;
             global::Caravans.Play.WeatherLook.Forget();
@@ -165,13 +205,15 @@ namespace Caravans.Play
                 "schemaVersion", "piecesRequired", "sellerPlace", "leadPercent", "leadBankMax", "pieceText",
                 "firstAchievement", "embarkAchievement", "pieces", "id", "unlockRank", "price", "name",
                 "gatePlace", "destinationLandmark", "gateSteadyHours", "finalSteadyHours",
-                "arrivalId", "arrivalTitle", "arrivalScene", "embarkLabel", "embarkResult", "returnLabel", "returnResult",
+                "arrivalId", "arrivalTitle", "arrivalScene", "arrivalLockedLine", "arrivalReadyLine", "embarkLabel", "embarkResult", "returnLabel", "returnResult",
                 "finalCards", "title", "line", "fraction");
             endScreen = Read<EndScreenFile>("end_screen.json",
                 "schemaVersion", "title", "lines", "footer", "statsHeading", "stats", "key", "label", "buttons", "action");
             agents = Read<AgentFile>("agents.json",
                 "scoutHire", "scoutWage", "hagglerHire", "hagglerWage",
                 "guardHire", "guardWage", "hagglerSpread", "rushCargoLossChance");
+            tavernEntries = Read<TavernEntriesFile>("tavern_entries.json",
+                "schemaVersion", "places", "place", "dawn", "midday", "dusk", "night");
             weatherLook = Read<WeatherLookFile>("weather_look.json",
                 "schemaVersion", "fadeSeconds", "showMasses",
                 "sandstormGrade", "sandstormGradeStrength", "sandstormHaze", "sandstormHazeAlpha",

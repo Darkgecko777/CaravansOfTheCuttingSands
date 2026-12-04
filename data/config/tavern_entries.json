@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 1,
+  "places": [
+    {
+      "place": "Kharun",
+      "dawn": [
+        "The tavern is a low scrubstone hall off the plaza, in the mint's shadow. A thin grey light finds the crystal grit in the walls. Hide benches sit on worn Living Lumber frames, used hard and not replaced. The air holds Scrubcast Resin, jar-metal, and the meat-sweet of dried Lurkthorn Flesh. Beside the benches stand a hire board and a rack of Sarn's map fragments: the only dock that sells those pieces, and that hires a haggler and a guard.",
+        "Mor Root lamps burn low and are pinched out as the doors unbar. Mint clerks and jar-smiths take water and a heel of rations before the shelves wake. A few caravans sit in the cool and do not drink. The hire board is already being read in silence. Nobody bargains yet. The roads wait for morning, and the hall is only a place to sit until the light is good enough to deal."
+      ],
+      "midday": [
+        "The tavern is a low scrubstone hall off the plaza, in the mint's shadow. Hard noon light throws a glitter from the crystal grit in the walls. Hide benches sit on worn Living Lumber frames, used hard and not replaced. The air holds Scrubcast Resin, jar-metal, and the meat-sweet of dried Lurkthorn Flesh. Beside the benches stand a hire board and a rack of Sarn's map fragments: the only dock that sells those pieces, and that hires a haggler and a guard.",
+        "Heat drives clerks and traders in from the plaza. Cups of water go first; Lurkthorn Flesh is cut thin and eaten without talk. The hire board gathers a short line that does not linger. Coin is counted on the hide, then pocketed. The mint's work goes on outside. In here the air is still, and the resin stink sits heavy under the roof. No one stays longer than the shade is worth."
+      ],
+      "dusk": [
+        "The tavern is a low scrubstone hall off the plaza, in the mint's shadow. The last ochre light hangs in the crystal grit of the walls. Hide benches sit on worn Living Lumber frames, used hard and not replaced. The air holds Scrubcast Resin, jar-metal, and the meat-sweet of dried Lurkthorn Flesh. Beside the benches stand a hire board and a rack of Sarn's map fragments: the only dock that sells those pieces, and that hires a haggler and a guard.",
+        "The hall fills as the gate shadow lengthens. Jar-smiths come off the work with blackened hands. Caravans in from Draven, Kaleth, Brineford, and Westmark take the rest seats and ask the board's price. Lamps on Mor Root wicks are lit before the ochre leaves the walls. Voices rise, then fall to the day's accounts. A map fragment is argued over and left where it hangs."
+      ],
+      "night": [
+        "The tavern is a low scrubstone hall off the plaza, in the mint's shadow. Crystal grit in the walls shows only where a Mor Root lamp finds it. Hide benches sit on worn Living Lumber frames, used hard and not replaced. The air holds Scrubcast Resin, jar-metal, and the meat-sweet of dried Lurkthorn Flesh. Beside the benches stand a hire board and a rack of Sarn's map fragments: the only dock that sells those pieces, and that hires a haggler and a guard.",
+        "The doors are barred to the plaza wind. Mor Root lamps make small islands of the hire board and the map rack. A late clerk finishes a tally. Hired hands and a few stubborn drinkers keep their cups. No road leaves until morning, and the talk stays low. Scrubstone ticks as it cools. Someone sleeps on a hide bench and will be moved at dawn."
+      ]
+    },
+    {
+      "place": "Zamath",
+      "dawn": [
+        "The tavern is a pale coral-stone room on a lower terrace, whitewash flaking around a small opening. Living Lumber tables stand because the speakers insisted; moss still runs the grain. The wood was argued for, not felled clean. The air is cool salt, pomegranate rind, and a sour edge of Brine Scrub from the pans below. A red mud-brick wall of the Neth embassy shows through one slit, under its hide awning. Eyed elder trees stand in the tiers outside. No one cuts them.",
+        "Doors open on a grey sea and a still terrace. Speakers come down for water and a cut of fresh Sweet Bliss, the fruit still safe to eat. Salt workers pass with empty sacks and do not sit. The water to Neth already lies open, and no one is in a hurry to cross. Lamps are pinched out. The trees take the first light without a sound."
+      ],
+      "midday": [
+        "The tavern is a pale coral-stone room on a lower terrace, whitewash flaking around a small opening. Living Lumber tables stand because the speakers insisted; moss still runs the grain. The wood was argued for, not felled clean. The air is hot salt, pomegranate rind, and a sour edge of Brine Scrub from the pans below. A red mud-brick wall of the Neth embassy shows through one slit, under its hide awning. Eyed elder trees stand in the tiers outside. No one cuts them.",
+        "The terrace whitewash throws a glare that drives people inside. Fresh Sweet Bliss is cut at the board; no one serves the spent fruit that turns. Cups are water, not brew. Talk is short and practical: pans, rods, the crossing to Neth. The embassy slit stays empty. Shade is the only thing being bought, and it is taken without ceremony."
+      ],
+      "dusk": [
+        "The tavern is a pale coral-stone room on a lower terrace, whitewash flaking around a small opening. Living Lumber tables stand because the speakers insisted; moss still runs the grain. The wood was argued for, not felled clean. The air is cooling salt, pomegranate rind, and a sour edge of Brine Scrub from the pans below. A red mud-brick wall of the Neth embassy shows through one slit, under its hide awning. Eyed elder trees stand in the tiers outside. No one cuts them.",
+        "Speakers come off the terraces with the day's arguments finished. Caravans in from Kaleth and Southmark take the lumber tables and eat what fruit is still good. Mor Root lamps are lit as the sea goes copper. The embassy awning droops in the still air. Voices fill the room, then thin as accounts are settled. The trees hold the last light."
+      ],
+      "night": [
+        "The tavern is a pale coral-stone room on a lower terrace, whitewash flaking around a small opening. Living Lumber tables stand because the speakers insisted; moss still runs the grain. The wood was argued for, not felled clean. The air is night salt, pomegranate rind, and a sour edge of Brine Scrub from the pans below. A red mud-brick wall of the Neth embassy shows through one slit, dark under its hide awning. Eyed elder trees stand in the tiers outside. No one cuts them.",
+        "The slit is shuttered against the shore wind. A few speakers sit late over water, the lumber tables dark between Mor Root lamps. The embassy is dark. No one explains the crossing to Neth, and no one needs to: the water is there in the morning. The trees are a presence at the walls, not a sound. The hall sleeps early."
+      ]
+    },
+    {
+      "place": "Thalor",
+      "dawn": [
+        "The tavern is an ochre mud-brick hall behind the irregular wall, Giant Duzhu fin plates stand as trophies at the city gate, not in this room. Here the wealth is size, a horned skull over the door, and Shimmersteel Cookware along a bone shelf. Benches are Giant Duzhu Hide over battered stone. The air is cold ore-dust and tanned hide. An Ishka drum, a lumber body, and a pipe hang mute on the wall: goods of the northern camps, not a performance. Formal voices keep to themselves.",
+        "The hall is unbarred in a grey highland chill. Stewards of the city, not of the house, take water and go to the gate. A cookware lid is lifted and set down without talk. The road from Torvern has not yet delivered anyone. The mute instruments stay on their pegs. Pride here is a closed mouth and a clean shelf, and dawn keeps both."
+      ],
+      "midday": [
+        "The tavern is an ochre mud-brick hall behind the irregular wall, Giant Duzhu fin plates stand as trophies at the city gate, not in this room. Here the wealth is size, a horned skull over the door, and Shimmersteel Cookware along a bone shelf. Benches are Giant Duzhu Hide over battered stone. The air is hot ore-dust and tanned hide. An Ishka drum, a lumber body, and a pipe hang mute on the wall: goods of the northern camps, not a performance. Formal voices keep to themselves.",
+        "Midday is formal even in the heat. City folk eat from cookware and do not raise their voices. A caravan in from Torvern waits to be noticed before it sits. When the northern camps have sent a trader, that person sits apart with hide packs and does not play the drum. Ore-dust hangs in the light from the small opening. The meal is short. The hall returns to quiet."
+      ],
+      "dusk": [
+        "The tavern is an ochre mud-brick hall behind the irregular wall, Giant Duzhu fin plates stand as trophies at the city gate, not in this room. Here the wealth is size, a horned skull over the door, and Shimmersteel Cookware along a bone shelf. Benches are Giant Duzhu Hide over battered stone. The air is cooling ore-dust and tanned hide. An Ishka drum, a lumber body, and a pipe hang mute on the wall: goods of the northern camps, not a performance. Formal voices keep to themselves.",
+        "The hall fills without becoming loud. Caravans off the Torvern road take the hide benches and are served in order. Lamps on Mor Root wicks are lit beneath the skull. Talk is of the mine, of cookware, of what the west still owes this door. If Ishka traders are in, they eat and leave the instruments alone. Accounts are spoken clearly, once."
+      ],
+      "night": [
+        "The tavern is an ochre mud-brick hall behind the irregular wall, Giant Duzhu fin plates stand as trophies at the city gate, not in this room. Here the wealth is size, a horned skull over the door, and Shimmersteel Cookware along a bone shelf. Benches are Giant Duzhu Hide over battered stone. The air is night ore-dust and tanned hide. An Ishka drum, a lumber body, and a pipe hang mute on the wall: goods of the northern camps, not a performance. Formal voices keep to themselves.",
+        "The opening is shuttered. A few remain under the lamps, speaking softly enough that the skull might be listening. The cookware is stacked and cold. No music is asked of the hanging drum. The gate road can wait until morning. Pride does not linger over a cup. The hall is already as good as closed, more by custom than by the bar."
+      ]
+    },
+    {
+      "place": "Veythar",
+      "dawn": [
+        "The tavern is cut into rock, a thick-walled room with a flat roof and a slit for light. No terrace is built into these walls; the spring farms sit apart, and only their produce comes inside. Shimmersteel Fineware stands on a shelf of Vek-kilned Pottery, the high work of bought metal. Benches are hide on stone. The air is tuber steam and cold rock. Armed city folk keep a place near the door. Outsiders are fewer than in other seats, and they are watched.",
+        "The slit shows a pale farm mist, not the terraces themselves. Local hands take Moon Soaked Zethi-Bulb from the pot and go out to the springs. A watch remains by the door with a cup of water and does not make room. Fineware stays on the shelf at this hour. No foreign caravan is expected, and none is greeted if it comes early. The rock holds the night's cold."
+      ],
+      "midday": [
+        "The tavern is cut into rock, a thick-walled room with a flat roof and a slit for light. No terrace is built into these walls; the spring farms sit apart, and only their produce comes inside. Shimmersteel Fineware stands on a shelf of Vek-kilned Pottery, the high work of bought metal. Benches are hide on stone. The air is tuber steam and warmed rock. Armed city folk keep a place near the door. Outsiders are fewer than in other seats, and they are watched.",
+        "The rock keeps the worst of the blaze off the benches. Farm folk eat zethi-bulb from fineware or from pottery, depending on who is looking. Talk is of terraces and of the mountain road to Ghorath, not of other houses. A stranger can sit, and will be counted. The watch by the door does not leave. Midday here is a meal, not a market overflow."
+      ],
+      "dusk": [
+        "The tavern is cut into rock, a thick-walled room with a flat roof and a slit for light. No terrace is built into these walls; the spring farms sit apart, and only their produce comes inside. Shimmersteel Fineware stands on a shelf of Vek-kilned Pottery, the high work of bought metal. Benches are hide on stone. The air is tuber steam and cooling rock. Armed city folk keep a place near the door. Outsiders are fewer than in other seats, and they are watched.",
+        "Hands come in from the springs as the slit goes amber. The pot is full and is served without flourish. If a caravan has come over the Ghorath road, it is given a bench and a long look. Lamps are lit in the rock. Voices stay even. This city works bought metal into the highest grade, and it does not spend that pride on welcome."
+      ],
+      "night": [
+        "The tavern is cut into rock, a thick-walled room with a flat roof and a slit for light. No terrace is built into these walls; the spring farms sit apart, and only their produce comes inside. Shimmersteel Fineware stands on a shelf of Vek-kilned Pottery, the high work of bought metal. Benches are hide on stone. The air is tuber steam and night rock. Armed city folk keep a place near the door. Outsiders are fewer than in other seats, and they are watched.",
+        "The slit is shuttered and the door is heavy. A short watch remains. Fineware is covered. What talk there is stays among city folk, low and practical: farms, arms, the road. A foreign sleeper, if one has been allowed, is given a bench and no questions that would sound like friendship. The rock ticks. Morning will unbar the slit, not sooner."
+      ]
+    },
+    {
+      "place": "Ghorath",
+      "dawn": [
+        "The tavern sits inside the oasis fortress, off a sloped bone-studded passage from the pool court. Fresh water is ordinary here; a stone basin is kept full without fuss. Hide benches, Zar'Kun Sinew lashings, and a low ceiling blackened by lamps on Mor Root wicks. The air is wet plant, sweet melon, and a sour thread from the Mor Root bog outside. Crimson Eyed Melon Juice is poured legal, for hookah or cup. Dream Lotus Nectar is not. Debts are spoken softer than the juice.",
+        "The passage is cool and the basin is topped. A few ledgers are opened while the pool court is still dim. No one asks for juice at this hour. Water is taken as if it were nothing, which in this city it nearly is. The bog smell is faint. Doors toward Moraq, Ghûl, and Veythar stay quiet. Secrets keep until there are more ears to avoid."
+      ],
+      "midday": [
+        "The tavern sits inside the oasis fortress, off a sloped bone-studded passage from the pool court. Fresh water is ordinary here; a stone basin is kept full without fuss. Hide benches, Zar'Kun Sinew lashings, and a low ceiling blackened by lamps on Mor Root wicks. The air is wet plant, sweet melon, and a sour thread from the Mor Root bog outside. Crimson Eyed Melon Juice is poured legal, for hookah or cup. Dream Lotus Nectar is not. Debts are spoken softer than the juice.",
+        "The fortress holds the heat off the benches, and the hall is used for shade as much as for drink. Hookahs are lit. Melon juice goes out in legal cups. Talk slides to corners: what is owed, what can wait, what will not be written. Nectar is not on the board and is not named. Water is drunk without a price being mentioned. Midday is busy and unhurried."
+      ],
+      "dusk": [
+        "The tavern sits inside the oasis fortress, off a sloped bone-studded passage from the pool court. Fresh water is ordinary here; a stone basin is kept full without fuss. Hide benches, Zar'Kun Sinew lashings, and a low ceiling blackened by lamps on Mor Root wicks. The air is wet plant, sweet melon, and a sour thread from the Mor Root bog outside. Crimson Eyed Melon Juice is poured legal, for hookah or cup. Dream Lotus Nectar is not. Debts are spoken softer than the juice.",
+        "A violet wash from the pool court reaches the passage as lamps are lit. Caravans in from Veythar, Moraq, and Ghûl take benches and are poured juice or water, according to the purse. The hall thickens with talk that does not quite reach the centre. Ledgers come out. Someone laughs too loudly and is not answered. The bog smell rises in the cooling air."
+      ],
+      "night": [
+        "The tavern sits inside the oasis fortress, off a sloped bone-studded passage from the pool court. Fresh water is ordinary here; a stone basin is kept full without fuss. Hide benches, Zar'Kun Sinew lashings, and a low ceiling blackened by lamps on Mor Root wicks. The air is wet plant, sweet melon, and a sour thread from the Mor Root bog outside. Crimson Eyed Melon Juice is poured legal, for hookah or cup. Dream Lotus Nectar is not. Debts are spoken softer than the juice.",
+        "The passage is lamp-lit and the court is dark. A few hookahs still burn. What is owed is named in a murmur, and what cannot be paid is not. Nectar does not appear. The basin is still full. Doors are watched more carefully than in the day. A second chance, in this city, is a conversation that ends without a raised voice. The hall keeps late, then empties at once."
+      ]
+    },
+    {
+      "place": "Ashar",
+      "dawn": [
+        "The tavern is a fieldstone room on the rock spur, palestone in the lintel and the tabletops: pale, glassy-edged, light as Living Lumber, used because metal is scarce. A terrorshriek skull is fixed over the door; the ranges keep the living birds. Talons hang as trophies, not as a meal. Hide benches. The air is cold stone and thin cook-smoke. Food is dear. Water is less so. Rations on the board are counted twice.",
+        "The spur is grey and sharp with cold. A thin pot is already on, and it will not be generous. Village hands take water and a measured heel and go to the path toward Ridgewatch. No one wastes food on a dawn greeting. The skull over the door is rimed. Talk, when it comes, is of the ranges, not of plenty. The room holds its heat poorly."
+      ],
+      "midday": [
+        "The tavern is a fieldstone room on the rock spur, palestone in the lintel and the tabletops: pale, glassy-edged, light as Living Lumber, used because metal is scarce. A terrorshriek skull is fixed over the door; the ranges keep the living birds. Talons hang as trophies, not as a meal. Hide benches. The air is warmed stone and thin cook-smoke. Food is dear. Water is less so. Rations on the board are counted twice.",
+        "The light is hard, the heat is not. People come in for the pot more than for shade, and they watch the pour. A caravan off the Ridgewatch road is served after the village, and not a second time. Palestone tabletops flash under the slit. There is little to spare and less to say. Midday in Ashar is a ration, then the door."
+      ],
+      "dusk": [
+        "The tavern is a fieldstone room on the rock spur, palestone in the lintel and the tabletops: pale, glassy-edged, light as Living Lumber, used because metal is scarce. A terrorshriek skull is fixed over the door; the ranges keep the living birds. Talons hang as trophies, not as a meal. Hide benches. The air is cooling stone and thin cook-smoke. Food is dear. Water is less so. Rations on the board are counted twice.",
+        "Wind comes down the spur as lamps are lit. The pot is scraped and portioned with care. If the ranges have yielded talons, they are shown and not cooked. Arrivals from Ridgewatch take a bench and learn the price of a meal before they learn anyone's name. Voices stay low. Night comes early on the stone, and the hall does not pretend otherwise."
+      ],
+      "night": [
+        "The tavern is a fieldstone room on the rock spur, palestone in the lintel and the tabletops: pale, glassy-edged, light as Living Lumber, used because metal is scarce. A terrorshriek skull is fixed over the door; the ranges keep the living birds. Talons hang as trophies, not as a meal. Hide benches. The air is night stone and thin cook-smoke. Food is dear. Water is less so. Rations on the board are counted twice.",
+        "The slit is blocked and the pot is cold. A Mor Root lamp or two, no more. Whatever was left of the rations is covered and will be counted again at dawn. A sleeper is allowed a hide bench if the day's coin was paid. Wind works at the door. The ranges are a sound, not a visit. No one opens up for a late appetite."
+      ]
+    },
+    {
+      "place": "Moraq",
+      "dawn": [
+        "The tavern is a low dune-block room under a hide roof, the walls set with striped mollusk husks and knotted crowns, empty of pearls. Sunburnt Brew stands in bottles along a bone shelf: liquor from the fermented guts of those same shells. Benches are hide. The air is dry, gut-sour, and faintly sweet from the brew. Water is dear, and the cups are small. Brine is paid for as readily as coin. No one wastes a drip.",
+        "The hide roof still holds the night's cool. Water is poured in measures that would insult a wetter town, and no one complains. A bottle of Sunburnt Brew is opened only if it has been paid for twice in the asking. Dune light is not yet a weapon. Caravans for Brineford or Ghorath sit and do not linger, knowing the cool will not last."
+      ],
+      "midday": [
+        "The tavern is a low dune-block room under a hide roof, the walls set with striped mollusk husks and knotted crowns, empty of pearls. Sunburnt Brew stands in bottles along a bone shelf: liquor from the fermented guts of those same shells. Benches are hide. The air is baked, gut-sour, and faintly sweet from the brew. Water is dear, and the cups are small. Brine is paid for as readily as coin. No one wastes a drip.",
+        "The dunes shove heat under the hide, and the hall is used as shade first. Water costs, and it is sipped. Brew comes after, for those who can stand the sour and the price. Talk is short: pearls, husks, the road to Ghorath, the road to Brineford. A spill is stared at until it is wiped. Midday here is endurance with a roof on it."
+      ],
+      "dusk": [
+        "The tavern is a low dune-block room under a hide roof, the walls set with striped mollusk husks and knotted crowns, empty of pearls. Sunburnt Brew stands in bottles along a bone shelf: liquor from the fermented guts of those same shells. Benches are hide. The air is cooling, gut-sour, and faintly sweet from the brew. Water is dear, and the cups are small. Brine is paid for as readily as coin. No one wastes a drip.",
+        "The first easing of the heat brings people in properly. Brew is poured with less argument. Water is still counted. Caravans off the Brineford and Ghorath roads take benches and learn the cup size at once. Lamps go on. The husks throw striped shadows. Voices last longer than they did at noon, then drop as purses close and the pouring stops with them."
+      ],
+      "night": [
+        "The tavern is a low dune-block room under a hide roof, the walls set with striped mollusk husks and knotted crowns, empty of pearls. Sunburnt Brew stands in bottles along a bone shelf: liquor from the fermented guts of those same shells. Benches are hide. The air is night-dry, gut-sour, and faintly sweet from the brew. Water is dear, and the cups are small. Brine is paid for as readily as coin. No one wastes a drip.",
+        "The roof is lashed down and the water is put away. What remains on the tables is brew, and not much of that. A few drinkers sit among the husks and do not raise a cup without looking at it. The dunes work at the hide. No well is opened for a late thirst. Dawn will measure the water again, drop by drop."
+      ]
+    },
+    {
+      "place": "Torvern",
+      "dawn": [
+        "The tavern is a battered road-hall of mud brick and bone beams, hide over the door, a pincer-beast skull above it. Pincer Beast Fur is stacked dry in a corner, cut from the dead, not shed. A spray of kelkris underfeathers — turquoise, saffron, and rose — is pinned to a post; the drab coats stay outside. Benches are hide. The air is dust, tanned bristle, and pot fat. This is a foothill stop between Brineford, Thalor, and Ridgewatch, and it smells like one.",
+        "The door is unlaced in a grey foothill chill. Early caravans already want the road, and they take water standing. The fur stacks are counted by habit. No one admires the feathers at this hour. The pot is on for whoever will pay and sit, which is few. Dust has settled overnight and will not stay settled when the first caravan goes."
+      ],
+      "midday": [
+        "The tavern is a battered road-hall of mud brick and bone beams, hide over the door, a pincer-beast skull above it. Pincer Beast Fur is stacked dry in a corner, cut from the dead, not shed. A spray of kelkris underfeathers — turquoise, saffron, and rose — is pinned to a post; the drab coats stay outside. Benches are hide. The air is hot dust, tanned bristle, and pot fat. This is a foothill stop between Brineford, Thalor, and Ridgewatch, and it smells like one.",
+        "Through-traffic fills the shade and empties it again. Caravan hands eat standing, pay, and go. The fur in the corner is prodded and left. Feathers catch the slit of sun and are ignored. Talk is roads: Brineford, Thalor, Ridgewatch, and how long each will take. The pot keeps up or it does not. Midday in Torvern is a pause, not a stay."
+      ],
+      "dusk": [
+        "The tavern is a battered road-hall of mud brick and bone beams, hide over the door, a pincer-beast skull above it. Pincer Beast Fur is stacked dry in a corner, cut from the dead, not shed. A spray of kelkris underfeathers — turquoise, saffron, and rose — is pinned to a post; the drab coats stay outside. Benches are hide. The air is cooling dust, tanned bristle, and pot fat. This is a foothill stop between Brineford, Thalor, and Ridgewatch, and it smells like one.",
+        "This is the busy hour. Caravans off all three roads take the benches and stay for the pot. Lamps are lit. Fur bundles change hands. The underfeathers are bargained for by people who know the drab coat is worthless here. Dust comes in with every opening of the hide. Voices overlap, then sort themselves into accounts and berths for the night."
+      ],
+      "night": [
+        "The tavern is a battered road-hall of mud brick and bone beams, hide over the door, a pincer-beast skull above it. Pincer Beast Fur is stacked dry in a corner, cut from the dead, not shed. A spray of kelkris underfeathers — turquoise, saffron, and rose — is pinned to a post; the drab coats stay outside. Benches are hide. The air is night dust, tanned bristle, and pot fat. This is a foothill stop between Brineford, Thalor, and Ridgewatch, and it smells like one.",
+        "The hide is lashed. A last cup goes to whoever is still awake among the fur stacks. The pot is scraped. Tomorrow's three roads are argued in a low voice and not settled. Someone sleeps on a bench with a pack for a pillow. The skull does not watch, and the hall does not care. Morning will unlace the door and start the dust again."
+      ]
+    },
+    {
+      "place": "Draven",
+      "dawn": [
+        "The tavern is a highland room of rough stone, backed toward the caves. Frost Iron sits on a side board and stays cold to the touch, beading even in later heat, never mistaken for shimmersteel. Finger Fungus hangs in hand-shaped clusters from a sinew line, cave growth only, drying for the road to Highmark. Benches are hide on stone. The air is wet cave-earth, frost, and a mushroom bitter.",
+        "The room is cold enough that the iron does not yet sweat. Fungus cut in the night is hung to dry. Village hands take water and go toward the caves or the Kharûn road. There is no crowd. The bitter smell is stronger than the pot. Highmark's Ishka buyers are not here at this hour, and are not expected to be. Dawn in Draven is work, not welcome."
+      ],
+      "midday": [
+        "The tavern is a highland room of rough stone, backed toward the caves. Frost Iron sits on a side board and stays cold to the touch, beading in the day's heat, never mistaken for shimmersteel. Finger Fungus hangs in hand-shaped clusters from a sinew line, cave growth only, drying for the road to Highmark. Benches are hide on stone. The air is wet cave-earth, frost, and a mushroom bitter.",
+        "Highland light is bright; the stone keeps the room dim. The iron beads and is wiped and beads again. A few eat fungus from the pot, hand-shapes broken up without comment. Talk is of the caves, of Kharûn jars on the inbound road, of witching rods from Zamath. Loads bound for Highmark are mentioned, not opened. Midday is cool enough to sit, if there is work to postpone."
+      ],
+      "dusk": [
+        "The tavern is a highland room of rough stone, backed toward the caves. Frost Iron sits on a side board and stays cold to the touch, the day's beads drying off, never mistaken for shimmersteel. Finger Fungus hangs in hand-shaped clusters from a sinew line, cave growth only, drying for the road to Highmark. Benches are hide on stone. The air is wet cave-earth, frost, and a mushroom bitter.",
+        "Caravans in from Kharûn and Highmark take the stone benches as lamps are lit. Dried fungus is packed for the Ishka who buy it at Highmark, not here. The iron is colder than the room and is left alone. Voices carry a little, then drop. Cave-earth and cook-bitter sit together under the roof. The hall holds the day's arrivals until they are ready to sleep."
+      ],
+      "night": [
+        "The tavern is a highland room of rough stone, backed toward the caves. Frost Iron sits on a side board and stays cold to the touch, colder now, never mistaken for shimmersteel. Finger Fungus hangs in hand-shaped clusters from a sinew line, cave growth only, drying for the road to Highmark. Benches are hide on stone. The air is wet cave-earth, frost, and a mushroom bitter.",
+        "The slit is shuttered and the cave-cold comes in anyway. A lamp or two. The iron is a dark fact on the board. Hung fungus dries in the quiet. A late arrival is given a bench and not a story. No one goes to the caves from here after dark. The road to Highmark, and the road to Kharûn, can wait for a warmer hour."
+      ]
+    },
+    {
+      "place": "Sorel",
+      "dawn": [
+        "The tavern is a salt-block hut among the cones and evaporation pans, walls red, gold, and cream where the cakes were cut. Racks of Fire Salt and Sweetrock stand behind the board, spicy and sweet, both edible, neither Brine Scrub. Benches are hide on salt-brick. The air is sharp, mineral, and already warm. Sea water is drawn on this shore and is not bought back. The floor grits under every step.",
+        "The pans are still and the light is a pale pink. Workers take water and a flake of Sweetrock or Fire Salt and go out to the racks. The hut is cooler than it will be, which is not cool. No caravan is in from Southmark yet. Talk is of cakes, not of news. The grit on the floor is yesterday's work, not yet today's."
+      ],
+      "midday": [
+        "The tavern is a salt-block hut among the cones and evaporation pans, walls red, gold, and cream where the cakes were cut. Racks of Fire Salt and Sweetrock stand behind the board, spicy and sweet, both edible, neither Brine Scrub. Benches are hide on salt-brick. The air is sharp, mineral, and fierce with glare. Sea water is drawn on this shore and is not bought back. The floor grits under every step.",
+        "The flats throw a white heat that drives everyone into the hut who can leave a pan. Lips are salted. Water is taken first; the cakes are licked or crumbled after, spicy or sweet according to the hand. Shade is the kindness. Talk dies in the glare at the door. Midday in Sorel is a wait for the light to tilt, and the hut is the only place to do it."
+      ],
+      "dusk": [
+        "The tavern is a salt-block hut among the cones and evaporation pans, walls red, gold, and cream where the cakes were cut. Racks of Fire Salt and Sweetrock stand behind the board, spicy and sweet, both edible, neither Brine Scrub. Benches are hide on salt-brick. The air is sharp, mineral, and easing. Sea water is drawn on this shore and is not bought back. The floor grits under every step.",
+        "Cakes come off the racks as the glare fails. The hut fills with workers and with whoever has come in from Southmark. Lamps are lit and make the red and gold walls look edible themselves. Fire Salt and Sweetrock are sold together, two faces of the same heft. Voices last. The pans tick as they cool. This is the hour the hall earns its keep."
+      ],
+      "night": [
+        "The tavern is a salt-block hut among the cones and evaporation pans, walls red, gold, and cream where the cakes were cut. Racks of Fire Salt and Sweetrock stand behind the board, spicy and sweet, both edible, neither Brine Scrub. Benches are hide on salt-brick. The air is sharp, mineral, and night-warm. Sea water is drawn on this shore and is not bought back. The floor grits under every step.",
+        "The door-hide is dropped. A lamp or two, the racks covered. Salt ticks in the walls as the day's heat leaves them. A late cup is water, or a flake if someone still wants the burn or the sweet. The flats are dark and loud with nothing. Southmark's road keeps until morning. The hut still tastes of mineral, and no one minds."
+      ]
+    },
+    {
+      "place": "Kethra",
+      "dawn": [
+        "The tavern is a hall under a dried clack-fiend carapace, the ochre-and-rust shield lashed down as a roof, the wedge head plate still over the door. Pale, pearly Clack Fiend Molt-skin sacks are stacked where sheds were scraped and dried. No live fiend is here; the scree keeps those. Benches are hide on bone. The air is old chitin, dust, and a fried-larva grease when the pot is on. Clack Fiend Larvae are food. The molt is packing.",
+        "The shell is cold and dull. A thin pot of larvae is set on, or is not, according to the stores. Village hands take water and go toward the scree or the mountain road from Westmark. Sheds brought in yesterday are already dry enough to stack. No one strikes the carapace for luck. Dawn under the shield is a short, quiet start."
+      ],
+      "midday": [
+        "The tavern is a hall under a dried clack-fiend carapace, the ochre-and-rust shield lashed down as a roof, the wedge head plate still over the door. Pale, pearly Clack Fiend Molt-skin sacks are stacked where sheds were scraped and dried. No live fiend is here; the scree keeps those. Benches are hide on bone. The air is old chitin, dust, and a fried-larva grease when the pot is on. Clack Fiend Larvae are food. The molt is packing.",
+        "Heat collects under the shield and is not kind. People come in, eat quickly if the pot is on, and go back out. The molt-sacks are turned. Talk is of the scree and of the Westmark road, not of comfort. The head plate throws a dull ochre glare at the door. Midday here is a short shade and a shorter meal."
+      ],
+      "dusk": [
+        "The tavern is a hall under a dried clack-fiend carapace, the ochre-and-rust shield lashed down as a roof, the wedge head plate still over the door. Pale, pearly Clack Fiend Molt-skin sacks are stacked where sheds were scraped and dried. No live fiend is here; the scree keeps those. Benches are hide on bone. The air is old chitin, dust, and a fried-larva grease when the pot is on. Clack Fiend Larvae are food. The molt is packing.",
+        "Haulers come off the scree with whatever sheds the day allowed, and the hall fills under the shell. Lamps are lit and make the pearly sacks look wet again. Larvae, if there are any, go into the pot and onto plates without ceremony. A caravan from Westmark takes a bone bench and learns the smell at once. Voices carry, then drop as the lashings are checked."
+      ],
+      "night": [
+        "The tavern is a hall under a dried clack-fiend carapace, the ochre-and-rust shield lashed down as a roof, the wedge head plate still over the door. Pale, pearly Clack Fiend Molt-skin sacks are stacked where sheds were scraped and dried. No live fiend is here; the scree keeps those. Benches are hide on bone. The air is old chitin, dust, and a fried-larva grease when the pot is on. Clack Fiend Larvae are food. The molt is packing.",
+        "The shell ticks as it cools. Lamps are few. The pot is scraped. What molt came in is stacked and left. A sleeper takes a bench under the shield and does not mistake the roof for a living thing. The scree is a dark slope with no business after the lamps. The Westmark road keeps until there is light enough to see the stones."
+      ]
+    },
+    {
+      "place": "Neth",
+      "dawn": [
+        "The tavern is a shore-room of battered stone and hide, opened from Zamath across the water with no road between. Nets and sinew lashings, a low slit on the sea. On a bone shelf, pouches of Eyes of Arkhul sit unopened beside vials of Reth's Blood: gizzard gems and gland ink, sold as they are. The air is tide, smoke, and a metallic sweetness. The red embassy is in Zamath, not here. No one in the hall explains the gems or the ink.",
+        "The slit shows a grey water already open to Zamath. Shore hands take rations and go out along the stones. The shelf is covered and not discussed. There is no road crowd and no need of one. A lamp is pinched out. Dawn here is the tide and a short meal, then the work that does not require a name."
+      ],
+      "midday": [
+        "The tavern is a shore-room of battered stone and hide, opened from Zamath across the water with no road between. Nets and sinew lashings, a low slit on the sea. On a bone shelf, pouches of Eyes of Arkhul sit unopened beside vials of Reth's Blood: gizzard gems and gland ink, sold as they are. The air is tide, smoke, and a metallic sweetness. The red embassy is in Zamath, not here. No one in the hall explains the gems or the ink.",
+        "Glare off the water makes the slit hard to look through. People come in for shade and water, not for talk. If a crossing has come from Zamath, it is received without a plaza fuss. The gems and the ink stay on the shelf unless a buyer has already been agreed. Midday is still and bright and not curious. The hall does not fill."
+      ],
+      "dusk": [
+        "The tavern is a shore-room of battered stone and hide, opened from Zamath across the water with no road between. Nets and sinew lashings, a low slit on the sea. On a bone shelf, pouches of Eyes of Arkhul sit unopened beside vials of Reth's Blood: gizzard gems and gland ink, sold as they are. The air is tide, smoke, and a metallic sweetness. The red embassy is in Zamath, not here. No one in the hall explains the gems or the ink.",
+        "The water takes a copper light and the hall takes a few more bodies. Lamps are lit. Shore hands eat and sit. A crossing from Zamath, if one has come late, is the only arrival that needs a bench. The shelf is uncovered and covered again. Talk stays on work and weather, and leaves the pouches alone. The slit holds the last of the sea."
+      ],
+      "night": [
+        "The tavern is a shore-room of battered stone and hide, opened from Zamath across the water with no road between. Nets and sinew lashings, a low slit on the sea, now shuttered. On a bone shelf, pouches of Eyes of Arkhul sit unopened beside vials of Reth's Blood: gizzard gems and gland ink, sold as they are. The air is tide, smoke, and a metallic sweetness. The red embassy is in Zamath, not here. No one in the hall explains the gems or the ink.",
+        "The shutter knocks in the shore wind. A lamp or two. The shelf is a closed fact. A few remain over water and do not start a story that would need an ending. The crossing to Zamath is there in the morning, as it always is. No rite is performed in this room, and none is described. The hall sleeps to the tide."
+      ]
+    },
+    {
+      "place": "Rukh",
+      "dawn": [
+        "The tavern occupies one end of the longhouse, past the round watch-hut and the jawbone gate. Kel eel hang from the inner racks. Hide-sealed clay jars of organ oil stand in a row. The air is smoke, eel fat, and a thick sweet-sick of rendered liver, the oil Kharûn's markets ask for. Benches are hide on bone. Water is abundant and is not bought. The rest of Sarn's Bane is not in this room, and is not discussed as if it were.",
+        "The racks are already dripping. A pot of Kel Eel Flesh is set on for those who will eat at this hour, which is few. Water is taken without a price. The oil jars are checked and left. The sea opening to Westmark lies open and empty. Dawn in the longhouse is work and a damp chill, and the jawbone gate is only a shape in the grey."
+      ],
+      "midday": [
+        "The tavern occupies one end of the longhouse, past the round watch-hut and the jawbone gate. Kel eel hang from the inner racks. Hide-sealed clay jars of organ oil stand in a row. The air is smoke, eel fat, and a thick sweet-sick of rendered liver, the oil Kharûn's markets ask for. Benches are hide on bone. Water is abundant and is not bought. The rest of Sarn's Bane is not in this room, and is not discussed as if it were.",
+        "Rendering adds its own heat to the day, and few sit long. Those who do eat eel and drink water and go back to the racks. The sweet-sick sits in the rafters. A crossing from Westmark, if one has come, learns the smell before it learns the hall. The jars are not bargained over at noon. Midday here is a short shade in a long stink."
+      ],
+      "dusk": [
+        "The tavern occupies one end of the longhouse, past the round watch-hut and the jawbone gate. Kel eel hang from the inner racks. Hide-sealed clay jars of organ oil stand in a row. The air is smoke, eel fat, and a thick sweet-sick of rendered liver, the oil Kharûn's markets ask for. Benches are hide on bone. Water is abundant and is not bought. The rest of Sarn's Bane is not in this room, and is not discussed as if it were.",
+        "The jars are stoppered and the racks are thinned. The longhouse fills with those off the work and with anyone in from Westmark. Eel comes off the pot. Lamps are lit and do not improve the air. Talk is of oil for Kharûn, of the watch-hut, of the gate. The body behind the jawbone is not invented over a cup. Accounts are spoken and the hall holds."
+      ],
+      "night": [
+        "The tavern occupies one end of the longhouse, past the round watch-hut and the jawbone gate. Kel eel hang from the inner racks. Hide-sealed clay jars of organ oil stand in a row. The air is smoke, eel fat, and a thick sweet-sick of rendered liver, the oil Kharûn's markets ask for. Benches are hide on bone. Water is abundant and is not bought. The rest of Sarn's Bane is not in this room, and is not discussed as if it were.",
+        "The longhouse is hide-lashed and the watch-hut is a separate dark. Lamps burn low over a last pot of eel. The oil jars stand sealed and unremarked. A few remain, speaking softly, not of the Bane's missing bulk. Water is still free and still not discussed. The sea against the stones is the only late sound worth attending. Morning will open the racks again."
+      ]
+    },
+    {
+      "place": "Ghul",
+      "dawn": [
+        "The tavern is the common end of a long hide tent stretched over a Hulv ribcage and spine; the bones are the frame. A sinew rack stands along one rib. The soak basin is outside. The air is salt hide, wet bone, and a raw marine stink when a Zar'Kun carcass has been brought in for the rope. Benches are hide slung between bones. Numbspindle is medicine in the pot and the hunter's tool on the peg, not a drink. Hulv Bone is the furniture and the walls.",
+        "The hide walls are slack in the cool. Hands take water and go toward the shore or the road to Ghorath. The rack is checked. If a carcass is in, it is already work, not a spectacle. Numbspindle stays on the peg until it is needed. Dawn under the ribs is practical and damp, and no one lingers for a view of the bones."
+      ],
+      "midday": [
+        "The tavern is the common end of a long hide tent stretched over a Hulv ribcage and spine; the bones are the frame. A sinew rack stands along one rib. The soak basin is outside. The air is salt hide, wet bone, and a raw marine stink when a Zar'Kun carcass has been brought in for the rope. Benches are hide slung between bones. Numbspindle is medicine in the pot and the hunter's tool on the peg, not a drink. Hulv Bone is the furniture and the walls.",
+        "The ribs throw a striped shade that people use without comment. Water is taken; the pot, if it has medicine in it, is for the hurt and not for the curious. Talk is short: the Ghorath road, the sinew, the basin. Heat makes the hide smell stronger. Midday is a pause between the shore and the next task, not a gathering."
+      ],
+      "dusk": [
+        "The tavern is the common end of a long hide tent stretched over a Hulv ribcage and spine; the bones are the frame. A sinew rack stands along one rib. The soak basin is outside. The air is salt hide, wet bone, and a raw marine stink when a Zar'Kun carcass has been brought in for the rope. Benches are hide slung between bones. Numbspindle is medicine in the pot and the hunter's tool on the peg, not a drink. Hulv Bone is the furniture and the walls.",
+        "Hunters and haulers come in as the light goes copper through the hide. Remains stay outside; the hall gets the people and the stink. Lamps are hung from the ribs. Sinew is coiled and counted. A caravan off the Ghorath road takes a slung bench and is given water, then room. Voices last while the walls are still warm. The basin is covered for the night."
+      ],
+      "night": [
+        "The tavern is the common end of a long hide tent stretched over a Hulv ribcage and spine; the bones are the frame. A sinew rack stands along one rib. The soak basin is outside. The air is salt hide, wet bone, and a raw marine stink when a Zar'Kun carcass has been brought in for the rope. Benches are hide slung between bones. Numbspindle is medicine in the pot and the hunter's tool on the peg, not a drink. Hulv Bone is the furniture and the walls.",
+        "The hide is lashed down the ribs. Lamps are few. The rack ticks as the sinew dries. A late cup is water, or medicine if someone needs it. The carcass, if there is one, is a shape outside and is left there. Talk is low and done early. The road to Ghorath keeps until the walls can be rolled, and the ribs will still be there."
+      ]
+    },
+    {
+      "place": "Westmark",
+      "dawn": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is shore-damp and old hide, with a mineral edge off the sea-water draw. The sea opening to Rukh lies off this dock. Sarn's Rest lies beyond the post, the oasis where Sarn retired: a landmark on the map, not a dock, and no trade from this hall goes there.",
+        "The canopy is unlaced on a grey shore wind. A watch comes down from the tower for water and goes back up. Early hands take rations standing. The opening to Rukh is already there and is not busy. Sarn's Rest is a name on the map, not a morning departure. The hall is a shelter, not a house, and dawn treats it as one. Lamps are pinched out against the damp."
+      ],
+      "midday": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is hot shore-damp and old hide, with a mineral edge off the sea-water draw. The sea opening to Rukh lies off this dock. Sarn's Rest lies beyond the post, the oasis where Sarn retired: a landmark on the map, not a dock, and no trade from this hall goes there.",
+        "Glare off the water drives people under the hide. Cups are water; the post does not pour a local brew. Talk is of Kharûn, of Kethra's mountain road, of the crossing to Rukh. Sarn's Rest is named, if at all, as an oasis on the map, not as a stop. Shade is short and shared. Midday at Westmark is a wait in damp heat, then back to the dock."
+      ],
+      "dusk": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is cooling shore-damp and old hide, with a mineral edge off the sea-water draw. The sea opening to Rukh lies off this dock. Sarn's Rest lies beyond the post, the oasis where Sarn retired: a landmark on the map, not a dock, and no trade from this hall goes there.",
+        "The hall fills with whoever the roads and the crossing have dropped. Lamps are lit under the skull. Accounts are small and practical: water, a bench, the next departure. Rukh is a short subject. Sarn's Rest is a longer name, and still not a destination this hall provisions for. The tower takes a last look at the water. The canopy holds the dusk wind."
+      ],
+      "night": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is night shore-damp and old hide, with a mineral edge off the sea-water draw. The sea opening to Rukh lies off this dock. Sarn's Rest lies beyond the post, the oasis where Sarn retired: a landmark on the map, not a dock, and no trade from this hall goes there.",
+        "The canopy is lashed to the tower and the wind worries the hide. A lamp or two. The watch is above, not in the hall. A late cup is water. No road and no crossing leaves until morning. Sarn's Rest is not a road out of this hall. Sleepers take the benches and keep their packs close against the wind in the hide."
+      ]
+    },
+    {
+      "place": "Kaleth",
+      "dawn": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is shore-damp, old hide, and a thin scrub smell off the inland road. Kaleth is an old-tongue name on a post, and that is all the hall claims for itself. Sea water is drawn and is not bought back. The roads run toward Kharûn and toward Zamath.",
+        "The canopy is unlaced in a grey damp. A watch comes down for water. Early traffic, if there is any, is already thinking of Kharûn or of Zamath and does not sit. The old name is not explained to anyone. Lamps go out. Dawn here is a short cup and a look at the water, then the road or the tower."
+      ],
+      "midday": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is hot shore-damp, old hide, and a thin scrub smell off the inland road. Kaleth is an old-tongue name on a post, and that is all the hall claims for itself. Sea water is drawn and is not bought back. The roads run toward Kharûn and toward Zamath.",
+        "Heat and glare push the dock under the hide. Water is poured; there is no local liquor to argue over. Talk is of the two roads and of the wildlife on the Zamath stretch, not of the post's name. Shade is the service. A meal is rations and sitting. Midday at Kaleth is a pause between one house seat and another."
+      ],
+      "dusk": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is cooling shore-damp, old hide, and a thin scrub smell off the inland road. Kaleth is an old-tongue name on a post, and that is all the hall claims for itself. Sea water is drawn and is not bought back. The roads run toward Kharûn and toward Zamath.",
+        "Caravans off the Kharûn and Zamath roads take the bone benches as lamps are lit. The hall is fuller than its size suggests, and it does not try to be more than a post. Accounts are brief. The water is what it is. Someone mentions the old name and is not answered with a history, and the hall lets that be enough."
+      ],
+      "night": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is night shore-damp, old hide, and a thin scrub smell off the inland road. Kaleth is an old-tongue name on a post, and that is all the hall claims for itself. Sea water is drawn and is not bought back. The roads run toward Kharûn and toward Zamath.",
+        "The hide is lashed. A lamp, a watch above, a few sleepers. The roads are closed by the dark, not by a gate. No one makes a tale of the name to pass the time. Water is put up. The shore works at the stones. Morning will open the canopy on the same two roads and the same unmarked hall."
+      ]
+    },
+    {
+      "place": "Southmark",
+      "dawn": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is dry dust and old hide; water is scarce, and the cups are small. The roads run toward Zamath, toward Sorel on the flats, and toward the east. Nothing is minted, and nothing is poured for free.",
+        "The canopy is unlaced on a dry wind. Water is measured before it is drunk. A watch comes down, takes a cup, and goes back up. Early traffic toward Sorel or Zamath does not expect a wet breakfast. The dust has settled and will rise again. Dawn at Southmark is a ration of water and a closed mouth, and nothing more is offered."
+      ],
+      "midday": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is hot dust and old hide; water is scarce, and the cups are small. The roads run toward Zamath, toward Sorel on the flats, and toward the east. Nothing is minted, and nothing is poured for free.",
+        "The heat is hard and the shade is the only kindness. Water is sipped and watched. Rations are dry. Talk is of the Sorel road and of how long a tongue can last on it. No one spills. Midday here is not a market overflow; it is a wait under hide, counting the same small cup while grit comes in with the wind."
+      ],
+      "dusk": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is cooling dust and old hide; water is scarce, and the cups are small. The roads run toward Zamath, toward Sorel on the flats, and toward the east. Nothing is minted, and nothing is poured for free.",
+        "Arrivals from the flats and from Zamath take benches and learn the cup size at once. Lamps are lit. Water is still counted. The day's dust comes in with the hide. Voices last a little, then fail as purses close around the next measure. The tower looks over dry country. The hall does not pretend to be a wetter town."
+      ],
+      "night": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is night dust and old hide; water is scarce, and the cups are small. The roads run toward Zamath, toward Sorel on the flats, and toward the east. Nothing is minted, and nothing is poured for free.",
+        "The canopy is lashed and the water is put away. A lamp, a watch, a dry mouth until dawn. Sleepers keep their own skins close. No late pour is offered, and no late pour is asked for twice. The roads keep. The dust settles. Morning will measure the cups again, and they will not be larger, not for anyone who asks."
+      ]
+    },
+    {
+      "place": "Highmark",
+      "dawn": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here, and no Ishka good is made here. The air is dry highland dust and old hide; water is scarce, and the cups are small. Ishka come to this post for Draven's Finger Fungus; their camps are not this hall. The road runs toward Draven, and the northern border is a direction, not a street.",
+        "The canopy is unlaced in a thin cold. Water is measured. A watch comes down and goes back up. If a fungus load is in from Draven, it is still packed. Ishka traders, when they have come, are not at the cups this early. Dawn at Highmark is dry, quiet, and not a market. The cups stay measured, and the fungus stays packed."
+      ],
+      "midday": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here, and no Ishka good is made here. The air is dry highland heat and old hide; water is scarce, and the cups are small. Ishka come to this post for Draven's Finger Fungus; their camps are not this hall. The road runs toward Draven, and the northern border is a direction, not a street.",
+        "Shade is taken and water is sipped. If Ishka are in, they sit with hide packs and buy fungus, not a local craft; Highmark does not produce their goods. City and village traders keep to other benches. Talk is short and costs a dry throat. Midday is a trade when there is one, and a wait when there is not."
+      ],
+      "dusk": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here, and no Ishka good is made here. The air is cooling highland dust and old hide; water is scarce, and the cups are small. Ishka come to this post for Draven's Finger Fungus; their camps are not this hall. The road runs toward Draven, and the northern border is a direction, not a street.",
+        "The hall is as full as a post gets. Caravans off the Draven road, and Ishka buyers when the camps have sent them, take benches as lamps are lit. Fungus changes hands. Water is still counted. A drum may be among the packs; it is not played for the hall. Accounts are brief. The border stays off the map of the conversation, except as a way home."
+      ],
+      "night": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here, and no Ishka good is made here. The air is night-cold dust and old hide; water is scarce, and the cups are small. Ishka come to this post for Draven's Finger Fungus; their camps are not this hall. The road runs toward Draven, and the northern border is a direction, not a street.",
+        "The hide is lashed and the water is put up. A lamp or two. Traders, Ishka or otherwise, sleep on benches with their packs. No music is asked. The tower takes the cold. Dawn will measure the cups and, if a load is ready, open the trade again. Until then the hall is only a roof against the highland night."
+      ]
+    },
+    {
+      "place": "Brineford",
+      "dawn": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is wet brine, old hide, and a wildlife-shore smell off the Kharûn road. Sea water is drawn and is not bought back. The other roads run toward Moraq and toward Torvern. This is a wet post, and the cups are ordinary for that, not generous.",
+        "The canopy is unlaced on a sour shore wind. A watch comes down for water. Early traffic toward Moraq, Torvern, or Kharûn takes a standing cup and does not wait for a meal. The brine smell is stronger than the pot. Lamps go out in the damp. Dawn at Brineford is a wet start and a short stay, and no one is asked to sit."
+      ],
+      "midday": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is hot brine, old hide, and a wildlife-shore smell off the Kharûn road. Sea water is drawn and is not bought back. The other roads run toward Moraq and toward Torvern. This is a wet post, and the cups are ordinary for that, not generous.",
+        "Heat and a white shore glare push the dock under the hide. Water is poured without the counting of a dry post, and still not wasted. Talk is of the three roads and of what the Kharûn stretch has on it. Shade is damp and crowded. Midday is a wait for the light to ease, then back to the work of a ford that is not a town."
+      ],
+      "dusk": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is cooling brine, old hide, and a wildlife-shore smell off the Kharûn road. Sea water is drawn and is not bought back. The other roads run toward Moraq and toward Torvern. This is a wet post, and the cups are ordinary for that, not generous.",
+        "Caravans off all three roads take the benches as lamps are lit. The hall smells of brine and bodies and is as close to busy as the post comes. Accounts are simple: water, a seat, the next leg to Moraq, Torvern, or Kharûn. The tower watches the shore. The canopy holds a wet wind. No one pretends this is a house seat."
+      ],
+      "night": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is night brine, old hide, and a wildlife-shore smell off the Kharûn road. Sea water is drawn and is not bought back. The other roads run toward Moraq and toward Torvern. This is a wet post, and the cups are ordinary for that, not generous.",
+        "The hide is lashed and still damp. A lamp, a watch above, sleepers on the benches. The shore works at the stones. Roads keep until morning. A late cup is water, and it is the last kindness the hall offers. The brine does not leave the air. Dawn will unlace the canopy on the same three roads and the same wet boards."
+      ]
+    },
+    {
+      "place": "Ridgewatch",
+      "dawn": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is cold stone, thin smoke, and old hide. Food is scarce; water is less so, and still not wasted. The roads run toward Ashar on its spur and toward Torvern in the foothills. This is mountain country, and the hall is a watch-post first.",
+        "The canopy is unlaced on a sharp wind. A watch comes down half-frozen, takes water and a measured heel, and climbs again. Early traffic toward Ashar or Torvern does not expect a full pot. The skull on the tower is rimed. Dawn at Ridgewatch is cold, brief, and counted. The hall does not hold its heat, and the wind is through the hide at once."
+      ],
+      "midday": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is warmed stone, thin smoke, and old hide. Food is scarce; water is less so, and still not wasted. The roads run toward Ashar on its spur and toward Torvern in the foothills. This is mountain country, and the hall is a watch-post first.",
+        "The light is hard, the heat is modest. People come in for the pot more than for shade, and the pour is watched. A caravan is served after the watch, and not twice. Talk is of Ashar's spur and of the foothill road, of wind and of stores. Midday here is a ration under hide, then back to the stone."
+      ],
+      "dusk": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is cooling stone, thin smoke, and old hide. Food is scarce; water is less so, and still not wasted. The roads run toward Ashar on its spur and toward Torvern in the foothills. This is mountain country, and the hall is a watch-post first.",
+        "Wind comes off the ridges as lamps are lit. Arrivals from Ashar and Torvern take benches and learn that the pot is not generous. The watch changes. Accounts are short: a meal, a bench, the next climb or descent. Voices stay low. Night arrives early on the stone, and the hall does not argue with it, or with a pot already scraped."
+      ],
+      "night": [
+        "The tavern is a hide canopy butted to the base of a skull-crowned stone tower, the post's only hall. Bone benches, molt-skin sacks, a lamp iron for Mor Root wicks. No origin good is minted here. The air is night-cold stone, thin smoke, and old hide. Food is scarce; water is less so, and still not wasted. The roads run toward Ashar on its spur and toward Torvern in the foothills. This is mountain country, and the hall is a watch-post first.",
+        "The hide is lashed and the wind works at it. A lamp, the watch above, the pot cold. Whatever rations remain are covered for dawn. A sleeper is allowed a bench if the day's measure was paid. The ridges are a sound, not a visit. No late appetite is served. Morning will unbar the canopy on the same thin stores and the same two roads."
+      ]
+    }
+  ]
+}

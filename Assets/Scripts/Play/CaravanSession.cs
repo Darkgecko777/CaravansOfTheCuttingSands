@@ -86,6 +86,7 @@ namespace Caravans.Play
         readonly LoggedPrice[] loggedBuy = new LoggedPrice[WorldIds.GoodCount];
         readonly LoggedPrice[] loggedSale = new LoggedPrice[WorldIds.GoodCount];
         readonly int[] boughtHere = new int[WorldIds.GoodCount];
+        bool tavernEntrySeen;
         readonly List<NpcCaravan> npcs = new List<NpcCaravan>();
         readonly List<WeatherMass> masses = new List<WeatherMass>();
 
@@ -1501,6 +1502,7 @@ namespace Caravans.Play
 
             RememberTown(Dock);
             ClearVisitBuys();
+            ClearTavernEntry();
             ClearMapTravel();
             travelFrom = Dock;
             travelTo = destination;
@@ -1902,6 +1904,7 @@ namespace Caravans.Play
             ClearEncounter();
             criticalShown = false;
             criticalPending = false;
+            ClearTavernEntry();
             RememberTown(place);
             MarkSaveDue();
             Touch();
@@ -2667,6 +2670,39 @@ namespace Caravans.Play
                 boughtHere[i] = 0;
         }
 
+        public bool TavernEntrySeen
+        {
+            get { return tavernEntrySeen; }
+        }
+
+        public string TavernEntryTitle
+        {
+            get { return PlaceName(Dock) + " Tavern"; }
+        }
+
+        public string TavernEntryBody
+        {
+            get { return GameConfig.TavernEntry(Dock, WorldClock.TavernTime(Hour)); }
+        }
+
+        public void NoteTavernEntry()
+        {
+            if (tavernEntrySeen)
+                return;
+            tavernEntrySeen = true;
+            Touch();
+        }
+
+        public void ShotForgetTavernEntry()
+        {
+            tavernEntrySeen = false;
+        }
+
+        void ClearTavernEntry()
+        {
+            tavernEntrySeen = false;
+        }
+
         static int CutCoin(int price, int percent)
         {
             if (price <= 0 || percent <= 0)
@@ -2756,6 +2792,7 @@ namespace Caravans.Play
             for (int i = 0; i < kharunFlipSeen.Length; i++)
                 kharunFlipSeen[i] = false;
             ClearVisitBuys();
+            ClearTavernEntry();
 
             ApplyDefaultCaravan();
             Coin = TravelScale.StartingCoin;

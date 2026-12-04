@@ -237,7 +237,7 @@ namespace Caravans.Play
                 return;
             if (!SessionSettings.ShouldShowHints())
                 return;
-            if (optionsOpen || logbookOpen || departureOpen || session.EndScreenUp)
+            if (optionsOpen || logbookOpen || departureOpen || session.EndScreenUp || WantTavernEntry())
                 return;
             if (session.EncounterPending || session.DeathPending || session.RestPending || session.CriticalPending)
                 return;

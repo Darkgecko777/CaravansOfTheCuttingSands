@@ -528,6 +528,7 @@ namespace Caravans.Play
                 best = i;
             }
 
+            ForceRushCargoLossChance(1f);
             ForceRushCargoIndex(best);
             ShotEncounter("CA-04");
             return ChosenPace == RoadPace.Rush && !GuardHired && EncounterId == "CA-04" && CargoCount == 4 && rushCargoIndex == best;

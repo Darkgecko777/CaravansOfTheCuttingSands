@@ -159,6 +159,14 @@ namespace Caravans.Play
         RectTransform tavernKit;
         GameObject gatesSpot;
         GameObject tavernSpot;
+        RectTransform tavernEntryRoot;
+        RectTransform tavernEntryPanel;
+        TextMeshProUGUI tavernEntryTitle;
+        TextMeshProUGUI tavernEntryTitleShade;
+        TextMeshProUGUI tavernEntryBody;
+        TextMeshProUGUI tavernEntryBodyShade;
+        LayoutElement tavernEntryTitleFit;
+        LayoutElement tavernEntryBodyFit;
         GameObject stablesSpot;
         PlaceId roadsDock;
         bool roadsReady;
@@ -275,13 +283,16 @@ namespace Caravans.Play
             TrailerUpdate();
 #endif
             EnsureMap();
-            bool blockPause = introOpen || hintOpen || departureOpen || session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending;
+            bool tavernEntryOpen = WantTavernEntry();
+            bool blockPause = introOpen || hintOpen || departureOpen || tavernEntryOpen || session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending;
             bool readIntro;
             bool readPause;
             bool closedFrame = introClosedThisFrame || hintClosedThisFrame;
             MenuReads(blockPause, closedFrame, out readIntro, out readPause);
             if (readIntro && introOpen)
                 ReadIntroKeys();
+            if (tavernEntryOpen && !introOpen)
+                ReadTavernEntryKeys();
             if (hintOpen && !introOpen)
                 ReadHintKeys();
             if (readPause && !introClosedThisFrame && !hintClosedThisFrame)
@@ -831,6 +842,7 @@ namespace Caravans.Play
             awayFit.minHeight = 0f;
             awayAgents.gameObject.SetActive(false);
             BuildTavernBoard(tavern);
+            BuildTavernEntry(tavern);
 
             var stables = Spot(page, "Stables");
             stablesSpot = stables.gameObject;
@@ -1519,6 +1531,113 @@ namespace Caravans.Play
                 CloseIntro();
         }
 
+        void BuildTavernEntry(RectTransform tavern)
+        {
+            tavernEntryRoot = Child(tavern, "Entry");
+            Stretch(tavernEntryRoot);
+            ImageOn(tavernEntryRoot, UiType.Backdrop, true);
+
+            tavernEntryPanel = Child(tavernEntryRoot, "Panel");
+            tavernEntryPanel.anchorMin = tavernEntryPanel.anchorMax = new Vector2(0.5f, 0.5f);
+            tavernEntryPanel.pivot = new Vector2(0.5f, 0.5f);
+            tavernEntryPanel.anchoredPosition = Vector2.zero;
+            tavernEntryPanel.sizeDelta = new Vector2(980f, 480f);
+            FrontUi.WoodSheet(tavernEntryPanel);
+            var layout = tavernEntryPanel.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(48, 48, 36, 36);
+            layout.spacing = 16f;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            var fitter = tavernEntryPanel.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            const float lineW = 884f;
+            EntryLine(tavernEntryPanel, out tavernEntryTitle, out tavernEntryTitleShade, out tavernEntryTitleFit, "Tavern", UiType.Header, FrontArt.Display(), lineW);
+            EntryLine(tavernEntryPanel, out tavernEntryBody, out tavernEntryBodyShade, out tavernEntryBodyFit, " ", UiType.Body, FrontArt.Regular(), lineW);
+            FrontUi.MenuItem(tavernEntryPanel, "Continue", true, CloseTavernEntry, lineW, 52f);
+            tavernEntryRoot.gameObject.SetActive(false);
+        }
+
+        void EntryLine(RectTransform parent, out TextMeshProUGUI label, out TextMeshProUGUI shade, out LayoutElement fit, string copy, float size, TMP_FontAsset face, float width)
+        {
+            var host = Child(parent, "Line");
+            fit = host.gameObject.AddComponent<LayoutElement>();
+            shade = AddIntroText(host, copy, size, face, FontStyles.Normal, FrontUi.Shadow);
+            label = AddIntroText(host, copy, size, face, FontStyles.Normal, UiType.Cream);
+            Pin(shade.rectTransform, new Vector2(2f, -2f));
+            Pin(label.rectTransform, Vector2.zero);
+            SetEntryLine(label, shade, fit, copy, size, width);
+        }
+
+        static void SetEntryLine(TextMeshProUGUI label, TextMeshProUGUI shade, LayoutElement fit, string copy, float size, float width)
+        {
+            if (copy == null)
+                copy = string.Empty;
+            if (label != null)
+                label.text = copy;
+            if (shade != null)
+                shade.text = copy;
+            if (fit == null || label == null)
+                return;
+            float height = label.GetPreferredValues(copy, width, 0f).y;
+            float line = size * 1.35f;
+            float guess = Mathf.Max(line, Mathf.Ceil(Mathf.Max(copy.Length, 1) / 62f) * line);
+            if (height < guess * 0.6f)
+                height = guess;
+            fit.preferredWidth = width;
+            fit.preferredHeight = height + 4f;
+            fit.minHeight = fit.preferredHeight;
+        }
+
+        void PaintTavernEntry()
+        {
+            if (session == null)
+                return;
+            const float lineW = 884f;
+            SetEntryLine(tavernEntryTitle, tavernEntryTitleShade, tavernEntryTitleFit, session.TavernEntryTitle, UiType.Header, lineW);
+            SetEntryLine(tavernEntryBody, tavernEntryBodyShade, tavernEntryBodyFit, session.TavernEntryBody, UiType.Body, lineW);
+            if (tavernEntryPanel != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(tavernEntryPanel);
+        }
+
+        bool WantTavernEntry()
+        {
+            return session != null
+                && !session.TavernEntrySeen
+                && !session.Traveling
+                && !introOpen
+                && !optionsOpen
+                && !logbookOpen
+                && !session.EndScreenUp
+                && !session.RestPending
+                && page == Page.Plaza
+                && plazaSpot == PlazaSpot.Tavern;
+        }
+
+        void CloseTavernEntry()
+        {
+            if (session != null)
+                session.NoteTavernEntry();
+            Redraw();
+        }
+
+        void ReadTavernEntryKeys()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null)
+                return;
+            bool dismiss = keyboard.enterKey.wasPressedThisFrame
+                || keyboard.numpadEnterKey.wasPressedThisFrame
+                || keyboard.spaceKey.wasPressedThisFrame
+                || keyboard.escapeKey.wasPressedThisFrame;
+            if (dismiss)
+                CloseTavernEntry();
+        }
+
         void CloseIntro()
         {
             if (!introOpen)
@@ -1697,7 +1816,7 @@ namespace Caravans.Play
             ClearRaised();
             HideUnfinished();
             bool gatesMap = !session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Gates;
-            dock.gameObject.SetActive(!session.Traveling && !lookingAtMap);
+            dock.gameObject.SetActive(!session.Traveling && !lookingAtMap && !session.RestPending);
             travel.gameObject.SetActive(session.Traveling || lookingAtMap || gatesMap);
             FitMapFrame();
             marketPage.SetActive(page == Page.Market);
@@ -1732,6 +1851,16 @@ namespace Caravans.Play
             logbookRoot.gameObject.SetActive(logbookOpen && !introOpen && !hintOpen);
             if (introRoot != null)
                 introRoot.gameObject.SetActive(introOpen);
+            bool tavernEntryOpen = WantTavernEntry();
+            if (tavernEntryRoot != null)
+            {
+                tavernEntryRoot.gameObject.SetActive(tavernEntryOpen);
+                if (tavernEntryOpen)
+                {
+                    PaintTavernEntry();
+                    tavernEntryRoot.SetAsLastSibling();
+                }
+            }
             dimmer.gameObject.SetActive(false);
             RefreshMapChrome();
             ShowRoadChoice(roadChoice);
@@ -1762,6 +1891,12 @@ namespace Caravans.Play
                 LockButtons();
                 if (hintRoot != null)
                     EnableUnder(hintRoot);
+            }
+            else if (tavernEntryOpen)
+            {
+                LockButtons();
+                if (tavernEntryRoot != null)
+                    EnableUnder(tavernEntryRoot);
             }
             else if (session.EndScreenUp)
             {
@@ -1997,7 +2132,7 @@ namespace Caravans.Play
 
             if (session.RestPending)
             {
-                encounterChoiceA.interactable = true;
+                encounterChoiceA.interactable = session.MapJourneyUnlocked;
                 encounterChoiceB.interactable = true;
                 return;
             }
@@ -4050,6 +4185,10 @@ namespace Caravans.Play
                     return ShotTavernAgentsHired();
                 case "tavern-park":
                     return ShotTavernPark();
+                case "tavern-entry":
+                    return ShotTavernEntry();
+                case "sarns-rest-locked":
+                    return ShotSarnsRestLocked();
                 case "map-sandstorm":
                     return ShotMapWeather(WeatherKind.Sandstorm);
                 case "map-heat":
@@ -4192,6 +4331,8 @@ namespace Caravans.Play
             }
 
             choosingRoad = false;
+            if (spot == PlazaSpot.Tavern)
+                session.NoteTavernEntry();
             FinishShot();
             if (choice)
                 return false;

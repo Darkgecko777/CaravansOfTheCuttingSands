@@ -21,6 +21,8 @@ namespace Caravans.Play
         public string arrivalId;
         public string arrivalTitle;
         public string arrivalScene;
+        public string arrivalLockedLine;
+        public string arrivalReadyLine;
         public string embarkLabel;
         public string embarkResult;
         public string returnLabel;

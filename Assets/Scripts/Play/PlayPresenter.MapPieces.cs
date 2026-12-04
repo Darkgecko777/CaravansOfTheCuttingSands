@@ -494,7 +494,10 @@ namespace Caravans.Play
             cardBody.color = Ink;
             cardBody.textWrappingMode = TextWrappingModes.Normal;
             cardTitle.text = session.RestTitle;
-            cardBody.text = session.RestScene;
+            string scene = session.RestScene;
+            if (!session.MapJourneyUnlocked)
+                scene += "\n\n" + session.RestEmbarkLockLine;
+            cardBody.text = scene;
             rushButton.gameObject.SetActive(false);
             steadyButton.gameObject.SetActive(false);
             carefulButton.gameObject.SetActive(false);
@@ -529,7 +532,7 @@ namespace Caravans.Play
 
         void PressRestEmbark()
         {
-            if (!session.RestPending)
+            if (!session.RestPending || !session.MapJourneyUnlocked)
                 return;
             SupplyForecast forecast = session.ForecastFinal(session.ChosenPace);
             if (forecast.Red || forecast.Amber)
@@ -677,6 +680,7 @@ namespace Caravans.Play
             session.SetKharunPoints(0f);
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
             FinishShot();
             return plazaSpot == PlazaSpot.Tavern
                 && tavernTab != null
@@ -696,6 +700,7 @@ namespace Caravans.Play
             session.SetMapPieceLeads(1);
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
             FinishShot();
             return tavernCopy.Contains("1 lead: 540 coin")
                 && tavernCopy.Contains("\nBuy")
@@ -713,6 +718,7 @@ namespace Caravans.Play
             session.TryBuyMapPiece(1);
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
             FinishShot();
             return session.MapPieceOwned(1)
                 && tavernCopy.Contains("Owned")
@@ -793,6 +799,7 @@ namespace Caravans.Play
             session.SetCoin(400);
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
             FinishShot();
             return plazaSpot == PlazaSpot.Tavern
                 && session.GetKharunRank() == 1
@@ -819,6 +826,7 @@ namespace Caravans.Play
                 return false;
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
             FinishShot();
             return session.HagglerHired
                 && !session.GuardHired
@@ -854,6 +862,7 @@ namespace Caravans.Play
                 return false;
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
             FinishShot();
             return session.HagglerHired
                 && session.GuardHired
@@ -867,6 +876,50 @@ namespace Caravans.Play
                 && !tavernCopy.Contains("\nPark\n")
                 && !tavernCopy.EndsWith("\nPark")
                 && tavernCopy.Contains("Sarn's map");
+        }
+
+        bool ShotTavernEntry()
+        {
+            ShotClearOverlays();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            session.ShotForgetTavernEntry();
+            session.TrailerSetClock(session.Day < 1 ? 1 : session.Day, 12f);
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Tavern;
+            FinishShot();
+            return tavernEntryRoot != null
+                && tavernEntryRoot.gameObject.activeSelf
+                && tavernEntryTitle != null
+                && tavernEntryTitle.text == "Kharûn Tavern"
+                && tavernEntryBody != null
+                && tavernEntryBody.text.Contains("Heat drives clerks and traders")
+                && WorldClock.TavernTime(session.Hour) == "midday";
+        }
+
+        bool ShotSarnsRestLocked()
+        {
+            ShotClearOverlays();
+            session.ShotOwnPieces(2, true);
+            session.ShotDockAt(PlaceId.Westmark);
+            if (!session.TryStartGateRoad())
+                return false;
+            session.CompleteMapLeg();
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Gates;
+            FinishShot();
+            return session.RestPending
+                && !session.MapJourneyUnlocked
+                && session.OwnedMapPieces == 2
+                && cardTitle != null
+                && cardTitle.text == "Sarn's Rest"
+                && cardBody != null
+                && cardBody.text.Contains("Plain lilies at the water")
+                && cardBody.text.Contains("Embark is locked until you hold all six pieces of Sarn's map. You hold 2 of 6.")
+                && encounterChoiceA != null
+                && !encounterChoiceA.interactable
+                && encounterChoiceB != null
+                && encounterChoiceB.interactable;
         }
 #endif
     }

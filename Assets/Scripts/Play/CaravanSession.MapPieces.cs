@@ -88,7 +88,7 @@ namespace Caravans.Play
 
         public bool MapJourneyAtGate
         {
-            get { return MapJourneyUnlocked && Dock == GatePlace(); }
+            get { return Dock == GatePlace(); }
         }
 
         public bool RestPending
@@ -133,7 +133,22 @@ namespace Caravans.Play
             get
             {
                 MapPieceFile file = GameConfig.MapPieces;
-                return file != null ? file.arrivalScene ?? string.Empty : string.Empty;
+                if (file == null)
+                    return string.Empty;
+                string scene = file.arrivalScene ?? string.Empty;
+                string line = MapJourneyUnlocked ? file.arrivalReadyLine : file.arrivalLockedLine;
+                if (string.IsNullOrEmpty(line))
+                    return scene;
+                return scene + "\n\n" + line;
+            }
+        }
+
+        public string RestEmbarkLockLine
+        {
+            get
+            {
+                return "Embark is locked until you hold all six pieces of Sarn's map. You hold "
+                    + OwnedMapPieces + " of " + PiecesRequired() + ".";
             }
         }
 
@@ -404,7 +419,7 @@ namespace Caravans.Play
 
         public bool TryStartGateRoad()
         {
-            if (Traveling || atRest || endScreen || !MapJourneyUnlocked || !CanTakeRoad())
+            if (Traveling || atRest || endScreen || !CanTakeRoad())
                 return false;
             if (Dock != GatePlace())
                 return false;
@@ -423,7 +438,7 @@ namespace Caravans.Play
 
         public bool TryStartFinalRun()
         {
-            if (!RestPending || !CanTakeRoad())
+            if (!RestPending || !MapJourneyUnlocked || !CanTakeRoad())
                 return false;
             lastNotice = RestResult(0);
             BeginMapLeg(MapLegKind.Final);
