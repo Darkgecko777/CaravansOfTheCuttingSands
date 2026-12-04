@@ -59,7 +59,7 @@ namespace Caravans.Play
         const float SkyHeightPx = 1080f;
         const float HazeHeightPx = 360f;
         const float HazeTopPx = 284f;
-        const float FillTop = 0.35f;
+        // Near-sand and distant fills stop at the near-strip top. A higher top is a straight edge in the sky.
         const float FillBottom = -6.15f;
         // Distant land sits near 40% down a 5.4 view when the camera rests here.
         const float CameraY = -0.48f;
@@ -688,7 +688,7 @@ namespace Caravans.Play
             strip.parallax = kit.backSpeed > 0.001f ? kit.backSpeed : 0.08f;
             strip.bandHeight = sprite.bounds.size.y;
             strip.scaleY = scaleY;
-            strip.y = Horizon - 0.08f + worldH * 0.5f;
+            strip.y = SandTop - worldH * 0.5f;
             strip.lift = new Color(0.88f, 0.90f, 0.94f, 1f);
             backs.Add(strip);
         }
@@ -1963,13 +1963,21 @@ namespace Caravans.Play
             backFillRoot.gameObject.SetActive(on);
             if (!on)
                 return;
-            float bottomPx = FarBottomOf(chart, mix);
-            float contact = WorldFromTop(bottomPx > 1f ? bottomPx : 582f);
-            float height = 2.6f;
+            float contact = WorldFromTop(FarBottomOf(chart, mix));
+            // The far anchor is the sprite base. Colour above it is a straight edge in the sky.
+            float top = contact;
+            float bottom = FillBottom;
+            float height = top - bottom;
+            if (height < 0.02f)
+            {
+                backFillRoot.gameObject.SetActive(false);
+                return;
+            }
+
             float width = ViewWidth() + 4f;
             backFillRoot.localScale = new Vector3(width, height, 1f);
             float x = cam != null ? cam.transform.position.x : 0f;
-            backFillRoot.position = new Vector3(x, contact - 0.15f + height * 0.5f, 0f);
+            backFillRoot.position = new Vector3(x, (top + bottom) * 0.5f, 0f);
             backFill.color = new Color(fill.r * day.r, fill.g * day.g, fill.b * day.b, 1f);
         }
 
@@ -2034,10 +2042,10 @@ namespace Caravans.Play
             if (alpha <= 0.01f)
                 return;
             float width = ViewWidth() + 4f;
-            float height = FillTop - FillBottom;
+            float height = SandTop - FillBottom;
             sandRoot.localScale = new Vector3(width, height, 1f);
             float x = cam != null ? cam.transform.position.x : 0f;
-            sandRoot.position = new Vector3(x, (FillTop + FillBottom) * 0.5f, 0f);
+            sandRoot.position = new Vector3(x, (SandTop + FillBottom) * 0.5f, 0f);
             Color sand = NearSand(day);
             sandFill.color = new Color(sand.r, sand.g, sand.b, alpha);
         }

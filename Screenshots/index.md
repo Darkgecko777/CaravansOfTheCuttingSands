@@ -1,6 +1,6 @@
 # UI screenshots
 
-Captured 2026-12-04 at commit 84498c1 (working tree).
+Captured 2026-12-04 at commit e90219e (working tree).
 
 | File | Scene | State |
 | --- | --- | --- |
