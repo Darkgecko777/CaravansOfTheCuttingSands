@@ -33,8 +33,7 @@ namespace Caravans.Play
         AudioMixerGroup sfxGroup;
         CaravanSession session;
         TravelRoad road;
-        string cardTerrain = "";
-        bool cardShown;
+        string tripTerrain = "";
         bool holdTitle;
         string targetResource = "";
         int front;
@@ -65,7 +64,7 @@ namespace Caravans.Play
             instance.holdTitle = true;
             instance.session = null;
             instance.road = null;
-            instance.cardShown = false;
+            instance.tripTerrain = "";
             instance.Silence();
         }
 
@@ -87,16 +86,12 @@ namespace Caravans.Play
             if (instance == null || instance.road != demo)
                 return;
             instance.road = null;
-            instance.cardShown = false;
+            instance.tripTerrain = "";
         }
 
-        // BeginFade names the card. EnterHold is when that terrain is on screen.
+        // The fade card, the road-log biome line, and crossing events stay on TravelRoad.
         public static void OnBiomeCard(string terrain, bool shown)
         {
-            if (instance == null)
-                return;
-            instance.cardTerrain = string.IsNullOrEmpty(terrain) ? "Dune Sea" : terrain;
-            instance.cardShown = shown;
         }
 
         public static void RouteEffects(AudioSource source)
@@ -163,6 +158,8 @@ namespace Caravans.Play
                 return;
             }
 
+            if (session == null || !session.Traveling)
+                tripTerrain = "";
             float hour;
             string resource;
             float fade;
@@ -211,6 +208,7 @@ namespace Caravans.Play
 
                 if (session.Traveling && road != null)
                 {
+                    LatchTripTerrain();
                     resource = RoadClip(RoadTerrain(), Storming());
                     fade = RoadFadeSeconds;
                     return Pick.Play;
@@ -245,15 +243,18 @@ namespace Caravans.Play
             return session != null && session.WeatherAt(session.CaravanPoint) == WeatherKind.Sandstorm;
         }
 
+        void LatchTripTerrain()
+        {
+            if (!string.IsNullOrEmpty(tripTerrain) || road == null)
+                return;
+            string terrain;
+            if (road.FirstLeg(out terrain))
+                tripTerrain = terrain;
+        }
+
         string RoadTerrain()
         {
-            if (cardShown && road != null && road.ShownTerrain() == cardTerrain)
-                cardShown = false;
-            if (cardShown && !string.IsNullOrEmpty(cardTerrain))
-                return cardTerrain;
-            if (road != null)
-                return road.ShownTerrain();
-            return "Dune Sea";
+            return tripTerrain ?? "";
         }
 
         void Play(string resource, float fadeSeconds)
@@ -356,7 +357,6 @@ namespace Caravans.Play
             targetResource = "";
             blendTo = -1;
             blend = 0f;
-            cardShown = false;
         }
 
         void LoadMixer()

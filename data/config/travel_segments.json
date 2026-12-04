@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
-  "status": "draft",
-  "generated": "2026-11-25",
+  "status": "approved",
+  "generated": "2026-12-04",
   "title": "Caravans of the Cutting Sands — travel-scene route segments",
-  "chart": "Approved by Darkgecko, 2026-11-25. Terrain and shares come from the chart, not the painted map.",
+  "chart": "Re-charted by Darkgecko's approval, 2026-12-04, so each road plays one music track, picked from its first segment. Terrain and shares come from the chart, not the painted map. Hours are unchanged.",
   "graph": {
     "source": "RoadGraph.cs Add()/AddSea() order",
     "placeCount": 20,
@@ -22,25 +22,27 @@
     "Coast"
   ],
   "terrainCounts": {
-    "Dune Sea": 11,
-    "Salt Flats": 1,
+    "Dune Sea": 8,
+    "Salt Flats": 2,
     "Badlands": 6,
-    "Dry Scrub": 7,
-    "Highlands": 7,
-    "Coast": 4
+    "Dry Scrub": 2,
+    "Highlands": 5,
+    "Coast": 3
   },
   "rules": {
     "segmentOrder": "Ordered from the chart's first-named town to the second. If RoadGraph Add() runs the other way, reverse the list when following the graph. On this chart every first-named town matches the graph from.",
     "shares": "Integer percent of the route. Sum 100 on each chart route.",
     "paint": "The map is a planning screen only. Paint does not govern terrain.",
     "badlands": "Rough broken country between scrub and highlands.",
-    "coast": "Coast appears only on chart routes 3 (Kharûn–Brineford), 4 (Kharûn–Westmark), 5 (Kaleth–Zamath) and 17 (Ghûl–Ghorath).",
+    "coast": "Coast leads Kaleth-Zamath, Kharun-Brineford and Ghul-Ghorath.",
     "frost": "Prop feature, not a biome. Used on the Draven roads.",
     "noLiveCreatures": "Props are remains, sheds, pens, harvest, trophies, and camp structures only.",
     "seaOpenings": "In the graph. No travel scene, no segments.",
     "hours": "Unchanged from the road-graph clear Steady figures. Kharûn–Kaleth is 10.71 h; the intended benchmark is about 11 h.",
     "noWagons": "No vehicles, no wagons, no sled.",
-    "endgame": "Westmark–Sarn's Rest and the final run have no travel scene and no segments. Hours are metadata only."
+    "endgame": "Westmark-Sarn's Rest, both ways, is a jump: a fade and a 12 hour clock advance, with no travel scene, no segments and no encounters. The final run has no travel scene and no segments.",
+    "music": "The road track is picked once at journey start from the first segment's terrain in the travel direction. Every road is 100% one biome, or A-X-A with the lead biome at both ends, so the track is the same A-B and B-A.",
+    "nearPlaces": "Optional segment field nearPlaces lists the towns whose landmarks sit in that segment (a 100% segment lists both ends). Events with draw.nearPlaces match against it, falling back to near."
   },
   "nameMismatches": [],
   "sources": [
@@ -124,8 +126,8 @@
       "segments": [
         {
           "index": 0,
-          "sharePercent": 40,
-          "terrain": "Dry Scrub",
+          "sharePercent": 37,
+          "terrain": "Highlands",
           "confidence": "high",
           "props": [
             {
@@ -135,30 +137,27 @@
               "confidence": "high"
             },
             {
-              "id": "lurkthorn",
-              "near": "kharun",
-              "text": "Tiger cactus grows in the Kharûn region. Plant, not a creature.",
-              "confidence": "high"
-            },
-            {
               "id": "kharun_gate",
               "near": "kharun",
               "text": "Tawny scrubstone fortress, double-towered gate, mint spires.",
               "confidence": "high"
             }
           ],
-          "near": "kharun"
+          "near": "kharun",
+          "nearPlaces": [
+            "kharun"
+          ]
         },
         {
           "index": 1,
-          "sharePercent": 25,
+          "sharePercent": 26,
           "terrain": "Badlands",
           "confidence": "high",
           "props": []
         },
         {
           "index": 2,
-          "sharePercent": 35,
+          "sharePercent": 37,
           "terrain": "Highlands",
           "confidence": "high",
           "props": [
@@ -181,9 +180,16 @@
               "confidence": "high"
             }
           ],
-          "near": "draven"
+          "near": "draven",
+          "nearPlaces": [
+            "draven"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Highlands",
+        "reverse": "Highlands"
+      }
     },
     {
       "id": "kharun-kaleth",
@@ -208,7 +214,7 @@
       "segments": [
         {
           "index": 0,
-          "sharePercent": 70,
+          "sharePercent": 40,
           "terrain": "Dry Scrub",
           "confidence": "high",
           "props": [
@@ -221,7 +227,7 @@
             {
               "id": "lurkthorn",
               "near": "kharun",
-              "text": "Tiger cactus grows in the Kharûn region. Plant, not a creature.",
+              "text": "Lurkthorn grows in the Kharûn region. Plant, not a creature.",
               "confidence": "high"
             },
             {
@@ -231,12 +237,22 @@
               "confidence": "high"
             }
           ],
-          "near": "kharun"
+          "near": "kharun",
+          "nearPlaces": [
+            "kharun"
+          ]
         },
         {
           "index": 1,
-          "sharePercent": 30,
+          "sharePercent": 20,
           "terrain": "Dune Sea",
+          "confidence": "high",
+          "props": []
+        },
+        {
+          "index": 2,
+          "sharePercent": 40,
+          "terrain": "Dry Scrub",
           "confidence": "high",
           "props": [
             {
@@ -246,10 +262,17 @@
               "confidence": "high"
             }
           ],
-          "near": "kaleth"
+          "near": "kaleth",
+          "nearPlaces": [
+            "kaleth"
+          ]
         }
       ],
-      "note": "Clear Steady hours from the road graph are 10.71. The intended benchmark is about 11 h. Hours were not changed."
+      "note": "Clear Steady hours from the road graph are 10.71. The intended benchmark is about 11 h. Hours were not changed.",
+      "startBiome": {
+        "forward": "Dry Scrub",
+        "reverse": "Dry Scrub"
+      }
     },
     {
       "id": "kharun-brineford",
@@ -275,8 +298,8 @@
       "segments": [
         {
           "index": 0,
-          "sharePercent": 20,
-          "terrain": "Dry Scrub",
+          "sharePercent": 38,
+          "terrain": "Coast",
           "confidence": "high",
           "props": [
             {
@@ -286,30 +309,27 @@
               "confidence": "high"
             },
             {
-              "id": "lurkthorn",
-              "near": "kharun",
-              "text": "Tiger cactus grows in the Kharûn region. Plant, not a creature.",
-              "confidence": "high"
-            },
-            {
               "id": "kharun_gate",
               "near": "kharun",
               "text": "Tawny scrubstone fortress, double-towered gate, mint spires.",
               "confidence": "high"
             }
           ],
-          "near": "kharun"
+          "near": "kharun",
+          "nearPlaces": [
+            "kharun"
+          ]
         },
         {
           "index": 1,
-          "sharePercent": 65,
+          "sharePercent": 24,
           "terrain": "Dune Sea",
           "confidence": "high",
           "props": []
         },
         {
           "index": 2,
-          "sharePercent": 15,
+          "sharePercent": 38,
           "terrain": "Coast",
           "confidence": "high",
           "props": [
@@ -320,9 +340,16 @@
               "confidence": "high"
             }
           ],
-          "near": "brineford"
+          "near": "brineford",
+          "nearPlaces": [
+            "brineford"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Coast",
+        "reverse": "Coast"
+      }
     },
     {
       "id": "kharun-westmark",
@@ -339,7 +366,6 @@
       "directionMatchesGraph": true,
       "rescueRegion": "westmark",
       "routeTags": [
-        "wilderness-mountain",
         "kharun",
         "wildlife-desert",
         "bandits",
@@ -348,7 +374,7 @@
       "segments": [
         {
           "index": 0,
-          "sharePercent": 25,
+          "sharePercent": 40,
           "terrain": "Dry Scrub",
           "confidence": "high",
           "props": [
@@ -361,7 +387,7 @@
             {
               "id": "lurkthorn",
               "near": "kharun",
-              "text": "Tiger cactus grows in the Kharûn region. Plant, not a creature.",
+              "text": "Lurkthorn grows in the Kharûn region. Plant, not a creature.",
               "confidence": "high"
             },
             {
@@ -371,26 +397,22 @@
               "confidence": "high"
             }
           ],
-          "near": "kharun"
+          "near": "kharun",
+          "nearPlaces": [
+            "kharun"
+          ]
         },
         {
           "index": 1,
-          "sharePercent": 40,
-          "terrain": "Dune Sea",
-          "confidence": "high",
-          "props": []
-        },
-        {
-          "index": 2,
-          "sharePercent": 25,
+          "sharePercent": 20,
           "terrain": "Badlands",
           "confidence": "high",
           "props": []
         },
         {
-          "index": 3,
-          "sharePercent": 10,
-          "terrain": "Coast",
+          "index": 2,
+          "sharePercent": 40,
+          "terrain": "Dry Scrub",
           "confidence": "high",
           "props": [
             {
@@ -400,9 +422,16 @@
               "confidence": "high"
             }
           ],
-          "near": "westmark"
+          "near": "westmark",
+          "nearPlaces": [
+            "westmark"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Dry Scrub",
+        "reverse": "Dry Scrub"
+      }
     },
     {
       "id": "kaleth-zamath",
@@ -428,8 +457,8 @@
       "segments": [
         {
           "index": 0,
-          "sharePercent": 20,
-          "terrain": "Dune Sea",
+          "sharePercent": 100,
+          "terrain": "Coast",
           "confidence": "high",
           "props": [
             {
@@ -437,16 +466,7 @@
               "near": "kaleth",
               "text": "Road post. Kaleth draws sea water. Shared post architecture.",
               "confidence": "high"
-            }
-          ],
-          "near": "kaleth"
-        },
-        {
-          "index": 1,
-          "sharePercent": 80,
-          "terrain": "Coast",
-          "confidence": "high",
-          "props": [
+            },
             {
               "id": "elder_trees",
               "near": "zamath",
@@ -478,9 +498,17 @@
               "confidence": "high"
             }
           ],
-          "near": "zamath"
+          "near": "kaleth",
+          "nearPlaces": [
+            "kaleth",
+            "zamath"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Coast",
+        "reverse": "Coast"
+      }
     },
     {
       "id": "zamath-southmark",
@@ -505,8 +533,8 @@
       "segments": [
         {
           "index": 0,
-          "sharePercent": 100,
-          "terrain": "Dune Sea",
+          "sharePercent": 40,
+          "terrain": "Salt Flats",
           "confidence": "high",
           "props": [
             {
@@ -538,7 +566,26 @@
               "near": "zamath",
               "text": "A pomegranate tree at the city. Sweet Bliss origin.",
               "confidence": "high"
-            },
+            }
+          ],
+          "near": "zamath",
+          "nearPlaces": [
+            "zamath"
+          ]
+        },
+        {
+          "index": 1,
+          "sharePercent": 20,
+          "terrain": "Dune Sea",
+          "confidence": "high",
+          "props": []
+        },
+        {
+          "index": 2,
+          "sharePercent": 40,
+          "terrain": "Salt Flats",
+          "confidence": "high",
+          "props": [
             {
               "id": "southmark_post",
               "near": "southmark",
@@ -546,9 +593,16 @@
               "confidence": "high"
             }
           ],
-          "near": "zamath"
+          "near": "southmark",
+          "nearPlaces": [
+            "southmark"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Salt Flats",
+        "reverse": "Salt Flats"
+      }
     },
     {
       "id": "brineford-torvern",
@@ -573,7 +627,7 @@
       "segments": [
         {
           "index": 0,
-          "sharePercent": 30,
+          "sharePercent": 38,
           "terrain": "Badlands",
           "confidence": "high",
           "props": [
@@ -584,12 +638,22 @@
               "confidence": "high"
             }
           ],
-          "near": "brineford"
+          "near": "brineford",
+          "nearPlaces": [
+            "brineford"
+          ]
         },
         {
           "index": 1,
-          "sharePercent": 70,
+          "sharePercent": 24,
           "terrain": "Highlands",
+          "confidence": "high",
+          "props": []
+        },
+        {
+          "index": 2,
+          "sharePercent": 38,
+          "terrain": "Badlands",
           "confidence": "high",
           "props": [
             {
@@ -605,9 +669,16 @@
               "confidence": "high"
             }
           ],
-          "near": "torvern"
+          "near": "torvern",
+          "nearPlaces": [
+            "torvern"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Badlands",
+        "reverse": "Badlands"
+      }
     },
     {
       "id": "torvern-thalor",
@@ -674,9 +745,17 @@
               "confidence": "high"
             }
           ],
-          "near": "torvern"
+          "near": "torvern",
+          "nearPlaces": [
+            "torvern",
+            "thalor"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Highlands",
+        "reverse": "Highlands"
+      }
     },
     {
       "id": "torvern-ridgewatch",
@@ -701,7 +780,7 @@
         {
           "index": 0,
           "sharePercent": 100,
-          "terrain": "Highlands",
+          "terrain": "Badlands",
           "confidence": "high",
           "props": [
             {
@@ -723,9 +802,17 @@
               "confidence": "high"
             }
           ],
-          "near": "torvern"
+          "near": "torvern",
+          "nearPlaces": [
+            "torvern",
+            "ridgewatch"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Badlands",
+        "reverse": "Badlands"
+      }
     },
     {
       "id": "ridgewatch-ashar",
@@ -750,8 +837,8 @@
       "segments": [
         {
           "index": 0,
-          "sharePercent": 30,
-          "terrain": "Badlands",
+          "sharePercent": 100,
+          "terrain": "Highlands",
           "confidence": "high",
           "props": [
             {
@@ -759,16 +846,7 @@
               "near": "ridgewatch",
               "text": "Road post in mountain country. Shared post architecture. Food scarce.",
               "confidence": "high"
-            }
-          ],
-          "near": "ridgewatch"
-        },
-        {
-          "index": 1,
-          "sharePercent": 70,
-          "terrain": "Highlands",
-          "confidence": "high",
-          "props": [
+            },
             {
               "id": "palestone_houses",
               "near": "ashar",
@@ -782,9 +860,17 @@
               "confidence": "high"
             }
           ],
-          "near": "ashar"
+          "near": "ridgewatch",
+          "nearPlaces": [
+            "ridgewatch",
+            "ashar"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Highlands",
+        "reverse": "Highlands"
+      }
     },
     {
       "id": "draven-highmark",
@@ -844,9 +930,17 @@
               "confidence": "high"
             }
           ],
-          "near": "draven"
+          "near": "draven",
+          "nearPlaces": [
+            "draven",
+            "highmark"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Highlands",
+        "reverse": "Highlands"
+      }
     },
     {
       "id": "westmark-kethra",
@@ -871,7 +965,7 @@
       "segments": [
         {
           "index": 0,
-          "sharePercent": 40,
+          "sharePercent": 100,
           "terrain": "Badlands",
           "confidence": "high",
           "props": [
@@ -880,16 +974,7 @@
               "near": "westmark",
               "text": "Road post. Draws sea water. Shared post architecture. Sea opening to Rukh.",
               "confidence": "high"
-            }
-          ],
-          "near": "westmark"
-        },
-        {
-          "index": 1,
-          "sharePercent": 60,
-          "terrain": "Highlands",
-          "confidence": "high",
-          "props": [
+            },
             {
               "id": "clack_fiend_sheds",
               "near": "kethra",
@@ -909,9 +994,17 @@
               "confidence": "high"
             }
           ],
-          "near": "kethra"
+          "near": "westmark",
+          "nearPlaces": [
+            "westmark",
+            "kethra"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Badlands",
+        "reverse": "Badlands"
+      }
     },
     {
       "id": "brineford-moraq",
@@ -928,7 +1021,6 @@
       "directionMatchesGraph": true,
       "rescueRegion": "east",
       "routeTags": [
-        "wilderness-mountain",
         "wildlife-desert",
         "bandits",
         "catchall"
@@ -953,9 +1045,17 @@
               "confidence": "high"
             }
           ],
-          "near": "brineford"
+          "near": "brineford",
+          "nearPlaces": [
+            "brineford",
+            "moraq"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Dune Sea",
+        "reverse": "Dune Sea"
+      }
     },
     {
       "id": "moraq-ghorath",
@@ -980,7 +1080,7 @@
       "segments": [
         {
           "index": 0,
-          "sharePercent": 75,
+          "sharePercent": 100,
           "terrain": "Dune Sea",
           "confidence": "high",
           "props": [
@@ -989,16 +1089,7 @@
               "near": "moraq",
               "text": "Alien gourd-like mollusk husks in the dunes: striped shells, tube chimneys, knotted crowns. Desert shells, not sea oysters. Harvest only, no live mollusks.",
               "confidence": "high"
-            }
-          ],
-          "near": "moraq"
-        },
-        {
-          "index": 1,
-          "sharePercent": 25,
-          "terrain": "Dry Scrub",
-          "confidence": "high",
-          "props": [
+            },
             {
               "id": "lotus_pool",
               "near": "ghorath",
@@ -1018,9 +1109,17 @@
               "confidence": "high"
             }
           ],
-          "near": "ghorath"
+          "near": "moraq",
+          "nearPlaces": [
+            "moraq",
+            "ghorath"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Dune Sea",
+        "reverse": "Dune Sea"
+      }
     },
     {
       "id": "ghorath-veythar",
@@ -1047,8 +1146,8 @@
       "segments": [
         {
           "index": 0,
-          "sharePercent": 20,
-          "terrain": "Dry Scrub",
+          "sharePercent": 40,
+          "terrain": "Badlands",
           "confidence": "high",
           "props": [
             {
@@ -1070,18 +1169,21 @@
               "confidence": "high"
             }
           ],
-          "near": "ghorath"
+          "near": "ghorath",
+          "nearPlaces": [
+            "ghorath"
+          ]
         },
         {
           "index": 1,
-          "sharePercent": 50,
+          "sharePercent": 20,
           "terrain": "Dune Sea",
           "confidence": "high",
           "props": []
         },
         {
           "index": 2,
-          "sharePercent": 30,
+          "sharePercent": 40,
           "terrain": "Badlands",
           "confidence": "high",
           "props": [
@@ -1098,9 +1200,16 @@
               "confidence": "high"
             }
           ],
-          "near": "veythar"
+          "near": "veythar",
+          "nearPlaces": [
+            "veythar"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Badlands",
+        "reverse": "Badlands"
+      }
     },
     {
       "id": "southmark-ghul",
@@ -1153,9 +1262,17 @@
               "confidence": "high"
             }
           ],
-          "near": "southmark"
+          "near": "southmark",
+          "nearPlaces": [
+            "southmark",
+            "ghul"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Dune Sea",
+        "reverse": "Dune Sea"
+      }
     },
     {
       "id": "ghul-ghorath",
@@ -1204,33 +1321,24 @@
               "confidence": "high"
             }
           ],
-          "near": "ghul"
+          "near": "ghul",
+          "nearPlaces": [
+            "ghul"
+          ]
         },
         {
           "index": 1,
-          "sharePercent": 45,
+          "sharePercent": 20,
           "terrain": "Dune Sea",
           "confidence": "high",
           "props": []
         },
         {
           "index": 2,
-          "sharePercent": 15,
-          "terrain": "Dry Scrub",
+          "sharePercent": 40,
+          "terrain": "Coast",
           "confidence": "high",
           "props": [
-            {
-              "id": "lotus_pool",
-              "near": "ghorath",
-              "text": "Turquoise pool with pale glowing violet dream lotus.",
-              "confidence": "high"
-            },
-            {
-              "id": "mor_root_bog",
-              "near": "ghorath",
-              "text": "Dark olive Mor Root bog beside the fortress.",
-              "confidence": "high"
-            },
             {
               "id": "oasis_fortress",
               "near": "ghorath",
@@ -1238,9 +1346,16 @@
               "confidence": "high"
             }
           ],
-          "near": "ghorath"
+          "near": "ghorath",
+          "nearPlaces": [
+            "ghorath"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Coast",
+        "reverse": "Coast"
+      }
     },
     {
       "id": "southmark-sorel",
@@ -1265,8 +1380,8 @@
       "segments": [
         {
           "index": 0,
-          "sharePercent": 55,
-          "terrain": "Dune Sea",
+          "sharePercent": 100,
+          "terrain": "Salt Flats",
           "confidence": "high",
           "props": [
             {
@@ -1274,16 +1389,7 @@
               "near": "southmark",
               "text": "Road post. Water-scarce. Shared post architecture. Not a sea-water shore.",
               "confidence": "high"
-            }
-          ],
-          "near": "southmark"
-        },
-        {
-          "index": 1,
-          "sharePercent": 45,
-          "terrain": "Salt Flats",
-          "confidence": "high",
-          "props": [
+            },
             {
               "id": "salt_cones",
               "near": "sorel",
@@ -1303,9 +1409,17 @@
               "confidence": "high"
             }
           ],
-          "near": "sorel"
+          "near": "southmark",
+          "nearPlaces": [
+            "southmark",
+            "sorel"
+          ]
         }
-      ]
+      ],
+      "startBiome": {
+        "forward": "Salt Flats",
+        "reverse": "Salt Flats"
+      }
     },
     {
       "id": "zamath-neth",
@@ -1425,12 +1539,12 @@
       "to": "sarns_rest",
       "fromName": "Westmark",
       "toName": "Sarn's Rest",
-      "kind": "gateTravel",
+      "kind": "gateJump",
       "travelScene": false,
       "inRoadGraph": false,
       "hoursClearSteady": 12,
       "segments": [],
-      "note": "There is no Westmark–Sarn's Rest travel. It is a conceptual journey with no travel scene and no segments. Hours (12 clear Steady) are metadata only."
+      "note": "A jump, both ways. Fade, 12 hours pass on the clock and the kit drinks for them, then the arrival card. No travel scene, no segments, no encounters."
     },
     {
       "id": "final_run",

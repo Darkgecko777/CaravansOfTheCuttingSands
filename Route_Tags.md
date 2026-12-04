@@ -13,12 +13,12 @@ The column records the tags. Play derives wildlife-desert, bandits, catchall, an
 | Kharûn — Draven | wilderness-mountain, Kharûn, wildlife-desert, bandits, catchall |
 | Kharûn — Kaleth | Kharûn, wildlife-desert, bandits, catchall |
 | Kharûn — Brineford | wildlife-sea, Kharûn, wildlife-desert, bandits, catchall |
-| Kharûn — Westmark | wilderness-mountain, Kharûn, wildlife-desert, bandits, catchall |
+| Kharûn — Westmark | Kharûn, wildlife-desert, bandits, catchall |
 | Kaleth — Zamath | wildlife-sea, Zamath, wildlife-desert, bandits, catchall |
 | Zamath — Southmark | Zamath, wildlife-desert, bandits, catchall |
 | Zamath — Neth | Zamath, wildlife-desert, bandits, catchall |
 | Brineford — Torvern | wilderness-mountain, wildlife-desert, bandits, catchall |
-| Brineford — Moraq | wilderness-mountain, wildlife-desert, bandits, catchall |
+| Brineford — Moraq | wildlife-desert, bandits, catchall |
 | Torvern — Thalor | wilderness-mountain, Thalor, wildlife-desert, bandits, catchall |
 | Torvern — Ridgewatch | wildlife-desert, bandits, catchall |
 | Ghorath — Veythar | wilderness-mountain, Ghorath, Veythar, wildlife-desert, bandits, catchall |

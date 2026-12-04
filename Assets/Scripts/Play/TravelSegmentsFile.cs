@@ -31,6 +31,7 @@ namespace Caravans.Play
             public int sharePercent;
             public string terrain;
             public string near;
+            public string[] nearPlaces;
             public Prop[] props;
         }
 

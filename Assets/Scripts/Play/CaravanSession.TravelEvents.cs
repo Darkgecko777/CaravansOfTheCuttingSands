@@ -19,9 +19,9 @@ namespace Caravans.Play
             return TravelEvents.Biome(travelFrom, travelTo, fraction);
         }
 
-        public string RoadNear(float fraction)
+        public string[] RoadNear(float fraction)
         {
-            return TravelEvents.Near(travelFrom, travelTo, fraction);
+            return TravelEvents.NearPlaces(travelFrom, travelTo, fraction);
         }
 
         public string TakeRoadLine()

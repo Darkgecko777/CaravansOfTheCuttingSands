@@ -1138,7 +1138,7 @@
       "visual": "mor_root_bog",
       "draw": {
         "biomes": [
-          "Dry Scrub"
+          "any"
         ],
         "when": "either",
         "weather": [
@@ -1713,7 +1713,8 @@
       "draw": {
         "biomes": [
           "Coast",
-          "Dune Sea"
+          "Dune Sea",
+          "Salt Flats"
         ],
         "when": "either",
         "weather": [
@@ -5947,7 +5948,7 @@
           ]
         }
       ],
-      "notes": "Fires on Dry Scrub ↔ Dune Sea (the most common crossing). The Changing Biomes fade is the tell. Scout (dormant) would shift b toward b1."
+      "notes": "Fires on Dry Scrub ↔ Dune Sea (two roads). The Changing Biomes fade is the tell. Scout (dormant) would shift b toward b1."
     },
     {
       "id": "TE-TR-02",
@@ -6118,7 +6119,7 @@
           ]
         }
       ],
-      "notes": "Southmark–Sorel is the only Dune ↔ Salt route. Kindred to TE-SF-01, fired at the edge, not mid-flat."
+      "notes": "Zamath–Southmark is the only Dune ↔ Salt road. Kindred to TE-SF-01, fired at the edge, not mid-flat."
     },
     {
       "id": "TE-TR-04",
@@ -6295,7 +6296,7 @@
           ]
         }
       ],
-      "notes": "Dune ↔ Badlands and Scrub ↔ Badlands. Badlands ↔ Coast is rare (one route) and stays on the generic fade for launch."
+      "notes": "Dune ↔ Badlands and Scrub ↔ Badlands."
     }
   ]
 }

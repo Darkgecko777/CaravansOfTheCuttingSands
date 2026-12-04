@@ -123,8 +123,7 @@ namespace Caravans.Play.Tests
 
             session.ShotDockAt(PlaceId.Westmark);
             Assert.IsTrue(session.TryStartGateRoad());
-            Assert.AreEqual("Road to Sarn's Rest", session.BoundLabel());
-            session.CompleteMapLeg();
+            Assert.IsFalse(session.Traveling);
             Assert.IsTrue(session.RestPending);
             Assert.AreEqual("Sarn's Rest", session.RestTitle);
             Assert.AreEqual("Sarn's Rest", session.BoundLabel());
@@ -135,15 +134,13 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.RestResult(1).Contains("turn back for Westmark"));
 
             Assert.IsTrue(session.TryStartReturn());
-            Assert.AreEqual("Road to Westmark", session.BoundLabel());
-            session.CompleteMapLeg();
-            Assert.AreEqual(PlaceId.Westmark, session.Dock);
             Assert.IsFalse(session.Traveling);
+            Assert.AreEqual(PlaceId.Westmark, session.Dock);
             Assert.IsFalse(session.RestPending);
             Assert.IsTrue(session.MapJourneyUnlocked);
 
             Assert.IsTrue(session.TryStartGateRoad());
-            session.CompleteMapLeg();
+            Assert.IsTrue(session.RestPending);
             Assert.IsTrue(session.TryStartFinalRun());
             Assert.AreEqual("Road to Sarn's Rest", session.BoundLabel());
             session.CompleteMapLeg();

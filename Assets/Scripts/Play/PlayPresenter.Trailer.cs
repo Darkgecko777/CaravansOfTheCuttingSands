@@ -292,8 +292,6 @@ namespace Caravans.Play
                 case "21_sarn_road":
                     if (frame == TrailerAt(0.3d))
                         TrailerEmbarkSarn();
-                    else if (frame == TrailerAt(0.4d))
-                        TrailerPaceQuiet();
                     break;
                 case "27_ridgewatch_market":
                     if (frame == TrailerAt(1.5d))
@@ -614,7 +612,7 @@ namespace Caravans.Play
         {
             EmbarkSarnRoad();
             FinishShot();
-            if (!session.Traveling || departureOpen)
+            if (!session.RestPending || departureOpen)
             {
                 FailTrailer("The caravan did not leave on the Sarn road.");
                 return;

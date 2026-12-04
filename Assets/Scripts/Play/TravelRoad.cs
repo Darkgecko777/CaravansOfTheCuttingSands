@@ -1344,6 +1344,18 @@ namespace Caravans.Play
                 fadeRoot.SetSiblingIndex(1);
         }
 
+        public bool FirstLeg(out string terrain)
+        {
+            terrain = "";
+            if (chart == null)
+                return false;
+            chart.Legs(legs);
+            if (legs.Count == 0 || string.IsNullOrEmpty(legs[0].terrain))
+                return false;
+            terrain = legs[0].terrain;
+            return true;
+        }
+
         internal string ShownTerrain()
         {
             if (view != null && !string.IsNullOrEmpty(view.ShownTerrain))

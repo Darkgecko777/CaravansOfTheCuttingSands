@@ -113,7 +113,8 @@ namespace Caravans.Play
         {
             string terrain;
             string near;
-            if (!Locate(from, to, fraction, out terrain, out near))
+            string[] places;
+            if (!Locate(from, to, fraction, out terrain, out near, out places))
                 return "";
             return terrain ?? "";
         }
@@ -122,9 +123,24 @@ namespace Caravans.Play
         {
             string terrain;
             string near;
-            if (!Locate(from, to, fraction, out terrain, out near))
+            string[] places;
+            if (!Locate(from, to, fraction, out terrain, out near, out places))
                 return "";
             return near ?? "";
+        }
+
+        public static string[] NearPlaces(PlaceId from, PlaceId to, float fraction)
+        {
+            string terrain;
+            string near;
+            string[] places;
+            if (!Locate(from, to, fraction, out terrain, out near, out places))
+                return new string[0];
+            if (places != null && places.Length > 0)
+                return places;
+            if (string.IsNullOrEmpty(near))
+                return new string[0];
+            return new string[] { near };
         }
 
         public static bool NextCrossing(PlaceId from, PlaceId to, float fraction, HashSet<int> crossed, out int index, out float boundary, out string fromTerrain, out string toTerrain)
@@ -193,19 +209,19 @@ namespace Caravans.Play
             return shift;
         }
 
-        public static EncounterCard DrawBeat(PlaceId from, PlaceId to, float hour, string biome, string near, WeatherKind weather, Func<string, bool> hasFlag, HashSet<string> drawn, System.Random random)
+        public static EncounterCard DrawBeat(PlaceId from, PlaceId to, float hour, string biome, string[] nearPlaces, WeatherKind weather, Func<string, bool> hasFlag, HashSet<string> drawn, System.Random random)
         {
             EnsureLoaded();
-            return Draw(true, from, to, hour, biome, near, weather, null, null, hasFlag, drawn, random);
+            return Draw(true, from, to, hour, biome, nearPlaces, weather, null, null, hasFlag, drawn, random);
         }
 
         public static EncounterCard DrawCrossing(string fromTerrain, string toTerrain, System.Random random)
         {
             EnsureLoaded();
-            return Draw(false, PlaceId.Kharun, PlaceId.Kharun, 0f, "", "", WeatherKind.Clear, fromTerrain, toTerrain, null, null, random);
+            return Draw(false, PlaceId.Kharun, PlaceId.Kharun, 0f, "", null, WeatherKind.Clear, fromTerrain, toTerrain, null, null, random);
         }
 
-        static EncounterCard Draw(bool beat, PlaceId from, PlaceId to, float hour, string biome, string near, WeatherKind weather, string fromTerrain, string toTerrain, Func<string, bool> hasFlag, HashSet<string> drawn, System.Random random)
+        static EncounterCard Draw(bool beat, PlaceId from, PlaceId to, float hour, string biome, string[] nearPlaces, WeatherKind weather, string fromTerrain, string toTerrain, Func<string, bool> hasFlag, HashSet<string> drawn, System.Random random)
         {
             var ready = new List<EncounterCard>();
             var weights = new List<float>();
@@ -231,7 +247,7 @@ namespace Caravans.Play
                         continue;
                     if (!Listed(draw.weather, weatherName))
                         continue;
-                    if (draw.nearPlaces != null && draw.nearPlaces.Length > 0 && !Contains(draw.nearPlaces, near))
+                    if (draw.nearPlaces != null && draw.nearPlaces.Length > 0 && !AnyListed(draw.nearPlaces, nearPlaces))
                         continue;
                     if (!RoadOk(draw.requireRoads, from, to))
                         continue;
@@ -343,6 +359,19 @@ namespace Caravans.Play
             return false;
         }
 
+        static bool AnyListed(string[] listed, string[] have)
+        {
+            if (have == null)
+                return false;
+            for (int i = 0; i < have.Length; i++)
+            {
+                if (Contains(listed, have[i]))
+                    return true;
+            }
+
+            return false;
+        }
+
         static bool Contains(string[] list, string value)
         {
             if (list == null || string.IsNullOrEmpty(value))
@@ -403,10 +432,11 @@ namespace Caravans.Play
             return false;
         }
 
-        static bool Locate(PlaceId from, PlaceId to, float fraction, out string terrain, out string near)
+        static bool Locate(PlaceId from, PlaceId to, float fraction, out string terrain, out string near, out string[] places)
         {
             terrain = "";
             near = "";
+            places = null;
             TravelSegmentsFile.Segment[] order = Ordered(from, to);
             if (order == null || order.Length == 0)
                 return false;
@@ -425,6 +455,7 @@ namespace Caravans.Play
                 {
                     terrain = segment.terrain ?? "";
                     near = segment.near ?? "";
+                    places = segment.nearPlaces;
                     return true;
                 }
             }

@@ -284,6 +284,8 @@ namespace Caravans.Play
 #if UNITY_EDITOR
             TrailerUpdate();
 #endif
+            if (TickJumpFade())
+                return;
             EnsureMap();
             bool tavernEntryOpen = WantTavernEntry();
             bool blockPause = introOpen || hintOpen || departureOpen || tavernEntryOpen || session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending;
@@ -467,6 +469,7 @@ namespace Caravans.Play
             BuildIntro(root);
             BuildHint(root);
             BuildEndScreen(root);
+            BuildJumpFade(root);
         }
 
         void BuildDock()
@@ -4313,7 +4316,7 @@ namespace Caravans.Play
             if (!roadPushed)
             {
                 int guard = 0;
-                while (session.Traveling && !session.HoldTravel && session.LegProgress < 0.72f && guard < 8000)
+                while (session.Traveling && !session.HoldTravel && session.LegProgress < 0.5f && guard < 8000)
                 {
                     session.Tick(0.5f);
                     guard++;

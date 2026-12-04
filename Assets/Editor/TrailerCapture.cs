@@ -133,7 +133,7 @@ public static class TrailerCapture
         Make("18", "rank_up", false, false, 5f, 67.43f, 69.82f, "SampleScene", "Kharûn market, points just under rank 5, one pack unit whose sale crosses it.", new[] { "0.6", "1.2" }, new[] { "SelectWagon(0)", "PressSell()" }),
         Make("19", "tavern_map_piece", false, false, 6.5f, 69.82f, 74.63f, "SampleScene", "Kharûn, Plaza, Tavern, rank 1, coin 2000, one lead.", new[] { "1.5" }, new[] { "BuyShownPiece(1)" }),
         Make("20", "westmark_gate", false, false, 4f, 74.63f, 77.02f, "SampleScene", "Westmark Gates, six pieces owned, points 1000, full kit.", new[] { "0.8" }, new[] { "AskSarnRoad()" }),
-        Make("21", "sarn_road", false, false, 5f, 77.02f, 79.41f, "SampleScene", "Westmark Gates with the Sarn road lit, six pieces owned, full kit.", new[] { "0.3", "0.4" }, new[] { "EmbarkSarnRoad()", "ChoosePace(2)" }),
+        Make("21", "sarn_road", false, false, 5f, 77.02f, 79.41f, "SampleScene", "Westmark Gates with the Sarn road lit, six pieces owned, full kit.", new[] { "0.3" }, new[] { "EmbarkSarnRoad()" }),
         Make("22", "embarked", false, false, 4f, 79.41f, 81.83f, "SampleScene", "The Embarked ledger.", null, null),
         Make("23", "camp_card", false, true, 4f, 0f, 0f, "SampleScene", "Draven road, Camp pressed, no Make camp card.", null, null),
         Make("24", "departure_short", false, true, 4f, 0f, 0f, "SampleScene", "Kharûn Gates, low kit, the real short-kit departure card for Brineford.", null, null),

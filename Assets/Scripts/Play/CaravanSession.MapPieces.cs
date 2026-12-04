@@ -423,7 +423,7 @@ namespace Caravans.Play
                 return false;
             if (Dock != GatePlace())
                 return false;
-            BeginMapLeg(MapLegKind.ToRest);
+            JumpMapLeg(true);
             return true;
         }
 
@@ -431,8 +431,8 @@ namespace Caravans.Play
         {
             if (!RestPending || !CanTakeRoad())
                 return false;
+            JumpMapLeg(false);
             lastNotice = RestResult(1);
-            BeginMapLeg(MapLegKind.Return);
             return true;
         }
 
@@ -694,6 +694,36 @@ namespace Caravans.Play
             MapPieceFile file = GameConfig.MapPieces;
             if (file != null)
                 achievements.Unlock(file.embarkAchievement);
+            Touch();
+        }
+
+        void JumpMapLeg(bool toRest)
+        {
+            kitFactor = 1f;
+            roadDrink = false;
+            AdvanceClock(GateSteadyHours);
+            kitFactor = 1f;
+            roadDrink = false;
+            if (!toRest)
+            {
+                atRest = false;
+                Arrive(GatePlace());
+                return;
+            }
+
+            NoteLeg();
+            mapLeg = MapLegKind.None;
+            atRest = true;
+            Traveling = false;
+            HoldTravel = true;
+            CampPending = false;
+            AwaitingPace = false;
+            Pace = 1;
+            TravelDistance = 0f;
+            LegTravelHours = 0f;
+            ClearEncounter();
+            criticalShown = false;
+            criticalPending = false;
             Touch();
         }
 

@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using Caravans.FrontDoor;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Caravans.Play
@@ -30,6 +32,19 @@ namespace Caravans.Play
         TextMeshProUGUI endTitleText;
         TextMeshProUGUI endBodyText;
         Button endTitleButton;
+        Image jumpVeil;
+        JumpFadePhase jumpPhase;
+        float jumpTime;
+        Action jumpCommit;
+        bool eventWasEnabled = true;
+
+        enum JumpFadePhase
+        {
+            None,
+            In,
+            Hold,
+            Out
+        }
 
         void BuildTavernBoard(RectTransform spot)
         {
@@ -560,8 +575,7 @@ namespace Caravans.Play
                 return;
             }
 
-            session.TryStartReturn();
-            Redraw();
+            JumpFade(() => session.TryStartReturn());
         }
 
         void EnsureSarnRoad(int sibling)
@@ -656,12 +670,141 @@ namespace Caravans.Play
             departureOpen = false;
             landmarkDepart = LandmarkDepart.None;
             if (kind == LandmarkDepart.Final)
+            {
                 session.TryStartFinalRun();
-            else if (kind == LandmarkDepart.Return)
-                session.TryStartReturn();
-            else
-                session.TryStartGateRoad();
+                return true;
+            }
+
+            JumpFade(() =>
+            {
+                if (kind == LandmarkDepart.Return)
+                    session.TryStartReturn();
+                else
+                    session.TryStartGateRoad();
+            });
             return true;
+        }
+
+        void BuildJumpFade(RectTransform root)
+        {
+            jumpVeil = ImageOn(Child(root, "JumpFade"), new Color(0f, 0f, 0f, 0f), true);
+            Stretch(jumpVeil.rectTransform);
+            RaiseCanvas(jumpVeil.gameObject, 80);
+            jumpVeil.gameObject.SetActive(false);
+        }
+
+        void JumpFade(Action commit)
+        {
+#if UNITY_EDITOR
+            if (trailerLive)
+            {
+                if (commit != null)
+                    commit();
+                Redraw();
+                return;
+            }
+#endif
+            if (jumpVeil == null || jumpPhase != JumpFadePhase.None)
+            {
+                if (jumpPhase == JumpFadePhase.None && commit != null)
+                {
+                    commit();
+                    Redraw();
+                }
+
+                return;
+            }
+            jumpCommit = commit;
+            jumpPhase = JumpFadePhase.In;
+            jumpTime = 0f;
+            jumpVeil.gameObject.SetActive(true);
+            jumpVeil.raycastTarget = true;
+            SetJumpAlpha(0f);
+            BlockJumpInput(true);
+        }
+
+        bool TickJumpFade()
+        {
+            if (jumpPhase == JumpFadePhase.None)
+                return false;
+            float step = Time.unscaledDeltaTime;
+#if UNITY_EDITOR
+            step = Caravans.FrontDoor.TrailerClock.Delta(step);
+#endif
+            if (step < 0f)
+                step = 0f;
+            if (step > 0.1f)
+                step = 0.1f;
+            jumpTime += step;
+            if (jumpPhase == JumpFadePhase.In)
+            {
+                float along = jumpTime / 0.5f;
+                if (along < 1f)
+                {
+                    SetJumpAlpha(along);
+                    return true;
+                }
+
+                SetJumpAlpha(1f);
+                if (jumpCommit != null)
+                    jumpCommit();
+                jumpCommit = null;
+                Redraw();
+                jumpPhase = JumpFadePhase.Hold;
+                jumpTime = 0f;
+                return true;
+            }
+
+            if (jumpPhase == JumpFadePhase.Hold)
+            {
+                SetJumpAlpha(1f);
+                if (jumpTime < 0.2f)
+                    return true;
+                jumpPhase = JumpFadePhase.Out;
+                jumpTime = 0f;
+                return true;
+            }
+
+            float fade = jumpTime / 0.5f;
+            if (fade < 1f)
+            {
+                SetJumpAlpha(1f - fade);
+                return true;
+            }
+
+            SetJumpAlpha(0f);
+            jumpVeil.raycastTarget = false;
+            jumpVeil.gameObject.SetActive(false);
+            jumpPhase = JumpFadePhase.None;
+            jumpTime = 0f;
+            BlockJumpInput(false);
+            return false;
+        }
+
+        void SetJumpAlpha(float alpha)
+        {
+            if (jumpVeil == null)
+                return;
+            if (alpha < 0f)
+                alpha = 0f;
+            if (alpha > 1f)
+                alpha = 1f;
+            jumpVeil.color = new Color(0f, 0f, 0f, alpha);
+        }
+
+        void BlockJumpInput(bool block)
+        {
+            EventSystem system = EventSystem.current;
+            if (system == null)
+                return;
+            if (block)
+            {
+                eventWasEnabled = system.enabled;
+                system.enabled = false;
+                return;
+            }
+
+            system.enabled = eventWasEnabled;
         }
 
         string LandmarkDeparturePlace(PlaceId fallback)
