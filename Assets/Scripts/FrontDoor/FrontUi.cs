@@ -409,6 +409,7 @@ namespace Caravans.FrontDoor
         MenuRow fullscreen;
         MenuRow resolution;
         MenuRow introAgain;
+        MenuRow hintsAgain;
 
         public void Build(RectTransform frame, UnityAction close)
         {
@@ -431,6 +432,7 @@ namespace Caravans.FrontDoor
             fullscreen = FrontUi.MenuItem(frame, FullscreenLine(), true, ToggleFullscreen, 520f, 52f);
             resolution = FrontUi.MenuItem(frame, ResolutionLine(), true, CycleResolution, 520f, 52f);
             introAgain = FrontUi.MenuItem(frame, IntroLine(), true, ToggleIntroAgain, 520f, 52f);
+            hintsAgain = FrontUi.MenuItem(frame, HintsLine(), true, ToggleHintsAgain, 520f, 52f);
             FrontUi.MenuItem(frame, "CLOSE", true, close, 520f, 52f);
             Refresh();
         }
@@ -450,6 +452,12 @@ namespace Caravans.FrontDoor
                 introAgain.SetText(IntroLine());
                 introAgain.SetChecked(SessionSettings.ShowIntroAgain);
             }
+
+            if (hintsAgain != null)
+            {
+                hintsAgain.SetText(HintsLine());
+                hintsAgain.SetChecked(SessionSettings.ShowHintsAgain);
+            }
         }
 
         static string FullscreenLine()
@@ -467,9 +475,20 @@ namespace Caravans.FrontDoor
             return SessionSettings.ShowIntroAgain ? "Show intro again: On" : "Show intro again: Off";
         }
 
+        static string HintsLine()
+        {
+            return SessionSettings.ShowHintsAgain ? "Show hints again: On" : "Show hints again: Off";
+        }
+
         void ToggleIntroAgain()
         {
             SessionSettings.SetShowIntroAgain(!SessionSettings.ShowIntroAgain);
+            Refresh();
+        }
+
+        void ToggleHintsAgain()
+        {
+            SessionSettings.SetShowHintsAgain(!SessionSettings.ShowHintsAgain);
             Refresh();
         }
 
@@ -541,9 +560,69 @@ namespace Caravans.FrontDoor
     public static class IntroCardCopy
     {
         public const string Header = "Kharûn, at the edge of the Cutting Sands.";
-        public const string Body = "Your House has given you one caravan, a few agents and a purse of scrubstone. Buy where goods are cheap, cross the sands, and sell where they're dear. Watch your water and rations, because the desert takes payment from anyone who forgets them. Prices change as towns run short or grow full, and your logbook remembers what you've seen.";
+        public const string Body = "Your House has given you one caravan and a purse of scrubstone. Buy where goods are cheap, cross the sands, and sell where they're dear. Watch your water and rations, because the desert takes payment from anyone who forgets them. Prices change as towns run short or grow full, and your logbook remembers what you've seen.";
         public const string Tagline = "Every road has a price.";
         public const string Begin = "BEGIN";
+    }
+
+    // Player-facing factor hints. One slip at a time, after the intro card.
+    public static class FactorHintCopy
+    {
+        public const string Header = "A factor of the House";
+        public const string Continue = "Continue";
+        public const string Skip = "Skip the hints";
+
+        public const string BuyGates = "buy-gates";
+        public const string BuyMarket = "buy-market";
+        public const string Route = "route";
+        public const string Depart = "depart";
+        public const string Pace = "pace";
+        public const string Supplies = "supplies";
+        public const string Camp = "camp";
+        public const string Encounter = "encounter";
+        public const string Arrive = "arrive";
+        public const string Standing = "standing";
+
+        public static readonly string[] Ids =
+        {
+            BuyGates, BuyMarket, Route, Depart, Pace, Supplies, Camp, Encounter, Arrive, Standing
+        };
+
+        public const string BuyGatesBody = "The packs are empty. The Market will fill them. Your purse is four hundred scrubstone.";
+        public const string BuyMarketBody = "Buy where the shelf is full and the coin is low. The packs hold four units, ten weight. Selling back to this same shelf will not turn a profit.";
+        public const string RouteBody = "Light a road. The hours are counted at Steady. Kaleth is the short hop from here, a little under half a day.";
+        public const string DepartBody = "Fill the skins and the ration bag here if they run short. Embark leaves at once.";
+        public const string PaceBody = "Steady is the honest pace. Push covers the miles faster, but a bad stretch can cost a pack.";
+        public const string SuppliesBody = "The bar above counts the days left in the skins and the bag. The kit is what the caravan drinks and eats.";
+        public const string CampBody = "Make camp when the hours run down. Six hours of rest, and the store fills again. Let it fall to three and the caravan is Spent, but the leg does not stop.";
+        public const string EncounterBody = "The road has a price. Read the card and choose.";
+        public const string ArriveBody = "You're in. Sell at the Market what you carried. Profit is the gap between a full shelf and a thin one.";
+        public const string StandingBody = "Each profitable sale raises your standing with House Kharûn. The mark is on the market panel. Rank one takes time; the House will toast you when it comes.";
+
+        public static string BodyFor(string id)
+        {
+            if (id == BuyGates)
+                return BuyGatesBody;
+            if (id == BuyMarket)
+                return BuyMarketBody;
+            if (id == Route)
+                return RouteBody;
+            if (id == Depart)
+                return DepartBody;
+            if (id == Pace)
+                return PaceBody;
+            if (id == Supplies)
+                return SuppliesBody;
+            if (id == Camp)
+                return CampBody;
+            if (id == Encounter)
+                return EncounterBody;
+            if (id == Arrive)
+                return ArriveBody;
+            if (id == Standing)
+                return StandingBody;
+            return "";
+        }
     }
 
     // Master rides on the listener. Music scales the title theme and play music. SFX scales the goods clicks.
@@ -554,12 +633,17 @@ namespace Caravans.FrontDoor
         const string SfxKey = "caravans.vol.sfx";
         public const string IntroSeenKey = "caravans.intro.seen";
         public const string IntroShowAgainKey = "caravans.intro.showAgain";
+        public const string HintsSeenAllKey = "caravans.hints.seenAll";
+        public const string HintsShowAgainKey = "caravans.hints.showAgain";
+        public const string HintKeyPrefix = "caravans.hint.";
 
         public static float Master { get; private set; } = 1f;
         public static float Music { get; private set; } = 1f;
         public static float Sfx { get; private set; } = 1f;
         public static bool IntroSeen { get; private set; }
         public static bool ShowIntroAgain { get; private set; }
+        public static bool HintsSeenAll { get; private set; }
+        public static bool ShowHintsAgain { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
@@ -569,6 +653,7 @@ namespace Caravans.FrontDoor
             Sfx = Mathf.Clamp01(PlayerPrefs.GetFloat(SfxKey, 1f));
             AudioListener.volume = Master;
             LoadIntro();
+            LoadHints();
         }
 
         public static void LoadIntro()
@@ -594,6 +679,93 @@ namespace Caravans.FrontDoor
         {
             ShowIntroAgain = show;
             PlayerPrefs.SetInt(IntroShowAgainKey, show ? 1 : 0);
+        }
+
+        public static void LoadHints()
+        {
+            HintsSeenAll = PlayerPrefs.GetInt(HintsSeenAllKey, 0) != 0;
+            ShowHintsAgain = PlayerPrefs.GetInt(HintsShowAgainKey, 0) != 0;
+        }
+
+        public static bool HintMarked(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return false;
+            return PlayerPrefs.GetInt(HintKeyPrefix + id, 0) != 0;
+        }
+
+        public static bool AnyHintMarked()
+        {
+            for (int i = 0; i < FactorHintCopy.Ids.Length; i++)
+            {
+                if (HintMarked(FactorHintCopy.Ids[i]))
+                    return true;
+            }
+
+            return false;
+        }
+
+        public static bool UnseenHintsRemain()
+        {
+            for (int i = 0; i < FactorHintCopy.Ids.Length; i++)
+            {
+                if (!HintMarked(FactorHintCopy.Ids[i]))
+                    return true;
+            }
+
+            return false;
+        }
+
+        // Seen-all off, and either some beats are still open, none have been marked, or the player asked to see them again.
+        // Show hints again is enough on its own, so a later New Game can replay the set.
+        public static bool ShouldShowHints()
+        {
+            if (ShowHintsAgain)
+                return true;
+            if (HintsSeenAll)
+                return false;
+            return UnseenHintsRemain() || !AnyHintMarked();
+        }
+
+        public static void MarkHintSeen(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+                return;
+            PlayerPrefs.SetInt(HintKeyPrefix + id, 1);
+            if (!UnseenHintsRemain())
+                FinishHints();
+        }
+
+        public static void SkipHints()
+        {
+            for (int i = 0; i < FactorHintCopy.Ids.Length; i++)
+                PlayerPrefs.SetInt(HintKeyPrefix + FactorHintCopy.Ids[i], 1);
+            FinishHints();
+        }
+
+        public static void SetShowHintsAgain(bool show)
+        {
+            ShowHintsAgain = show;
+            PlayerPrefs.SetInt(HintsShowAgainKey, show ? 1 : 0);
+        }
+
+        // A New Game with the row on plays the set from the first slip.
+        public static void ArmHintReplay()
+        {
+            if (!ShowHintsAgain)
+                return;
+            for (int i = 0; i < FactorHintCopy.Ids.Length; i++)
+                PlayerPrefs.DeleteKey(HintKeyPrefix + FactorHintCopy.Ids[i]);
+            HintsSeenAll = false;
+            PlayerPrefs.SetInt(HintsSeenAllKey, 0);
+        }
+
+        static void FinishHints()
+        {
+            HintsSeenAll = true;
+            ShowHintsAgain = false;
+            PlayerPrefs.SetInt(HintsSeenAllKey, 1);
+            PlayerPrefs.SetInt(HintsShowAgainKey, 0);
         }
 
         public static void SetMaster(float value)

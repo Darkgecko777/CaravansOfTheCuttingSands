@@ -533,6 +533,13 @@ namespace Caravans.Play
             WatchSpent();
         }
 
+        internal Button PacePlate(int index)
+        {
+            if (index < 0 || index >= paceButtons.Length)
+                return null;
+            return paceButtons[index];
+        }
+
         void WirePlates()
         {
             BindPlate(paceButtons[0], () => SetPace(0));

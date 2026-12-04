@@ -1,0 +1,574 @@
+using Caravans.FrontDoor;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace Caravans.Play
+{
+    public sealed partial class PlayPresenter
+    {
+        const int HintBackdropSort = 52;
+        const int HintMarkSort = 53;
+        const int HintPanelSort = 55;
+        const float HintLineWidth = 716f;
+
+        bool hintOpen;
+        bool hintClosedThisFrame;
+        bool suppressAutoHints;
+        bool resumedRun;
+        bool hintCameIn;
+        bool arriveDockDismissed;
+        bool hintStandingDue;
+        bool hintPointsReady;
+        bool encounterHintLatched;
+        float hintPoints;
+        string hintId = "";
+        RectTransform hintRoot;
+        RectTransform hintMarksRoot;
+        RectTransform hintPanel;
+        TextMeshProUGUI hintBodyLabel;
+        MenuRow hintSkip;
+        TextMeshProUGUI encounterHint;
+
+        void PrepareHints(bool continued)
+        {
+            resumedRun = continued;
+            hintPoints = session != null ? session.KharunPoints : 0f;
+            hintPointsReady = true;
+            if (!continued && !HintsHeld())
+                SessionSettings.ArmHintReplay();
+        }
+
+        void BuildHint(RectTransform root)
+        {
+            hintRoot = Child(root, "FactorHint");
+            Stretch(hintRoot);
+
+            var backdrop = Child(hintRoot, "Backdrop");
+            Stretch(backdrop);
+            RaiseCanvas(backdrop.gameObject, HintBackdropSort);
+            ImageOn(backdrop, UiType.Backdrop, true);
+
+            hintMarksRoot = Child(hintRoot, "Marks");
+            Stretch(hintMarksRoot);
+            RaiseCanvas(hintMarksRoot.gameObject, HintMarkSort);
+            var marksPlate = hintMarksRoot.gameObject.AddComponent<Image>();
+            marksPlate.color = Color.clear;
+            marksPlate.raycastTarget = false;
+
+            var sheetHost = Child(hintRoot, "Sheet");
+            Stretch(sheetHost);
+            RaiseCanvas(sheetHost.gameObject, HintPanelSort);
+
+            hintPanel = Child(sheetHost, "Panel");
+            hintPanel.anchorMin = hintPanel.anchorMax = new Vector2(0.5f, 0.5f);
+            hintPanel.pivot = new Vector2(0.5f, 0.5f);
+            hintPanel.anchoredPosition = new Vector2(0f, 160f);
+            hintPanel.sizeDelta = new Vector2(820f, 280f);
+            FrameSheet(hintPanel, true);
+            var layout = hintPanel.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(48, 48, 36, 36);
+            layout.spacing = 16f;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+
+            IntroLine(hintPanel, FactorHintCopy.Header, UiType.Header, FrontArt.Display(), FontStyles.Normal, HintLineWidth);
+            hintBodyLabel = IntroLine(hintPanel, FactorHintCopy.BuyGatesBody, UiType.Body, FrontArt.Regular(), FontStyles.Normal, HintLineWidth);
+            FrontUi.MenuItem(hintPanel, FactorHintCopy.Continue, true, ContinueHint, HintLineWidth, 52f);
+            hintSkip = FrontUi.MenuItem(hintPanel, FactorHintCopy.Skip, true, SkipHintsPressed, HintLineWidth, 52f);
+            FitHintPanel();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(hintPanel);
+            hintRoot.gameObject.SetActive(false);
+        }
+
+        void BuildEncounterHint(RectTransform panel)
+        {
+            encounterHint = Body(panel, UiType.Small, TextAlignmentOptions.Center);
+            encounterHint.font = FrontArt.Regular();
+            encounterHint.color = Ink;
+            encounterHint.text = FactorHintCopy.EncounterBody;
+            encounterHint.textWrappingMode = TextWrappingModes.Normal;
+            var rect = encounterHint.rectTransform;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.sizeDelta = new Vector2(-96f, 32f);
+            rect.anchoredPosition = new Vector2(0f, -8f);
+            encounterHint.gameObject.SetActive(false);
+        }
+
+        void ReadHintKeys()
+        {
+            if (!hintOpen || introOpen)
+                return;
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null)
+                return;
+            bool dismiss = keyboard.enterKey.wasPressedThisFrame
+                || keyboard.numpadEnterKey.wasPressedThisFrame
+                || keyboard.spaceKey.wasPressedThisFrame
+                || keyboard.escapeKey.wasPressedThisFrame;
+            if (dismiss)
+                ContinueHint();
+        }
+
+        void ContinueHint()
+        {
+            if (!hintOpen)
+                return;
+            if (hintId == FactorHintCopy.Arrive && !arriveDockDismissed)
+            {
+                arriveDockDismissed = true;
+                CloseHint();
+                return;
+            }
+
+            SessionSettings.MarkHintSeen(hintId);
+            CloseHint();
+        }
+
+        void SkipHintsPressed()
+        {
+            if (!hintOpen)
+                return;
+            SessionSettings.SkipHints();
+            CloseHint();
+        }
+
+        void CloseHint()
+        {
+            if (!hintOpen && hintRoot != null && !hintRoot.gameObject.activeSelf)
+            {
+                ClearHintMarks();
+                return;
+            }
+
+            hintOpen = false;
+            hintClosedThisFrame = true;
+            if (hintRoot != null)
+                hintRoot.gameObject.SetActive(false);
+            ClearHintMarks();
+            Redraw();
+        }
+
+        void ShowHint(string id)
+        {
+            hintId = id;
+            hintOpen = true;
+            SetHintBody(FactorHintCopy.BodyFor(id));
+            if (hintSkip != null)
+                hintSkip.gameObject.SetActive(id == FactorHintCopy.BuyGates);
+            FitHintPanel();
+            if (hintPanel != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(hintPanel);
+            Redraw();
+        }
+
+        void SetHintBody(string copy)
+        {
+            if (hintBodyLabel == null)
+                return;
+            var host = hintBodyLabel.transform.parent as RectTransform;
+            if (host == null)
+                return;
+            TextMeshProUGUI[] texts = host.GetComponentsInChildren<TextMeshProUGUI>(true);
+            for (int i = 0; i < texts.Length; i++)
+                texts[i].text = copy;
+            float height = hintBodyLabel.GetPreferredValues(copy, HintLineWidth, 0f).y;
+            float line = UiType.Body * 1.35f;
+            float guess = Mathf.Max(line, Mathf.Ceil(Mathf.Max(copy.Length, 1) / 46f) * line);
+            if (height < guess * 0.6f)
+                height = guess;
+            var element = host.GetComponent<LayoutElement>();
+            if (element != null)
+            {
+                element.preferredHeight = height + 4f;
+                element.minHeight = element.preferredHeight;
+            }
+
+            FitHintPanel();
+        }
+
+        // The hide image reports a preferred height large enough to swallow the slip.
+        // Size the sheet from the rows, which already carry their own heights.
+        void FitHintPanel()
+        {
+            if (hintPanel == null)
+                return;
+            float height = 72f;
+            int shown = 0;
+            for (int i = 0; i < hintPanel.childCount; i++)
+            {
+                var child = hintPanel.GetChild(i) as RectTransform;
+                if (child == null || !child.gameObject.activeSelf)
+                    continue;
+                var element = child.GetComponent<LayoutElement>();
+                if (element == null || element.ignoreLayout || element.preferredHeight < 0f)
+                    continue;
+                height += element.preferredHeight;
+                shown++;
+            }
+
+            if (shown > 1)
+                height += 16f * (shown - 1);
+            hintPanel.sizeDelta = new Vector2(820f, height);
+        }
+
+        void NoteArrivalForHints(bool arrived)
+        {
+            if (!arrived || session == null || resumedRun)
+                return;
+            if (session.Dock != session.LegOrigin)
+                hintCameIn = true;
+        }
+
+        void ConsiderHints()
+        {
+            LatchStanding();
+            if (resumedRun || session == null)
+                return;
+            if (!HintsHeld())
+                UpdateEncounterLine();
+            if (hintOpen || introOpen || HintsHeld())
+                return;
+            if (!SessionSettings.ShouldShowHints())
+                return;
+            if (optionsOpen || logbookOpen || departureOpen || session.EndScreenUp)
+                return;
+            if (session.EncounterPending || session.DeathPending || session.RestPending || session.CriticalPending)
+                return;
+            string id = PickHint();
+            if (string.IsNullOrEmpty(id))
+                return;
+            ShowHint(id);
+        }
+
+        void LatchStanding()
+        {
+            if (session == null)
+                return;
+            if (!hintPointsReady)
+            {
+                hintPoints = session.KharunPoints;
+                hintPointsReady = true;
+                return;
+            }
+
+            if (session.KharunPoints > hintPoints + 0.0001f)
+                hintStandingDue = true;
+            hintPoints = session.KharunPoints;
+        }
+
+        void UpdateEncounterLine()
+        {
+            bool card = session.EncounterPending && session.EncounterWritten && !session.EncounterResolved;
+            if (!card)
+            {
+                encounterHintLatched = false;
+                return;
+            }
+
+            if (introOpen || hintOpen || !SessionSettings.ShouldShowHints())
+                return;
+            if (encounterHintLatched || !HintDue(FactorHintCopy.Encounter))
+                return;
+            encounterHintLatched = true;
+            SessionSettings.MarkHintSeen(FactorHintCopy.Encounter);
+        }
+
+        bool HintDue(string id)
+        {
+            return !SessionSettings.HintMarked(id);
+        }
+
+        string PickHint()
+        {
+            if (HintDue(FactorHintCopy.BuyGates) && BuyGatesMoment())
+                return FactorHintCopy.BuyGates;
+            if (HintDue(FactorHintCopy.BuyMarket) && BuyMarketMoment())
+                return FactorHintCopy.BuyMarket;
+            if (HintDue(FactorHintCopy.Route) && RouteMoment())
+                return FactorHintCopy.Route;
+            if (HintDue(FactorHintCopy.Depart) && DepartMoment())
+                return FactorHintCopy.Depart;
+            if (HintDue(FactorHintCopy.Pace) && PaceMoment())
+                return FactorHintCopy.Pace;
+            if (HintDue(FactorHintCopy.Supplies) && SuppliesMoment())
+                return FactorHintCopy.Supplies;
+            if (HintDue(FactorHintCopy.Camp) && CampMoment())
+                return FactorHintCopy.Camp;
+            if (HintDue(FactorHintCopy.Arrive) && ArriveMoment())
+                return FactorHintCopy.Arrive;
+            if (HintDue(FactorHintCopy.Standing) && StandingMoment())
+                return FactorHintCopy.Standing;
+            return null;
+        }
+
+        bool BuyGatesMoment()
+        {
+            return !session.Traveling
+                && session.CargoCount == 0
+                && page == Page.Plaza
+                && plazaSpot == PlazaSpot.Gates;
+        }
+
+        bool BuyMarketMoment()
+        {
+            return !session.Traveling && page == Page.Market && session.CargoCount == 0;
+        }
+
+        bool RouteMoment()
+        {
+            return !session.Traveling
+                && session.CargoCount > 0
+                && page == Page.Plaza
+                && plazaSpot == PlazaSpot.Gates;
+        }
+
+        bool DepartMoment()
+        {
+            return !session.Traveling && (roadLit || sarnRoadLit);
+        }
+
+        bool PaceMoment()
+        {
+            if (!session.Traveling || session.HoldTravel)
+                return false;
+            if (session.LegTravelHours <= 0.001f && session.TravelHours >= TravelScale.WindowHours - 0.001f)
+                return false;
+            if (WantSideScroller())
+                return travelDemo != null;
+            return true;
+        }
+
+        bool SuppliesMoment()
+        {
+            return session.Traveling && SessionSettings.HintMarked(FactorHintCopy.Pace);
+        }
+
+        bool CampMoment()
+        {
+            if (!session.Traveling || session.EncounterPending)
+                return false;
+            if (!SessionSettings.HintMarked(FactorHintCopy.Pace) || !SessionSettings.HintMarked(FactorHintCopy.Supplies))
+                return false;
+            if (session.TravelHours < TravelScale.WindowHours - 0.001f)
+                return true;
+            float day;
+            float night;
+            session.SplitUntilStop(session.LegDestination, session.ChosenPace, out day, out night);
+            return session.TravelHours - (day + night) <= TravelScale.ReserveHours + 0.001f;
+        }
+
+        bool ArriveMoment()
+        {
+            if (session.Traveling || !hintCameIn)
+                return false;
+            if (arriveDockDismissed)
+                return page == Page.Market;
+            return page == Page.Plaza && plazaSpot == PlazaSpot.Gates;
+        }
+
+        bool StandingMoment()
+        {
+            if (!hintStandingDue || session.Traveling)
+                return false;
+            if (!string.IsNullOrEmpty(session.RankUpNotice))
+                return false;
+            return !StandingToastVisible();
+        }
+
+        void ApplyHintChrome()
+        {
+            ClearHintMarks();
+            bool line = encounterHintLatched
+                && session != null
+                && session.EncounterPending
+                && session.EncounterWritten
+                && !session.EncounterResolved;
+            if (encounterHint != null)
+                encounterHint.gameObject.SetActive(line);
+            if (hintRoot != null)
+                hintRoot.gameObject.SetActive(hintOpen && !introOpen);
+            if (!hintOpen || introOpen)
+                return;
+            Canvas.ForceUpdateCanvases();
+            if (hintSkip != null)
+                hintSkip.gameObject.SetActive(hintId == FactorHintCopy.BuyGates);
+            if (hintId == FactorHintCopy.BuyGates)
+                MarkHint(marketTab);
+            else if (hintId == FactorHintCopy.BuyMarket)
+            {
+                MarkHint(shopHost);
+                MarkHint(cargoText);
+            }
+            else if (hintId == FactorHintCopy.Route)
+            {
+                for (int i = 0; i < neighborRoads.Count; i++)
+                    MarkHint(neighborRoads[i]);
+                MarkHint(nextCampText);
+            }
+            else if (hintId == FactorHintCopy.Depart)
+            {
+                MarkHint(waterButton);
+                MarkHint(foodButton);
+                MarkHint(embarkButton);
+            }
+            else if (hintId == FactorHintCopy.Pace)
+                MarkPace();
+            else if (hintId == FactorHintCopy.Supplies)
+            {
+                MarkHint(waterText);
+                MarkHint(rationText);
+            }
+            else if (hintId == FactorHintCopy.Camp)
+                MarkCamp();
+            else if (hintId == FactorHintCopy.Arrive)
+            {
+                if (arriveDockDismissed)
+                    MarkPackCells();
+                else
+                    MarkHint(marketTab);
+            }
+            else if (hintId == FactorHintCopy.Standing)
+                MarkHint(standingText);
+            FitHintPanel();
+            if (hintPanel != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(hintPanel);
+            Canvas.ForceUpdateCanvases();
+        }
+
+        void MarkPace()
+        {
+            if (WantSideScroller() && travelDemo != null)
+            {
+                MarkHint(travelDemo.PacePlate(1));
+                MarkHint(travelDemo.PacePlate(2));
+                return;
+            }
+
+            MarkHint(steadyButton);
+            MarkHint(rushButton);
+        }
+
+        void MarkCamp()
+        {
+            if (WantSideScroller() && travelDemo != null)
+            {
+                MarkHint(travelDemo.PacePlate(0));
+                return;
+            }
+
+            MarkHint(campButton);
+        }
+
+        void MarkPackCells()
+        {
+            if (wagonHost == null)
+                return;
+            int marked = 0;
+            for (int i = 0; i < wagonHost.childCount; i++)
+            {
+                Transform child = wagonHost.GetChild(i);
+                if (child == null || !child.name.StartsWith("Slot"))
+                    continue;
+                MarkHint(child);
+                marked++;
+            }
+
+            if (marked == 0)
+                MarkHint(wagonHost);
+        }
+
+        void MarkHint(Component target)
+        {
+            if (target == null || hintMarksRoot == null)
+                return;
+            var rect = target.GetComponent<RectTransform>();
+            if (rect == null || !rect.gameObject.activeInHierarchy)
+                return;
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            Vector2 bl = hintMarksRoot.InverseTransformPoint(corners[0]);
+            Vector2 tr = hintMarksRoot.InverseTransformPoint(corners[2]);
+            var edgeGo = new GameObject("HintMark", typeof(RectTransform));
+            edgeGo.transform.SetParent(hintMarksRoot, false);
+            var mark = edgeGo.GetComponent<RectTransform>();
+            mark.anchorMin = mark.anchorMax = new Vector2(0.5f, 0.5f);
+            mark.pivot = new Vector2(0.5f, 0.5f);
+            Vector2 size = tr - bl;
+            mark.sizeDelta = new Vector2(Mathf.Abs(size.x) + 12f, Mathf.Abs(size.y) + 12f);
+            mark.anchoredPosition = (bl + tr) * 0.5f;
+            var edge = edgeGo.AddComponent<Image>();
+            Sprite line = Resources.Load<Sprite>("Ui/Locked/ui_shimmer_edge_line");
+            edge.sprite = line;
+            edge.type = line != null ? Image.Type.Sliced : Image.Type.Simple;
+            edge.fillCenter = false;
+            edge.raycastTarget = false;
+            edge.color = Color.white;
+        }
+
+        void ClearHintMarks()
+        {
+            if (hintMarksRoot == null)
+                return;
+            for (int i = hintMarksRoot.childCount - 1; i >= 0; i--)
+                DestroyImmediate(hintMarksRoot.GetChild(i).gameObject);
+        }
+
+        void DismissHintForShot()
+        {
+            suppressAutoHints = true;
+            hintOpen = false;
+            hintClosedThisFrame = false;
+            encounterHintLatched = false;
+            if (hintRoot != null)
+                hintRoot.gameObject.SetActive(false);
+            if (encounterHint != null)
+                encounterHint.gameObject.SetActive(false);
+            ClearHintMarks();
+        }
+
+        bool HintsHeld()
+        {
+            if (suppressAutoHints)
+                return true;
+#if UNITY_EDITOR
+            string key = UnityEditor.SessionState.GetString("Caravans.UiShots", "");
+            if (key == "enter" || key == "walk")
+                return true;
+#endif
+            return false;
+        }
+
+#if UNITY_EDITOR
+        bool ShotFactorHint()
+        {
+            ShotClearOverlays();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Gates;
+            introOpen = false;
+            ShowHint(FactorHintCopy.BuyGates);
+            FinishShot();
+            return hintOpen
+                && hintId == FactorHintCopy.BuyGates
+                && !introOpen
+                && page == Page.Plaza
+                && plazaSpot == PlazaSpot.Gates
+                && session.CargoCount == 0
+                && hintRoot != null
+                && hintRoot.gameObject.activeSelf
+                && hintSkip != null
+                && hintSkip.gameObject.activeSelf
+                && hintBodyLabel != null
+                && hintBodyLabel.text == FactorHintCopy.BuyGatesBody;
+        }
+#endif
+    }
+}

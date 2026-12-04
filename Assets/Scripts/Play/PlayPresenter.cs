@@ -249,6 +249,7 @@ namespace Caravans.Play
 
             if (!continued && SessionSettings.ShouldShowIntro())
                 introOpen = true;
+            PrepareHints(continued);
             wasTraveling = session.Traveling;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -274,16 +275,20 @@ namespace Caravans.Play
             TrailerUpdate();
 #endif
             EnsureMap();
-            bool blockPause = introOpen || departureOpen || session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending;
+            bool blockPause = introOpen || hintOpen || departureOpen || session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending;
             bool readIntro;
             bool readPause;
-            MenuReads(blockPause, introClosedThisFrame, out readIntro, out readPause);
+            bool closedFrame = introClosedThisFrame || hintClosedThisFrame;
+            MenuReads(blockPause, closedFrame, out readIntro, out readPause);
             if (readIntro && introOpen)
                 ReadIntroKeys();
-            if (readPause && !introClosedThisFrame)
+            if (hintOpen && !introOpen)
+                ReadHintKeys();
+            if (readPause && !introClosedThisFrame && !hintClosedThisFrame)
                 ReadEscape();
             introClosedThisFrame = false;
-            if (!introOpen && !departureOpen && session.Traveling && !session.HoldTravel && !optionsOpen && !lookingAtMap)
+            hintClosedThisFrame = false;
+            if (!introOpen && !hintOpen && !departureOpen && session.Traveling && !session.HoldTravel && !optionsOpen && !lookingAtMap)
             {
                 float step = Time.unscaledDeltaTime;
 #if UNITY_EDITOR
@@ -306,6 +311,7 @@ namespace Caravans.Play
                 plazaSpot = PlazaSpot.Gates;
             }
 
+            NoteArrivalForHints(arrived);
             wasTraveling = session.Traveling;
             bool side = travelDemo != null;
             if (session.Revision != drawn || side != sideScrollerUp)
@@ -318,6 +324,7 @@ namespace Caravans.Play
 #else
             StepWeatherLook(Time.unscaledDeltaTime);
 #endif
+            ConsiderHints();
             UpdateLive();
             FlushAutosave();
 #if UNITY_EDITOR
@@ -445,6 +452,7 @@ namespace Caravans.Play
             BuildRoadChoice(root);
             BuildOptions(root);
             BuildIntro(root);
+            BuildHint(root);
             BuildEndScreen(root);
         }
 
@@ -1304,6 +1312,7 @@ namespace Caravans.Play
             ResizePlate(continueButton, 472f, 56f);
             backPaceButton.GetComponent<RectTransform>().anchoredPosition = new Vector2(0f, -236f);
             ResizePlate(backPaceButton, 200f, 56f);
+            BuildEncounterHint(panel);
             encounterChoiceA = ChoiceButton(panel, "ChoiceA", new Vector2(0f, -180f), () => PressRoadChoice(0));
             encounterChoiceB = ChoiceButton(panel, "ChoiceB", new Vector2(0f, -250f), () => PressRoadChoice(1));
             encounterChoiceA.gameObject.SetActive(false);
@@ -1713,14 +1722,14 @@ namespace Caravans.Play
             bool campPaceCard = session.Traveling && !WantSideScroller() && (session.CampPending || session.AwaitingPace);
             bool roadChoice = !session.EndScreenUp && (SupplyCardUp() || session.RestPending || session.EncounterPending || campPaceCard);
             cardRoot.gameObject.SetActive(roadChoice && !introOpen);
-            optionsRoot.gameObject.SetActive(optionsOpen && !introOpen);
+            optionsRoot.gameObject.SetActive(optionsOpen && !introOpen && !hintOpen);
             if (topBarCanvas != null)
                 topBarCanvas.sortingOrder = optionsOpen && !introOpen ? 60 : 20;
             if (pauseList != null)
                 pauseList.gameObject.SetActive(!optionsPage);
             if (pauseOptionsFrame != null)
                 pauseOptionsFrame.gameObject.SetActive(optionsPage);
-            logbookRoot.gameObject.SetActive(logbookOpen && !introOpen);
+            logbookRoot.gameObject.SetActive(logbookOpen && !introOpen && !hintOpen);
             if (introRoot != null)
                 introRoot.gameObject.SetActive(introOpen);
             dimmer.gameObject.SetActive(false);
@@ -1748,6 +1757,12 @@ namespace Caravans.Play
                 if (introRoot != null)
                     EnableUnder(introRoot);
             }
+            else if (hintOpen)
+            {
+                LockButtons();
+                if (hintRoot != null)
+                    EnableUnder(hintRoot);
+            }
             else if (session.EndScreenUp)
             {
                 LockButtons();
@@ -1773,6 +1788,7 @@ namespace Caravans.Play
             PaintTrade(buyButton);
             PaintTrade(sellButton);
             UpdateLive();
+            ApplyHintChrome();
         }
 
         void HideUnfinished()
@@ -3821,6 +3837,7 @@ namespace Caravans.Play
         public void ShotSkipIntro()
         {
             introOpen = false;
+            DismissHintForShot();
             Redraw();
         }
 
@@ -3848,6 +3865,8 @@ namespace Caravans.Play
                     introOpen = true;
                     FinishShot();
                     return introOpen && page == Page.Plaza && plazaSpot == PlazaSpot.Gates && introRoot != null && introRoot.gameObject.activeSelf;
+                case "factor-hint":
+                    return ShotFactorHint();
                 case "market-empty":
                     ShotMarket(false, false, false);
                     return page == Page.Market && !shopSelected && wagonPick < 0 && !sortMenuOpen;
@@ -4202,6 +4221,7 @@ namespace Caravans.Play
             optionsOpen = false;
             optionsPage = false;
             introOpen = false;
+            DismissHintForShot();
             logbookOpen = false;
             choosingRoad = false;
             lookingAtMap = false;
@@ -4352,7 +4372,7 @@ namespace Caravans.Play
                 return false;
             if (page == Page.Plaza && plazaSpot == PlazaSpot.Gates)
                 return false;
-            if (introOpen || optionsOpen || logbookOpen || departureOpen || session.EndScreenUp)
+            if (introOpen || hintOpen || optionsOpen || logbookOpen || departureOpen || session.EndScreenUp)
                 return false;
             if (cardRoot != null && cardRoot.gameObject.activeSelf)
                 return false;
