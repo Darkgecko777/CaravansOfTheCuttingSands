@@ -403,9 +403,6 @@ namespace Caravans.FrontDoor
 
     public sealed class OptionsSheet
     {
-        static readonly int[] ResW = { 1280, 1600, 1920 };
-        static readonly int[] ResH = { 720, 900, 1080 };
-
         MenuRow fullscreen;
         MenuRow resolution;
         MenuRow introAgain;
@@ -429,8 +426,11 @@ namespace Caravans.FrontDoor
             VolumeSlider(frame, SessionSettings.Music, SessionSettings.SetMusic);
             FrontUi.Label(frame, "SFX", UiType.Body, false, UiType.Cream, new Vector2(520f, 32f), false, true);
             VolumeSlider(frame, SessionSettings.Sfx, SessionSettings.SetSfx);
-            fullscreen = FrontUi.MenuItem(frame, FullscreenLine(), true, ToggleFullscreen, 520f, 52f);
-            resolution = FrontUi.MenuItem(frame, ResolutionLine(), true, CycleResolution, 520f, 52f);
+            bool displayLive = !Application.isEditor;
+            fullscreen = FrontUi.MenuItem(frame, FullscreenLine(), displayLive, ToggleFullscreen, 520f, 52f);
+            resolution = FrontUi.MenuItem(frame, ResolutionLine(), displayLive, CycleResolution, 520f, 52f);
+            if (!displayLive)
+                FrontUi.Label(frame, "Display settings apply in the built game", UiType.Small, false, FrontUi.Disabled, new Vector2(520f, 36f), true);
             introAgain = FrontUi.MenuItem(frame, IntroLine(), true, ToggleIntroAgain, 520f, 52f);
             hintsAgain = FrontUi.MenuItem(frame, HintsLine(), true, ToggleHintsAgain, 520f, 52f);
             FrontUi.MenuItem(frame, "CLOSE", true, close, 520f, 52f);
@@ -442,7 +442,7 @@ namespace Caravans.FrontDoor
             if (fullscreen != null)
             {
                 fullscreen.SetText(FullscreenLine());
-                fullscreen.SetChecked(Screen.fullScreen);
+                fullscreen.SetChecked(!Application.isEditor && DisplayFrame.Fullscreen);
             }
 
             if (resolution != null)
@@ -462,12 +462,15 @@ namespace Caravans.FrontDoor
 
         static string FullscreenLine()
         {
-            return Screen.fullScreen ? "Fullscreen: On" : "Fullscreen: Off";
+            bool full = Application.isEditor ? Screen.fullScreen : DisplayFrame.Fullscreen;
+            return full ? "Display: Fullscreen" : "Display: Windowed";
         }
 
         static string ResolutionLine()
         {
-            return Screen.width + " \u00d7 " + Screen.height;
+            if (Application.isEditor)
+                return Screen.width + " \u00d7 " + Screen.height;
+            return DisplayFrame.Width + " \u00d7 " + DisplayFrame.Height;
         }
 
         static string IntroLine()
@@ -494,25 +497,33 @@ namespace Caravans.FrontDoor
 
         void ToggleFullscreen()
         {
-            Screen.fullScreen = !Screen.fullScreen;
+            if (Application.isEditor)
+                return;
+            DisplayFrame.ApplyChoice(!DisplayFrame.Fullscreen, DisplayFrame.Width, DisplayFrame.Height);
             Refresh();
         }
 
         void CycleResolution()
         {
+            if (Application.isEditor)
+                return;
+            int count = DisplayFrame.OfferedCount();
+            if (count < 1)
+                return;
             int next = 0;
-            for (int i = 0; i < ResW.Length; i++)
+            for (int i = 0; i < count; i++)
             {
-                if (Screen.width == ResW[i] && Screen.height == ResH[i])
+                DisplayFrame.Offered(i, out int width, out int height);
+                if (width == DisplayFrame.Width && height == DisplayFrame.Height)
                 {
-                    next = (i + 1) % ResW.Length;
+                    next = (i + 1) % count;
                     break;
                 }
             }
 
-            Screen.SetResolution(ResW[next], ResH[next], Screen.fullScreen);
-            if (resolution != null)
-                resolution.SetText(ResW[next] + " \u00d7 " + ResH[next]);
+            DisplayFrame.Offered(next, out int chosenW, out int chosenH);
+            DisplayFrame.ApplyChoice(DisplayFrame.Fullscreen, chosenW, chosenH);
+            Refresh();
         }
 
         static Slider VolumeSlider(RectTransform parent, float value, UnityAction<float> changed)

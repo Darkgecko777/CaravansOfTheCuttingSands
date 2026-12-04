@@ -416,13 +416,15 @@ namespace Caravans.Play
                 Camera camera = cameras[i];
                 if (camera == null)
                     continue;
+                if (DisplayFrame.Owns(camera))
+                    continue;
                 if (camera.gameObject.scene == scene)
                 {
                     if (cam == null)
                         cam = camera;
                 }
                 else
-                    camera.rect = new Rect(0f, 0f, 1f, 1f);
+                    DisplayFrame.SetFrame(camera, DisplayFrame.Full);
             }
 
             if (cam == null)
@@ -433,7 +435,8 @@ namespace Caravans.Play
             }
 
             cam.depth = 20f;
-            cam.rect = new Rect(0f, PanelHeight / 1080f, 1f, (1080f - PanelHeight - TopInset) / 1080f);
+            // The band between the top bar and the travel panel, inside the 16:9 frame.
+            DisplayFrame.SetFrame(cam, new Rect(0f, PanelHeight / 1080f, 1f, (1080f - PanelHeight - TopInset) / 1080f));
             AudioListener[] listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude);
             for (int i = 0; i < listeners.Length; i++)
             {

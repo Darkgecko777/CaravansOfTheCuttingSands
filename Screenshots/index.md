@@ -1,11 +1,11 @@
 # UI screenshots
 
-Captured 2026-12-04 at commit 0202dfa (working tree).
+Captured 2026-12-04 at commit da187d9 (working tree).
 
 | File | Scene | State |
 | --- | --- | --- |
 | 01_title.png | TitleScreen | Compact wood panel under the tagline, desert around it. No save on disk, so the menu is text-only NEW GAME, OPTIONS, and EXIT, with NEW GAME selected. A shimmer tick marks the selected row, and a hover strip sits behind it. Options closed. The sand is blowing. |
-| 02_title_options.png | TitleScreen | Options open on the wood panel over the main menu. Master, music, and SFX sliders, fullscreen, resolution, Show intro again, and Show hints again as text rows, and Close. A shimmer tick marks a checked row, and a hover strip sits behind a hovered, selected, or checked row. No bone frame. |
+| 02_title_options.png | TitleScreen | Options open on the wood panel over the main menu. Master, music, and SFX sliders, then Display: Windowed and the resolution greyed out, the line Display settings apply in the built game, Show intro again, Show hints again, and Close. A shimmer tick marks a checked row, and a hover strip sits behind a hovered, selected, or checked row. No bone frame. |
 | 04_title_continue.png | TitleScreen | A valid save exists. The wood panel grows to four text-only rows: CONTINUE, NEW GAME, OPTIONS, and EXIT. CONTINUE sits above NEW GAME in the same style and carries the shimmer tick, and a hover strip sits behind it. Options closed. |
 | 05_title_new_confirm.png | TitleScreen | NEW GAME pressed with a save on disk. A wood confirmation over a dark backdrop reads 'Start a new run?' and 'This overwrites your saved run.', with text-only NEW GAME and BACK rows. BACK carries the shimmer tick, and a hover strip sits behind it. The title menu items are hidden. |
 | 03_intro_card.png | SampleScene | First-run intro card centred over the Gates at Kharûn. Header, body, tagline, and BEGIN as a menu row. The body names the caravan and the purse of scrubstone. Play input is locked. |

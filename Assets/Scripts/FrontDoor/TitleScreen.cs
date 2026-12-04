@@ -31,6 +31,7 @@ namespace Caravans.FrontDoor
 
         void Start()
         {
+            DisplayFrame.Apply();
             FrontUi.EnsureEventSystem();
             ShimmerCursor.Install();
             BuildDesert();
