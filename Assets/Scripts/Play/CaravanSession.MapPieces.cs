@@ -450,11 +450,6 @@ namespace Caravans.Play
             float scale = TravelScale.TimeScale(WeatherOnSegment(RoadGraph.DockPoint(PlaceId.Westmark), RestPoint()));
             float speed = Mathf.Max(0.01f, TravelScale.Speed(pace));
             float hours = steadyHours * Mathf.Max(0.01f, scale) / speed;
-            float spendable = TravelHours - TravelScale.ReserveHours;
-            if (spendable < 0f)
-                spendable = 0f;
-            if (hours > spendable)
-                hours = spendable;
             TravelScale.SplitDayNight(Hour, hours, out dayHours, out nightHours);
         }
 
@@ -1038,6 +1033,7 @@ namespace Caravans.Play
             Traveling = false;
             HoldTravel = false;
             CampPending = false;
+            Spent = false;
             AwaitingPace = false;
             Pace = 1;
             TravelDistance = 0f;

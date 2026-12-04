@@ -179,13 +179,17 @@ namespace Caravans.Play.Tests
             SaveSlot.Clear();
             var camp = new CaravanSession();
             camp.ShotCamp();
-            Assert.IsTrue(camp.CampPending);
+            Assert.IsTrue(camp.Traveling);
+            Assert.IsTrue(camp.AwaitingPace);
+            Assert.IsFalse(camp.CampPending);
             Rejects(camp);
 
             SaveSlot.Clear();
             var pace = new CaravanSession();
             pace.ShotResumePace();
-            Assert.IsTrue(pace.AwaitingPace);
+            Assert.IsTrue(pace.Traveling);
+            Assert.IsFalse(pace.AwaitingPace);
+            Assert.AreEqual(0, pace.Pace);
             Rejects(pace);
 
             SaveSlot.Clear();

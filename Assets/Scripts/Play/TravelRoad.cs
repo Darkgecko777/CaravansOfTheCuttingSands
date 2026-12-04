@@ -78,7 +78,7 @@ namespace Caravans.Play
         bool live;
         bool liveChrome;
         bool platesSynced;
-        bool platesLive;
+        bool spentSeen;
         static bool pendingLive;
         CaravanSession boundSession;
         int liveUsed;
@@ -243,7 +243,7 @@ namespace Caravans.Play
                 return;
             if (index == 0)
             {
-                if (!boundSession.TravelConsequences || !boundSession.CampPending)
+                if (!boundSession.Traveling || boundSession.EncounterPending)
                     return;
                 boundSession.MakeCamp();
                 LogRoad("Camp pace.");
@@ -523,27 +523,38 @@ namespace Caravans.Play
 
         void SyncPlates()
         {
-            bool on = boundSession != null && boundSession.TravelConsequences;
-            if (!platesSynced || on != platesLive)
+            if (!platesSynced)
             {
                 platesSynced = true;
-                platesLive = on;
                 WirePlates();
             }
 
             PaintSessionPace();
+            WatchSpent();
         }
 
         void WirePlates()
         {
+            BindPlate(paceButtons[0], () => SetPace(0));
             BindPlate(paceButtons[1], () => SetPace(1));
             BindPlate(paceButtons[2], () => SetPace(2));
             BindPlate(fastButton, ToggleFast);
-            if (platesLive)
-                BindPlate(paceButtons[0], () => SetPace(0));
-            else
-                GreyPlate(paceButtons[0]);
             PaintSpeed();
+        }
+
+        void WatchSpent()
+        {
+            if (boundSession == null)
+                return;
+            bool spent = boundSession.Spent;
+            if (spent && !spentSeen)
+            {
+                LogRoad("The hours are spent.");
+                if (timeIndex == 2)
+                    SetTimeIndex(0);
+            }
+
+            spentSeen = spent;
         }
 
         static void BindPlate(Button button, UnityEngine.Events.UnityAction action)
@@ -564,24 +575,12 @@ namespace Caravans.Play
             if (boundSession == null)
                 return;
             int shown = 1;
-            if (platesLive && boundSession.CampPending)
+            if (boundSession.AwaitingPace)
                 shown = 0;
             else if (boundSession.ChosenPace == RoadPace.Rush)
                 shown = 2;
             pace = shown;
             PaintPace();
-        }
-
-        static void GreyPlate(Button button)
-        {
-            if (button == null)
-                return;
-            button.onClick.RemoveAllListeners();
-            button.interactable = false;
-            ButtonSkin.SetChosen(button, false);
-            TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>(true);
-            if (label != null)
-                label.color = ButtonSkin.LabelDisabled;
         }
 
         static void HudIcon(RectTransform parent, Sprite sprite, float size)

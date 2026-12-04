@@ -280,7 +280,7 @@ namespace Caravans.Play
                     if (!ShotDepartPaused(PlaceId.Draven))
                         return false;
                     ShotCamp();
-                    return CampPending;
+                    return Traveling && AwaitingPace && !CampPending;
                 case "24_departure_short":
                     ShotDockAt(PlaceId.Kharun);
                     ShotDropDrinkPacks();

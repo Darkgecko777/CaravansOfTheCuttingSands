@@ -183,36 +183,11 @@ namespace Caravans.Play
             if (hours <= 0.0001f)
                 return FinishForecast(0f, 0f, supplyWater, supplyFood, packs, sea || hours <= 0.0001f);
 
-            float water = 0f;
-            float food = 0f;
-            float hour = Hour;
-            float store = TravelHours;
             float paceKit = TravelScale.Kit(pace);
             float dayKit = TravelScale.DayKit;
-            float left = hours;
-            int guard = 0;
-            while (left > 0.0001f && guard++ < 80)
-            {
-                float spendable = store - TravelScale.ReserveHours;
-                if (spendable < 0f)
-                    spendable = 0f;
-                if (spendable <= 0.0001f)
-                {
-                    CampNeed(ref water, ref food, ref hour, ref store);
-                    continue;
-                }
-
-                float road = left < spendable ? left : spendable;
-                TravelScale.SplitDayNight(hour, road, out float dayHours, out float nightHours);
-                water += RoadNeed(dayHours, nightHours, paceKit, dayKit, DailyWater);
-                food += RoadNeed(dayHours, nightHours, paceKit, dayKit, DailyRations);
-                hour = AdvanceForecastHour(hour, road);
-                left -= road;
-                store -= road;
-                if (left > 0.0001f)
-                    CampNeed(ref water, ref food, ref hour, ref store);
-            }
-
+            TravelScale.SplitDayNight(Hour, hours, out float dayHours, out float nightHours);
+            float water = RoadNeed(dayHours, nightHours, paceKit, dayKit, DailyWater);
+            float food = RoadNeed(dayHours, nightHours, paceKit, dayKit, DailyRations);
             return FinishForecast(water, food, supplyWater, supplyFood, packs, false);
         }
 
@@ -463,6 +438,7 @@ namespace Caravans.Play
             Traveling = false;
             HoldTravel = false;
             CampPending = false;
+            Spent = false;
             AwaitingPace = false;
             Pace = 1;
             TravelDistance = 0f;

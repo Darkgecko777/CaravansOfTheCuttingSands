@@ -193,6 +193,7 @@ namespace Caravans.Play
         RectTransform logbookRows;
         TextMeshProUGUI logbookDate;
         Button pauseButton;
+        Button mapCamp;
         Button pace1;
         Button pace2;
         Button pace4;
@@ -992,10 +993,12 @@ namespace Caravans.Play
             paceLayout.childForceExpandWidth = false;
             paceLayout.childForceExpandHeight = false;
             paceLayout.padding = new RectOffset(0, 0, 10, 10);
+            mapCamp = Tab(paceRt, "Camp", PressMapCamp);
             pauseButton = Tab(paceRt, "Pause", () => session.SetPaused(true));
             pace1 = Tab(paceRt, "1×", () => session.ChoosePace(1));
             pace2 = Tab(paceRt, "2×", () => session.ChoosePace(2));
             pace4 = Tab(paceRt, "4×", () => session.ChoosePace(4));
+            FitSeal(mapCamp, 140f, 60f);
             FitSeal(pauseButton, 120f, 60f);
             FitSeal(pace1, 96f, 60f);
             FitSeal(pace2, 96f, 60f);
@@ -2467,19 +2470,34 @@ namespace Caravans.Play
             CommitEmbark();
         }
 
+        void PressMapCamp()
+        {
+            if (session == null || !session.Traveling || session.EncounterPending)
+                return;
+            session.MakeCamp();
+        }
+
         string NextCampLine()
         {
             if (!roadLit && !sarnRoadLit)
                 return string.Empty;
             float dayHours;
             float nightHours;
+            string place;
             if (sarnRoadLit)
+            {
                 session.SplitLandmarkHours(session.GateSteadyHours, RoadPace.Steady, out dayHours, out nightHours);
+                place = "Sarn's Rest";
+            }
             else
+            {
                 session.SplitUntilStop(pendingDest, RoadPace.Steady, out dayHours, out nightHours);
+                place = CaravanSession.PlaceName(pendingDest);
+            }
+
             if (dayHours + nightHours <= 0.001f)
-                return "Travel to next camp";
-            return "Travel to next camp\n<color=" + DayHex + ">"
+                return "Travel to " + place;
+            return "Travel to " + place + "\n<color=" + DayHex + ">"
                 + Amount(dayHours) + " h day</color>  <color=" + NightHex + ">"
                 + Amount(nightHours) + " h night</color>";
         }
@@ -2519,6 +2537,8 @@ namespace Caravans.Play
             waterButton.interactable = session.CanFillWater();
             foodButton.interactable = session.CanFillFood();
             pauseButton.interactable = session.Traveling && !session.HoldTravel;
+            if (mapCamp != null)
+                mapCamp.interactable = session.Traveling && !session.HoldTravel && !session.EncounterPending;
             pace1.interactable = session.Traveling && !session.HoldTravel;
             pace2.interactable = session.Traveling && !session.HoldTravel;
             pace4.interactable = session.Traveling && !session.HoldTravel;
@@ -4025,7 +4045,6 @@ namespace Caravans.Play
             if (!armed)
             {
                 ShotClearOverlays();
-                session.TravelConsequences = true;
                 session.ChooseRoadPace(RoadPace.Steady);
                 if (!session.ShotDepartPaused(PlaceId.Draven))
                     return false;
@@ -4049,8 +4068,8 @@ namespace Caravans.Play
                 return false;
             FinishShot();
             if (resume)
-                return session.Traveling && session.AwaitingPace && !session.CampPending;
-            return session.Traveling && session.CampPending && !session.EncounterPending;
+                return session.Traveling && !session.AwaitingPace && !session.CampPending && session.Pace == 0;
+            return session.Traveling && session.AwaitingPace && !session.CampPending && !session.EncounterPending;
         }
 
         bool ShotTravelRoad()

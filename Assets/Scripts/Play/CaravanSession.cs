@@ -107,6 +107,7 @@ namespace Caravans.Play
         public bool HoldTravel { get; private set; }
         public RoadPace ChosenPace { get; private set; }
         public bool CampPending { get; private set; }
+        public bool Spent { get; private set; }
         public bool AwaitingPace { get; private set; }
         public bool EncounterPending { get; private set; }
         public string EncounterId { get; private set; }
@@ -1038,25 +1039,11 @@ namespace Caravans.Play
 
             float moved = next - TravelDistance;
             float hours = HoursForDistance(moved);
-            float room = TravelHours - TravelScale.ReserveHours;
-            if (room <= 0.00001f)
-            {
-                ReachCamp();
-                return;
-            }
-
             float untilEvent = HoursUntilEncounter();
-            if (untilEvent <= hours + 0.00001f && untilEvent <= room + 0.00001f)
+            if (untilEvent <= hours + 0.00001f)
             {
                 MoveRoadHours(untilEvent);
                 OpenScheduledEncounter();
-                return;
-            }
-
-            if (hours > room + 0.00001f)
-            {
-                MoveRoadHours(room);
-                ReachCamp();
                 return;
             }
 
@@ -1145,7 +1132,7 @@ namespace Caravans.Play
 
         public void MakeCamp()
         {
-            if (!CampPending)
+            if (!Traveling || EncounterPending)
                 return;
 
             CampPending = false;
@@ -1159,6 +1146,8 @@ namespace Caravans.Play
             }
 
             TravelHours = TravelScale.WindowHours;
+            ResampleWeather();
+            Spent = false;
             AwaitingPace = true;
             HoldTravel = true;
             Touch();
@@ -1402,6 +1391,7 @@ namespace Caravans.Play
             TravelDistance = 0f;
             Traveling = true;
             CampPending = false;
+            Spent = false;
             AwaitingPace = false;
             LegWeather = WeatherOn(travelFrom, travelTo);
             LegScale = TravelScale.TimeScale(LegWeather);
@@ -1788,6 +1778,7 @@ namespace Caravans.Play
             Traveling = false;
             HoldTravel = false;
             CampPending = false;
+            Spent = false;
             AwaitingPace = false;
             Pace = 1;
             TravelDistance = 0f;
@@ -1799,34 +1790,7 @@ namespace Caravans.Play
             Touch();
         }
 
-        // Tick reaches camp here. With consequences off, the rest passes and the pace stays.
-        void ReachCamp()
-        {
-            if (!TravelConsequences)
-            {
-                RestWithoutCamp();
-                return;
-            }
-
-            OpenCamp();
-        }
-
-        void RestWithoutCamp()
-        {
-            kitFactor = 1f;
-            roadDrink = false;
-            AdvanceClock(TravelScale.CampHours);
-            if (deathPending)
-            {
-                Touch();
-                return;
-            }
-
-            TravelHours = TravelScale.WindowHours;
-            Touch();
-        }
-
-        // The hour reserve stops the leg. A later weather pass will also force camp in a sandstorm.
+        // An encounter outcome can still open camp. The reserve does not.
         void OpenCamp()
         {
             HoldTravel = true;
@@ -1839,19 +1803,27 @@ namespace Caravans.Play
         {
             if (hours <= 0f)
                 return;
+            bool aboveReserve = TravelHours > TravelScale.ReserveHours;
             kitFactor = kit;
             roadDrink = onRoad;
             AdvanceClock(hours);
             kitFactor = 1f;
             roadDrink = false;
             TravelHours -= hours;
+            if (TravelHours < 0f)
+                TravelHours = 0f;
+            if (onRoad && aboveReserve && TravelHours <= TravelScale.ReserveHours)
+                MarkSpent();
+        }
+
+        void MarkSpent()
+        {
+            if (!Spent)
+                Spent = true;
         }
 
         float ClockHoursUntilStop(PlaceId destination, RoadPace pace)
         {
-            float spendable = TravelHours - TravelScale.ReserveHours;
-            if (spendable < 0f)
-                spendable = 0f;
             float speed = Mathf.Max(0.01f, TravelScale.Speed(pace));
             float leg;
             if (OnMapLeg())
@@ -1873,7 +1845,7 @@ namespace Caravans.Play
                 leg = 0f;
             }
 
-            return leg < spendable ? leg : spendable;
+            return leg;
         }
 
         // In town the inn can wait out the clock. On the road the same wait is only after camp.
@@ -1913,6 +1885,14 @@ namespace Caravans.Play
 
         void AdvanceClock(float hours)
         {
+            float span = EconomyRates.DayHours;
+            int wraps = 0;
+            while (span > 0.0001f && Hour >= span && wraps++ < 8)
+            {
+                Hour -= span;
+                Day += 1;
+            }
+
             float left = hours;
             int guard = 0;
             while (left > 0.00005f && guard++ < 64)
@@ -1992,7 +1972,7 @@ namespace Caravans.Play
             float day = EconomyRates.DayHours;
             if (mark == 0)
             {
-                if (Hour <= 0.0001f || Hour >= day - 0.0001f)
+                if (Hour <= 0.0001f || Hour >= day)
                     return day;
                 return day - Hour;
             }
@@ -2675,6 +2655,7 @@ namespace Caravans.Play
             HoldTravel = false;
             ChosenPace = RoadPace.Steady;
             CampPending = false;
+            Spent = false;
             AwaitingPace = false;
             EncounterPending = false;
             EncounterResolved = false;
@@ -2889,14 +2870,17 @@ namespace Caravans.Play
             EncounterResult = null;
             EncounterId = null;
             encounterArmed = false;
-            OpenCamp();
+            if (!Traveling)
+                ShotDepartPaused(PlaceId.Draven);
+            MakeCamp();
         }
 
         public void ShotResumePace()
         {
-            if (!CampPending)
+            if (!AwaitingPace)
                 ShotCamp();
-            MakeCamp();
+            ChooseRoadPace(RoadPace.Steady);
+            SetPaused(true);
         }
 
         internal bool ShotPlaceWeather(WeatherKind kind, Vector2 center, float radius)
