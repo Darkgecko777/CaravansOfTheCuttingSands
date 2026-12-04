@@ -730,7 +730,8 @@
       "choices": [
         {
           "label": "Open the packs",
-          "skillMode": "guarantee",
+          "skillMode": "shift",
+          "skillShift": 25,
           "traitMode": "replace",
           "traitReplaces": "a1",
           "traitOutcome": {
@@ -782,7 +783,8 @@
         },
         {
           "label": "Run the beasts hard",
-          "skillMode": "guarantee",
+          "skillMode": "shift",
+          "skillShift": 25,
           "traitMode": "none",
           "outcomes": [
             {
@@ -813,7 +815,7 @@
           ]
         }
       ],
-      "notes": "Bandit variant. Function is identical on BA-01..BA-03 (same weights and effects, flavour only). Takes ONE unit, the most valuable by base price x integrity. If the packs hold nothing, takes 25 coin instead (= sale value of a median good after the 15% spread). Never kills (houses would retaliate). Guard (danger): guarantees the milder outcome of each choice. Merchant trait FriendOfBandits: replaces a1 with camping with them and a free kit refill; a trait outcome counts as the milder outcome of its choice. Flavour: open dunes, small band, day."
+      "notes": "Bandit variant. Function is identical on BA-01..BA-03 (same weights and effects, flavour only). Takes ONE unit, the most valuable by base price x integrity. If the packs hold nothing, takes 25 coin instead (= sale value of a median good after the 15% spread). Never kills (houses would retaliate). Guard (danger): shifts 25 weight toward the milder outcome of each choice. Merchant trait FriendOfBandits: replaces a1 with camping with them and a free kit refill; a trait outcome counts as the milder outcome of its choice. Flavour: open dunes, small band, day."
     },
     {
       "id": "BA-02",
@@ -828,7 +830,8 @@
       "choices": [
         {
           "label": "Walk into the light",
-          "skillMode": "guarantee",
+          "skillMode": "shift",
+          "skillShift": 25,
           "traitMode": "replace",
           "traitReplaces": "a1",
           "traitOutcome": {
@@ -880,7 +883,8 @@
         },
         {
           "label": "Turn and run dark",
-          "skillMode": "guarantee",
+          "skillMode": "shift",
+          "skillShift": 25,
           "traitMode": "none",
           "outcomes": [
             {
@@ -911,7 +915,7 @@
           ]
         }
       ],
-      "notes": "Bandit variant. Function is identical on BA-01..BA-03 (same weights and effects, flavour only). Takes ONE unit, the most valuable by base price x integrity. If the packs hold nothing, takes 25 coin instead (= sale value of a median good after the 15% spread). Never kills (houses would retaliate). Guard (danger): guarantees the milder outcome of each choice. Merchant trait FriendOfBandits: replaces a1 with camping with them and a free kit refill; a trait outcome counts as the milder outcome of its choice. Flavour: large camp, night."
+      "notes": "Bandit variant. Function is identical on BA-01..BA-03 (same weights and effects, flavour only). Takes ONE unit, the most valuable by base price x integrity. If the packs hold nothing, takes 25 coin instead (= sale value of a median good after the 15% spread). Never kills (houses would retaliate). Guard (danger): shifts 25 weight toward the milder outcome of each choice. Merchant trait FriendOfBandits: replaces a1 with camping with them and a free kit refill; a trait outcome counts as the milder outcome of its choice. Flavour: large camp, night."
     },
     {
       "id": "BA-03",
@@ -926,7 +930,8 @@
       "choices": [
         {
           "label": "Pay what he asks",
-          "skillMode": "guarantee",
+          "skillMode": "shift",
+          "skillShift": 25,
           "traitMode": "replace",
           "traitReplaces": "a1",
           "traitOutcome": {
@@ -978,7 +983,8 @@
         },
         {
           "label": "Drive through the cut",
-          "skillMode": "guarantee",
+          "skillMode": "shift",
+          "skillShift": 25,
           "traitMode": "none",
           "outcomes": [
             {
@@ -1009,7 +1015,7 @@
           ]
         }
       ],
-      "notes": "Bandit variant. Function is identical on BA-01..BA-03 (same weights and effects, flavour only). Takes ONE unit, the most valuable by base price x integrity. If the packs hold nothing, takes 25 coin instead (= sale value of a median good after the 15% spread). Never kills (houses would retaliate). Guard (danger): guarantees the milder outcome of each choice. Merchant trait FriendOfBandits: replaces a1 with camping with them and a free kit refill; a trait outcome counts as the milder outcome of its choice. Flavour: a choke in broken ground, unseen band, either."
+      "notes": "Bandit variant. Function is identical on BA-01..BA-03 (same weights and effects, flavour only). Takes ONE unit, the most valuable by base price x integrity. If the packs hold nothing, takes 25 coin instead (= sale value of a median good after the 15% spread). Never kills (houses would retaliate). Guard (danger): shifts 25 weight toward the milder outcome of each choice. Merchant trait FriendOfBandits: replaces a1 with camping with them and a free kit refill; a trait outcome counts as the milder outcome of its choice. Flavour: a choke in broken ground, unseen band, either."
     },
     {
       "id": "CA-11",

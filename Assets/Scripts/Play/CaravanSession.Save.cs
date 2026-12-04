@@ -80,6 +80,11 @@ namespace Caravans.Play
             save.scoutHired = scoutHired;
             save.hagglerHired = hagglerHired;
             save.guardHired = guardHired;
+            save.hagglerParked = hagglerParked;
+            save.hagglerPark = hagglerPark;
+            save.guardParked = guardParked;
+            save.guardPark = guardPark;
+            save.agentCap = agentCap;
             save.roadNotes = roadNotes.ToArray();
 
             int places = WorldIds.PlaceCount;
@@ -102,6 +107,7 @@ namespace Caravans.Play
 
             save.loggedBuy = Prices(loggedBuy);
             save.loggedSale = Prices(loggedSale);
+            save.townPrices = TownPrices();
             save.influence = new float[places * houses];
             save.patron = new int[places];
             save.kharunFlipSeen = (bool[])kharunFlipSeen.Clone();
@@ -219,6 +225,17 @@ namespace Caravans.Play
             scoutHired = save.scoutHired;
             hagglerHired = save.hagglerHired;
             guardHired = save.guardHired;
+            hagglerParked = save.hagglerParked && hagglerHired;
+            hagglerPark = save.hagglerPark;
+            guardParked = save.guardParked && guardHired;
+            guardPark = save.guardPark;
+            if (hagglerPark < 0 || hagglerPark >= WorldIds.PlaceCount)
+                hagglerParked = false;
+            if (guardPark < 0 || guardPark >= WorldIds.PlaceCount)
+                guardParked = false;
+            agentCap = save.agentCap < 0 ? 0 : save.agentCap;
+            if (agentCap > 2)
+                agentCap = 2;
             roadNotes.Clear();
             for (int i = 0; i < save.roadNotes.Length; i++)
                 roadNotes.Add(save.roadNotes[i]);
@@ -248,6 +265,7 @@ namespace Caravans.Play
                 boughtHere[i] = save.boughtHere[i];
             CopyPrices(loggedBuy, save.loggedBuy);
             CopyPrices(loggedSale, save.loggedSale);
+            CopyTownPrices(save.townPrices);
 
             npcs.Clear();
             for (int i = 0; i < save.npcs.Length; i++)
@@ -314,7 +332,7 @@ namespace Caravans.Play
             ClearSupplyFlags();
             RankUpNotice = null;
             lastNotice = string.Empty;
-            RestoreGuardSave();
+            RaiseAgentCap();
             SyncHiredCount();
             if (save.runSeed == 0)
                 BindStreams(RunRandom.FreshSeed());
@@ -328,6 +346,48 @@ namespace Caravans.Play
 
             NoteStandingAchievements();
             Touch();
+        }
+
+        RunSave.TownPriceRow[] TownPrices()
+        {
+            var rows = new RunSave.TownPriceRow[townQuotes.Length];
+            for (int i = 0; i < townQuotes.Length; i++)
+            {
+                TownQuote quote = townQuotes[i];
+                rows[i] = new RunSave.TownPriceRow
+                {
+                    known = quote.Known,
+                    day = quote.Day,
+                    buy = (int[])quote.Buy.Clone(),
+                    sell = (int[])quote.Sell.Clone()
+                };
+            }
+
+            return rows;
+        }
+
+        void CopyTownPrices(RunSave.TownPriceRow[] source)
+        {
+            ClearTownQuotes();
+            if (source == null)
+                return;
+            int count = source.Length < townQuotes.Length ? source.Length : townQuotes.Length;
+            for (int i = 0; i < count; i++)
+            {
+                RunSave.TownPriceRow row = source[i];
+                if (row == null || !row.known || row.buy == null || row.sell == null)
+                    continue;
+                if (row.buy.Length < WorldIds.GoodCount || row.sell.Length < WorldIds.GoodCount)
+                    continue;
+                TownQuote quote = townQuotes[i];
+                quote.Known = true;
+                quote.Day = row.day;
+                for (int good = 0; good < WorldIds.GoodCount; good++)
+                {
+                    quote.Buy[good] = row.buy[good];
+                    quote.Sell[good] = row.sell[good];
+                }
+            }
         }
 
         static RunSave.PriceRow[] Prices(LoggedPrice[] source)

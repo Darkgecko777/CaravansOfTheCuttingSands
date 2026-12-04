@@ -1,6 +1,6 @@
 # UI screenshots
 
-Captured 2026-12-04 at commit e90219e (working tree).
+Captured 2026-12-04 at commit 648e2d8 (working tree).
 
 | File | Scene | State |
 | --- | --- | --- |
@@ -37,9 +37,8 @@ Captured 2026-12-04 at commit e90219e (working tree).
 | 48_westmark_gate.png | SampleScene | Gates at Westmark with all six pieces owned. The road to Sarn's Rest sits with the ordinary neighbours. No card covers the map. |
 | 49_sarns_rest.png | SampleScene | Sarn's Rest arrival card. Title and both choices, Embark and Return later, are readable. Hide with a shimmer edge, not the wood pause panel. |
 | 50_end_screen.png | SampleScene | Embarked ledger. Dates, rank, villages and posts won, and coin paid for the map sit in aligned rows under The ledger. Return to the title is a normal shared plate. Living lumber, the same wood as the pause panel. |
-| 51_tavern_agents.png | SampleScene | Tavern at Kharûn. The Agents block lists Scout, Haggler, and Guard, unhired, with hire costs (40 / 80 / 60) and a live Hire on each. The map-piece list is still visible. Hide with a shimmer edge, cream on hide, one frame, type at least 22. |
-| 52_tavern_agents_hired.png | SampleScene | Tavern at Kharûn with the scout hired. The scout row shows the dawn wage and a live Dismiss; the other two still show Hire. No modal. |
-| 53_gates_scout.png | SampleScene | Gates at Kharûn with the Draven road lit and a scout hired. The scout line reads 'Scout: 50% chance of an encounter.' The hours are the Steady hours. The line does not name a pace. The pace plates are not on this panel. Embark is live. No card covers the map. |
+| 51_tavern_agents.png | SampleScene | Tavern at Kharûn, rank 1. The Agents block lists Haggler and Guard, unhired, with hire costs (80 / 60) and a live Hire on each. There is no Scout row. The map-piece list is still visible. Hide with a shimmer edge, cream on hide, one frame, type at least 22. |
+| 52_tavern_agents_hired.png | SampleScene | Tavern at Kharûn with the haggler hired and travelling. The haggler row shows the dawn wage, a live Dismiss, and a live Park. The guard row still shows Hire. No modal. |
 | 54_map_sandstorm.png | SampleScene | On the Draven road, paused just out of Kharûn, inside a sandstorm. The side-scroller carries a warm ochre grade. Camp is live. Steady and Push are live, and Fast is live. There is no Careful plate. The leg takes longer. |
 | 55_map_heat.png | SampleScene | On the Draven road, paused just out of Kharûn, in heat. The side-scroller is washed paler than the clear road. Camp is live. Steady and Push are live, and Fast is live. There is no Careful plate. The leg takes longer. |
 | 56_gates_storm_road.png | SampleScene | Gates at Kharûn with the Draven road lit and a sandstorm sitting across the middle of it. The storm is a soft ochre haze patch on the painted map, under the lit trail and the destination circle. The thrask token sits above the patch. Heat and wind show as paler patches where they sit. The weather line reads The road ahead is Sandstorm. |
@@ -50,7 +49,8 @@ Captured 2026-12-04 at commit e90219e (working tree).
 | 63_travel_dawn.png | SampleScene | On the road from Kharûn to Kaleth, Dune Sea in view, clock pinned near 5.5 so the day-part is Dawn. The painted dawn sky and haze strip are up, and the ground carries the dawn tint. Camp is live. Steady and Push are live, and Fast is live. |
 | 64_travel_midday.png | SampleScene | On the road from Kharûn to Kaleth, Dune Sea in view, clock pinned near 13.5 so the day-part is Midday. The painted midday sky and haze strip are up, and the ground carries the midday tint. Camp is live. Steady and Push are live, and Fast is live. |
 | 65_travel_dusk.png | SampleScene | On the road from Kharûn to Kaleth, Dune Sea in view, clock pinned near 17.5 so the day-part is Dusk. The painted dusk sky and haze strip are up, and the ground carries the dusk tint. Camp is live. Steady and Push are live, and Fast is live. |
-| 66_travel_night.png | SampleScene | On the road from Kharûn to Kaleth, Dune Sea in view, clock pinned near 21 so the day-part is Evening. The painted night sky and haze strip are up, and the ground carries the night tint. Camp is live. Steady and Push are live, and Fast is live. |
+| 66_travel_night.png | SampleScene | On the road from Kharûn to Kaleth, Dune Sea in view, clock pinned near 21 so the day-part is Night. The painted night sky and haze strip are up, and the ground carries the night tint. Camp is live. Steady and Push are live, and Fast is live. |
+| 67_tavern_park.png | SampleScene | Tavern at Kharûn, rank 3. The haggler is hired and parked here, with Recall and Dismiss. The guard is hired and travelling, and Park is grey because this town already holds the haggler. The map-piece list is still visible. |
 
 The encounter card shows a title, a scene, and two choices. It is 33_encounter.png. 34_camp.png is the Draven road with Camp pressed on the travel panel. 35_resume_pace.png is that road after camp, with the clock advanced and Steady available on the panel. Play has no tooltip type and no separate dialog type.
 
@@ -72,7 +72,7 @@ The market panel shows standing with House Kharûn and progress to the next rank
 
 45_tavern_locked.png lists all six pieces with the first one locked. 46_tavern_buy.png shows one lead and 540 coin with a live Buy. 47_tavern_owned.png shows the first piece owned. 48_westmark_gate.png is the Westmark road to Sarn's Rest. 49_sarns_rest.png is the arrival card. 50_end_screen.png is the Embarked ledger.
 
-Kharûn's Tavern hires a scout, a haggler, and a guard. 51_tavern_agents.png lists them unhired. 52_tavern_agents_hired.png shows the scout's dawn wage and Dismiss. The gates panel shows the Steady encounter chance when a scout is riding, and the line does not name a pace, which is 53_gates_scout.png. Push can cost a cargo unit on a bad encounter.
+Kharûn's Tavern hires a haggler and a guard. 51_tavern_agents.png lists them unhired at rank 1, with Hire live. 52_tavern_agents_hired.png shows the haggler's dawn wage, Dismiss, and Park, and the guard still on Hire. 67_tavern_park.png shows the haggler parked here, with Recall, and the guard's Park grey. Push can cost a cargo unit on a bad encounter unless a travelling guard is along.
 
 The run autosaves one slot on arrival in a town, at dawn, and on quit. The title shows CONTINUE above NEW GAME only when a valid save exists. NEW GAME over a save asks first. The Embarked ending clears the save.
 
@@ -82,4 +82,4 @@ The travel map and the Gates map use static caravan tokens. The player token fol
 
 62_travel_road.png is the Kharûn to Kaleth road in play. The side-scroller sits between the shared top bar and the 152 px travel panel, with Dune Sea in view after Dry Scrub. Camp is live. Steady and Push are live, and Fast is live. There is no Careful plate. The painted map and the pace bar stay hidden on that road.
 
-63_travel_dawn.png, 64_travel_midday.png, 65_travel_dusk.png, and 66_travel_night.png are that same road with the clock pinned near 5.5, 13.5, 17.5, and 21. The painted sky, the haze strip, and the ground tint follow the hour.
+63_travel_dawn.png, 64_travel_midday.png, 65_travel_dusk.png, and 66_travel_night.png are that same road with the clock pinned near 5.5, 13.5, 17.5, and 21. The painted sky, the haze strip, and the ground tint follow the hour. At 21 the day-part is Night.

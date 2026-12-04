@@ -246,8 +246,6 @@ namespace Caravans.Play
                 case "09_tavern_hire":
                     if (frame == TrailerAt(1.0d))
                         TrailerHire("Guard", "hire-guard");
-                    else if (frame == TrailerAt(2.6d))
-                        TrailerHire("Scout", "hire-scout");
                     break;
                 case "10_gates_scout_rush":
                     if (frame == TrailerAt(0.5d))
@@ -526,15 +524,13 @@ namespace Caravans.Play
         {
             PickPace(RoadPace.Rush);
             FinishShot();
-            string line = session.ScoutLine(draftPace, roadLit || sarnRoadLit);
-            if (string.IsNullOrEmpty(line) || line.IndexOf("chance of an encounter", System.StringComparison.Ordinal) < 0
-                || line.IndexOf("Rush", System.StringComparison.Ordinal) >= 0)
+            if (draftPace != RoadPace.Rush)
             {
-                FailTrailer("The scout line still names a pace.");
+                FailTrailer("Rush was not chosen.");
                 return;
             }
 
-            NoteTrailer("scout-line");
+            NoteTrailer("rush");
         }
 
         void TrailerResolve(bool good)
@@ -550,7 +546,9 @@ namespace Caravans.Play
 
             if (trailerShot == "13_guard_save")
             {
-                if (result != "Your guard handled it." || session.CargoCount != before)
+                if (result != "Three hours of digging and hauling before every foot stands on firm ground."
+                    || result.IndexOf("rush cost", System.StringComparison.Ordinal) >= 0
+                    || session.CargoCount != before)
                 {
                     FailTrailer("The guard did not keep the packs.");
                     return;

@@ -275,10 +275,10 @@ namespace Caravans.Play
             return shelves[(int)place, (int)good].Cap;
         }
 
-        // A hired haggler uses the tighter spread. Standing does not change it.
+        // A travelling haggler uses the tighter spread. A parked haggler does not. Standing does not change it.
         public float MerchantSpread()
         {
-            if (hagglerHired)
+            if (hagglerHired && !hagglerParked)
                 return EconomyRates.HagglerSpread;
             return EconomyRates.MerchantSpread;
         }
@@ -400,6 +400,122 @@ namespace Caravans.Play
             seen.Coin = price;
             seen.Place = Dock;
             loggedSale[i] = seen;
+        }
+
+        sealed class TownQuote
+        {
+            public bool Known;
+            public int Day;
+            public readonly int[] Buy = new int[WorldIds.GoodCount];
+            public readonly int[] Sell = new int[WorldIds.GoodCount];
+        }
+
+        readonly TownQuote[] townQuotes = NewTownQuotes();
+
+        static TownQuote[] NewTownQuotes()
+        {
+            var rows = new TownQuote[WorldIds.PlaceCount];
+            for (int i = 0; i < rows.Length; i++)
+                rows[i] = new TownQuote();
+            return rows;
+        }
+
+        public bool PricesLive(PlaceId place)
+        {
+            return PricesLiveAt(place);
+        }
+
+        public bool HasPriceMemory(PlaceId place)
+        {
+            int index = (int)place;
+            if (index < 0 || index >= townQuotes.Length)
+                return false;
+            return townQuotes[index].Known;
+        }
+
+        public int PriceMemoryDay(PlaceId place)
+        {
+            if (!HasPriceMemory(place))
+                return 0;
+            return townQuotes[(int)place].Day;
+        }
+
+        public string PriceMemoryLine(PlaceId place)
+        {
+            if (!HasPriceMemory(place))
+                return string.Empty;
+            return PlaceName(place) + " prices as of " + WorldClock.Date(townQuotes[(int)place].Day);
+        }
+
+        public int ShownBuy(PlaceId place, GoodId good)
+        {
+            if (PricesLiveAt(place))
+                return QuoteBuy(place, good);
+            if (!HasPriceMemory(place))
+                return -1;
+            int index = (int)good;
+            if (index < 0 || index >= WorldIds.GoodCount)
+                return -1;
+            return townQuotes[(int)place].Buy[index];
+        }
+
+        public int ShownSell(PlaceId place, GoodId good)
+        {
+            if (PricesLiveAt(place))
+                return QuoteSell(place, good);
+            if (!HasPriceMemory(place))
+                return -1;
+            int index = (int)good;
+            if (index < 0 || index >= WorldIds.GoodCount)
+                return -1;
+            return townQuotes[(int)place].Sell[index];
+        }
+
+        void ClearTownQuotes()
+        {
+            for (int i = 0; i < townQuotes.Length; i++)
+            {
+                townQuotes[i].Known = false;
+                townQuotes[i].Day = 0;
+            }
+        }
+
+        void RememberTown(PlaceId place)
+        {
+            int index = (int)place;
+            if (index < 0 || index >= townQuotes.Length)
+                return;
+            TownQuote row = townQuotes[index];
+            row.Known = true;
+            row.Day = Day;
+            for (int good = 0; good < WorldIds.GoodCount; good++)
+            {
+                GoodId id = (GoodId)good;
+                row.Buy[good] = QuoteBuy(place, id);
+                row.Sell[good] = QuoteSell(place, id);
+            }
+        }
+
+        void RememberParkedTowns()
+        {
+            if (hagglerHired && hagglerParked)
+                RememberTown((PlaceId)hagglerPark);
+            if (guardHired && guardParked)
+                RememberTown((PlaceId)guardPark);
+        }
+
+        int QuoteBuy(PlaceId place, GoodId good)
+        {
+            if (good == GoodId.Rations || EconomyCatalog.Cap(place, good) <= 0)
+                return -1;
+            return BuyCost(place, good);
+        }
+
+        int QuoteSell(PlaceId place, GoodId good)
+        {
+            if (!EconomyCatalog.Buys(place, good))
+                return -1;
+            return Net(place, good, 1f, TariffPercent(place));
         }
 
         public int TariffPercent(PlaceId place)
@@ -870,12 +986,10 @@ namespace Caravans.Play
 
         public bool HasSkill(string tag)
         {
-            if (tag == "Scout")
-                return scoutHired;
             if (tag == "Guard")
-                return guardHired;
+                return guardHired && !guardParked;
             if (tag == "Haggler")
-                return hagglerHired;
+                return hagglerHired && !hagglerParked;
             return false;
         }
 
@@ -1248,6 +1362,7 @@ namespace Caravans.Play
         public void SetKharunPoints(float points)
         {
             kharunPoints = points < 0f ? 0f : points;
+            RaiseAgentCap();
             NoteStandingAchievements();
             Touch();
         }
@@ -1273,6 +1388,7 @@ namespace Caravans.Play
                 return;
             int before = GetKharunRank();
             kharunPoints += delta;
+            RaiseAgentCap();
             if (toast && GetKharunRank() > before)
                 RankUpNotice = "Your standing with House Kharûn has risen to rank " + GetKharunRank() + ".";
             NoteStandingAchievements();
@@ -1383,6 +1499,7 @@ namespace Caravans.Play
             if (!RoadGraph.Connects(Dock, destination))
                 return false;
 
+            RememberTown(Dock);
             ClearVisitBuys();
             ClearMapTravel();
             travelFrom = Dock;
@@ -1401,7 +1518,6 @@ namespace Caravans.Play
             criticalShown = false;
             criticalPending = false;
             ClearEncounter();
-            RestoreGuardSave();
             if (edgeLength <= 0.000001f)
             {
                 Arrive(destination);
@@ -1786,6 +1902,7 @@ namespace Caravans.Play
             ClearEncounter();
             criticalShown = false;
             criticalPending = false;
+            RememberTown(place);
             MarkSaveDue();
             Touch();
         }
@@ -2027,6 +2144,9 @@ namespace Caravans.Play
             }
 
             ReplanDocked();
+            if (!Traveling)
+                RememberTown(Dock);
+            RememberParkedTowns();
         }
 
         void RunNight()
@@ -2630,6 +2750,8 @@ namespace Caravans.Play
             OpenShelves();
 
             kharunPoints = 0f;
+            agentCap = 0;
+            ClearTownQuotes();
             RankUpNotice = null;
             for (int i = 0; i < kharunFlipSeen.Length; i++)
                 kharunFlipSeen[i] = false;

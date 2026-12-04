@@ -41,11 +41,7 @@ namespace Caravans.Play
                 return "Afternoon";
             if (h >= 17f && h < 18f)
                 return "Dusk";
-            if (h >= 18f)
-                return "Evening";
-            if (h < 3f)
-                return "Night";
-            return "Deep night";
+            return "Night";
         }
     }
 }

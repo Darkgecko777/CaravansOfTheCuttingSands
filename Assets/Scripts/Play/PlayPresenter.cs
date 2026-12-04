@@ -179,6 +179,7 @@ namespace Caravans.Play
         Button embarkButton;
         TextMeshProUGUI nextCampText;
         TextMeshProUGUI scoutGatesText;
+        RectTransform awayAgents;
         TextMeshProUGUI scoutPaceText;
         TextMeshProUGUI paceHoursText;
         TextMeshProUGUI agentToast;
@@ -809,6 +810,18 @@ namespace Caravans.Play
             innWaitButton = StackButton(tavernKit, "Wait an hour", () => session.WaitOneHour());
             innDawnButton = StackButton(tavernKit, "Wait until dawn", () => session.WaitUntilDawn());
             innDuskButton = StackButton(tavernKit, "Wait until dusk", () => session.WaitUntilDusk());
+            awayAgents = Child(tavernKit, "AwayAgents");
+            var awayLayout = awayAgents.gameObject.AddComponent<VerticalLayoutGroup>();
+            awayLayout.spacing = 4f;
+            awayLayout.childAlignment = TextAnchor.UpperCenter;
+            awayLayout.childControlWidth = true;
+            awayLayout.childControlHeight = true;
+            awayLayout.childForceExpandWidth = true;
+            awayLayout.childForceExpandHeight = false;
+            var awayFit = awayAgents.gameObject.AddComponent<LayoutElement>();
+            awayFit.preferredHeight = 0f;
+            awayFit.minHeight = 0f;
+            awayAgents.gameObject.SetActive(false);
             BuildTavernBoard(tavern);
 
             var stables = Spot(page, "Stables");
@@ -1844,10 +1857,12 @@ namespace Caravans.Play
             TintPace(steadyButton, draftPace == RoadPace.Steady);
             TintPace(carefulButton, false);
             string scoutLine = session.ScoutLine(draftPace, session.Traveling || session.AwaitingPace);
-            if (scoutPaceText != null && !string.IsNullOrEmpty(scoutLine))
+            if (scoutPaceText != null)
             {
-                scoutPaceText.text = scoutLine;
-                scoutPaceText.gameObject.SetActive(true);
+                bool showLine = !string.IsNullOrEmpty(scoutLine);
+                scoutPaceText.gameObject.SetActive(showLine);
+                if (showLine)
+                    scoutPaceText.text = scoutLine;
             }
         }
 
@@ -2235,6 +2250,10 @@ namespace Caravans.Play
                 parts.Add(session.BuyCost(session.Dock, good) + " coin");
             }
 
+            if (session.HasLoggedBuy(good))
+                parts.Add("lowest buy " + session.LoggedBuy(good) + " at " + CaravanSession.PlaceName(session.LoggedBuyPlace(good)));
+            if (session.HasLoggedSale(good))
+                parts.Add("highest sale " + session.LoggedSale(good) + " at " + CaravanSession.PlaceName(session.LoggedSalePlace(good)));
             if (EconomyCatalog.IsContraband(session.Dock, good))
                 parts.Add("contraband");
             DemandBand band = EconomyCatalog.DemandOf(session.Dock, good, session.StockOf(session.Dock, good));
@@ -3403,7 +3422,7 @@ namespace Caravans.Play
             tavernKit.anchorMax = new Vector2(0.5f, 0.5f);
             tavernKit.pivot = new Vector2(0.5f, 0.5f);
             tavernKit.anchoredPosition = Vector2.zero;
-            tavernKit.sizeDelta = new Vector2(520f, 400f);
+            tavernKit.sizeDelta = new Vector2(520f, 560f);
         }
 
         Button CardButton(RectTransform parent, string label, Vector2 position, UnityEngine.Events.UnityAction action)
@@ -4010,8 +4029,8 @@ namespace Caravans.Play
                     return ShotTavernAgents();
                 case "tavern-agents-hired":
                     return ShotTavernAgentsHired();
-                case "gates-scout":
-                    return ShotGatesScout();
+                case "tavern-park":
+                    return ShotTavernPark();
                 case "map-sandstorm":
                     return ShotMapWeather(WeatherKind.Sandstorm);
                 case "map-heat":
@@ -4280,7 +4299,9 @@ namespace Caravans.Play
         {
             if (scoutGatesText == null || session == null)
                 return;
-            string line = session.ScoutLine(RoadPace.Steady, roadLit || sarnRoadLit);
+            string line = string.Empty;
+            if (roadLit && !sarnRoadLit)
+                line = session.PriceMemoryLine(pendingDest);
             bool show = !string.IsNullOrEmpty(line);
             scoutGatesText.gameObject.SetActive(show);
             if (show)

@@ -22,104 +22,149 @@ namespace Caravans.Play.Tests
         [Test]
         public void EachRoleHiresOnceAtKharunAndDismissDoesNotRefund()
         {
+            var blocked = new CaravanSession();
+            Assert.AreEqual(0, blocked.GetKharunRank());
+            Assert.AreEqual(0, blocked.AgentCap);
+            int held = blocked.Coin;
+            Assert.IsFalse(blocked.CanHireAgent("Haggler"));
+            Assert.IsFalse(blocked.TryHireAgent("Scout"));
+            Assert.IsFalse(blocked.TryHireAgent("Haggler"));
+            Assert.IsFalse(blocked.TryHireAgent("Guard"));
+            Assert.AreEqual(held, blocked.Coin);
+            Assert.IsFalse(blocked.ScoutHired);
+
             var session = new CaravanSession();
+            session.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
+            Assert.AreEqual(2, session.AgentCap);
             int start = session.Coin;
-            HireOnce(session, "Scout", EconomyRates.ScoutHire);
+            Assert.IsFalse(session.TryHireAgent("Scout"));
+            Assert.AreEqual(start, session.Coin);
             HireOnce(session, "Haggler", EconomyRates.HagglerHire);
             HireOnce(session, "Guard", EconomyRates.GuardHire);
-            Assert.AreEqual(3, session.AgentCount);
-            Assert.AreEqual(start - 40 - 80 - 60, session.Coin);
+            Assert.AreEqual(2, session.AgentCount);
+            Assert.AreEqual(start - 80 - 60, session.Coin);
             int paid = session.Coin;
-            Assert.IsTrue(session.TryDismissAgent("Scout"));
+            Assert.IsFalse(session.TryDismissAgent("Scout"));
             Assert.IsTrue(session.TryDismissAgent("Haggler"));
             Assert.IsTrue(session.TryDismissAgent("Guard"));
             Assert.AreEqual(paid, session.Coin);
             Assert.AreEqual(0, session.AgentCount);
-            Assert.IsFalse(session.TryDismissAgent("Scout"));
-            Assert.AreEqual(paid, session.Coin);
             Assert.IsFalse(session.ScoutHired);
+
+            session.SetKharunPoints(0f);
+            Assert.AreEqual(0, session.GetKharunRank());
+            Assert.AreEqual(2, session.AgentCap);
+            Assert.IsTrue(session.TryHireAgent("Haggler"));
+            Assert.IsTrue(session.TryHireAgent("Guard"));
+            Assert.AreEqual(2, session.AgentCount);
+
+            var narrow = new CaravanSession();
+            narrow.SetKharunPoints(2 * EconomyRates.StandingPointsPerRank);
+            Assert.AreEqual(1, narrow.AgentCap);
+            Assert.IsTrue(narrow.TryHireAgent("Guard"));
+            Assert.IsFalse(narrow.TryHireAgent("Haggler"));
+            Assert.AreEqual(1, narrow.AgentCount);
         }
 
         [Test]
         public void HireAndDismissFailAwayFromKharunAndWhileTraveling()
         {
             var away = new CaravanSession();
+            away.SetKharunPoints(EconomyRates.StandingPointsPerRank);
             away.ShotDockAt(PlaceId.Draven);
             int coin = away.Coin;
             Assert.IsFalse(away.TryHireAgent("Scout"));
             Assert.IsFalse(away.TryHireAgent("Haggler"));
             Assert.IsFalse(away.TryHireAgent("Guard"));
-            Assert.IsFalse(away.TryDismissAgent("Scout"));
+            Assert.IsFalse(away.TryDismissAgent("Haggler"));
             Assert.AreEqual(coin, away.Coin);
             Assert.IsFalse(away.ScoutHired);
 
             var riding = new CaravanSession();
-            Assert.IsTrue(riding.TryHireAgent("Scout"));
+            riding.SetKharunPoints(EconomyRates.StandingPointsPerRank);
+            Assert.IsTrue(riding.TryHireAgent("Haggler"));
             int left = riding.Coin;
             Assert.IsTrue(riding.DepartTo(PlaceId.Draven));
             Assert.IsTrue(riding.Traveling);
-            Assert.IsFalse(riding.TryHireAgent("Haggler"));
-            Assert.IsFalse(riding.TryDismissAgent("Scout"));
+            Assert.IsFalse(riding.TryHireAgent("Guard"));
+            Assert.IsFalse(riding.TryDismissAgent("Haggler"));
+            Assert.IsFalse(riding.TryParkAgent("Haggler"));
             Assert.AreEqual(left, riding.Coin);
-            Assert.IsTrue(riding.ScoutHired);
-            Assert.IsFalse(riding.HagglerHired);
+            Assert.IsTrue(riding.HagglerHired);
+            Assert.IsFalse(riding.ScoutHired);
+            Assert.IsFalse(riding.GuardHired);
         }
 
         [Test]
         public void DawnPaysTheScoutAndAnUnpaidAgentLeaves()
         {
             var paid = new CaravanSession();
-            paid.SetCoin(90);
-            Assert.IsTrue(paid.TryHireAgent("Scout"));
-            Assert.AreEqual(50, paid.Coin);
+            paid.SetKharunPoints(EconomyRates.StandingPointsPerRank);
+            paid.SetCoin(100);
+            Assert.IsTrue(paid.TryHireAgent("Haggler"));
+            Assert.AreEqual(20, paid.Coin);
             paid.TickMorning();
-            Assert.AreEqual(44, paid.Coin);
-            Assert.IsTrue(paid.ScoutHired);
+            Assert.AreEqual(8, paid.Coin);
+            Assert.IsTrue(paid.HagglerHired);
             Assert.AreEqual(string.Empty, paid.AgentNotice);
 
             var broke = new CaravanSession();
-            Assert.IsTrue(broke.TryHireAgent("Scout"));
+            broke.SetKharunPoints(EconomyRates.StandingPointsPerRank);
+            broke.SetCoin(80);
+            Assert.IsTrue(broke.TryHireAgent("Haggler"));
             broke.SetCoin(5);
             broke.TickMorning();
-            Assert.IsFalse(broke.ScoutHired);
+            Assert.IsFalse(broke.HagglerHired);
             Assert.AreEqual(5, broke.Coin);
-            Assert.AreEqual("Your scout left. You could not pay the day's wage.", broke.AgentNotice);
+            Assert.AreEqual("Your haggler left. You could not pay the day's wage.", broke.AgentNotice);
+
+            var inert = new CaravanSession();
+            inert.KeepScout();
+            inert.SetCoin(5);
+            inert.TickMorning();
+            Assert.IsTrue(inert.ScoutHired);
+            Assert.AreEqual(5, inert.Coin);
+            Assert.AreEqual(string.Empty, inert.AgentNotice);
+            Assert.IsFalse(inert.HasSkill("Scout"));
+            Assert.AreEqual(0, inert.AgentCount);
         }
 
         [Test]
         public void UnpaidAgentsLeaveInHireOrder()
         {
             var pair = new CaravanSession();
-            Assert.IsTrue(pair.TryHireAgent("Scout"));
+            pair.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
+            Assert.IsTrue(pair.TryHireAgent("Haggler"));
             Assert.IsTrue(pair.TryHireAgent("Guard"));
             pair.SetCoin(5);
             pair.TickMorning();
-            Assert.IsFalse(pair.ScoutHired);
+            Assert.IsFalse(pair.HagglerHired);
             Assert.IsFalse(pair.GuardHired);
             Assert.AreEqual(5, pair.Coin);
-            Assert.AreEqual("Your scout and guard left. You could not pay the day's wage.", pair.AgentNotice);
-
-            var all = new CaravanSession();
-            Assert.IsTrue(all.TryHireAgent("Scout"));
-            Assert.IsTrue(all.TryHireAgent("Haggler"));
-            Assert.IsTrue(all.TryHireAgent("Guard"));
-            all.SetCoin(5);
-            all.TickMorning();
-            Assert.AreEqual(0, all.AgentCount);
-            Assert.AreEqual(5, all.Coin);
-            Assert.AreEqual("Your scout, haggler, and guard left. You could not pay the day's wage.", all.AgentNotice);
+            Assert.AreEqual("Your haggler and guard left. You could not pay the day's wage.", pair.AgentNotice);
 
             var ordered = new CaravanSession();
-            Assert.IsTrue(ordered.TryHireAgent("Scout"));
+            ordered.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
             Assert.IsTrue(ordered.TryHireAgent("Haggler"));
             Assert.IsTrue(ordered.TryHireAgent("Guard"));
-            ordered.SetCoin(6);
+            ordered.KeepScout();
+            ordered.SetCoin(12);
             ordered.TickMorning();
-            Assert.IsTrue(ordered.ScoutHired);
-            Assert.IsFalse(ordered.HagglerHired);
+            Assert.IsTrue(ordered.HagglerHired);
             Assert.IsFalse(ordered.GuardHired);
+            Assert.IsTrue(ordered.ScoutHired);
             Assert.AreEqual(0, ordered.Coin);
-            Assert.AreEqual("Your haggler and guard left. You could not pay the day's wage.", ordered.AgentNotice);
+            Assert.AreEqual("Your guard left. You could not pay the day's wage.", ordered.AgentNotice);
+
+            var parked = new CaravanSession();
+            parked.SetKharunPoints(EconomyRates.StandingPointsPerRank);
+            Assert.IsTrue(parked.TryHireAgent("Guard"));
+            Assert.IsTrue(parked.TryParkAgent("Guard"));
+            parked.SetCoin(5);
+            parked.TickMorning();
+            Assert.IsFalse(parked.GuardHired);
+            Assert.IsFalse(parked.AgentParked("Guard"));
+            Assert.AreEqual("Your guard left. You could not pay the day's wage.", parked.AgentNotice);
         }
 
         [Test]
@@ -127,11 +172,12 @@ namespace Caravans.Play.Tests
         {
             var session = new CaravanSession();
             Assert.AreEqual(string.Empty, session.ScoutLine(RoadPace.Rush, true));
-            Assert.IsTrue(session.TryHireAgent("Scout"));
+            session.KeepScout();
+            Assert.AreEqual(string.Empty, session.ScoutLine(RoadPace.Careful, true));
+            Assert.AreEqual(string.Empty, session.ScoutLine(RoadPace.Steady, true));
             Assert.AreEqual(string.Empty, session.ScoutLine(RoadPace.Rush, false));
-            AssertLine(session, RoadPace.Careful, 35);
-            AssertLine(session, RoadPace.Steady, 50);
-            AssertLine(session, RoadPace.Rush, 65);
+            Assert.IsFalse(session.HasSkill("Scout"));
+            Assert.AreEqual(0, session.AgentCount);
         }
 
         [Test]
@@ -142,6 +188,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(EconomyRates.MerchantSpread, plain.MerchantSpread(), 0.0001f);
 
             var session = new CaravanSession();
+            session.SetKharunPoints(EconomyRates.StandingPointsPerRank);
             Assert.IsTrue(session.TryHireAgent("Haggler"));
             Assert.AreEqual(0.10f, session.MerchantSpread(), 0.0001f);
             int stock = session.StockOf(PlaceId.Kharun, GoodId.ShimmersteelJars);
@@ -155,6 +202,17 @@ namespace Caravans.Play.Tests
             int net = Mathf.Max(0, Mathf.RoundToInt(sellMid * 0.90f));
             Assert.AreEqual(net, session.SellValue(PlaceId.Kharun, GoodId.ShimmersteelJars));
 
+            Assert.IsTrue(session.TryParkAgent("Haggler"));
+            Assert.AreEqual(0.15f, session.MerchantSpread(), 0.0001f);
+            Assert.AreEqual(0, session.AgentCount);
+            Assert.IsFalse(session.HasSkill("Haggler"));
+            var parked = new CaravanSession();
+            Assert.AreEqual(parked.BuyCost(PlaceId.Kharun, GoodId.ShimmersteelJars), session.BuyCost(PlaceId.Kharun, GoodId.ShimmersteelJars));
+            Assert.IsTrue(session.TryRecallAgent("Haggler"));
+            Assert.AreEqual(0.10f, session.MerchantSpread(), 0.0001f);
+            Assert.AreEqual(1, session.AgentCount);
+            Assert.IsTrue(session.HasSkill("Haggler"));
+
             Assert.IsTrue(session.TryDismissAgent("Haggler"));
             Assert.AreEqual(0.15f, session.MerchantSpread(), 0.0001f);
             var fresh = new CaravanSession();
@@ -165,6 +223,7 @@ namespace Caravans.Play.Tests
         public void AGuardCleansTheFirstBadOutcomeAndANewLegRestoresIt()
         {
             var session = new CaravanSession();
+            session.SetKharunPoints(EconomyRates.StandingPointsPerRank);
             Assert.IsTrue(session.TryHireAgent("Guard"));
             session.ChooseRoadPace(RoadPace.Rush);
             session.GiveCargo(GoodId.MorRoot, 1f);
@@ -175,33 +234,30 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(1, "b1");
-            Assert.AreEqual("Your guard handled it.", session.EncounterResult);
+            Assert.AreEqual("Her words follow you a while, then the road swallows them.", session.EncounterResult);
             Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
-            Assert.IsFalse(session.HasRunFlag("prophet_ignored"));
+            Assert.IsTrue(session.HasRunFlag("prophet_ignored"));
             Assert.AreEqual(water, session.WaterLitres, 0.001f);
             Assert.AreEqual(food, session.RationKg, 0.001f);
             Assert.AreEqual(coin, session.Coin);
             Assert.AreEqual(0, session.RoadNoteCount);
+            Assert.IsFalse(session.EncounterResult.Contains("rush cost"));
 
             session.ResolveOutcome(1, "b1");
-            Assert.IsTrue(session.HasRunFlag("prophet_ignored"));
-            Assert.AreEqual(1, session.CargoOf(GoodId.MorRoot));
-            Assert.IsTrue(session.EncounterResult.EndsWith(" The rush cost you one Mor Root."));
-            Assert.AreEqual(water, session.WaterLitres, 0.001f);
-            Assert.AreEqual(food, session.RationKg, 0.001f);
-            Assert.AreEqual(coin, session.Coin);
+            Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
+            Assert.AreEqual(0, session.RoadNoteCount);
+            Assert.IsFalse(session.EncounterResult.Contains("rush cost"));
 
             session.ShotDockAt(PlaceId.Kharun);
-            session.ChooseRoadPace(RoadPace.Steady);
-            session.OpenEncounter("CZ-03");
-            session.ResolveOutcome(1, "b1");
-            Assert.AreEqual("Her words follow you a while, then the road swallows them.", session.EncounterResult);
-
-            session.ShotDockAt(PlaceId.Kharun);
+            Assert.IsTrue(session.TryParkAgent("Guard"));
+            Assert.IsFalse(session.HasSkill("Guard"));
+            session.ChooseRoadPace(RoadPace.Rush);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(1, "b1");
-            Assert.AreEqual("Your guard handled it.", session.EncounterResult);
+            Assert.AreEqual(1, session.CargoOf(GoodId.MorRoot));
+            Assert.IsTrue(session.EncounterResult.EndsWith(" The rush cost you one Mor Root."));
+            Assert.AreEqual(1, session.RoadNoteCount);
         }
 
         [Test]
@@ -224,40 +280,55 @@ namespace Caravans.Play.Tests
         public void TheWestmarkGateRestoresTheGuardSave()
         {
             var session = new CaravanSession();
+            session.SetKharunPoints(EconomyRates.StandingPointsPerRank);
             Assert.IsTrue(session.TryHireAgent("Guard"));
-            session.ChooseRoadPace(RoadPace.Steady);
+            session.ChooseRoadPace(RoadPace.Rush);
+            session.GiveCargo(GoodId.MorRoot, 1f);
+            session.GiveCargo(GoodId.MorRoot, 1f);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(1, "b1");
-            Assert.AreEqual("Your guard handled it.", session.EncounterResult);
+            Assert.AreEqual("Her words follow you a while, then the road swallows them.", session.EncounterResult);
+            Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
             session.ShotOwnPieces(6, true);
             session.ShotDockAt(PlaceId.Westmark);
+            session.ChooseRoadPace(RoadPace.Rush);
+            session.OpenEncounter("CZ-03");
+            session.ResolveOutcome(1, "b1");
+            Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
+            Assert.IsFalse(session.EncounterResult.Contains("rush cost"));
+            Assert.IsTrue(session.TryStartGateRoad());
+            session.ChooseRoadPace(RoadPace.Rush);
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(1, "b1");
             Assert.AreEqual("Her words follow you a while, then the road swallows them.", session.EncounterResult);
-            Assert.IsTrue(session.TryStartGateRoad());
-            session.OpenEncounter("CZ-03");
-            session.ResolveOutcome(1, "b1");
-            Assert.AreEqual("Your guard handled it.", session.EncounterResult);
+            Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
+            Assert.AreEqual(0, session.RoadNoteCount);
         }
 
         [Test]
         public void HiredRolesSatisfyOnlyTheirOwnSkill()
         {
             var session = new CaravanSession();
+            session.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
             Assert.IsFalse(session.HasSkill("Scout"));
             Assert.IsFalse(session.HasSkill("Guard"));
             Assert.IsFalse(session.HasSkill("Haggler"));
             Assert.IsFalse(session.HasSkill("Handler"));
             Assert.IsFalse(session.HasSkill("Gossip"));
-            Assert.IsTrue(session.TryHireAgent("Scout"));
+            Assert.IsFalse(session.TryHireAgent("Scout"));
             Assert.IsTrue(session.TryHireAgent("Guard"));
             Assert.IsTrue(session.TryHireAgent("Haggler"));
-            Assert.IsTrue(session.HasSkill("Scout"));
+            session.KeepScout();
+            Assert.IsFalse(session.HasSkill("Scout"));
             Assert.IsTrue(session.HasSkill("Guard"));
             Assert.IsTrue(session.HasSkill("Haggler"));
             Assert.IsFalse(session.HasSkill("Handler"));
             Assert.IsFalse(session.HasSkill("Gossip"));
+            Assert.IsTrue(session.TryParkAgent("Haggler"));
+            Assert.IsFalse(session.HasSkill("Haggler"));
+            Assert.IsTrue(session.HasSkill("Guard"));
+            Assert.IsFalse(session.TryParkAgent("Guard"));
 
             var hands = new CaravanSession();
             float before = hands.DailyWater;
@@ -272,7 +343,8 @@ namespace Caravans.Play.Tests
         public void TwoHiresMatchThatKitAndDismissReturnsToNone()
         {
             var hired = new CaravanSession();
-            Assert.IsTrue(hired.TryHireAgent("Scout"));
+            hired.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
+            Assert.IsTrue(hired.TryHireAgent("Haggler"));
             Assert.IsTrue(hired.TryHireAgent("Guard"));
             var match = new CaravanSession();
             match.SetCaravan(hired.MerchantMountTier, 2);
@@ -280,7 +352,12 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(match.DailyRations, hired.DailyRations, 0.001f);
             Assert.AreEqual(match.KitWaterCapacity, hired.KitWaterCapacity, 0.001f);
             Assert.AreEqual(match.KitRationCapacity, hired.KitRationCapacity, 0.001f);
-            Assert.IsTrue(hired.TryDismissAgent("Scout"));
+            Assert.IsTrue(hired.TryParkAgent("Haggler"));
+            var parked = new CaravanSession();
+            parked.SetCaravan(hired.MerchantMountTier, 1);
+            Assert.AreEqual(parked.DailyWater, hired.DailyWater, 0.001f);
+            Assert.AreEqual(parked.KitWaterCapacity, hired.KitWaterCapacity, 0.001f);
+            Assert.IsTrue(hired.TryDismissAgent("Haggler"));
             Assert.IsTrue(hired.TryDismissAgent("Guard"));
             var fresh = new CaravanSession();
             Assert.AreEqual(fresh.DailyWater, hired.DailyWater, 0.001f);
@@ -366,15 +443,17 @@ namespace Caravans.Play.Tests
         public void ADesertDeathKeepsTheRolesAndANewGameClearsThem()
         {
             var session = new CaravanSession();
-            Assert.IsTrue(session.TryHireAgent("Scout"));
+            session.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
+            Assert.IsTrue(session.TryHireAgent("Haggler"));
             Assert.IsTrue(session.TryHireAgent("Guard"));
+            Assert.IsTrue(session.TryParkAgent("Guard"));
+            session.KeepScout();
             session.ChooseRoadPace(RoadPace.Rush);
             session.GiveCargo(GoodId.MorRoot, 1f);
             session.GiveCargo(GoodId.MorRoot, 1f);
             session.ForceRushCargoIndex(0);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
-            session.ResolveOutcome(1, "b1");
             session.ResolveOutcome(1, "b1");
             Assert.AreEqual(1, session.RoadNoteCount);
             string note = session.RoadNote(0);
@@ -385,14 +464,17 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.DeathPending);
             session.ContinueDeath();
             Assert.IsTrue(session.ScoutHired);
+            Assert.IsTrue(session.HagglerHired);
             Assert.IsTrue(session.GuardHired);
+            Assert.IsTrue(session.AgentParked("Guard"));
+            Assert.AreEqual(1, session.AgentCount);
             Assert.AreEqual(0, session.CargoCount);
             Assert.AreEqual(PlaceId.Kharun, session.Dock);
             Assert.AreEqual(1, session.RoadNoteCount);
             Assert.AreEqual(note, session.RoadNote(0));
             Assert.AreEqual(string.Empty, session.AgentNotice);
             var match = new CaravanSession();
-            match.SetCaravan(session.MerchantMountTier, 2);
+            match.SetCaravan(session.MerchantMountTier, 1);
             Assert.AreEqual(match.DailyWater, session.DailyWater, 0.001f);
 
             var born = new CaravanSession();
@@ -415,13 +497,6 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.AgentHired(role));
             Assert.IsFalse(session.TryHireAgent(role));
             Assert.AreEqual(before - cost, session.Coin);
-        }
-
-        static void AssertLine(CaravanSession session, RoadPace pace, int percent)
-        {
-            int live = Mathf.RoundToInt(EncounterTable.Chance(pace) * 100f);
-            Assert.AreEqual(percent, live);
-            Assert.AreEqual("Scout: " + percent + "% chance of an encounter.", session.ScoutLine(pace, true));
         }
 
         static int Shelf(GoodId good, int stock)

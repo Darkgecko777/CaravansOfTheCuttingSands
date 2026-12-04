@@ -33,6 +33,11 @@ namespace Caravans.Play
         public bool scoutHired;
         public bool hagglerHired;
         public bool guardHired;
+        public bool hagglerParked;
+        public int hagglerPark;
+        public bool guardParked;
+        public int guardPark;
+        public int agentCap;
         public string[] roadNotes;
 
         public int[] shelfStock;
@@ -42,6 +47,7 @@ namespace Caravans.Play
 
         public PriceRow[] loggedBuy;
         public PriceRow[] loggedSale;
+        public TownPriceRow[] townPrices;
 
         public float[] influence;
         public int[] patron;
@@ -98,6 +104,15 @@ namespace Caravans.Play
             public bool seen;
             public int coin;
             public int place;
+        }
+
+        [Serializable]
+        public class TownPriceRow
+        {
+            public bool known;
+            public int day;
+            public int[] buy;
+            public int[] sell;
         }
 
         [Serializable]

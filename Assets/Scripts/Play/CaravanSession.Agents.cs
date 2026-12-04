@@ -9,7 +9,11 @@ namespace Caravans.Play
         bool scoutHired;
         bool hagglerHired;
         bool guardHired;
-        bool guardSaveSpent;
+        bool hagglerParked;
+        bool guardParked;
+        int hagglerPark;
+        int guardPark;
+        int agentCap;
         readonly List<string> roadNotes = new List<string>();
         string agentNotice;
         bool rushChanceForced;
@@ -46,11 +50,23 @@ namespace Caravans.Play
             get { return roadNotes.Count; }
         }
 
+        public int AgentCap
+        {
+            get
+            {
+                RaiseAgentCap();
+                return agentCap;
+            }
+        }
+
         public bool TryHireAgent(string role)
         {
-            if (!TryRole(role, out int slot))
+            if (!TryRole(role, out int slot) || slot == 0)
                 return false;
             if (Dock != PlaceId.Kharun || Traveling || Hired(slot))
+                return false;
+            RaiseAgentCap();
+            if (CountingAgents() >= agentCap)
                 return false;
             int cost = HireCost(slot);
             if (Coin < cost)
@@ -62,9 +78,19 @@ namespace Caravans.Play
             return true;
         }
 
+        public bool CanHireAgent(string role)
+        {
+            if (!TryRole(role, out int slot) || slot == 0)
+                return false;
+            if (Dock != PlaceId.Kharun || Traveling || Hired(slot))
+                return false;
+            RaiseAgentCap();
+            return CountingAgents() < agentCap;
+        }
+
         public bool TryDismissAgent(string role)
         {
-            if (!TryRole(role, out int slot))
+            if (!TryRole(role, out int slot) || slot == 0)
                 return false;
             if (Dock != PlaceId.Kharun || Traveling || !Hired(slot))
                 return false;
@@ -74,14 +100,64 @@ namespace Caravans.Play
             return true;
         }
 
+        public bool TryParkAgent(string role)
+        {
+            if (!CanParkAgent(role) || !TryRole(role, out int slot))
+                return false;
+            SetParked(slot, true, Dock);
+            SyncHiredCount();
+            Touch();
+            return true;
+        }
+
+        public bool CanParkAgent(string role)
+        {
+            if (!TryRole(role, out int slot) || slot == 0)
+                return false;
+            if (Traveling || !Hired(slot) || Parked(slot))
+                return false;
+            return !TownHoldsOther(slot);
+        }
+
+        public bool TryRecallAgent(string role)
+        {
+            if (!CanRecallAgent(role) || !TryRole(role, out int slot))
+                return false;
+            SetParked(slot, false, Dock);
+            SyncHiredCount();
+            Touch();
+            return true;
+        }
+
+        public bool CanRecallAgent(string role)
+        {
+            if (!TryRole(role, out int slot) || slot == 0)
+                return false;
+            if (Traveling || !Hired(slot) || !Parked(slot))
+                return false;
+            return ParkPlace(slot) == Dock;
+        }
+
+        public bool AgentParked(string role)
+        {
+            return TryRole(role, out int slot) && Parked(slot);
+        }
+
+        public PlaceId AgentParkPlace(string role)
+        {
+            if (!TryRole(role, out int slot) || !Parked(slot))
+                return Dock;
+            return ParkPlace(slot);
+        }
+
         public int AgentHireCost(string role)
         {
-            return TryRole(role, out int slot) ? HireCost(slot) : 0;
+            return TryRole(role, out int slot) && slot != 0 ? HireCost(slot) : 0;
         }
 
         public int AgentWage(string role)
         {
-            return TryRole(role, out int slot) ? Wage(slot) : 0;
+            return TryRole(role, out int slot) && slot != 0 ? Wage(slot) : 0;
         }
 
         public bool AgentHired(string role)
@@ -91,10 +167,7 @@ namespace Caravans.Play
 
         public string ScoutLine(RoadPace pace, bool roadLit)
         {
-            if (!scoutHired || !roadLit)
-                return string.Empty;
-            int percent = Mathf.RoundToInt(EncounterTable.Chance(pace) * 100f);
-            return "Scout: " + percent + "% chance of an encounter.";
+            return string.Empty;
         }
 
         public void ClearAgentNotice()
@@ -140,6 +213,11 @@ namespace Caravans.Play
             rushCargoIndex = index;
         }
 
+        internal void KeepScout()
+        {
+            scoutHired = true;
+        }
+
 #if UNITY_EDITOR
         internal void ShotClearAgents()
         {
@@ -152,24 +230,13 @@ namespace Caravans.Play
         {
             var left = new List<string>();
             bool paid = false;
-            if (scoutHired)
-            {
-                if (PayWage(EconomyRates.ScoutWage))
-                    paid = true;
-                else
-                {
-                    scoutHired = false;
-                    left.Add("scout");
-                }
-            }
-
             if (hagglerHired)
             {
                 if (PayWage(EconomyRates.HagglerWage))
                     paid = true;
                 else
                 {
-                    hagglerHired = false;
+                    SetHired(1, false);
                     left.Add("haggler");
                 }
             }
@@ -180,7 +247,7 @@ namespace Caravans.Play
                     paid = true;
                 else
                 {
-                    guardHired = false;
+                    SetHired(2, false);
                     left.Add("guard");
                 }
             }
@@ -233,15 +300,6 @@ namespace Caravans.Play
 
         void CommitOutcome(EncounterOutcome outcome)
         {
-            if (outcome != null && IsBad(outcome.tone) && guardHired && !guardSaveSpent)
-            {
-                guardSaveSpent = true;
-                EncounterResult = "Your guard handled it.";
-                EncounterResolved = true;
-                Touch();
-                return;
-            }
-
             ApplyOutcome(outcome);
             ApplyRushCargo(outcome);
         }
@@ -249,6 +307,8 @@ namespace Caravans.Play
         void ApplyRushCargo(EncounterOutcome outcome)
         {
             if (outcome == null || !IsBad(outcome.tone) || ChosenPace != RoadPace.Rush)
+                return;
+            if (guardHired && !guardParked)
                 return;
             // An empty hold must not spend the chance roll or a forced index.
             if (stacks.Count == 0)
@@ -282,11 +342,9 @@ namespace Caravans.Play
         void SyncHiredCount()
         {
             int count = 0;
-            if (scoutHired)
+            if (hagglerHired && !hagglerParked)
                 count++;
-            if (hagglerHired)
-                count++;
-            if (guardHired)
+            if (guardHired && !guardParked)
                 count++;
             agents = count;
         }
@@ -296,16 +354,30 @@ namespace Caravans.Play
             scoutHired = false;
             hagglerHired = false;
             guardHired = false;
-            guardSaveSpent = false;
+            hagglerParked = false;
+            guardParked = false;
             roadNotes.Clear();
             agentNotice = null;
             rushChanceForced = false;
             rushCargoIndex = -1;
         }
 
-        void RestoreGuardSave()
+        void RaiseAgentCap()
         {
-            guardSaveSpent = false;
+            int rank = GetKharunRank();
+            int cap = rank <= 0 ? 0 : rank <= 2 ? 1 : 2;
+            if (cap > agentCap)
+                agentCap = cap;
+        }
+
+        int CountingAgents()
+        {
+            int count = 0;
+            if (hagglerHired)
+                count++;
+            if (guardHired)
+                count++;
+            return count;
         }
 
         bool Hired(int slot)
@@ -325,6 +397,60 @@ namespace Caravans.Play
                 hagglerHired = hired;
             else
                 guardHired = hired;
+            if (!hired)
+                SetParked(slot, false, Dock);
+        }
+
+        bool Parked(int slot)
+        {
+            if (slot == 1)
+                return hagglerParked;
+            if (slot == 2)
+                return guardParked;
+            return false;
+        }
+
+        PlaceId ParkPlace(int slot)
+        {
+            if (slot == 1)
+                return (PlaceId)hagglerPark;
+            if (slot == 2)
+                return (PlaceId)guardPark;
+            return Dock;
+        }
+
+        void SetParked(int slot, bool parked, PlaceId place)
+        {
+            if (slot == 1)
+            {
+                hagglerParked = parked;
+                hagglerPark = (int)place;
+            }
+            else if (slot == 2)
+            {
+                guardParked = parked;
+                guardPark = (int)place;
+            }
+        }
+
+        bool TownHoldsOther(int slot)
+        {
+            if (slot != 1 && hagglerHired && hagglerParked && (PlaceId)hagglerPark == Dock)
+                return true;
+            if (slot != 2 && guardHired && guardParked && (PlaceId)guardPark == Dock)
+                return true;
+            return false;
+        }
+
+        bool PricesLiveAt(PlaceId place)
+        {
+            if (!Traveling && Dock == place)
+                return true;
+            if (hagglerHired && hagglerParked && (PlaceId)hagglerPark == place)
+                return true;
+            if (guardHired && guardParked && (PlaceId)guardPark == place)
+                return true;
+            return false;
         }
 
         static int HireCost(int slot)
@@ -368,6 +494,5 @@ namespace Caravans.Play
             slot = -1;
             return false;
         }
-
     }
 }

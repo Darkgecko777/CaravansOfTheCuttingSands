@@ -124,12 +124,14 @@ namespace Caravans.Play
 
         void RefreshMapChrome()
         {
-            bool kharun = session != null && session.Dock == PlaceId.Kharun;
+            bool kharun = session != null && session.Dock == PlaceId.Kharun && !session.Traveling;
             PlaceTavernKit(kharun);
             if (tavernBoard != null)
                 tavernBoard.SetActive(kharun);
             if (kharun)
                 RebuildTavernRows();
+            else
+                RebuildAwayAgents();
             if (endRoot != null)
             {
                 bool show = session != null && session.EndScreenUp && !introOpen;
@@ -236,21 +238,61 @@ namespace Caravans.Play
                 tavernScroll.verticalNormalizedPosition = 1f;
         }
 
+        void RebuildAwayAgents()
+        {
+            if (awayAgents == null)
+                return;
+            ClearTavernBuys();
+            ClearChildren(awayAgents);
+            var copy = new StringBuilder();
+            int rows = 0;
+            if (session != null && !session.Traveling)
+            {
+                rows += AppendAgentRow(awayAgents, copy, "Haggler", "Cuts the spread from 15% to 10% each way while travelling.", false);
+                rows += AppendAgentRow(awayAgents, copy, "Guard", "While travelling, a bad Push keeps the packs, and bandit odds shift.", false);
+            }
+
+            var fit = awayAgents.GetComponent<LayoutElement>();
+            if (fit != null)
+            {
+                fit.preferredHeight = rows * 74f;
+                fit.minHeight = fit.preferredHeight;
+            }
+
+            awayAgents.gameObject.SetActive(rows > 0);
+            tavernCopy = copy.ToString();
+        }
+
+        void ClearTavernBuys()
+        {
+            for (int i = tavernBuys.Count - 1; i >= 0; i--)
+            {
+                if (tavernBuys[i] != null)
+                    buttons.Remove(tavernBuys[i]);
+            }
+
+            tavernBuys.Clear();
+        }
+
         void AppendAgentRows(StringBuilder copy)
         {
+            if (awayAgents != null)
+                awayAgents.gameObject.SetActive(false);
             TextMeshProUGUI header = Body(tavernRows, UiType.Body, TextAlignmentOptions.Center);
             header.color = FrontUi.Gold;
             header.text = "Agents";
             header.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
             copy.Append(header.text);
-            AppendAgentRow(copy, "Scout", "Reads the encounter chance on the road ahead.");
-            AppendAgentRow(copy, "Haggler", "Cuts the merchant spread from 15% to 10% each way.");
-            AppendAgentRow(copy, "Guard", "Once a leg, turns the first bad encounter into a clean one.");
+            AppendAgentRow(tavernRows, copy, "Haggler", "Cuts the spread from 15% to 10% each way while travelling.", true);
+            AppendAgentRow(tavernRows, copy, "Guard", "While travelling, a bad Push keeps the packs, and bandit odds shift.", true);
         }
 
-        void AppendAgentRow(StringBuilder copy, string role, string effect)
+        int AppendAgentRow(RectTransform parent, StringBuilder copy, string role, string effect, bool kharun)
         {
-            var row = Child(tavernRows, role);
+            bool hired = session.AgentHired(role);
+            if (!hired && !kharun)
+                return 0;
+            var row = Child(parent, role);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 8f;
             layout.padding = new RectOffset(0, 0, 2, 2);
@@ -260,10 +302,17 @@ namespace Caravans.Play
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = 70f;
-            bool hired = session.AgentHired(role);
             int cost = session.AgentHireCost(role);
             int wage = session.AgentWage(role);
-            string price = hired ? "Wage " + wage + " coin at dawn" : "Hire · " + cost + " coin";
+            string price;
+            if (!hired)
+                price = "Hire · " + cost + " coin";
+            else if (session.CanRecallAgent(role))
+                price = "Wage " + wage + " coin at dawn · Parked here";
+            else if (session.AgentParked(role))
+                price = "Wage " + wage + " coin at dawn · Parked at " + CaravanSession.PlaceName(session.AgentParkPlace(role));
+            else
+                price = "Wage " + wage + " coin at dawn";
             TextMeshProUGUI text = Body(row, UiType.Small, TextAlignmentOptions.MidlineLeft);
             text.color = Ink;
             text.textWrappingMode = TextWrappingModes.Normal;
@@ -274,27 +323,31 @@ namespace Caravans.Play
             copy.Append('\n');
             copy.Append(text.text);
             string shown = role;
-            if (hired)
+            if (kharun && hired)
+                AddAgentPlate(row, copy, "Dismiss", true, () => DismissShownAgent(shown));
+            else if (kharun)
             {
-                Button dismiss = StackButton(row, "Dismiss", () => DismissShownAgent(shown));
-                dismiss.interactable = true;
-                var fit = dismiss.GetComponent<LayoutElement>();
-                fit.flexibleWidth = 0f;
-                fit.preferredHeight = 56f;
-                PaintTrade(dismiss);
-                tavernBuys.Add(dismiss);
-                copy.Append("\nDismiss");
-                return;
+                bool live = session.CanHireAgent(shown) && session.Coin >= cost;
+                AddAgentPlate(row, copy, "Hire", live, () => HireShownAgent(shown));
             }
 
-            Button hire = StackButton(row, "Hire", () => HireShownAgent(shown));
-            hire.interactable = session.Coin >= cost;
-            var hireFit = hire.GetComponent<LayoutElement>();
-            hireFit.flexibleWidth = 0f;
-            hireFit.preferredHeight = 56f;
-            PaintTrade(hire);
-            tavernBuys.Add(hire);
-            copy.Append(hire.interactable ? "\nHire" : "\nHire grey");
+            if (hired && session.CanRecallAgent(shown))
+                AddAgentPlate(row, copy, "Recall", true, () => RecallShownAgent(shown));
+            else if (hired && !session.AgentParked(shown))
+                AddAgentPlate(row, copy, "Park", session.CanParkAgent(shown), () => ParkShownAgent(shown));
+            return 1;
+        }
+
+        void AddAgentPlate(RectTransform row, StringBuilder copy, string label, bool live, UnityEngine.Events.UnityAction action)
+        {
+            Button plate = StackButton(row, label, action);
+            plate.interactable = live;
+            var fit = plate.GetComponent<LayoutElement>();
+            fit.flexibleWidth = 0f;
+            fit.preferredHeight = 56f;
+            PaintTrade(plate);
+            tavernBuys.Add(plate);
+            copy.Append(live ? "\n" + label : "\n" + label + " grey");
         }
 
         void HireShownAgent(string role)
@@ -306,6 +359,18 @@ namespace Caravans.Play
         void DismissShownAgent(string role)
         {
             session.TryDismissAgent(role);
+            Redraw();
+        }
+
+        void ParkShownAgent(string role)
+        {
+            session.TryParkAgent(role);
+            Redraw();
+        }
+
+        void RecallShownAgent(string role)
+        {
+            session.TryRecallAgent(role);
             Redraw();
         }
 
@@ -723,13 +788,19 @@ namespace Caravans.Play
             ShotClearOverlays();
             if (session.Traveling || session.Dock != PlaceId.Kharun)
                 session.ShotDockAt(PlaceId.Kharun);
+            session.SetKharunPoints(EconomyRates.StandingPointsPerRank);
+            session.ShotClearAgents();
+            session.SetCoin(400);
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
             FinishShot();
             return plazaSpot == PlazaSpot.Tavern
-                && tavernCopy.Contains("Hire · 40 coin")
+                && session.GetKharunRank() == 1
+                && !session.HagglerHired
+                && !session.GuardHired
                 && tavernCopy.Contains("Hire · 80 coin")
                 && tavernCopy.Contains("Hire · 60 coin")
+                && !tavernCopy.Contains("Hire · 40")
                 && tavernCopy.Contains("\nHire")
                 && !tavernCopy.Contains("\nHire grey")
                 && !tavernCopy.Contains("\nDismiss")
@@ -742,50 +813,60 @@ namespace Caravans.Play
             ShotClearOverlays();
             if (session.Traveling || session.Dock != PlaceId.Kharun)
                 session.ShotDockAt(PlaceId.Kharun);
-            if (!session.TryHireAgent("Scout"))
+            session.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
+            session.SetCoin(400);
+            if (session.HagglerHired || !session.TryHireAgent("Haggler"))
                 return false;
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
             FinishShot();
-            return session.ScoutHired
-                && !session.HagglerHired
+            return session.HagglerHired
                 && !session.GuardHired
-                && tavernCopy.Contains("Wage 6 coin at dawn")
+                && !session.ScoutHired
+                && session.AgentCount == 1
+                && tavernCopy.Contains("Wage 12 coin at dawn")
                 && tavernCopy.Contains("\nDismiss")
-                && tavernCopy.Contains("Hire · 80 coin")
+                && tavernCopy.Contains("\nPark")
+                && !tavernCopy.Contains("\nPark grey")
                 && tavernCopy.Contains("Hire · 60 coin")
+                && !tavernCopy.Contains("Hire · 40")
+                && !tavernCopy.Contains("Hire · 80")
                 && tavernCopy.Contains("\nHire")
                 && !tavernCopy.Contains("\nHire grey")
                 && !optionsOpen
                 && !departureOpen;
         }
 
-        bool ShotGatesScout()
+        bool ShotTavernPark()
         {
             ShotClearOverlays();
             if (session.Traveling || session.Dock != PlaceId.Kharun)
                 session.ShotDockAt(PlaceId.Kharun);
-            if (!session.TryHireAgent("Scout"))
+            session.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
+            session.SetCoin(400);
+            if (!session.HagglerHired && !session.TryHireAgent("Haggler"))
+                return false;
+            if (!session.GuardHired && !session.TryHireAgent("Guard"))
+                return false;
+            if (session.AgentParked("Guard"))
+                return false;
+            if (!session.AgentParked("Haggler") && !session.TryParkAgent("Haggler"))
                 return false;
             page = Page.Plaza;
-            plazaSpot = PlazaSpot.Gates;
-            if (!session.CanTakeRoad())
-                return false;
-            pendingDest = PlaceId.Draven;
-            roadLit = true;
-            draftPace = RoadPace.Steady;
-            choosingRoad = false;
+            plazaSpot = PlazaSpot.Tavern;
             FinishShot();
-            return roadLit
-                && pendingDest == PlaceId.Draven
-                && draftPace == RoadPace.Steady
-                && scoutGatesText != null
-                && scoutGatesText.gameObject.activeSelf
-                && scoutGatesText.text == "Scout: 50% chance of an encounter."
-                && embarkButton != null
-                && embarkButton.interactable
-                && cardRoot != null
-                && !cardRoot.gameObject.activeSelf;
+            return session.HagglerHired
+                && session.GuardHired
+                && session.AgentParked("Haggler")
+                && !session.AgentParked("Guard")
+                && tavernCopy.Contains("Wage 12 coin at dawn · Parked here")
+                && tavernCopy.Contains("\nRecall")
+                && tavernCopy.Contains("\nDismiss")
+                && tavernCopy.Contains("Wage 8 coin at dawn")
+                && tavernCopy.Contains("\nPark grey")
+                && !tavernCopy.Contains("\nPark\n")
+                && !tavernCopy.EndsWith("\nPark")
+                && tavernCopy.Contains("Sarn's map");
         }
 #endif
     }

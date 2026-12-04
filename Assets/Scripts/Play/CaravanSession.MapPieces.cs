@@ -724,8 +724,8 @@ namespace Caravans.Play
             LegTravelHours = 0f;
             criticalShown = false;
             criticalPending = false;
+            RememberTown(Dock);
             ClearEncounter();
-            RestoreGuardSave();
             if (kind == MapLegKind.Final)
                 SyncFinalCardHour();
             else

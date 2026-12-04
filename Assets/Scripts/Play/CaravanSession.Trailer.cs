@@ -207,15 +207,14 @@ namespace Caravans.Play
                     return TrailerOpenLeg(PlaceId.Brineford, 2, 0.25f, 3, 16.5f);
                 case "09_tavern_hire":
                     ShotDockAt(PlaceId.Kharun);
+                    SetKharunPoints(EconomyRates.StandingPointsPerRank);
                     SetCoin(400);
-                    return !ScoutHired && !GuardHired && !HagglerHired && Coin >= 100;
+                    return !ScoutHired && !GuardHired && !HagglerHired && Coin >= 100 && GetKharunRank() >= 1;
                 case "10_gates_scout_rush":
                     ShotDockAt(PlaceId.Kharun);
                     FillKit();
                     SetCoin(Mathf.Max(Coin, 400));
-                    if (!TryHireAgent("Scout"))
-                        return false;
-                    return TrailerBuyPacks(2) && ScoutHired;
+                    return TrailerBuyPacks(2);
                 case "11_encounter_good":
                     FillKit();
                     if (!ShotDepartPaused(PlaceId.Draven))
@@ -231,6 +230,7 @@ namespace Caravans.Play
                     return CriticalPending && HoldTravel;
                 case "13_guard_save":
                     ShotDockAt(PlaceId.Kharun);
+                    SetKharunPoints(EconomyRates.StandingPointsPerRank);
                     SetCoin(Mathf.Max(Coin, 200));
                     if (!TryHireAgent("Guard"))
                         return false;

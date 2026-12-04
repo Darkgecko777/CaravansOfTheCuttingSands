@@ -46,7 +46,6 @@ namespace Caravans.Play.Tests
         {
             var session = new CaravanSession();
             session.SetCoin(80000);
-            Assert.IsTrue(session.TryHireAgent("Guard"));
             session.SetShelf(PlaceId.Kharun, GoodId.DreamLotusNectar, 30);
             session.NoteShownBuy(GoodId.DreamLotusNectar);
             Assert.IsTrue(session.TryBuy(GoodId.DreamLotusNectar));
@@ -60,6 +59,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(1, "b1");
+            session.ForceRushCargoIndex(session.CargoCount - 1);
             session.ResolveOutcome(1, "b1");
             session.ContinueEncounter();
             session.ClearRushCargoLossChance();
@@ -94,7 +94,10 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(0, session.CargoCount);
 
             session.SetCoin(80000);
-            Assert.IsTrue(session.TryHireAgent("Scout"));
+            session.SetKharunPoints(EconomyRates.StandingPointsPerRank);
+            Assert.IsTrue(session.TryHireAgent("Guard"));
+            session.KeepScout();
+            Assert.IsTrue(session.ScoutHired);
             Assert.IsTrue(session.GuardHired);
             session.SetCaravan(2, session.AgentCount);
             session.SetPackBeasts(1, 2);
@@ -145,10 +148,10 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(loaded.SaveDue);
             Assert.AreEqual(HouseId.Kharun, loaded.House);
             Assert.IsFalse(loaded.Traveling);
-            Assert.AreEqual(2, loaded.AgentCount);
+            Assert.AreEqual(1, loaded.AgentCount);
             Assert.AreEqual(session.MerchantSpread(), loaded.MerchantSpread(), 0.0001f);
             Assert.AreEqual(EconomyRates.MerchantSpread, loaded.MerchantSpread(), 0.0001f);
-            Assert.IsTrue(loaded.HasSkill("Scout"));
+            Assert.IsFalse(loaded.HasSkill("Scout"));
             Assert.IsTrue(loaded.HasSkill("Guard"));
             Assert.IsFalse(loaded.HasSkill("Haggler"));
             Assert.AreEqual(session.DailyWater, loaded.DailyWater, 0.0001f);
@@ -544,7 +547,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(save.bestSaleSeen);
             Assert.IsTrue(session.AchievementUnlocked("ACH_FIRST_PIECE"));
             Assert.IsTrue(HasAchievement(save, "ACH_FIRST_PIECE"));
-            Assert.AreEqual(2, session.AgentCount);
+            Assert.AreEqual(1, session.AgentCount);
             Assert.IsTrue(session.ScoutHired);
             Assert.IsFalse(session.HagglerHired);
             Assert.IsTrue(session.GuardHired);
@@ -607,6 +610,12 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(a.scoutHired, b.scoutHired);
             Assert.AreEqual(a.hagglerHired, b.hagglerHired);
             Assert.AreEqual(a.guardHired, b.guardHired);
+            Assert.AreEqual(a.hagglerParked, b.hagglerParked);
+            Assert.AreEqual(a.hagglerPark, b.hagglerPark);
+            Assert.AreEqual(a.guardParked, b.guardParked);
+            Assert.AreEqual(a.guardPark, b.guardPark);
+            Assert.AreEqual(a.agentCap, b.agentCap);
+            SameTowns(a.townPrices, b.townPrices);
             CollectionAssert.AreEqual(a.roadNotes, b.roadNotes);
             CollectionAssert.AreEqual(a.shelfStock, b.shelfStock);
             Assert.AreEqual(a.eatAcc.Length, b.eatAcc.Length);
@@ -664,6 +673,26 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(a.encounterRngState, b.encounterRngState);
             Assert.AreEqual(a.rescueRngState, b.rescueRngState);
             Assert.AreEqual(a.npcRngState, b.npcRngState);
+        }
+
+        static void SameTowns(RunSave.TownPriceRow[] a, RunSave.TownPriceRow[] b)
+        {
+            if (a == null || b == null)
+            {
+                Assert.AreEqual(a, b);
+                return;
+            }
+
+            Assert.AreEqual(a.Length, b.Length);
+            for (int i = 0; i < a.Length; i++)
+            {
+                Assert.IsNotNull(a[i]);
+                Assert.IsNotNull(b[i]);
+                Assert.AreEqual(a[i].known, b[i].known);
+                Assert.AreEqual(a[i].day, b[i].day);
+                CollectionAssert.AreEqual(a[i].buy, b[i].buy);
+                CollectionAssert.AreEqual(a[i].sell, b[i].sell);
+            }
         }
 
         static void SamePrices(RunSave.PriceRow[] a, RunSave.PriceRow[] b)
