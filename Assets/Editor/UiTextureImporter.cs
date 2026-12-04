@@ -274,7 +274,8 @@ public class UiTextureImporter : AssetPostprocessor
     static bool TravelRepeat(string path)
     {
         string slash = path.Replace('\\', '/');
-        return slash.Contains("/back/") || slash.Contains("/near/");
+        return slash.Contains("/back/") || slash.Contains("/near/")
+            || slash.Contains("/Sky/sky_") || slash.Contains("/Sky/haze_strip_");
     }
 
     static bool TokenPivot(string path, out Vector2 pivot)

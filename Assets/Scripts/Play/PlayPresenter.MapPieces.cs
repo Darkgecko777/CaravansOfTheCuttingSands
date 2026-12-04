@@ -208,8 +208,8 @@ namespace Caravans.Play
                 var buyRow = Child(row, "BuyRow");
                 var buyLayout = buyRow.gameObject.AddComponent<HorizontalLayoutGroup>();
                 buyLayout.childAlignment = TextAnchor.MiddleLeft;
-                buyLayout.childControlWidth = true;
-                buyLayout.childControlHeight = true;
+                buyLayout.childControlWidth = false;
+                buyLayout.childControlHeight = false;
                 buyLayout.childForceExpandWidth = false;
                 buyLayout.childForceExpandHeight = false;
                 var buyFit = buyRow.gameObject.AddComponent<LayoutElement>();
@@ -217,6 +217,13 @@ namespace Caravans.Play
                 buyFit.minHeight = 64f;
                 Button buy = TradeSeal(buyRow, "Buy", () => BuyShownPiece(piece));
                 ResizePlate(buy, 130f, 64f);
+                LayoutElement buyPlate = buy.GetComponent<LayoutElement>();
+                buyPlate.minWidth = 130f;
+                buyPlate.preferredWidth = 130f;
+                buyPlate.flexibleWidth = 0f;
+                buyPlate.minHeight = 64f;
+                buyPlate.preferredHeight = 64f;
+                buyPlate.flexibleHeight = 0f;
                 buy.interactable = session.Coin >= session.NextMapPiecePrice() && session.NextMapPiecePrice() >= 0;
                 PaintTrade(buy);
                 tavernBuys.Add(buy);

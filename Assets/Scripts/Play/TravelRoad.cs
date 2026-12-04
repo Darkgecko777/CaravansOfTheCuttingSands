@@ -168,9 +168,9 @@ namespace Caravans.Play
             DriveFill(foodFill, food);
             DriveFill(waterFill, water);
             if (foodValue != null)
-                foodValue.text = KitLine(food * fullRationKg, "kg", food);
+                foodValue.text = SupplyReadout(boundSession != null ? boundSession.RationKg : food * fullRationKg, "kg", food, false);
             if (waterValue != null)
-                waterValue.text = KitLine(water * fullWaterLitres, "L", water);
+                waterValue.text = SupplyReadout(boundSession != null ? boundSession.WaterLitres : water * fullWaterLitres, "L", water, true);
             if (cargoCount != null)
                 cargoCount.text = liveUsed + "/" + cargoSpace;
             string line = SupplyLine();
@@ -1067,9 +1067,12 @@ namespace Caravans.Play
             rect.offsetMax = new Vector2(-1f, -1f);
         }
 
-        string KitLine(float amount, string unit, float fraction)
+        string SupplyReadout(float amount, string unit, float fraction, bool water)
         {
-            return Amount(amount) + " " + unit + " \u00b7 " + Amount(fraction * fullBarDays) + " d";
+            string days = live && boundSession != null
+                ? (water ? boundSession.WaterDays() : boundSession.FoodDays())
+                : Amount(fraction * fullBarDays) + " d";
+            return Amount(amount) + " " + unit + " \u00b7 " + days;
         }
 
         static string Amount(float value)

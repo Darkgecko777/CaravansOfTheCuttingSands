@@ -53,6 +53,12 @@ namespace Caravans.Play
         const float FarContact = -0.90f;
         // Bottoms in the kit are pixels down a 1080-tall frame. The camera is 10.8 units tall.
         const float FrameHeight = 1080f;
+        // Painted skies are 1920×1080 at 100 pixels per unit, top at screen y0. The haze strip
+        // is 360 tall and its top sits at screen y284 so row 150 meets the horizon at y434.
+        const float SkyPpu = 100f;
+        const float SkyHeightPx = 1080f;
+        const float HazeHeightPx = 360f;
+        const float HazeTopPx = 284f;
         const float FillTop = 0.35f;
         const float FillBottom = -6.15f;
         // Distant land sits near 40% down a 5.4 view when the camera rests here.
@@ -87,9 +93,9 @@ namespace Caravans.Play
 
         Camera cam;
         Transform sky;
-        SpriteRenderer skyRenderer;
-        Texture2D skyTexture;
-        Sprite proceduralSky;
+        SpriteRenderer skyBack;
+        SpriteRenderer skyFront;
+        Sprite[] skySprites;
         Transform caravan;
         SpriteRenderer mountRenderer;
         float mountY;
@@ -98,7 +104,10 @@ namespace Caravans.Play
         string shownTerrain;
         string[] artProps;
         Transform hazeRoot;
-        SpriteRenderer hazeRenderer;
+        SpriteRenderer hazeBack;
+        SpriteRenderer hazeFront;
+        Sprite[] hazeSprites;
+        bool skyWarned;
         Transform sandRoot;
         SpriteRenderer sandFill;
         Transform backFillRoot;
@@ -246,16 +255,12 @@ namespace Caravans.Play
                 cam.transform.position = new Vector3(0f, CameraY, -10f);
             }
 
-            skyTexture = TravelDemoSprites.SkyTexture();
+            skySprites = LoadSkySet("sky_");
             var skyObject = new GameObject("Sky");
             skyObject.transform.SetParent(transform, false);
             sky = skyObject.transform;
-            skyRenderer = skyObject.AddComponent<SpriteRenderer>();
-            proceduralSky = TravelDemoSprites.Sky(skyTexture);
-            skyRenderer.sprite = proceduralSky;
-            skyRenderer.sortingOrder = -100;
-            UseSprite(skyRenderer);
-            FitSky();
+            skyBack = MakeBand(sky, "Back", -100);
+            skyFront = MakeBand(sky, "Front", -99);
 
             var sandObject = new GameObject("SandFill");
             sandObject.transform.SetParent(transform, false);
@@ -287,16 +292,12 @@ namespace Caravans.Play
             UseSprite(mountRenderer);
             PlantCaravan();
 
+            hazeSprites = LoadSkySet("haze_strip_");
             var hazeObject = new GameObject("Haze");
             hazeObject.transform.SetParent(transform, false);
             hazeRoot = hazeObject.transform;
-            hazeRenderer = hazeObject.AddComponent<SpriteRenderer>();
-            hazeRenderer.sprite = TravelDemoSprites.LoadOrNull("Travel/haze");
-            if (hazeRenderer.sprite == null)
-                hazeRenderer.sprite = TravelDemoSprites.Haze();
-            hazeRenderer.drawMode = SpriteDrawMode.Tiled;
-            hazeRenderer.sortingOrder = HazeOrder;
-            UseSprite(hazeRenderer);
+            hazeBack = MakeBand(hazeRoot, "Back", HazeOrder);
+            hazeFront = MakeBand(hazeRoot, "Front", HazeOrder + 1);
         }
 
         public float Width
@@ -356,20 +357,15 @@ namespace Caravans.Play
             float nearSpeed = LayerSpeed(chart, mix, 2);
             nearTint = MixedFill(chart, mix, true, StripSand);
             Color day = DayTint(hour);
-            Color zenith = Zenith(hour);
-            Color horizon = Color.Lerp(HorizonColor(mix.a, hour), HorizonColor(mix.b, hour), mix.bWeight);
-            ShowSky(zenith, horizon);
-            if (cam != null)
-                cam.backgroundColor = zenith;
+            ShowSky(hour);
             ShowSand(chart, mix, day);
             ShowBackFill(chart, mix, day);
             ShowGround(chart, mix, distance, day);
             ShowBack(chart, mix, distance, day);
             ShowBands(chart, mix, distance, day);
             ShowProps(chart, distance, day);
-            ShowHaze(chart, mix, distance, day);
+            ShowHaze(hour);
             TintCaravan(day, distance, scroll, nearSpeed);
-            FitSky();
             opened = true;
         }
 
@@ -458,96 +454,157 @@ namespace Caravans.Play
             renderer.SetPropertyBlock(edgeBlock);
         }
 
-        public static Color DayTint(float hour)
-        {
-            float h = Mathf.Repeat(hour, 24f);
-            return Sample(h, DayKeys, DayColors);
-        }
+        // Dawn, midday, dusk, night. The 1 h windows before morning and night pass through dawn and dusk.
+        static readonly string[] SkyNames = { "dawn", "midday", "dusk", "night" };
+        const int SkyDawn = 0;
+        const int SkyMidday = 1;
+        const int SkyDusk = 2;
+        const int SkyNight = 3;
 
-        static Color Zenith(float hour)
+        static readonly Color[] GroundTints =
         {
-            float h = Mathf.Repeat(hour, 24f);
-            return Sample(h, DayKeys, ZenithColors);
-        }
-
-        static Color HorizonColor(string terrain, float hour)
-        {
-            Color ground = TravelDemoSprites.TerrainColor(terrain);
-            Color day = DayTint(hour);
-            return new Color(
-                ground.r * 0.55f + day.r * 0.45f,
-                ground.g * 0.5f + day.g * 0.5f,
-                ground.b * 0.45f + day.b * 0.55f,
-                1f);
-        }
-
-        static readonly float[] DayKeys = { 0f, 3f, 6f, 9f, 12f, 15f, 18f, 21f, 24f };
-
-        static readonly Color[] DayColors =
-        {
-            new Color(0.32f, 0.36f, 0.55f, 1f),
-            new Color(0.20f, 0.22f, 0.36f, 1f),
-            new Color(1.00f, 0.72f, 0.55f, 1f),
-            new Color(1.00f, 0.92f, 0.78f, 1f),
-            new Color(1.00f, 0.97f, 0.88f, 1f),
-            new Color(1.00f, 0.84f, 0.60f, 1f),
-            new Color(0.86f, 0.52f, 0.46f, 1f),
-            new Color(0.46f, 0.40f, 0.60f, 1f),
-            new Color(0.32f, 0.36f, 0.55f, 1f),
+            new Color(1.07f, 1.18f, 1.43f, 1f),
+            new Color(1.07f, 1.10f, 1.05f, 1f),
+            new Color(1.00f, 0.81f, 0.69f, 1f),
+            new Color(0.32f, 0.45f, 0.73f, 1f),
         };
 
-        static readonly Color[] ZenithColors =
+        struct SkyBlend
         {
-            new Color(0.10f, 0.12f, 0.24f, 1f),
-            new Color(0.06f, 0.07f, 0.14f, 1f),
-            new Color(0.55f, 0.42f, 0.58f, 1f),
-            new Color(0.45f, 0.62f, 0.82f, 1f),
-            new Color(0.38f, 0.58f, 0.86f, 1f),
-            new Color(0.55f, 0.58f, 0.78f, 1f),
-            new Color(0.42f, 0.28f, 0.48f, 1f),
-            new Color(0.16f, 0.14f, 0.32f, 1f),
-            new Color(0.10f, 0.12f, 0.24f, 1f),
-        };
+            public int back;
+            public int front;
+            public float frontWeight;
 
-        static Color Sample(float hour, float[] keys, Color[] colors)
-        {
-            for (int i = 0; i < keys.Length - 1; i++)
+            public static SkyBlend Hold(int sky)
             {
-                if (hour <= keys[i + 1] || i == keys.Length - 2)
-                {
-                    float t = Mathf.InverseLerp(keys[i], keys[i + 1], hour);
-                    return Color.Lerp(colors[i], colors[i + 1], t);
-                }
+                SkyBlend blend;
+                blend.back = sky;
+                blend.front = sky;
+                blend.frontWeight = 0f;
+                return blend;
             }
 
-            return colors[0];
+            public static SkyBlend Through(float hour, float start, int before, int mid, int after)
+            {
+                float t = hour - start;
+                SkyBlend blend;
+                if (t < 0.5f)
+                {
+                    blend.back = before;
+                    blend.front = mid;
+                    blend.frontWeight = Mathf.SmoothStep(0f, 1f, t / 0.5f);
+                    return blend;
+                }
+
+                blend.back = mid;
+                blend.front = after;
+                blend.frontWeight = Mathf.SmoothStep(0f, 1f, (t - 0.5f) / 0.5f);
+                return blend;
+            }
         }
 
-        void ShowSky(Color zenith, Color horizon)
+        public static Color DayTint(float hour)
         {
-            if (proceduralSky != null && skyRenderer.sprite != proceduralSky)
-                skyRenderer.sprite = proceduralSky;
-            skyRenderer.color = Color.white;
-            PaintSky(zenith, horizon);
+            SkyBlend blend = SkyBlendAt(hour);
+            Color back = GroundTints[blend.back];
+            if (blend.frontWeight <= 0.0001f || blend.front == blend.back)
+                return back;
+            return Color.Lerp(back, GroundTints[blend.front], blend.frontWeight);
         }
 
-        void PaintSky(Color zenith, Color horizon)
+        // Dawn is the hour before morning, dusk the hour before night. Each window holds the named sky at its middle.
+        static SkyBlend SkyBlendAt(float hour)
         {
-            if (skyTexture == null)
+            float dawn = EconomyRates.MorningHour;
+            float dusk = EconomyRates.NightHour;
+            float h = Mathf.Repeat(hour, 24f);
+            float dawnStart = dawn - 1f;
+            float duskStart = dusk - 1f;
+            if (h >= dawn && h < duskStart)
+                return SkyBlend.Hold(SkyMidday);
+            if (h >= dusk || h < dawnStart)
+                return SkyBlend.Hold(SkyNight);
+            if (h < dawn)
+                return SkyBlend.Through(h, dawnStart, SkyNight, SkyDawn, SkyMidday);
+            return SkyBlend.Through(h, duskStart, SkyMidday, SkyDusk, SkyNight);
+        }
+
+        static Sprite[] LoadSkySet(string prefix)
+        {
+            var sprites = new Sprite[SkyNames.Length];
+            for (int i = 0; i < SkyNames.Length; i++)
+                sprites[i] = TravelDemoSprites.LoadOrNull("Art/Travel/Sky/" + prefix + SkyNames[i]);
+            return sprites;
+        }
+
+        SpriteRenderer MakeBand(Transform parent, string name, int order)
+        {
+            var host = new GameObject(name);
+            host.transform.SetParent(parent, false);
+            var renderer = host.AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = order;
+            UseSprite(renderer);
+            return renderer;
+        }
+
+        void ShowSky(float hour)
+        {
+            if (skyBack == null)
                 return;
-            // Full height. A flat shelf of horizon colour under a tinted kit sky reads as a band at dawn.
-            TravelDemoSprites.PaintSky(skyTexture, horizon, zenith, 0f);
+            WarnMissingSky();
+            float height = SkyHeightPx / SkyPpu;
+            float top = WorldFromTop(0f);
+            PlaceBand(sky, skyBack, skyFront, skySprites, SkyBlendAt(hour), ViewWidth(), height, top - height * 0.5f);
         }
 
-        void FitSky()
+        void ShowHaze(float hour)
         {
-            if (skyRenderer == null || skyRenderer.sprite == null || cam == null)
+            if (hazeBack == null)
                 return;
-            float viewH = cam.orthographicSize * 2f;
-            float viewW = viewH * Mathf.Max(cam.aspect, 0.5f);
-            Vector2 size = skyRenderer.sprite.bounds.size;
-            sky.localScale = new Vector3(viewW / Mathf.Max(0.01f, size.x), viewH / Mathf.Max(0.01f, size.y), 1f);
-            sky.position = new Vector3(cam.transform.position.x, cam.transform.position.y, 0f);
+            float height = HazeHeightPx / SkyPpu;
+            float top = WorldFromTop(HazeTopPx);
+            PlaceBand(hazeRoot, hazeBack, hazeFront, hazeSprites, SkyBlendAt(hour), ViewWidth(), height, top - height * 0.5f);
+        }
+
+        void PlaceBand(Transform root, SpriteRenderer back, SpriteRenderer front, Sprite[] art, SkyBlend blend, float width, float height, float centerY)
+        {
+            float x = cam != null ? cam.transform.position.x : 0f;
+            root.localScale = Vector3.one;
+            root.position = new Vector3(x, centerY, 0f);
+            Sprite backSprite = BandSprite(art, blend.back);
+            bool have = backSprite != null;
+            back.gameObject.SetActive(have);
+            if (have)
+                PaintBand(back, backSprite, width, height, 1f);
+            Sprite frontSprite = blend.front == blend.back ? null : BandSprite(art, blend.front);
+            bool over = have && frontSprite != null && blend.frontWeight > 0.001f;
+            front.gameObject.SetActive(over);
+            if (over)
+                PaintBand(front, frontSprite, width, height, blend.frontWeight);
+        }
+
+        static Sprite BandSprite(Sprite[] art, int index)
+        {
+            if (art == null || index < 0 || index >= art.Length)
+                return null;
+            return art[index];
+        }
+
+        static void PaintBand(SpriteRenderer renderer, Sprite sprite, float width, float height, float alpha)
+        {
+            if (renderer.sprite != sprite)
+                renderer.sprite = sprite;
+            renderer.drawMode = SpriteDrawMode.Tiled;
+            renderer.size = new Vector2(Mathf.Max(0.01f, width), height);
+            renderer.color = new Color(1f, 1f, 1f, alpha);
+        }
+
+        void WarnMissingSky()
+        {
+            if (skyWarned || skySprites == null || skySprites.Length == 0 || skySprites[0] != null)
+                return;
+            skyWarned = true;
+            Debug.LogWarning("Travel sky art is missing from Art/Travel/Sky.");
         }
 
         void ShowGround(TravelDemoChart chart, TravelDemoChart.Mix mix, float distance, Color day)
@@ -1961,38 +2018,6 @@ namespace Caravans.Play
                 n = n ^ (n >> 16);
                 return (n & 0xFFFFFF) / (float)0x1000000;
             }
-        }
-
-        void ShowHaze(TravelDemoChart chart, TravelDemoChart.Mix mix, float distance, Color day)
-        {
-            if (hazeRenderer == null)
-                return;
-            float viewW = ViewWidth() + 6f;
-            float viewH = cam != null ? cam.orthographicSize * 2f : 10.8f;
-            hazeRenderer.size = new Vector2(viewW, viewH);
-            float shift = Mathf.Repeat(distance * 0.35f, 3f);
-            float hazeY = cam != null ? cam.transform.position.y : 0f;
-            hazeRoot.position = new Vector3(-shift, hazeY, 0f);
-            Color haze = HazeDay(day);
-            if (mix.a != mix.b)
-                haze = Color.Lerp(HazeGround(day, mix.a), HazeGround(day, mix.b), mix.bWeight);
-            hazeRenderer.color = haze;
-        }
-
-        static Color HazeDay(Color day)
-        {
-            return new Color(day.r, day.g * 0.92f, day.b * 0.75f, 0.2f);
-        }
-
-        static Color HazeGround(Color day, string terrain)
-        {
-            Color plain = HazeDay(day);
-            Color ground = TravelDemoSprites.TerrainColor(terrain);
-            return new Color(
-                Mathf.Lerp(plain.r, ground.r, 0.35f),
-                Mathf.Lerp(plain.g, ground.g, 0.35f),
-                Mathf.Lerp(plain.b, ground.b, 0.35f),
-                plain.a);
         }
 
         void ShowSand(TravelDemoChart chart, TravelDemoChart.Mix mix, Color day)

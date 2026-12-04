@@ -4006,6 +4006,14 @@ namespace Caravans.Play
                     return ShotNpcTokens();
                 case "travel-road":
                     return ShotTravelRoad();
+                case "travel-dawn":
+                    return ShotTravelAt(5.5f);
+                case "travel-midday":
+                    return ShotTravelAt(13.5f);
+                case "travel-dusk":
+                    return ShotTravelAt(17.5f);
+                case "travel-night":
+                    return ShotTravelAt(21f);
                 default:
                     return false;
             }
@@ -4079,6 +4087,16 @@ namespace Caravans.Play
                 FinishShot();
             }
 
+            return travelDemo != null && travelDemo.SecondLegShown;
+        }
+
+        bool ShotTravelAt(float hour)
+        {
+            if (!ShotTravelRoad())
+                return false;
+            int day = session.Day < 1 ? 1 : session.Day;
+            session.TrailerSetClock(day, hour);
+            session.SetPaused(true);
             return travelDemo != null && travelDemo.SecondLegShown;
         }
 

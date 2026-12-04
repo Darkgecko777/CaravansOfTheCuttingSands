@@ -71,7 +71,7 @@ public static class UiScreenshots
         ShotOf("standing-rankup", "43_standing_rankup.png", "SampleScene", "Rank-up toast over the market or dock: 'Your standing with House Kharûn has risen to rank 1.' Short toast, not a modal, hide with a shimmer edge, not the wood pause panel.", Kind.Play, Kind.Play),
         ShotOf("house", "44_house.png", "SampleScene", "House at Kharûn. The standing line and the sentence The hall of House Kharûn. are on the room. The House seal carries the select line.", Kind.Play, Kind.Play),
         ShotOf("tavern-locked", "45_tavern_locked.png", "SampleScene", "Kharûn tavern. All six pieces of Sarn's map are listed. Rank is 0, so the first piece reads Needs Kharûn rank 1. No Buy is live. The fragment line is on each row. No named seller.", Kind.Play, Kind.Play),
-        ShotOf("tavern-buy", "46_tavern_buy.png", "SampleScene", "Kharûn tavern at rank 1 with one lead banked. Piece 1 is on sale at 540 coin, the lead line is visible, and Buy is a live shared plate at the ordinary size. Later pieces stay locked.", Kind.Play, Kind.Play),
+        ShotOf("tavern-buy", "46_tavern_buy.png", "SampleScene", "Kharûn tavern at rank 1 with one lead banked. Piece 1 is on sale at 540 coin, the lead line is visible, and Buy is a live shared plate at 130 by 64 with cream lettering. Later pieces stay locked.", Kind.Play, Kind.Play),
         ShotOf("tavern-owned", "47_tavern_owned.png", "SampleScene", "Kharûn tavern after the first piece is bought. Piece 1 reads Owned. Piece 2 reads Needs Kharûn rank 3. Rank is still 1.", Kind.Play, Kind.Play),
         ShotOf("westmark-gate", "48_westmark_gate.png", "SampleScene", "Gates at Westmark with all six pieces owned. The road to Sarn's Rest sits with the ordinary neighbours. No card covers the map.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("sarns-rest", "49_sarns_rest.png", "SampleScene", "Sarn's Rest arrival card. Title and both choices, Embark and Return later, are readable. Hide with a shimmer edge, not the wood pause panel.", Kind.Play, Kind.Play),
@@ -86,6 +86,10 @@ public static class UiScreenshots
         ShotOf("travel-pincer", "58_travel_pincer.png", "SampleScene", "Gates at Kharûn with the Draven road lit. The player token is the pincer beast. No highlight and no animation.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("travel-npcs", "59_travel_npcs.png", "SampleScene", "Gates at Kharûn with the Draven road lit. Three NPC merchants sit on that road as darkhide, rust, and ivory duzhu tokens. The player token is the thrask.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("travel-road", "62_travel_road.png", "SampleScene", "On the road from Kharûn to Kaleth. The side-scroller fills the band between the shared top bar and the 152 px travel panel. The second stretch, Dune Sea, is in view. Camp is grey. Steady and Push are live, and Fast is live. There is no Careful plate. The painted map and the pace bar are hidden.", Kind.Play, Kind.Play),
+        ShotOf("travel-dawn", "63_travel_dawn.png", "SampleScene", "On the road from Kharûn to Kaleth, Dune Sea in view, clock pinned near 5.5 so the day-part is Dawn. The painted dawn sky and haze strip are up, and the ground carries the dawn tint. Camp is grey. Steady and Push are live, and Fast is live.", Kind.Play, Kind.Play),
+        ShotOf("travel-midday", "64_travel_midday.png", "SampleScene", "On the road from Kharûn to Kaleth, Dune Sea in view, clock pinned near 13.5 so the day-part is Midday. The painted midday sky and haze strip are up, and the ground carries the midday tint. Camp is grey. Steady and Push are live, and Fast is live.", Kind.Play, Kind.Play),
+        ShotOf("travel-dusk", "65_travel_dusk.png", "SampleScene", "On the road from Kharûn to Kaleth, Dune Sea in view, clock pinned near 17.5 so the day-part is Dusk. The painted dusk sky and haze strip are up, and the ground carries the dusk tint. Camp is grey. Steady and Push are live, and Fast is live.", Kind.Play, Kind.Play),
+        ShotOf("travel-night", "66_travel_night.png", "SampleScene", "On the road from Kharûn to Kaleth, Dune Sea in view, clock pinned near 21 so the day-part is Evening. The painted night sky and haze strip are up, and the ground carries the night tint. Camp is grey. Steady and Push are live, and Fast is live.", Kind.Play, Kind.Play),
     };
 
     const string Notes =
@@ -103,7 +107,8 @@ public static class UiScreenshots
         + "The run autosaves one slot on arrival in a town, at dawn, and on quit. The title shows CONTINUE above NEW GAME only when a valid save exists. NEW GAME over a save asks first. The Embarked ending clears the save.\n\n"
         + "Weather is drawn statically. On a travel-scene road the side-scroller takes the band, and a sandstorm grades that view ochre while heat or wind pale it. On the gates map, a sea opening, or a Sarn's Rest leg, a sandstorm grades the painted map ochre and adds a dust haze darker at the edges, and heat or wind pale the map. The change fades in about 0.8 s. Each weather mass shows as a soft haze patch at its real place and size, under the roads and tokens, and the fog hides patches past the vision circle. Nothing on the map animates.\n\n"
         + "The travel map and the Gates map use static caravan tokens. The player token follows the mount (thrask, duzhu, pincer beast) and survives Continue. NPC merchants are gear-coloured duzhus. Tokens sit above weather mass patches and the sight circle, and remain readable under the view-space haze. 57_travel_duzhu.png, 58_travel_pincer.png, and 59_travel_npcs.png show the other mounts and the three pack colours.\n\n"
-        + "62_travel_road.png is the Kharûn to Kaleth road in play. The side-scroller sits between the shared top bar and the 152 px travel panel, with Dune Sea in view after Dry Scrub. Camp is grey. Steady and Push are live, and Fast is live. There is no Careful plate. The painted map and the pace bar stay hidden on that road.\n";
+        + "62_travel_road.png is the Kharûn to Kaleth road in play. The side-scroller sits between the shared top bar and the 152 px travel panel, with Dune Sea in view after Dry Scrub. Camp is grey. Steady and Push are live, and Fast is live. There is no Careful plate. The painted map and the pace bar stay hidden on that road.\n\n"
+        + "63_travel_dawn.png, 64_travel_midday.png, 65_travel_dusk.png, and 66_travel_night.png are that same road with the clock pinned near 5.5, 13.5, 17.5, and 21. The painted sky, the haze strip, and the ground tint follow the hour.\n";
 
     static bool updateHooked;
     static bool modeHooked;
@@ -403,7 +408,9 @@ public static class UiScreenshots
 
     static bool WaitsForRoad(Shot shot)
     {
-        return shot.Apply == "travel-road" || shot.Apply == "camp" || shot.Apply == "resume";
+        return shot.Apply == "travel-road" || shot.Apply == "camp" || shot.Apply == "resume"
+            || shot.Apply == "travel-dawn" || shot.Apply == "travel-midday"
+            || shot.Apply == "travel-dusk" || shot.Apply == "travel-night";
     }
 
     static bool TimedOut(Shot shot)

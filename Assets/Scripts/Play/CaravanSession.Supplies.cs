@@ -157,6 +157,16 @@ namespace Caravans.Play
             get { return StoreLine(WaterLitres, CargoOf(GoodId.Water), SupplyLitres(GoodId.Water), DailyWater, "L", !Traveling, "Buy water"); }
         }
 
+        public string WaterDays()
+        {
+            return DaysLeft(SupplyLitres(GoodId.Water), DailyWater);
+        }
+
+        public string FoodDays()
+        {
+            return DaysLeft(SupplyKg(GoodId.Rations), DailyRations);
+        }
+
         public string HudRations
         {
             get { return StoreLine(RationKg, CargoOf(GoodId.Rations), SupplyKg(GoodId.Rations), DailyRations, "kg", !Traveling, "Fill food at the Gates"); }
