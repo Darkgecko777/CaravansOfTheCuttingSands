@@ -4483,11 +4483,6 @@ namespace Caravans.Play
             HideAgentToast();
         }
 
-        bool StandingToastVisible()
-        {
-            return standingToast != null && standingToast.transform.parent.gameObject.activeSelf;
-        }
-
         GoodId ShotStocked()
         {
             for (int i = 0; i < WorldIds.GoodCount; i++)
@@ -4510,6 +4505,12 @@ namespace Caravans.Play
             Canvas.ForceUpdateCanvases();
         }
 #endif
+
+        bool StandingToastVisible()
+        {
+            return standingToast != null && standingToast.transform.parent.gameObject.activeSelf;
+        }
+
 
         void PaintStanding()
         {
