@@ -32,11 +32,11 @@ public static class WindowsPlayerBuild
         }
 
         string[] scenes = EnabledScenes();
-        if (scenes.Length != 2
+        if (scenes.Length < 2
             || !scenes[0].EndsWith("TitleScreen.unity")
             || !scenes[1].EndsWith("SampleScene.unity"))
         {
-            Fail("Build settings must enable TitleScreen, then SampleScene.");
+            Fail("Build settings must enable TitleScreen, then SampleScene (TravelRoad and other scenes may follow).");
             return;
         }
 
