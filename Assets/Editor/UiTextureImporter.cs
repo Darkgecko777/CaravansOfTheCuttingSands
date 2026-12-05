@@ -22,7 +22,7 @@ public class UiTextureImporter : AssetPostprocessor
         "Assets/Resources/Goods/",
         "Assets/Resources/MapMarkers/",
         "Assets/Resources/Travel/",
-        "Assets/Art/Travel/",
+        "Assets/Resources/Art/Travel/",
     };
 
     void OnPreprocessTexture()
@@ -50,7 +50,7 @@ public class UiTextureImporter : AssetPostprocessor
             "Assets/Resources/FrontDoor",
             "Assets/Resources/Goods",
             "Assets/Resources/MapMarkers",
-            "Assets/Art/Travel",
+            "Assets/Resources/Art/Travel",
         });
         var dirty = new List<string>();
         for (int i = 0; i < guids.Length; i++)
@@ -211,14 +211,14 @@ public class UiTextureImporter : AssetPostprocessor
     {
         if (string.IsNullOrEmpty(path))
             return false;
-        return path.Replace('\\', '/').StartsWith("Assets/Art/Travel/");
+        return path.Replace('\\', '/').StartsWith("Assets/Resources/Art/Travel/");
     }
 
     static bool TravelAvatar(string path)
     {
         if (string.IsNullOrEmpty(path))
             return false;
-        return path.Replace('\\', '/').EndsWith("Assets/Art/Travel/Avatar/avatar_t1_bird_01.png");
+        return path.Replace('\\', '/').EndsWith("Assets/Resources/Art/Travel/Avatar/avatar_t1_bird_01.png");
     }
 
     static bool TravelFeet(string path)
