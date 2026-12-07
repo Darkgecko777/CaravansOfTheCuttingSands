@@ -1,6 +1,6 @@
 # UI screenshots
 
-Captured 2026-12-07 at commit 28359f9 (working tree).
+Captured 2026-12-07 at commit 30c1cad (working tree).
 
 | File | Scene | State |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Captured 2026-12-07 at commit 28359f9 (working tree).
 | 32_departure.png | SampleScene | En route to Draven, paused, opening on Highlands. The side-scroller fills the band between the top bar and the travel panel. Camp is live. Steady and Push are live, and Fast is live. There is no Careful plate. The top bar shows water and rations, and the cargo cap is 4/10. |
 | 33_encounter.png | SampleScene | Encounter card open on the Draven road. The title is Soft Ground. The scene, two choices, and a hint under each choice are visible. |
 | 33b_event_card.png | SampleScene | On the Draven road, mid-leg, the side-scroller is up. Glints on the Ridge is open: the title, the scene, and three choices with a hint under each. |
-| 34_camp.png | SampleScene | On the road from Kharûn to Draven, opening on Highlands. Camp is pressed on the 152 px travel panel. Steady, Push, and Fast sit on that panel. There is no Careful plate. The top bar shows days of water and rations. The road is clear of the Make camp card. |
+| 34_camp.png | SampleScene | On the road from Kharûn to Draven, opening on Highlands. Camp is pressed on the 180 px travel panel. Steady, Push, and Fast sit on that panel. There is no Careful plate. The top bar shows days of water and rations. The road is clear of the Make camp card. |
 | 35_resume_pace.png | SampleScene | On the road from Kharûn to Draven after camp, opening on Highlands. The clock has advanced. Steady is available on the travel panel. Dawn and dusk stay off that panel. The road is clear of the pace card. |
 | 36_supplies_hud.png | SampleScene | Market at Kharûn. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows one water skin in the packs, more than four days of water, four days of rations, and cargo 1/4. The weight cap is 10. |
 | 37_skins_low.png | SampleScene | The Skins Run Low card on the Draven road, which opens on Highlands. One hide sheet with a shimmer edge, the title and the body in full, cream type and a shimmer header, and one Continue. |
@@ -47,7 +47,7 @@ Captured 2026-12-07 at commit 28359f9 (working tree).
 | 57_travel_duzhu.png | SampleScene | Gates at Kharûn with the Draven road lit. The player token is the duzhu. No highlight and no animation. |
 | 58_travel_pincer.png | SampleScene | Gates at Kharûn with the Draven road lit. The player token is the pincer beast. No highlight and no animation. |
 | 59_travel_npcs.png | SampleScene | Gates at Kharûn with the Draven road lit. Three NPC merchants sit on that road as darkhide, rust, and ivory duzhu tokens. The player token is the thrask. |
-| 62_travel_road.png | SampleScene | On the road from Kharûn to Kaleth. The side-scroller fills the band between the shared top bar and the 152 px travel panel. The second stretch, Dune Sea, is in view. Camp is live. Steady and Push are live, and Fast is live. There is no Careful plate. The painted map and the pace bar are hidden. |
+| 62_travel_road.png | SampleScene | On the road from Kharûn to Kaleth. The side-scroller fills the band between the shared top bar and the 180 px travel panel. The second stretch, Dune Sea, is in view. Camp is live. Steady and Push are live, and Fast is live. There is no Careful plate. The painted map and the pace bar are hidden. |
 | 63_travel_dawn.png | SampleScene | On the road from Kharûn to Kaleth, Dune Sea in view, clock pinned near 5.5 so the day-part is Dawn. The painted dawn sky and haze strip are up, and the ground carries the dawn tint. Camp is live. Steady and Push are live, and Fast is live. |
 | 64_travel_midday.png | SampleScene | On the road from Kharûn to Kaleth, Dune Sea in view, clock pinned near 13.5 so the day-part is Midday. The painted midday sky and haze strip are up, and the ground carries the midday tint. Camp is live. Steady and Push are live, and Fast is live. |
 | 65_travel_dusk.png | SampleScene | On the road from Kharûn to Kaleth, Dune Sea in view, clock pinned near 17.5 so the day-part is Dusk. The painted dusk sky and haze strip are up, and the ground carries the dusk tint. Camp is live. Steady and Push are live, and Fast is live. |
@@ -90,6 +90,6 @@ Weather is drawn statically. On a travel-scene road the side-scroller takes the 
 
 The travel map and the Gates map use static caravan tokens. The player token follows the mount (thrask, duzhu, pincer beast) and survives Continue. NPC merchants are gear-coloured duzhus. Tokens sit above weather mass patches and the sight circle, and remain readable under the view-space haze. 57_travel_duzhu.png, 58_travel_pincer.png, and 59_travel_npcs.png show the other mounts and the three pack colours.
 
-62_travel_road.png is the Kharûn to Kaleth road in play. The side-scroller sits between the shared top bar and the 152 px travel panel, with the middle stretch, Dune Sea, in view between the Dry Scrub ends. Camp is live. Steady and Push are live, and Fast is live. There is no Careful plate. The painted map and the pace bar stay hidden on that road.
+62_travel_road.png is the Kharûn to Kaleth road in play. The side-scroller sits between the shared top bar and the 180 px travel panel, with the middle stretch, Dune Sea, in view between the Dry Scrub ends. Camp is live. Steady and Push are live, and Fast is live. There is no Careful plate. The painted map and the pace bar stay hidden on that road.
 
 63_travel_dawn.png, 64_travel_midday.png, 65_travel_dusk.png, and 66_travel_night.png are that same road with the clock pinned near 5.5, 13.5, 17.5, and 21. The painted sky, the haze strip, and the ground tint follow the hour. At 21 the day-part is Night.

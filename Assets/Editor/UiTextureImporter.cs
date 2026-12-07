@@ -189,6 +189,13 @@ public class UiTextureImporter : AssetPostprocessor
             return true;
         }
 
+        // Cropped interior of the approved hide. The border keeps the grain at the edges.
+        if (name == "ui_hide_fill.png")
+        {
+            border = new Vector4(48f, 48f, 48f, 48f);
+            return true;
+        }
+
         if (name == "ui_hover_strip.png")
         {
             border = new Vector4(60f, 4f, 60f, 4f);

@@ -9,6 +9,7 @@ namespace Caravans.FrontDoor
         static Sprite boneTick;
         static Sprite parchment;
         static Sprite hidePanel;
+        static Sprite hideFill;
         static Sprite banner;
         static Sprite hideHeader;
         static Sprite boneFrame;
@@ -58,6 +59,15 @@ namespace Caravans.FrontDoor
             return hidePanel = hidePanel != null
                 ? hidePanel
                 : Slice("Ui/duzhu-hide-panel", new Vector4(48f, 48f, 48f, 48f), 128f);
+        }
+
+        // Plain interior of the approved hide. The market uses this so the body
+        // reaches the rect. The shimmer edge is the only border.
+        public static Sprite HideFill()
+        {
+            if (hideFill == null)
+                hideFill = Resources.Load<Sprite>("Ui/ui_hide_fill");
+            return hideFill;
         }
 
         public static Sprite Banner()

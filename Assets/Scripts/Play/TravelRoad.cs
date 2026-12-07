@@ -22,7 +22,13 @@ namespace Caravans.Play
         [SerializeField] float fadeInSeconds = 0.5f;
         [SerializeField] float pickerCooldownSeconds = 3f;
 
-        const float PanelHeight = 152f;
+        // SandFill sits about 20 reference px under the near strips, inside the
+        // travel picture. The orthographic size is fixed, so raising the camera
+        // band would slide that fill up with it. The panel grows past the band
+        // and covers the fill plus a few pixels of the strip. The fade follows
+        // the panel, over the picture that stays visible.
+        const float CameraBand = 152f;
+        const float PanelHeight = 180f;
         const float TopInset = 76f;
 
         TravelDemoChart chart;
@@ -435,8 +441,8 @@ namespace Caravans.Play
             }
 
             cam.depth = 20f;
-            // The band between the top bar and the travel panel, inside the 16:9 frame.
-            DisplayFrame.SetFrame(cam, new Rect(0f, PanelHeight / 1080f, 1f, (1080f - PanelHeight - TopInset) / 1080f));
+            // The picture runs under the panel. The panel covers the sand fill at its bottom.
+            DisplayFrame.SetFrame(cam, new Rect(0f, CameraBand / 1080f, 1f, (1080f - CameraBand - TopInset) / 1080f));
             AudioListener[] listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude);
             for (int i = 0; i < listeners.Length; i++)
             {

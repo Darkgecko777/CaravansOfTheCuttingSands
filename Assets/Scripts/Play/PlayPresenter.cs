@@ -528,6 +528,14 @@ namespace Caravans.Play
             Stretch(page);
 
             var panel = FrameSheet(Child(page, "MarketPanel"), false);
+            Sprite hideFill = FrontArt.HideFill();
+            if (hideFill != null)
+            {
+                panel.sprite = hideFill;
+                panel.type = Image.Type.Sliced;
+                panel.pixelsPerUnitMultiplier = 1f;
+            }
+
             Stretch(panel.rectTransform, FrameGap);
 
             var standingBand = Child(panel.rectTransform, "Standing");
