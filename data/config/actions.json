@@ -1,0 +1,18 @@
+{
+  "maxPoints": 4,
+  "socialize": 1,
+  "haggle": 1,
+  "scout": 2,
+  "forage": 1,
+  "hardMarch": 1,
+  "steady": 1,
+  "rumourDays": 3,
+  "rumourHops": 2,
+  "haggleSpread": 0.10,
+  "haggleTravellingSpread": 0.05,
+  "forageWaterLitres": 3,
+  "forageRationKg": 1,
+  "forageBetter": 1.5,
+  "foragePoorer": 0.5,
+  "hardMarchHours": 3
+}

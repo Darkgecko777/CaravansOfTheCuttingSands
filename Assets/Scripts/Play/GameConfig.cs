@@ -25,6 +25,7 @@ namespace Caravans.Play
         static TavernEntriesFile tavernEntries;
         static WeatherLookFile weatherLook;
         static MapTokenFile mapTokens;
+        static ActionsFile actions;
 
         public static ConsumptionFile Consumption
         {
@@ -96,6 +97,11 @@ namespace Caravans.Play
             get { EnsureLoaded(); return agents; }
         }
 
+        public static ActionsFile Actions
+        {
+            get { EnsureLoaded(); return actions; }
+        }
+
         public static TavernEntriesFile TavernEntries
         {
             get { EnsureLoaded(); return tavernEntries; }
@@ -159,6 +165,7 @@ namespace Caravans.Play
             tavernEntries = null;
             weatherLook = null;
             mapTokens = null;
+            actions = null;
             global::Caravans.Play.WeatherLook.Forget();
             EconomyCatalog.ForgetLoaded();
             EncounterCards.ForgetLoaded();
@@ -213,6 +220,11 @@ namespace Caravans.Play
             agents = Read<AgentFile>("agents.json",
                 "scoutHire", "scoutWage", "hagglerHire", "hagglerWage",
                 "guardHire", "guardWage", "hagglerSpread", "rushCargoLossChance");
+            actions = Read<ActionsFile>("actions.json",
+                "maxPoints", "socialize", "haggle", "scout", "forage", "hardMarch", "steady",
+                "rumourDays", "rumourHops", "haggleSpread", "haggleTravellingSpread",
+                "forageWaterLitres", "forageRationKg", "forageBetter", "foragePoorer",
+                "hardMarchHours");
             tavernEntries = Read<TavernEntriesFile>("tavern_entries.json",
                 "schemaVersion", "places", "place", "dawn", "midday", "dusk", "night");
             weatherLook = Read<WeatherLookFile>("weather_look.json",
@@ -398,6 +410,27 @@ namespace Caravans.Play
         public int standingCoinPerPointStep;
         public int standingFlipBonus;
         public float influenceKeep;
+    }
+
+    [Serializable]
+    public class ActionsFile
+    {
+        public int maxPoints;
+        public int socialize;
+        public int haggle;
+        public int scout;
+        public int forage;
+        public int hardMarch;
+        public int steady;
+        public int rumourDays;
+        public int rumourHops;
+        public float haggleSpread;
+        public float haggleTravellingSpread;
+        public float forageWaterLitres;
+        public float forageRationKg;
+        public float forageBetter;
+        public float foragePoorer;
+        public float hardMarchHours;
     }
 
     [Serializable]

@@ -60,7 +60,7 @@ namespace Caravans.Play
 
         int BadShiftNow()
         {
-            string pace = ChosenPace == RoadPace.Rush ? "Rush" : ChosenPace.ToString();
+            string pace = PaceForOdds();
             string time = TravelScale.IsDayHour(Hour) ? "day" : "night";
             string weather = WeatherAt(CaravanPoint).ToString().ToLowerInvariant();
             return TravelEvents.BadShift(pace, time, weather, Spent);
@@ -170,7 +170,7 @@ namespace Caravans.Play
 
         void RollBeat()
         {
-            string pace = ChosenPace == RoadPace.Rush ? "Rush" : ChosenPace.ToString();
+            string pace = PaceForOdds();
             string time = TravelScale.IsDayHour(Hour) ? "day" : "night";
             WeatherKind weather = WeatherAt(CaravanPoint);
             string biome = RoadBiome(LegProgress);

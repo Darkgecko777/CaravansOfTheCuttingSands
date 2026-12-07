@@ -188,6 +188,18 @@ namespace Caravans.Play
         Button innDawnButton;
         Button innDuskButton;
         Button restButton;
+        Button socializeButton;
+        Button haggleButton;
+        Button scoutMarketButton;
+        Button foragePaceButton;
+        Button steadyChoiceA;
+        Button steadyChoiceB;
+        Button steadyChoiceC;
+        Image[] actionPips;
+        TextMeshProUGUI rumourText;
+        Sprite actionPipFull;
+        Sprite actionPipSpent;
+        bool actionPipArt;
         Button waterButton;
         Button foodButton;
         Button embarkButton;
@@ -677,6 +689,7 @@ namespace Caravans.Play
             tradeRow.childForceExpandHeight = true;
             buyButton = TradeSeal(trades, "Buy", PressBuy);
             sellButton = TradeSeal(trades, "Sell", PressSell);
+            haggleButton = StackButton(detail, "Haggle", PressHaggle);
             var detailSpacer = Child(detail, "Spacer");
             detailSpacer.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
             var meter = Child(detail, "Meter");
@@ -826,6 +839,7 @@ namespace Caravans.Play
             scoutGatesText.textWrappingMode = TextWrappingModes.Normal;
             scoutGatesText.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
             scoutGatesText.gameObject.SetActive(false);
+            scoutMarketButton = StackButton(gatesColumn, "Scout market", PressScout);
             waterButton = StackButton(gatesColumn, "Fill water", () => session.TryFillWater());
             foodButton = StackButton(gatesColumn, "Fill food", () => session.TryFillFood());
             embarkButton = StackButton(gatesColumn, "Embark", Embark);
@@ -843,7 +857,19 @@ namespace Caravans.Play
             kitLayout.childControlHeight = true;
             kitLayout.childForceExpandWidth = true;
             kitLayout.childForceExpandHeight = false;
-            restButton = StackButton(tavernKit, "Rest", () => session.TryRest());
+            var restRow = Child(tavernKit, "RestRow");
+            var restLayout = restRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            restLayout.spacing = UiType.Gap;
+            restLayout.childAlignment = TextAnchor.MiddleCenter;
+            restLayout.childControlWidth = true;
+            restLayout.childControlHeight = true;
+            restLayout.childForceExpandWidth = true;
+            restLayout.childForceExpandHeight = false;
+            restRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 56f;
+            restButton = StackButton(restRow, "Rest", () => session.TryRest());
+            socializeButton = StackButton(restRow, "Socialize", PressSocialize);
+            restButton.GetComponent<LayoutElement>().flexibleWidth = 1f;
+            socializeButton.GetComponent<LayoutElement>().flexibleWidth = 1f;
             innWaitButton = StackButton(tavernKit, "Wait an hour", () => session.WaitOneHour());
             innDawnButton = StackButton(tavernKit, "Wait until dawn", () => session.WaitUntilDawn());
             innDuskButton = StackButton(tavernKit, "Wait until dusk", () => session.WaitUntilDusk());
@@ -1108,6 +1134,13 @@ namespace Caravans.Play
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
             ApprovedArt art = ApprovedArt.Load();
+            BuildActionPips(cluster);
+            rumourText = HudText(cluster, 320f, TextAlignmentOptions.MidlineLeft);
+            rumourText.fontSize = 18f;
+            rumourText.textWrappingMode = TextWrappingModes.NoWrap;
+            rumourText.overflowMode = TextOverflowModes.Ellipsis;
+            rumourText.color = Ink;
+            rumourText.gameObject.SetActive(false);
             HudIcon(cluster, art != null ? art.iconScrubstone : null);
             coinText = HudText(cluster, 90f, TextAlignmentOptions.MidlineLeft);
             coinText.color = Ink;
@@ -1346,9 +1379,18 @@ namespace Caravans.Play
             encounterChoiceA = ChoiceButton(panel, "ChoiceA", new Vector2(0f, -180f), () => PressRoadChoice(0));
             encounterChoiceB = ChoiceButton(panel, "ChoiceB", new Vector2(0f, -250f), () => PressRoadChoice(1));
             encounterChoiceC = ChoiceButton(panel, "ChoiceC", new Vector2(0f, -320f), () => PressRoadChoice(2));
+            steadyChoiceA = ChoiceButton(panel, "Steady", new Vector2(243f, -180f), () => PressSteady(0));
+            steadyChoiceB = ChoiceButton(panel, "Steady", new Vector2(243f, -250f), () => PressSteady(1));
+            steadyChoiceC = ChoiceButton(panel, "Steady", new Vector2(243f, -320f), () => PressSteady(2));
+            foragePaceButton = ChoiceButton(panel, "Forage", new Vector2(-240f, 10f), PressForage);
+            ResizePlate(foragePaceButton, 164f, 60f);
             encounterChoiceA.gameObject.SetActive(false);
             encounterChoiceB.gameObject.SetActive(false);
             encounterChoiceC.gameObject.SetActive(false);
+            steadyChoiceA.gameObject.SetActive(false);
+            steadyChoiceB.gameObject.SetActive(false);
+            steadyChoiceC.gameObject.SetActive(false);
+            foragePaceButton.gameObject.SetActive(false);
             supplyGoButton = ChoiceButton(panel, "Take the road anyway", new Vector2(0f, -200f), ConfirmDeparture);
             supplyGoButton.gameObject.SetActive(false);
             var confirmLabel = confirmPaceButton.GetComponentInChildren<TextMeshProUGUI>();
@@ -1963,6 +2005,7 @@ namespace Caravans.Play
 
         void ShowRoadChoice(bool open)
         {
+            HideActionChoices();
             if (scoutPaceText != null)
                 scoutPaceText.gameObject.SetActive(false);
             bool death = session.DeathPending;
@@ -2007,6 +2050,8 @@ namespace Caravans.Play
             confirmPaceButton.gameObject.SetActive(pace);
             backPaceButton.gameObject.SetActive(choosingRoad && !session.AwaitingPace && !encounter);
             campButton.gameObject.SetActive(camp);
+            if (foragePaceButton != null)
+                foragePaceButton.gameObject.SetActive(resume);
             continueButton.gameObject.SetActive(encounter && !choices);
             bool third = choices && session.EncounterChoiceCount >= 3;
             if (encounterChoiceA != null)
@@ -2058,6 +2103,7 @@ namespace Caravans.Play
                 continueRt.pivot = new Vector2(0.5f, 0.5f);
                 continueRt.sizeDelta = new Vector2(280f, 56f);
                 continueRt.anchoredPosition = new Vector2(0f, -20f);
+                HideSteadyButtons();
                 return;
             }
 
@@ -2092,10 +2138,13 @@ namespace Caravans.Play
                 panelH = 520f;
             cardPanel.sizeDelta = new Vector2(860f, panelH);
             float top = -112f - textH - 24f;
-            PlaceEncounterChoice(encounterChoiceA, top, rowH);
-            PlaceEncounterChoice(encounterChoiceB, top - step, rowH);
+            bool steadyOk = encounter && choices && session.EncounterPending && !session.RestPending;
+            PlaceChoiceRow(encounterChoiceA, steadyChoiceA, top, rowH, steadyOk && session.SteadyVisible(0));
+            PlaceChoiceRow(encounterChoiceB, steadyChoiceB, top - step, rowH, steadyOk && session.SteadyVisible(1));
             if (third)
-                PlaceEncounterChoice(encounterChoiceC, top - step * 2f, rowH);
+                PlaceChoiceRow(encounterChoiceC, steadyChoiceC, top - step * 2f, rowH, steadyOk && session.SteadyVisible(2));
+            else if (steadyChoiceC != null)
+                steadyChoiceC.gameObject.SetActive(false);
             continueRt.anchorMin = continueRt.anchorMax = new Vector2(0.5f, 1f);
             continueRt.pivot = new Vector2(0.5f, 1f);
             continueRt.sizeDelta = new Vector2(320f, 56f);
@@ -2111,6 +2160,55 @@ namespace Caravans.Play
             rect.pivot = new Vector2(0.5f, 1f);
             rect.sizeDelta = new Vector2(640f, height);
             rect.anchoredPosition = new Vector2(0f, top);
+        }
+
+        static void PlaceChoiceRow(Button choice, Button steady, float top, float height, bool showSteady)
+        {
+            PlaceEncounterChoice(choice, top, height);
+            if (choice == null)
+                return;
+            var rect = choice.GetComponent<RectTransform>();
+            if (!showSteady || steady == null)
+            {
+                rect.sizeDelta = new Vector2(640f, height);
+                rect.anchoredPosition = new Vector2(0f, top);
+                if (steady != null)
+                    steady.gameObject.SetActive(false);
+                return;
+            }
+
+            steady.gameObject.SetActive(true);
+            rect.sizeDelta = new Vector2(470f, height);
+            rect.anchoredPosition = new Vector2(-83f, top);
+            var steadyRt = steady.GetComponent<RectTransform>();
+            steadyRt.anchorMin = steadyRt.anchorMax = new Vector2(0.5f, 1f);
+            steadyRt.pivot = new Vector2(0.5f, 1f);
+            steadyRt.sizeDelta = new Vector2(150f, height);
+            steadyRt.anchoredPosition = new Vector2(243f, top);
+            TextMeshProUGUI label = steady.GetComponentInChildren<TextMeshProUGUI>();
+            if (label != null)
+            {
+                label.text = "Steady";
+                label.alignment = TextAlignmentOptions.Center;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+            }
+        }
+
+        void HideActionChoices()
+        {
+            HideSteadyButtons();
+            if (foragePaceButton != null)
+                foragePaceButton.gameObject.SetActive(false);
+        }
+
+        void HideSteadyButtons()
+        {
+            if (steadyChoiceA != null)
+                steadyChoiceA.gameObject.SetActive(false);
+            if (steadyChoiceB != null)
+                steadyChoiceB.gameObject.SetActive(false);
+            if (steadyChoiceC != null)
+                steadyChoiceC.gameObject.SetActive(false);
         }
 
         static void SetChoiceLabel(Button button, string label, string hint = null)
@@ -2197,6 +2295,12 @@ namespace Caravans.Play
                     encounterChoiceB.interactable = true;
                     if (encounterChoiceC != null)
                         encounterChoiceC.interactable = session.EncounterChoiceCount >= 3;
+                    if (steadyChoiceA != null && steadyChoiceA.gameObject.activeSelf)
+                        steadyChoiceA.interactable = true;
+                    if (steadyChoiceB != null && steadyChoiceB.gameObject.activeSelf)
+                        steadyChoiceB.interactable = true;
+                    if (steadyChoiceC != null && steadyChoiceC.gameObject.activeSelf)
+                        steadyChoiceC.interactable = true;
                 }
                 else
                     continueButton.interactable = true;
@@ -2218,6 +2322,8 @@ namespace Caravans.Play
             {
                 dawnButton.interactable = session.CanWaitUntilDawn();
                 duskButton.interactable = session.CanWaitUntilDusk();
+                if (foragePaceButton != null && foragePaceButton.gameObject.activeSelf)
+                    foragePaceButton.interactable = session.CanForage();
             }
         }
 
@@ -2447,11 +2553,11 @@ namespace Caravans.Play
             if (wagon)
             {
                 if (EconomyCatalog.Buys(session.Dock, good))
-                    parts.Add(session.SellValueAt(wagonPick) + " coin");
+                    parts.Add(session.DealSell(wagonPick) + " coin");
             }
             else
             {
-                parts.Add(session.BuyCost(session.Dock, good) + " coin");
+                parts.Add(session.DealBuy(good) + " coin");
             }
 
             if (session.HasLoggedBuy(good))
@@ -2757,6 +2863,17 @@ namespace Caravans.Play
             innDawnButton.interactable = session.CanWaitUntilDawn();
             innDuskButton.interactable = session.CanWaitUntilDusk();
             restButton.interactable = session.CanRest();
+            if (socializeButton != null)
+                socializeButton.interactable = session.CanSocialize();
+            if (haggleButton != null)
+            {
+                bool pending = session.HagglePending;
+                haggleButton.interactable = pending || session.CanHaggle();
+                TintPace(haggleButton, pending);
+            }
+
+            if (scoutMarketButton != null)
+                scoutMarketButton.interactable = roadLit && !sarnRoadLit && session.CanScoutMarket(pendingDest);
             waterButton.interactable = session.CanFillWater();
             foodButton.interactable = session.CanFillFood();
             pauseButton.interactable = session.Traveling && !session.HoldTravel;
@@ -2811,6 +2928,7 @@ namespace Caravans.Play
             if (logbookDate != null)
                 logbookDate.text = clockText.text;
             coinText.text = session.Coin.ToString();
+            PaintActionPoints();
             int used = session.CargoSpace();
             int cap = session.CargoSpaceCap;
             cargoText.text = used + "/" + cap;
@@ -3651,6 +3769,132 @@ namespace Caravans.Play
             text.enableAutoSizing = true;
             text.fontSizeMin = UiType.Small;
             text.fontSizeMax = maxSize;
+        }
+
+        void PressSocialize()
+        {
+            session.TrySocialize();
+        }
+
+        void PressHaggle()
+        {
+            session.TryHaggle();
+        }
+
+        void PressScout()
+        {
+            if (!roadLit || sarnRoadLit)
+                return;
+            session.TryScoutMarket(pendingDest);
+        }
+
+        void PressForage()
+        {
+            session.TryForage();
+        }
+
+        void PressSteady(int index)
+        {
+            if (session.RestPending)
+                return;
+            session.TrySteady(index);
+        }
+
+        void BuildActionPips(RectTransform cluster)
+        {
+            int count = GameConfig.Actions.maxPoints;
+            if (count < 1)
+                count = 4;
+            actionPipFull = Resources.Load<Sprite>("Ui/ui_action_point");
+            actionPipSpent = Resources.Load<Sprite>("Ui/ui_action_point_spent");
+            actionPipArt = actionPipFull != null && actionPipSpent != null;
+            if (!actionPipArt)
+            {
+                actionPipFull = ActionDisc();
+                actionPipSpent = actionPipFull;
+            }
+
+            var pips = Child(cluster, "ActionPoints");
+            var pipFit = pips.gameObject.AddComponent<LayoutElement>();
+            pipFit.preferredWidth = count * 30f + Mathf.Max(0, count - 1) * 4f;
+            pipFit.preferredHeight = 32f;
+            var row = pips.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 4f;
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = false;
+            actionPips = new Image[count];
+            for (int i = 0; i < count; i++)
+            {
+                var pip = Child(pips, "Pip");
+                var image = pip.gameObject.AddComponent<Image>();
+                image.sprite = actionPipFull;
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                var fit = pip.gameObject.AddComponent<LayoutElement>();
+                fit.preferredWidth = 30f;
+                fit.preferredHeight = 30f;
+                actionPips[i] = image;
+            }
+        }
+
+        void PaintActionPoints()
+        {
+            if (actionPips == null || session == null)
+                return;
+            int have = session.ActionPoints;
+            for (int i = 0; i < actionPips.Length; i++)
+            {
+                Image pip = actionPips[i];
+                if (pip == null)
+                    continue;
+                bool filled = i < have;
+                pip.sprite = filled || actionPipSpent == null ? actionPipFull : actionPipSpent;
+                if (actionPipArt)
+                    pip.color = Color.white;
+                else
+                    pip.color = filled ? FrontUi.Gold : new Color(0.62f, 0.54f, 0.40f, 0.38f);
+            }
+
+            if (rumourText == null)
+                return;
+            string line = session.RumourLine();
+            bool show = !string.IsNullOrEmpty(line);
+            if (rumourText.gameObject.activeSelf != show)
+                rumourText.gameObject.SetActive(show);
+            if (show)
+                rumourText.text = line;
+        }
+
+        static Sprite actionDisc;
+
+        static Sprite ActionDisc()
+        {
+            if (actionDisc != null)
+                return actionDisc;
+            const int size = 32;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            var pixels = new Color[size * size];
+            float radius = (size - 1) * 0.5f;
+            var center = new Vector2(radius, radius);
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float distance = Vector2.Distance(new Vector2(x, y), center);
+                    float alpha = Mathf.Clamp01(radius - distance + 0.5f);
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+                }
+            }
+
+            texture.SetPixels(pixels);
+            texture.Apply(false);
+            texture.hideFlags = HideFlags.HideAndDontSave;
+            actionDisc = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), size);
+            actionDisc.hideFlags = HideFlags.HideAndDontSave;
+            return actionDisc;
         }
 
         TextMeshProUGUI HudText(RectTransform parent, float width, TextAlignmentOptions alignment)

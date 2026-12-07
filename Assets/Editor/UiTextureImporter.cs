@@ -96,6 +96,12 @@ public class UiTextureImporter : AssetPostprocessor
         return false;
     }
 
+    static bool ActionPip(string path)
+    {
+        string name = Path.GetFileName(path);
+        return name == "ui_action_point.png" || name == "ui_action_point_spent.png";
+    }
+
     static bool IsShimmerCursor(string path)
     {
         string name = Path.GetFileName(path);
@@ -346,7 +352,15 @@ public class UiTextureImporter : AssetPostprocessor
             importer.SetTextureSettings(settings);
         }
 
-        if (TravelAvatar(importer.assetPath))
+        if (ActionPip(importer.assetPath))
+        {
+            importer.mipmapEnabled = false;
+            importer.filterMode = FilterMode.Bilinear;
+            settings.mipmapEnabled = false;
+            settings.filterMode = FilterMode.Bilinear;
+            importer.SetTextureSettings(settings);
+        }
+        else if (TravelAvatar(importer.assetPath))
         {
             importer.mipmapEnabled = false;
             importer.filterMode = FilterMode.Bilinear;
@@ -454,7 +468,8 @@ public class UiTextureImporter : AssetPostprocessor
             return false;
         if (importer.spriteImportMode != SpriteImportMode.Single)
             return false;
-        if (!TravelAvatar(importer.assetPath) && (!importer.mipmapEnabled || importer.filterMode != FilterMode.Trilinear))
+        if (!TravelAvatar(importer.assetPath) && !ActionPip(importer.assetPath)
+            && (!importer.mipmapEnabled || importer.filterMode != FilterMode.Trilinear))
             return false;
         if (importer.wrapMode != TextureWrapMode.Clamp)
         {
@@ -495,7 +510,16 @@ public class UiTextureImporter : AssetPostprocessor
                 return false;
         }
 
-        if (TravelAvatar(importer.assetPath))
+        if (ActionPip(importer.assetPath))
+        {
+            if (importer.mipmapEnabled || importer.filterMode != FilterMode.Bilinear)
+                return false;
+            var pip = new TextureImporterSettings();
+            importer.ReadTextureSettings(pip);
+            if (pip.mipmapEnabled || pip.filterMode != FilterMode.Bilinear)
+                return false;
+        }
+        else if (TravelAvatar(importer.assetPath))
         {
             if (importer.mipmapEnabled || importer.filterMode != FilterMode.Bilinear)
                 return false;

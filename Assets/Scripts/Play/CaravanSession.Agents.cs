@@ -306,7 +306,7 @@ namespace Caravans.Play
 
         void ApplyRushCargo(EncounterOutcome outcome)
         {
-            if (outcome == null || !IsBad(outcome.tone) || ChosenPace != RoadPace.Rush)
+            if (outcome == null || !IsBad(outcome.tone) || ChosenPace != RoadPace.Rush || hardMarchHours > 0.00001f)
                 return;
             if (guardHired && !guardParked)
                 return;

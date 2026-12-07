@@ -58,6 +58,8 @@ namespace Caravans.Play
         bool forwardStamp = true;
         string overrideStamp = "";
         readonly Button[] paceButtons = new Button[4];
+        Button hardMarchButton;
+        Button forageButton;
         Button fastButton;
         FastMark fastMark;
         int timeIndex;
@@ -561,6 +563,8 @@ namespace Caravans.Play
             BindPlate(paceButtons[0], () => SetPace(0));
             BindPlate(paceButtons[1], () => SetPace(1));
             BindPlate(paceButtons[2], () => SetPace(2));
+            BindPlate(hardMarchButton, HardMarch);
+            BindPlate(forageButton, Forage);
             BindPlate(fastButton, ToggleFast);
             PaintSpeed();
         }
@@ -604,6 +608,73 @@ namespace Caravans.Play
                 shown = 2;
             pace = shown;
             PaintPace();
+            PaintMarch();
+        }
+
+        void HardMarch()
+        {
+            if (boundSession == null)
+                return;
+            boundSession.TryHardMarch();
+            PaintSessionPace();
+        }
+
+        void Forage()
+        {
+            if (boundSession == null)
+                return;
+            string line = boundSession.TryForage();
+            if (!string.IsNullOrEmpty(line))
+                LogRoad(line);
+            PaintSessionPace();
+        }
+
+        void PaintMarch()
+        {
+            if (boundSession == null)
+                return;
+            if (forageButton != null)
+            {
+                bool show = boundSession.AwaitingPace;
+                if (forageButton.gameObject.activeSelf != show)
+                    forageButton.gameObject.SetActive(show);
+                if (show)
+                {
+                    forageButton.interactable = boundSession.CanForage();
+                    if (forageButton.interactable)
+                        MarkPlate(forageButton, false);
+                    else
+                    {
+                        ButtonSkin.SetChosen(forageButton, false);
+                        TextMeshProUGUI label = forageButton.GetComponentInChildren<TextMeshProUGUI>();
+                        if (label != null)
+                            label.color = ButtonSkin.LabelDisabled;
+                    }
+                }
+            }
+
+            if (hardMarchButton == null)
+                return;
+            bool running = boundSession.HardMarchHours > 0.0001f;
+            bool can = boundSession.CanHardMarch();
+            if (running)
+            {
+                hardMarchButton.interactable = true;
+                MarkPlate(hardMarchButton, true);
+                return;
+            }
+
+            hardMarchButton.interactable = can;
+            if (!can)
+            {
+                ButtonSkin.SetChosen(hardMarchButton, false);
+                TextMeshProUGUI label = hardMarchButton.GetComponentInChildren<TextMeshProUGUI>();
+                if (label != null)
+                    label.color = ButtonSkin.LabelDisabled;
+                return;
+            }
+
+            MarkPlate(hardMarchButton, false);
         }
 
         static void HudIcon(RectTransform parent, Sprite sprite, float size)
@@ -895,6 +966,9 @@ namespace Caravans.Play
             paceButtons[0] = CompactPlate(zone, "Camp", 164f, 60f, () => SetPace(0));
             paceButtons[1] = CompactPlate(zone, "Steady", 164f, 60f, () => SetPace(1));
             paceButtons[2] = CompactPlate(zone, "Push", 164f, 60f, () => SetPace(2));
+            hardMarchButton = CompactPlate(zone, "Hard march", 164f, 60f, HardMarch);
+            forageButton = CompactPlate(zone, "Forage", 140f, 60f, Forage);
+            forageButton.gameObject.SetActive(false);
             fastButton = FastPlate(zone);
         }
 

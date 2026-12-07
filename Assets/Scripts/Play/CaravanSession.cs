@@ -618,7 +618,7 @@ namespace Caravans.Play
             if (Traveling || good == GoodId.Rations)
                 return false;
             int stock = StockOf(Dock, good);
-            if (stock <= 0 || Coin < BuyCost(Dock, good))
+            if (stock <= 0 || Coin < PricedBuy(Dock, good))
                 return false;
             if (CargoSpace() + EconomyCatalog.Space(good) > CargoSpaceCap)
                 return false;
@@ -633,7 +633,8 @@ namespace Caravans.Play
                 return false;
 
             int stock = StockOf(Dock, good);
-            int price = BuyCost(Dock, good);
+            bool deal = HaggleLive();
+            int price = PricedBuy(Dock, good);
             PutStock(Dock, good, stock - 1);
             stacks.Add(new CargoUnit
             {
@@ -645,6 +646,8 @@ namespace Caravans.Play
             Coin -= price;
             NoteBuyCoin(price);
             NoteVisitBuy(good);
+            if (deal)
+                ClearHaggle();
             Touch();
             return true;
         }
@@ -728,8 +731,10 @@ namespace Caravans.Play
             GoodId good = unit.Good;
             float integrity = unit.Integrity;
             int basis = unit.Basis;
-            int gross = Gross(Dock, good, integrity);
-            int net = Net(Dock, good, integrity, TariffPercent(Dock));
+            bool deal = HaggleLive();
+            float spread = deal ? DealSpread() : MerchantSpread();
+            int gross = GrossAt(Dock, good, integrity, spread);
+            int net = NetAt(Dock, good, integrity, TariffPercent(Dock), spread);
             HouseId? patronBefore = PatronOf(Dock);
             int rankBefore = GetKharunRank();
             stacks.RemoveAt(index);
@@ -772,6 +777,8 @@ namespace Caravans.Play
                 RankUpNotice = "Your standing with House Kharûn has risen to rank " + GetKharunRank() + ".";
 
             NoteStandingAchievements();
+            if (deal)
+                ClearHaggle();
             Touch();
         }
 
@@ -1151,15 +1158,16 @@ namespace Caravans.Play
                 return;
             }
 
-            float speed = Mathf.Max(0.01f, TravelScale.Speed(ChosenPace));
-            float duration = TravelScale.RealSeconds * (edgeLength / RoadPath.Length) * Mathf.Max(0.01f, LegScale) / speed;
-            float step = edgeLength / duration * Pace * realSeconds;
-            float next = TravelDistance + step;
-            if (next > edgeLength)
-                next = edgeLength;
-
-            float moved = next - TravelDistance;
-            float left = HoursForDistance(moved);
+            float real = TravelScale.RealSeconds;
+            if (real < 0.00001f)
+                real = 0.00001f;
+            float left = Pace * realSeconds / real * TravelScale.BaseLegHours;
+            float room = edgeLength - TravelDistance;
+            if (room < 0f)
+                room = 0f;
+            float toEnd = HoursForDistance(room);
+            if (left > toEnd)
+                left = toEnd;
             int guard = 0;
             while (left > 0.00001f && guard < 8)
             {
@@ -1221,13 +1229,31 @@ namespace Caravans.Play
         {
             if (hours <= 0.00001f)
                 return;
-            TravelDistance += DistanceForHours(hours);
+            float march = 0f;
+            if (hardMarchHours > 0.00001f)
+                march = hours < hardMarchHours ? hours : hardMarchHours;
+            if (march > 0.00001f)
+            {
+                TravelDistance += DistanceAt(march, TravelScale.Speed(RoadPace.Rush));
+                if (TravelDistance > edgeLength)
+                    TravelDistance = edgeLength;
+                hardMarchHours -= march;
+                if (hardMarchHours < 0.00001f)
+                    hardMarchHours = 0f;
+                SpendWindow(march, TravelScale.Kit(RoadPace.Steady), true);
+                LegTravelHours += march;
+                if (deathPending)
+                    return;
+            }
+
+            float rest = hours - march;
+            if (rest <= 0.00001f)
+                return;
+            TravelDistance += DistanceAt(rest, TravelScale.Speed(ChosenPace));
             if (TravelDistance > edgeLength)
                 TravelDistance = edgeLength;
-            SpendWindow(hours, TravelScale.Kit(ChosenPace), true);
-            LegTravelHours += hours;
-            if (deathPending)
-                return;
+            SpendWindow(rest, TravelScale.Kit(ChosenPace), true);
+            LegTravelHours += rest;
         }
 
         void OpenScheduledEncounter()
@@ -1303,6 +1329,8 @@ namespace Caravans.Play
             }
 
             TravelHours = TravelScale.WindowHours;
+            RefillActions();
+            foragedThisCamp = false;
             ResampleWeather();
             Spent = false;
             AwaitingPace = true;
@@ -1318,6 +1346,8 @@ namespace Caravans.Play
             kitFactor = 1f;
             AdvanceClock(TravelScale.TownRestHours);
             TravelHours = TravelScale.WindowHours;
+            if (!deathPending)
+                RefillActions();
             Touch();
             return true;
         }
@@ -1544,6 +1574,7 @@ namespace Caravans.Play
 
             RememberTown(Dock);
             ClearVisitBuys();
+            ClearHaggle();
             ClearTavernEntry();
             ClearMapTravel();
             travelFrom = Dock;
@@ -1981,6 +2012,8 @@ namespace Caravans.Play
             criticalPending = false;
             ClearTavernEntry();
             RememberTown(place);
+            ClearHaggle();
+            ClearHardMarch();
             MarkSaveDue();
             Touch();
         }
@@ -2067,15 +2100,36 @@ namespace Caravans.Play
         {
             if (distance <= 0f)
                 return 0f;
-            float speed = Mathf.Max(0.01f, TravelScale.Speed(ChosenPace));
+            float chosen = Mathf.Max(0.01f, TravelScale.Speed(ChosenPace));
+            if (hardMarchHours <= 0.00001f)
+                return HoursAt(distance, chosen);
+            float rush = Mathf.Max(0.01f, TravelScale.Speed(RoadPace.Rush));
+            float rushDist = DistanceAt(hardMarchHours, rush);
+            if (rushDist >= distance)
+                return HoursAt(distance, rush);
+            return hardMarchHours + HoursAt(distance - rushDist, chosen);
+        }
+
+        float HoursAt(float distance, float speed)
+        {
+            if (distance <= 0f)
+                return 0f;
+            speed = Mathf.Max(0.01f, speed);
             return distance / RoadPath.Length * TravelScale.BaseLegHours * Mathf.Max(0.01f, LegScale) / speed;
+        }
+
+        float DistanceAt(float hours, float speed)
+        {
+            if (hours <= 0f)
+                return 0f;
+            speed = Mathf.Max(0.01f, speed);
+            float perHour = RoadPath.Length * speed / (TravelScale.BaseLegHours * Mathf.Max(0.01f, LegScale));
+            return hours * perHour;
         }
 
         float DistanceForHours(float hours)
         {
-            float speed = Mathf.Max(0.01f, TravelScale.Speed(ChosenPace));
-            float perHour = RoadPath.Length * speed / (TravelScale.BaseLegHours * Mathf.Max(0.01f, LegScale));
-            return hours * perHour;
+            return DistanceAt(hours, TravelScale.Speed(ChosenPace));
         }
 
         void AdvanceClock(float hours)
@@ -2697,9 +2751,14 @@ namespace Caravans.Play
 
         int Ask(PlaceId place, GoodId good)
         {
+            return AskAt(place, good, MerchantSpread());
+        }
+
+        int AskAt(PlaceId place, GoodId good, float spread)
+        {
             GoodId shelf = ShelfGood(good);
             int stock = shelves[(int)place, (int)shelf].Stock - 1;
-            int ask = Mathf.RoundToInt(ShelfQuote(place, shelf, stock) * (1f + MerchantSpread()));
+            int ask = Mathf.RoundToInt(ShelfQuote(place, shelf, stock) * (1f + spread));
             if (ask < 1)
                 ask = 1;
             return ask;
@@ -2707,21 +2766,36 @@ namespace Caravans.Play
 
         int BuyPaid(PlaceId place, GoodId good, int percent)
         {
-            int ask = Ask(place, good);
+            return BuyPaidAt(place, good, percent, MerchantSpread());
+        }
+
+        int BuyPaidAt(PlaceId place, GoodId good, int percent, float spread)
+        {
+            int ask = AskAt(place, good, spread);
             return ask + CutCoin(ask, percent);
         }
 
         int Gross(PlaceId place, GoodId good, float integrity)
         {
+            return GrossAt(place, good, integrity, MerchantSpread());
+        }
+
+        int GrossAt(PlaceId place, GoodId good, float integrity, float spread)
+        {
             GoodId shelf = ShelfGood(good);
             int stock = shelves[(int)place, (int)shelf].Stock + 1;
-            float factor = Mathf.Clamp01(integrity) * (1f - MerchantSpread());
+            float factor = Mathf.Clamp01(integrity) * (1f - spread);
             return Mathf.Max(0, Mathf.RoundToInt(ShelfQuote(place, shelf, stock) * factor));
         }
 
         int Net(PlaceId place, GoodId good, float integrity, int percent)
         {
-            int gross = Gross(place, good, integrity);
+            return NetAt(place, good, integrity, percent, MerchantSpread());
+        }
+
+        int NetAt(PlaceId place, GoodId good, float integrity, int percent, float spread)
+        {
+            int gross = GrossAt(place, good, integrity, spread);
             return Mathf.Max(0, gross - CutCoin(gross, percent));
         }
 
@@ -2914,6 +2988,7 @@ namespace Caravans.Play
             SeedWeather();
             SpawnNpcs();
             ClearMapProgress();
+            ResetActions();
         }
 
         void SitAtKharun()

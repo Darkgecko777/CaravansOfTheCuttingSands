@@ -995,6 +995,7 @@ namespace Caravans.Play
     {
         public string id;
         public string category;
+        public string kind;
         public string pool;
         public float drawWeight;
         public string when;

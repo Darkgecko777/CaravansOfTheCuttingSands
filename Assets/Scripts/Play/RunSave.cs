@@ -89,6 +89,19 @@ namespace Caravans.Play
         public long rescueRngState;
         public long npcRngState;
 
+        public bool actionPointsKnown;
+        public int actionPoints;
+        public bool rumourActive;
+        public int rumourGood;
+        public int rumourTown;
+        public int rumourBuy;
+        public int rumourSell;
+        public int rumourExpiry;
+        public bool hagglePending;
+        public int haggleDock;
+        public float hardMarchHours;
+        public bool foragedThisCamp;
+
         [Serializable]
         public class PackRow
         {

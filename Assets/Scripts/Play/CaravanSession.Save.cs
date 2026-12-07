@@ -178,6 +178,7 @@ namespace Caravans.Play
             save.encounterRngState = encounterRandom.State;
             save.rescueRngState = rescueRandom.State;
             save.npcRngState = npcRandom.State;
+            CaptureActions(save);
             return save;
         }
 
@@ -345,6 +346,7 @@ namespace Caravans.Play
             }
 
             NoteStandingAchievements();
+            ApplyActions(save);
             Touch();
         }
 
