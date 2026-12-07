@@ -156,6 +156,11 @@ namespace Caravans.Play
         Image meterFill;
         RawImage groundImage;
         AspectRatioFitter groundFit;
+        bool cityGroundsLoaded;
+        Texture2D zamathGround;
+        Texture2D thalorGround;
+        Texture2D veytharGround;
+        Texture2D ghorathGround;
         RectTransform gatesColumn;
         RectTransform tavernKit;
         GameObject gatesSpot;
@@ -3981,11 +3986,35 @@ namespace Caravans.Play
 
         Texture2D BackdropFor(PlaceId place)
         {
+            Texture2D city = CityGround(place);
+            if (city != null)
+                return city;
             ApprovedArt art = ApprovedArt.Load();
             Texture2D shared = art != null ? art.settlementGeneric : null;
             if (shared != null)
                 return shared;
             return FrontArt.SettlementDesert();
+        }
+
+        Texture2D CityGround(PlaceId place)
+        {
+            if (!cityGroundsLoaded)
+            {
+                cityGroundsLoaded = true;
+                zamathGround = Resources.Load<Texture2D>("Ui/Locations/bg_city_zamath");
+                thalorGround = Resources.Load<Texture2D>("Ui/Locations/bg_city_thalor");
+                veytharGround = Resources.Load<Texture2D>("Ui/Locations/bg_city_veythar");
+                ghorathGround = Resources.Load<Texture2D>("Ui/Locations/bg_city_ghorath");
+            }
+
+            switch (place)
+            {
+                case PlaceId.Zamath: return zamathGround;
+                case PlaceId.Thalor: return thalorGround;
+                case PlaceId.Veythar: return veytharGround;
+                case PlaceId.Ghorath: return ghorathGround;
+                default: return null;
+            }
         }
 
         void ApplyGround(PlaceId place)
@@ -4233,6 +4262,14 @@ namespace Caravans.Play
                     return ShotTavernEntry();
                 case "sarns-rest-locked":
                     return ShotSarnsRestLocked();
+                case "city-zamath":
+                    return ShotCityTavern(PlaceId.Zamath);
+                case "city-thalor":
+                    return ShotCityTavern(PlaceId.Thalor);
+                case "city-veythar":
+                    return ShotCityTavern(PlaceId.Veythar);
+                case "city-ghorath":
+                    return ShotCityTavern(PlaceId.Ghorath);
                 case "map-sandstorm":
                     return ShotMapWeather(WeatherKind.Sandstorm);
                 case "map-heat":
@@ -4428,6 +4465,18 @@ namespace Caravans.Play
             if (lit)
                 return roadLit && pendingDest == PlaceId.Draven && !choosingRoad;
             return plazaSpot == spot && !roadLit;
+        }
+
+        bool ShotCityTavern(PlaceId place)
+        {
+            ShotClearOverlays();
+            if (session.Traveling || session.Dock != place)
+                session.ShotDockAt(place);
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
+            FinishShot();
+            return session.Dock == place && !session.Traveling && plazaSpot == PlazaSpot.Tavern && !roadLit;
         }
 
         void ShotMarket(bool shop, bool wagon, bool sort)

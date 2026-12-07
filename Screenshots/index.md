@@ -1,6 +1,6 @@
 # UI screenshots
 
-Captured 2026-12-04 at commit 659fd74 (working tree).
+Captured 2026-12-07 at commit 28359f9 (working tree).
 
 | File | Scene | State |
 | --- | --- | --- |
@@ -55,6 +55,10 @@ Captured 2026-12-04 at commit 659fd74 (working tree).
 | 67_tavern_park.png | SampleScene | Tavern at Kharûn, rank 3. The haggler is hired and parked here, with Recall and Dismiss. The guard is hired and travelling, and Park is grey because this town already holds the haggler. The map-piece list is still visible. The entry card is already closed. |
 | 69_tavern_entry.png | SampleScene | Kharûn tavern at midday. A wood card over the tavern reads Kharûn Tavern, the two midday paragraphs, and a text-only Continue. |
 | 70_sarns_rest_locked.png | SampleScene | Sarn's Rest arrival card with two pieces held, the landing after the 12 hour fade. There is no travel scene. Embark is grey, and the card says Embark is locked until you hold all six pieces of Sarn's map. You hold 2 of 6. Return later stays live. The dock seals are hidden. |
+| 71_tavern_zamath.png | SampleScene | Tavern at Zamath. Rest, Wait an hour, Wait until dawn, and Wait until dusk sit on the tavern. The hire and map board stays off. The entry card is already closed. The Zamath location picture is the ground. The top bar names Zamath. |
+| 72_tavern_thalor.png | SampleScene | Tavern at Thalor. Rest, Wait an hour, Wait until dawn, and Wait until dusk sit on the tavern. The hire and map board stays off. The entry card is already closed. The Thalor location picture is the ground. The top bar names Thalor. |
+| 73_tavern_veythar.png | SampleScene | Tavern at Veythar. Rest, Wait an hour, Wait until dawn, and Wait until dusk sit on the tavern. The hire and map board stays off. The entry card is already closed. The Veythar location picture is the ground. The top bar names Veythar. |
+| 74_tavern_ghorath.png | SampleScene | Tavern at Ghorath. Rest, Wait an hour, Wait until dawn, and Wait until dusk sit on the tavern. The hire and map board stays off. The entry card is already closed. The Ghorath location picture is the ground. The top bar names Ghorath. |
 
 The encounter card shows a title, a scene, and two or three choices. A hint can sit under a choice. 33_encounter.png is Soft Ground with hints under both choices. 33b_event_card.png is Glints on the Ridge, mid-leg on the Draven road, with three choices and their hints. 34_camp.png is the Draven road, opening on Highlands, with Camp pressed on the travel panel. 35_resume_pace.png is that road after camp, opening on Highlands, with the clock advanced and Steady available on the panel. Play has no tooltip type and no separate dialog type.
 
@@ -76,7 +80,7 @@ The caravan is House Kharûn. This run buys the first goods Kharûn will sell un
 
 The market panel shows standing with House Kharûn and progress to the next rank. That line stays off the top bar. 42_standing_ranks.png is Rank 5 with 40 / 100 still to go inside the rank. 43_standing_rankup.png is the short toast, Your standing with House Kharûn has risen to rank 1. A rank-up fires that toast. It is not the wood pause panel.
 
-45_tavern_locked.png lists all six pieces with the first one locked. 46_tavern_buy.png shows one lead and 540 coin with a live Buy. 47_tavern_owned.png shows the first piece owned. 48_westmark_gate.png is the Westmark road to Sarn's Rest, offered with or without the six pieces. Leaving is a 12 hour fade, with no travel scene. 49_sarns_rest.png is the arrival card after that fade, with all six held, so Embark is live and the ready line is on the card. There is no travel scene. 69_tavern_entry.png is the Kharûn tavern at midday with the entry card still up. 70_sarns_rest_locked.png is the arrival card after the fade with two pieces, Embark greyed, and the locked line. There is no travel scene. 50_end_screen.png is the Embarked ledger.
+45_tavern_locked.png lists all six pieces with the first one locked. 46_tavern_buy.png shows one lead and 540 coin with a live Buy. 47_tavern_owned.png shows the first piece owned. 48_westmark_gate.png is the Westmark road to Sarn's Rest, offered with or without the six pieces. Leaving is a 12 hour fade, with no travel scene. 49_sarns_rest.png is the arrival card after that fade, with all six held, so Embark is live and the ready line is on the card. There is no travel scene. 69_tavern_entry.png is the Kharûn tavern at midday with the entry card still up. 70_sarns_rest_locked.png is the arrival card after the fade with two pieces, Embark greyed, and the locked line. There is no travel scene. 50_end_screen.png is the Embarked ledger. 71_tavern_zamath.png, 72_tavern_thalor.png, 73_tavern_veythar.png, and 74_tavern_ghorath.png are the tavern at those cities, with the entry card already closed and the hire board off. Each uses that city's location picture. Khârûn, the villages, the posts, and Sarn's Rest keep the generic settlement picture, so 20_plaza_inn.png stays the Kharûn tavern on that picture.
 
 Kharûn's Tavern hires a haggler and a guard. 51_tavern_agents.png lists them unhired at rank 1, with Hire live. 52_tavern_agents_hired.png shows the haggler's dawn wage, Dismiss, and Park, and the guard still on Hire. 67_tavern_park.png shows the haggler parked here, with Recall, and the guard's Park grey. Push takes a cargo unit about one time in four on a bad encounter unless a travelling guard is along.
 
