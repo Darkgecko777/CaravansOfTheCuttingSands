@@ -23,6 +23,7 @@ namespace Caravans.Play
         static EndScreenFile endScreen;
         static AgentFile agents;
         static TavernEntriesFile tavernEntries;
+        static DocumentFile documents;
         static PlaceBlurbsFile placeBlurbs;
         static WeatherLookFile weatherLook;
         static MapTokenFile mapTokens;
@@ -147,6 +148,21 @@ namespace Caravans.Play
             return (lines[0] ?? string.Empty) + "\n\n" + (lines[1] ?? string.Empty);
         }
 
+        public static DocumentFile.Entry Document(string id)
+        {
+            EnsureLoaded();
+            if (documents == null || documents.documents == null || string.IsNullOrEmpty(id))
+                return null;
+            for (int i = 0; i < documents.documents.Length; i++)
+            {
+                DocumentFile.Entry row = documents.documents[i];
+                if (row != null && row.id == id)
+                    return row;
+            }
+
+            return null;
+        }
+
         public static string PlaceLine(PlaceId dock)
         {
             EnsureLoaded();
@@ -186,6 +202,7 @@ namespace Caravans.Play
             endScreen = null;
             agents = null;
             tavernEntries = null;
+            documents = null;
             placeBlurbs = null;
             weatherLook = null;
             mapTokens = null;
@@ -235,8 +252,8 @@ namespace Caravans.Play
             rescue = Read<RescueFile>("rescue_texts.json",
                 "schemaVersion", "title", "lead", "regions", "rescueDays", "texts", "roads");
             mapPieces = Read<MapPieceFile>("map_pieces.json",
-                "schemaVersion", "piecesRequired", "sellerPlace", "leadPercent", "leadBankMax", "pieceText",
-                "firstAchievement", "embarkAchievement", "pieces", "id", "unlockRank", "price", "name",
+                "schemaVersion", "piecesRequired", "sellerPlace", "seller", "leadPercent", "leadBankMax", "pieceText",
+                "firstAchievement", "embarkAchievement", "pieces", "id", "unlockRank", "price", "name", "text", "documentId",
                 "gatePlace", "destinationLandmark", "gateSteadyHours", "finalSteadyHours",
                 "arrivalId", "arrivalTitle", "arrivalScene", "arrivalLockedLine", "arrivalReadyLine", "embarkLabel", "embarkResult", "returnLabel", "returnResult",
                 "finalCards", "title", "line", "fraction");
@@ -253,6 +270,8 @@ namespace Caravans.Play
             mounts = Read<ResolvedCaravans>("caravans_resolved.json", "rows", "id", "price", "speed");
             tavernEntries = Read<TavernEntriesFile>("tavern_entries.json",
                 "schemaVersion", "places", "place", "dawn", "midday", "dusk", "night");
+            documents = Read<DocumentFile>("documents.json",
+                "schemaVersion", "documents", "id", "kind", "title", "author", "place", "date", "lines", "unlock");
             placeBlurbs = Read<PlaceBlurbsFile>("place_blurbs.json",
                 "schemaVersion", "places", "place", "line", "approach");
             weatherLook = Read<WeatherLookFile>("weather_look.json",

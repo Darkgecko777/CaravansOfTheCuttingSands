@@ -5,6 +5,7 @@ using Caravans.FrontDoor;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Caravans.Play
@@ -24,6 +25,16 @@ namespace Caravans.Play
         ScrollRect tavernScroll;
         readonly List<Button> tavernBuys = new List<Button>();
         string tavernCopy = string.Empty;
+        bool tavernFocusMap;
+        bool leafOpen;
+        int leafPiece;
+        RectTransform leafRoot;
+        RectTransform leafPanel;
+        TextMeshProUGUI leafTitle;
+        TextMeshProUGUI leafByline;
+        TextMeshProUGUI leafBody;
+        const float LeafLineWidth = 944f;
+        const float LeafPanelWidth = 1040f;
         Button sarnRoadButton;
         bool sarnRoadLit;
         LandmarkDepart landmarkDepart;
@@ -172,11 +183,27 @@ namespace Caravans.Play
             AppendAgentRows(copy);
             AppendRumourRows(copy);
             TextMeshProUGUI header = Body(tavernRows, UiType.Body, TextAlignmentOptions.Center);
+            header.gameObject.name = "MapHeader";
             header.color = FrontUi.Gold;
             header.text = "Sarn's map";
             header.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
             copy.Append('\n');
             copy.Append(header.text);
+            string seller = session.MapPieceSeller();
+            if (!string.IsNullOrEmpty(seller))
+            {
+                TextMeshProUGUI sellerLine = Body(tavernRows, UiType.Small, TextAlignmentOptions.Center);
+                sellerLine.gameObject.name = "MapSeller";
+                sellerLine.color = Ink;
+                sellerLine.text = seller;
+                sellerLine.richText = false;
+                sellerLine.textWrappingMode = TextWrappingModes.NoWrap;
+                sellerLine.overflowMode = TextOverflowModes.Ellipsis;
+                sellerLine.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f;
+                copy.Append('\n');
+                copy.Append(seller);
+            }
+
             int count = 6;
             for (int i = 1; i <= count; i++)
             {
@@ -205,12 +232,39 @@ namespace Caravans.Play
                 line.textWrappingMode = TextWrappingModes.NoWrap;
                 line.overflowMode = TextOverflowModes.Ellipsis;
                 line.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
-                row.gameObject.AddComponent<LayoutElement>().preferredHeight = onSale ? 108f : 36f;
                 copy.Append('\n');
                 copy.Append(full);
+                string caption = session.MapPieceCaption(i);
+                TextMeshProUGUI cap = Body(row, UiType.Small, TextAlignmentOptions.TopLeft);
+                cap.gameObject.name = "Caption";
+                cap.color = Ink;
+                cap.text = caption;
+                cap.richText = false;
+                cap.textWrappingMode = TextWrappingModes.Normal;
+                cap.overflowMode = TextOverflowModes.Overflow;
+                cap.gameObject.AddComponent<LayoutElement>().preferredHeight = CaptionHeight(cap, caption);
+                copy.Append('\n');
+                copy.Append(caption);
+                int piece = i;
+                if (owned && session.CanReadMapLeaf(piece))
+                {
+                    var readRow = Child(row, "ReadRow");
+                    var readLayout = readRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+                    readLayout.childAlignment = TextAnchor.MiddleLeft;
+                    readLayout.childControlWidth = false;
+                    readLayout.childControlHeight = false;
+                    readLayout.childForceExpandWidth = false;
+                    readLayout.childForceExpandHeight = false;
+                    var readFit = readRow.gameObject.AddComponent<LayoutElement>();
+                    readFit.preferredHeight = 64f;
+                    readFit.minHeight = 64f;
+                    Button read = StackButton(readRow, "Read the leaf", () => OpenMapLeaf(piece));
+                    tavernBuys.Add(read);
+                    copy.Append("\nRead the leaf");
+                }
+
                 if (!onSale)
                     continue;
-                int piece = i;
                 var buyRow = Child(row, "BuyRow");
                 var buyLayout = buyRow.gameObject.AddComponent<HorizontalLayoutGroup>();
                 buyLayout.childAlignment = TextAnchor.MiddleLeft;
@@ -237,9 +291,229 @@ namespace Caravans.Play
             }
 
             tavernCopy = copy.ToString();
+            if (tavernRows != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(tavernRows);
             Canvas.ForceUpdateCanvases();
-            if (tavernScroll != null)
+            PlaceTavernScroll();
+        }
+
+        static float CaptionHeight(TextMeshProUGUI label, string copy)
+        {
+            const float width = 1280f;
+            float line = UiType.Small * 1.3f;
+            float height = label != null ? label.GetPreferredValues(copy, width, 0f).y : 0f;
+            float guess = Mathf.Max(line, Mathf.Ceil(Mathf.Max(copy == null ? 1 : copy.Length, 1) / 90f) * line);
+            if (height < line)
+                height = guess;
+            return height + 6f;
+        }
+
+        void PlaceTavernScroll()
+        {
+            if (tavernScroll == null)
+                return;
+            if (!tavernFocusMap || tavernRows == null)
+            {
                 tavernScroll.verticalNormalizedPosition = 1f;
+                return;
+            }
+
+            RectTransform header = null;
+            for (int i = 0; i < tavernRows.childCount; i++)
+            {
+                if (tavernRows.GetChild(i).name == "MapHeader")
+                {
+                    header = tavernRows.GetChild(i) as RectTransform;
+                    break;
+                }
+            }
+
+            if (header == null || tavernScroll.viewport == null)
+            {
+                tavernScroll.verticalNormalizedPosition = 1f;
+                return;
+            }
+
+            float top = -header.anchoredPosition.y - header.rect.height * (1f - header.pivot.y);
+            float max = tavernRows.rect.height - tavernScroll.viewport.rect.height;
+            if (max <= 1f)
+                tavernScroll.verticalNormalizedPosition = 1f;
+            else
+                tavernScroll.verticalNormalizedPosition = 1f - Mathf.Clamp01(top / max);
+        }
+
+        void BuildMapLeaf(RectTransform root)
+        {
+            leafRoot = Child(root, "MapLeaf");
+            Stretch(leafRoot);
+            RaiseCanvas(leafRoot.gameObject, 54);
+            ImageOn(leafRoot, UiType.Backdrop, true);
+
+            leafPanel = Child(leafRoot, "Panel");
+            leafPanel.anchorMin = leafPanel.anchorMax = new Vector2(0.5f, 0.5f);
+            leafPanel.pivot = new Vector2(0.5f, 0.5f);
+            leafPanel.anchoredPosition = Vector2.zero;
+            leafPanel.sizeDelta = new Vector2(LeafPanelWidth, 640f);
+            FrameSheet(leafPanel, true);
+            var layout = leafPanel.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(48, 48, 36, 36);
+            layout.spacing = 16f;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+
+            leafTitle = LeafLine(leafPanel, "Title", UiType.Header, TextAlignmentOptions.Center);
+            leafTitle.color = FrontUi.Gold;
+            leafByline = LeafLine(leafPanel, "Byline", UiType.Body, TextAlignmentOptions.Center);
+            leafBody = LeafLine(leafPanel, "Body", UiType.Body, TextAlignmentOptions.TopLeft);
+            var closeHost = Child(leafPanel, "Close");
+            var closeFit = closeHost.gameObject.AddComponent<LayoutElement>();
+            closeFit.preferredWidth = LeafLineWidth;
+            closeFit.preferredHeight = 72f;
+            closeFit.minHeight = 72f;
+            var closeRow = closeHost.gameObject.AddComponent<HorizontalLayoutGroup>();
+            closeRow.childAlignment = TextAnchor.MiddleCenter;
+            closeRow.childControlWidth = false;
+            closeRow.childControlHeight = false;
+            closeRow.childForceExpandWidth = false;
+            closeRow.childForceExpandHeight = false;
+            StackButton(closeHost, "Close", CloseMapLeaf);
+            leafRoot.gameObject.SetActive(false);
+        }
+
+        TextMeshProUGUI LeafLine(RectTransform parent, string name, float size, TextAlignmentOptions align)
+        {
+            var host = Child(parent, name);
+            var element = host.gameObject.AddComponent<LayoutElement>();
+            element.preferredWidth = LeafLineWidth;
+            element.preferredHeight = size * 1.4f;
+            element.minHeight = element.preferredHeight;
+            TextMeshProUGUI label = Body(host, size, align);
+            label.color = Ink;
+            label.richText = false;
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.overflowMode = TextOverflowModes.Overflow;
+            Shade(label);
+            Stretch(label.rectTransform);
+            return label;
+        }
+
+        void OpenMapLeaf(int oneBased)
+        {
+            if (session == null || !session.CanReadMapLeaf(oneBased))
+                return;
+            leafPiece = oneBased;
+            leafOpen = true;
+            Redraw();
+        }
+
+        void CloseMapLeaf()
+        {
+            leafOpen = false;
+            Redraw();
+        }
+
+        bool ShowMapLeaf()
+        {
+            if (!leafOpen || session == null)
+                return false;
+            if (session.Traveling || introOpen || optionsOpen || logbookOpen || WantTavernEntry())
+                return false;
+            if (session.EndScreenUp || session.RestPending || hintOpen)
+                return false;
+            if (page != Page.Plaza || plazaSpot != PlazaSpot.Tavern)
+                return false;
+            return session.CanReadMapLeaf(leafPiece);
+        }
+
+        void ApplyMapLeaf()
+        {
+            if (leafOpen && (session == null || session.Traveling || page != Page.Plaza || plazaSpot != PlazaSpot.Tavern || !session.CanReadMapLeaf(leafPiece)))
+                leafOpen = false;
+            bool show = ShowMapLeaf();
+            if (leafRoot == null)
+                return;
+            leafRoot.gameObject.SetActive(show);
+            if (!show)
+                return;
+            PaintMapLeaf();
+            leafRoot.SetAsLastSibling();
+        }
+
+        void PaintMapLeaf()
+        {
+            string title;
+            string byline;
+            string body;
+            if (session == null || !session.TryMapLeaf(leafPiece, out title, out byline, out body))
+                return;
+            SetLeafLine(leafTitle, title, UiType.Header);
+            SetLeafLine(leafByline, byline, UiType.Body);
+            SetLeafLine(leafBody, body, UiType.Body);
+            if (leafTitle != null)
+                leafTitle.color = FrontUi.Gold;
+            FitLeafPanel();
+            if (leafPanel != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(leafPanel);
+        }
+
+        void SetLeafLine(TextMeshProUGUI label, string copy, float size)
+        {
+            if (label == null)
+                return;
+            if (copy == null)
+                copy = string.Empty;
+            label.text = copy;
+            float height = label.GetPreferredValues(copy, LeafLineWidth, 0f).y;
+            float line = size * 1.35f;
+            float guess = Mathf.Max(line, Mathf.Ceil(Mathf.Max(copy.Length, 1) / 52f) * line);
+            if (height < guess * 0.6f)
+                height = guess;
+            var host = label.transform.parent as RectTransform;
+            LayoutElement element = host != null ? host.GetComponent<LayoutElement>() : null;
+            if (element == null)
+                return;
+            element.preferredWidth = LeafLineWidth;
+            element.preferredHeight = height + 6f;
+            element.minHeight = element.preferredHeight;
+        }
+
+        void FitLeafPanel()
+        {
+            if (leafPanel == null)
+                return;
+            float height = 72f;
+            int shown = 0;
+            for (int i = 0; i < leafPanel.childCount; i++)
+            {
+                var child = leafPanel.GetChild(i) as RectTransform;
+                if (child == null || !child.gameObject.activeSelf)
+                    continue;
+                LayoutElement element = child.GetComponent<LayoutElement>();
+                if (element == null || element.preferredHeight < 0f)
+                    continue;
+                height += element.preferredHeight;
+                shown++;
+            }
+
+            if (shown > 1)
+                height += 16f * (shown - 1);
+            leafPanel.sizeDelta = new Vector2(LeafPanelWidth, height);
+        }
+
+        void ReadMapLeafKeys()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null)
+                return;
+            bool dismiss = keyboard.enterKey.wasPressedThisFrame
+                || keyboard.numpadEnterKey.wasPressedThisFrame
+                || keyboard.spaceKey.wasPressedThisFrame
+                || keyboard.escapeKey.wasPressedThisFrame;
+            if (dismiss)
+                CloseMapLeaf();
         }
 
         void RebuildAwayAgents()
@@ -845,6 +1119,7 @@ namespace Caravans.Play
         bool ShotTavernLocked()
         {
             ShotClearOverlays();
+            tavernFocusMap = true;
             if (session.Traveling || session.Dock != PlaceId.Kharun)
                 session.ShotDockAt(PlaceId.Kharun);
             session.SetKharunPoints(0f);
@@ -857,6 +1132,8 @@ namespace Caravans.Play
                 && tavernTab.gameObject.activeSelf
                 && tavernCopy.Contains("Needs Kharûn rank 1")
                 && tavernCopy.Contains("Sarn's map, piece 1 of 6")
+                && tavernCopy.Contains("Tamsa, rack-clerk of the mint")
+                && tavernCopy.Contains("fourth cave")
                 && !tavernCopy.Contains("A fragment of Sarn's map.")
                 && !tavernCopy.Contains("\nBuy");
         }
@@ -864,6 +1141,7 @@ namespace Caravans.Play
         bool ShotTavernBuy()
         {
             ShotClearOverlays();
+            tavernFocusMap = true;
             if (session.Traveling || session.Dock != PlaceId.Kharun)
                 session.ShotDockAt(PlaceId.Kharun);
             session.SetKharunPoints(100f);
@@ -882,6 +1160,7 @@ namespace Caravans.Play
         bool ShotTavernOwned()
         {
             ShotClearOverlays();
+            tavernFocusMap = true;
             if (session.Traveling || session.Dock != PlaceId.Kharun)
                 session.ShotDockAt(PlaceId.Kharun);
             session.SetKharunPoints(100f);
@@ -894,7 +1173,28 @@ namespace Caravans.Play
             return session.MapPieceOwned(1)
                 && tavernCopy.Contains("Owned")
                 && tavernCopy.Contains("Needs Kharûn rank 3")
+                && tavernCopy.Contains("Tamsa, rack-clerk of the mint")
+                && tavernCopy.Contains("fourth cave")
+                && tavernCopy.Contains("\nRead the leaf")
                 && !tavernCopy.Contains("\nBuy");
+        }
+
+        bool ShotTavernLeaf()
+        {
+            if (!ShotTavernOwned())
+                return false;
+            OpenMapLeaf(1);
+            return leafRoot != null
+                && leafRoot.gameObject.activeSelf
+                && leafTitle != null
+                && leafTitle.text == "Leaf, torn at the fold"
+                && leafByline != null
+                && leafByline.text.Contains("Sarn")
+                && leafByline.text.Contains("Draven")
+                && leafByline.text.Contains("9 Morvek, Year 31")
+                && leafBody != null
+                && leafBody.text.EndsWith("At forty paces the")
+                && !leafBody.text.EndsWith("At forty paces the.");
         }
 
         bool ShotWestmarkGate()

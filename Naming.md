@@ -75,7 +75,7 @@ Use one or two. Not all three every time. House kin is "of House Kharûn" and is
 
 Names are drawn once per save from `Name_List.md` and not reused in that save. The first build does not need the whole reservoir.
 
-**Reserved.** Kulva, once of Neth, is a written road figure. A later per-save name draw does not hand that name out.
+**Reserved.** Kulva, once of Neth, is a written road figure. A later per-save name draw does not hand that name out. The same hold covers these thirty-seven names. Men: Gesh, Dagh, Kadmar, Mulk, Nashak, Durn, Gathek, Tolm, Tavik, Gorm, Sadek, Drok, Mard, Dovan, Gharm, Kolv, Ravik, Korm, Rask. Women: Tamsa, Sova, Zeva, Mezi, Lothe, Velka, Gura, Nedra, Sela, Danu, Kesi, Mazra, Vasi, Tuma, Leshi, Thema, Desi, Shoma.
 
 ## Map, do not quietly rename
 

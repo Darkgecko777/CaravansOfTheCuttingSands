@@ -8,6 +8,7 @@ namespace Caravans.Play
         public int schemaVersion;
         public int piecesRequired;
         public string sellerPlace;
+        public string seller;
         public int leadPercent;
         public int leadBankMax;
         public string pieceText;
@@ -36,6 +37,8 @@ namespace Caravans.Play
             public int unlockRank;
             public int price;
             public string name;
+            public string text;
+            public string documentId;
         }
 
         [Serializable]

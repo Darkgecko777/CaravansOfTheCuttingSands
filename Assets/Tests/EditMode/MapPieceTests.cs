@@ -220,6 +220,56 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(fresh.MapLogbookBlock().Contains("No pieces of Sarn's map yet."));
         }
 
+        [Test]
+        public void MapPieceCaptionsAndLeaves()
+        {
+            var session = new CaravanSession();
+            Assert.AreEqual("Tamsa, rack-clerk of the mint", session.MapPieceSeller());
+            string caption = session.MapPieceCaption(1);
+            Assert.IsTrue(caption.Contains("fourth cave"));
+            Assert.AreNotEqual(session.MapPieceBody(), caption);
+            Assert.IsFalse(session.CanReadMapLeaf(1));
+
+            session.SetKharunPoints(1000f);
+            session.SetCoin(20000);
+            Assert.IsTrue(session.TryBuyMapPiece(1));
+            string title;
+            string byline;
+            string body;
+            Assert.IsTrue(session.TryMapLeaf(1, out title, out byline, out body));
+            Assert.AreEqual("Leaf, torn at the fold", title);
+            Assert.IsTrue(byline.Contains("Sarn"));
+            Assert.IsTrue(byline.Contains("Draven"));
+            Assert.IsTrue(byline.Contains("9 Morvek, Year 31"));
+            Assert.IsTrue(body.EndsWith("At forty paces the"));
+            Assert.IsFalse(session.CanReadMapLeaf(2));
+        }
+
+        [Test]
+        public void ASavedContrabandRumourIsDropped()
+        {
+            var session = new CaravanSession();
+            session.PlantShotRumour(PlaceId.Thalor, GoodId.DreamLotusNectar);
+            session.PlantShotRumour(PlaceId.Zamath, GoodId.ShimmersteelJars);
+            Assert.AreEqual(2, session.ActiveRumourCount());
+            RunSave save = session.CaptureSave();
+            CaravanSession restored;
+            Assert.IsTrue(CaravanSession.TryRestore(save, out restored));
+            Assert.AreEqual(1, restored.ActiveRumourCount());
+            string line = restored.RumourBoardLine(0);
+            Assert.IsFalse(line.Contains("Nectar"));
+            Assert.IsTrue(line.Contains("Shimmersteel"));
+        }
+
+        [Test]
+        public void LurkthornBedAddsLurkthornFlesh()
+        {
+            var session = new CaravanSession();
+            session.OpenEncounter("TE-SC-01");
+            session.ResolveOutcome(0, "a1");
+            Assert.AreEqual(1, session.CargoOf(GoodId.LurkthornFlesh));
+        }
+
         static CaravanSession Ready()
         {
             var session = new CaravanSession();

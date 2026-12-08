@@ -321,7 +321,8 @@ namespace Caravans.Play
                 return;
             EnsureMap();
             bool tavernEntryOpen = WantTavernEntry();
-            bool blockPause = introOpen || hintOpen || departureOpen || tavernEntryOpen || session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending;
+            bool leafShowing = ShowMapLeaf();
+            bool blockPause = introOpen || hintOpen || departureOpen || tavernEntryOpen || leafShowing || session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending;
             bool readIntro;
             bool readPause;
             bool closedFrame = introClosedThisFrame || hintClosedThisFrame;
@@ -330,6 +331,8 @@ namespace Caravans.Play
                 ReadIntroKeys();
             if (tavernEntryOpen && !introOpen)
                 ReadTavernEntryKeys();
+            else if (leafShowing && !introOpen)
+                ReadMapLeafKeys();
             if (hintOpen && !introOpen)
                 ReadHintKeys();
             if (readPause && !introClosedThisFrame && !hintClosedThisFrame)
@@ -502,6 +505,7 @@ namespace Caravans.Play
             BuildIntro(root);
             BuildHint(root);
             BuildEndScreen(root);
+            BuildMapLeaf(root);
             BuildJumpFade(root);
         }
 
@@ -2063,6 +2067,8 @@ namespace Caravans.Play
                     tavernEntryRoot.SetAsLastSibling();
                 }
             }
+
+            ApplyMapLeaf();
             dimmer.gameObject.SetActive(false);
             RefreshMapChrome();
             ShowRoadChoice(roadChoice);
@@ -2099,6 +2105,12 @@ namespace Caravans.Play
                 LockButtons();
                 if (tavernEntryRoot != null)
                     EnableUnder(tavernEntryRoot);
+            }
+            else if (ShowMapLeaf())
+            {
+                LockButtons();
+                if (leafRoot != null)
+                    EnableUnder(leafRoot);
             }
             else if (session.EndScreenUp)
             {
@@ -4817,6 +4829,8 @@ namespace Caravans.Play
                     return ShotTavernBuy();
                 case "tavern-owned":
                     return ShotTavernOwned();
+                case "tavern-leaf":
+                    return ShotTavernLeaf();
                 case "westmark-gate":
                     return ShotWestmarkGate();
                 case "sarns-rest":
@@ -5092,6 +5106,8 @@ namespace Caravans.Play
             departureOpen = false;
             shotDeparture = false;
             standingToastHold = false;
+            leafOpen = false;
+            tavernFocusMap = false;
             if (session != null)
             {
                 session.ShotResetWeather();

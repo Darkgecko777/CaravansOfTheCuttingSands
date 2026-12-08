@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "documents": [
+    {
+      "id": "DOC-SARN-01",
+      "kind": "journal",
+      "title": "Leaf, torn at the fold",
+      "author": "Sarn",
+      "place": "Draven",
+      "date": "9 Morvek, Year 31",
+      "lines": [
+        "Draven. The cutters count fungus by the cave and caves by the hand. They let me sleep in the fourth for a jar of Kharûn water and my word not to count.",
+        "I counted. Two hundred and six.",
+        "The back wall is rimed white in Morvek. Durn's grandmother says the cold walks in from further back, and will not say from where.",
+        "I took a wick and went further back. At forty paces the"
+      ],
+      "unlock": "mapPiece:MP-1"
+    },
+    {
+      "id": "DOC-SARN-02",
+      "kind": "journal",
+      "title": "Leaf, salt at the edge",
+      "author": "Sarn",
+      "place": "Zamath",
+      "date": "3 Zarneth, Year 15",
+      "lines": [
+        "Zamath. A speaker billed me an hour for asking the price of a plank, and the plank was dear for the hour.",
+        "Neth boats do not leave at dusk. I paid the dusk fare. They took it and waited for light.",
+        "On the far shore a hide is spread over something long, and they walk wide of it. I drew an eye where the boat put in, and then I walked up to the"
+      ],
+      "unlock": "mapPiece:MP-2"
+    },
+    {
+      "id": "DOC-SARN-03",
+      "kind": "journal",
+      "title": "Leaf, drum marks in the margin",
+      "author": "Sarn",
+      "place": "Ashar",
+      "date": "17 Kalvorn, Year 22",
+      "lines": [
+        "The climbers of Ashar rope down on Zar'Kun cord for talons, and every rope is tried by feel before it is trusted. I trusted mine. They laughed, and burned it.",
+        "North of the last cairn the drums began: three and a rest, three and a rest, until light. I wrote it as I heard it.",
+        "At first light I went toward them with my skin held out, the way one does to a"
+      ],
+      "unlock": "mapPiece:MP-3"
+    },
+    {
+      "id": "DOC-SARN-04",
+      "kind": "journal",
+      "title": "Leaf, one knot drawn",
+      "author": "Sarn",
+      "place": "Ghorath",
+      "date": "20 Torvak, Year 37",
+      "lines": [
+        "Ghorath. Nothing is bought here. It is tied. The hall's keeper measured a length of Mor Root, I tied my knot in it, and he hung it without looking.",
+        "The sum is on the wick. I will not put it on a leaf other hands may hold.",
+        "I have drawn the knot in the margin. In the morning, Veythar, if the terraces let a man past the"
+      ],
+      "unlock": "mapPiece:MP-4"
+    },
+    {
+      "id": "DOC-SARN-05",
+      "kind": "journal",
+      "title": "Leaf, cones counted",
+      "author": "Sarn",
+      "place": "Sorel",
+      "date": "9 Sorvek, Year 27",
+      "lines": [
+        "At Sorel the cutters cross the hollow crust with the rake held flat, and none will say how they know where it is hollow. I walked behind one and set my foot where hers had been.",
+        "South of the last pan I raised a cone of salt at each camp, to count the days back by. Nine.",
+        "At the tenth I had no salt left and no wish to count back. I built it of"
+      ],
+      "unlock": "mapPiece:MP-5"
+    },
+    {
+      "id": "DOC-SARN-06",
+      "kind": "journal",
+      "title": "Leaf, the jaw struck through",
+      "author": "Sarn",
+      "place": "Rukh",
+      "date": "14 Torvak, Year 36",
+      "lines": [
+        "They have hung a jaw over the gate at Rukh and call the kind by my name, half in mockery. A woman at the vat offered to tell me the rest of it, for a price.",
+        "I drew the jaw, which was free, and struck it through.",
+        "A Rukh boat landed me below the ranges. I went west with a dragger who knows the soft days. Past the last well the ranges"
+      ],
+      "unlock": "mapPiece:MP-6"
+    }
+  ]
+}

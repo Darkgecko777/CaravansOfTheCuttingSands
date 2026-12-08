@@ -3362,7 +3362,7 @@ namespace Caravans.Play
             StampQuote(PlaceId.Thalor, Day - 3);
             StampQuote(PlaceId.Veythar, Day - 6);
             PlantShotRumour(PlaceId.Zamath, GoodId.ShimmersteelJars);
-            PlantShotRumour(PlaceId.Thalor, GoodId.DreamLotusNectar);
+            PlantShotRumour(PlaceId.Thalor, GoodId.GiantDuzhuHide);
             RememberStorePacks();
         }
 

@@ -343,7 +343,7 @@ namespace Caravans.Play
                         Sell = row.sell,
                         Expiry = row.expiry
                     };
-                    if (RumourFits(note))
+                    if (RumourKept(note))
                         rumourNotes.Add(note);
                 }
             }
@@ -357,7 +357,7 @@ namespace Caravans.Play
                     Sell = save.rumourSell,
                     Expiry = save.rumourExpiry
                 };
-                if (RumourFits(note) && Day < note.Expiry)
+                if (RumourKept(note) && Day < note.Expiry)
                     rumourNotes.Add(note);
             }
 
@@ -447,6 +447,8 @@ namespace Caravans.Play
         bool SocialGood(PlaceId place, GoodId good)
         {
             if (good == GoodId.Rations)
+                return false;
+            if (EconomyCatalog.IsContraband(place, good))
                 return false;
             int buy = QuoteBuy(place, good);
             int sell = QuoteSell(place, good);
@@ -632,7 +634,7 @@ namespace Caravans.Play
         {
             rumourNotes.Clear();
             PlantShotRumour(PlaceId.Zamath, GoodId.ShimmersteelJars);
-            PlantShotRumour(PlaceId.Thalor, GoodId.DreamLotusNectar);
+            PlantShotRumour(PlaceId.Thalor, GoodId.GiantDuzhuHide);
         }
 #endif
 
@@ -652,6 +654,13 @@ namespace Caravans.Play
             if (note.Town < 0 || note.Town >= WorldIds.PlaceCount)
                 return false;
             return true;
+        }
+
+        static bool RumourKept(RumourNote note)
+        {
+            if (!RumourFits(note))
+                return false;
+            return !EconomyCatalog.IsContraband((PlaceId)note.Town, (GoodId)note.Good);
         }
 
         void MirrorNewestRumour()

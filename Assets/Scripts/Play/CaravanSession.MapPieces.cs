@@ -240,6 +240,80 @@ namespace Caravans.Play
             return file != null && !string.IsNullOrEmpty(file.pieceText) ? file.pieceText : "A fragment of Sarn's map.";
         }
 
+        public string MapPieceCaption(int oneBased)
+        {
+            MapPieceFile.Piece row = PieceRow(oneBased - 1);
+            if (row != null && !string.IsNullOrEmpty(row.text))
+                return row.text;
+            return MapPieceBody();
+        }
+
+        public string MapPieceSeller()
+        {
+            MapPieceFile file = GameConfig.MapPieces;
+            return file != null && !string.IsNullOrEmpty(file.seller) ? file.seller : string.Empty;
+        }
+
+        public bool CanReadMapLeaf(int oneBased)
+        {
+            string title;
+            string byline;
+            string body;
+            return TryMapLeaf(oneBased, out title, out byline, out body);
+        }
+
+        public bool TryMapLeaf(int oneBased, out string title, out string byline, out string body)
+        {
+            title = string.Empty;
+            byline = string.Empty;
+            body = string.Empty;
+            if (!MapPieceOwned(oneBased))
+                return false;
+            MapPieceFile.Piece row = PieceRow(oneBased - 1);
+            if (row == null || string.IsNullOrEmpty(row.documentId))
+                return false;
+            DocumentFile.Entry doc = GameConfig.Document(row.documentId);
+            if (doc == null)
+                return false;
+            title = doc.title ?? string.Empty;
+            byline = LeafByline(doc.author, doc.place, doc.date);
+            body = LeafLines(doc.lines);
+            return true;
+        }
+
+        static string LeafByline(string author, string place, string date)
+        {
+            var line = new StringBuilder();
+            AppendLeafPart(line, author);
+            AppendLeafPart(line, place);
+            AppendLeafPart(line, date);
+            return line.ToString();
+        }
+
+        static void AppendLeafPart(StringBuilder line, string part)
+        {
+            if (string.IsNullOrEmpty(part))
+                return;
+            if (line.Length > 0)
+                line.Append(", ");
+            line.Append(part);
+        }
+
+        static string LeafLines(string[] lines)
+        {
+            if (lines == null || lines.Length == 0)
+                return string.Empty;
+            var body = new StringBuilder();
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (i > 0)
+                    body.Append("\n\n");
+                body.Append(lines[i] ?? string.Empty);
+            }
+
+            return body.ToString();
+        }
+
         public string MapPieceLock(int oneBased)
         {
             MapPieceFile.Piece row = PieceRow(oneBased - 1);
