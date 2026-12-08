@@ -1063,8 +1063,10 @@ namespace Caravans.Play
                 && tavernEntryRoot.gameObject.activeSelf
                 && tavernEntryTitle != null
                 && tavernEntryTitle.text == "Kharûn Tavern"
+                && tavernEntryLine != null
+                && tavernEntryLine.text.Contains("The mint city")
                 && tavernEntryBody != null
-                && tavernEntryBody.text.Contains("Heat drives clerks and traders")
+                && tavernEntryBody.text.Contains("Noon sets every grain")
                 && WorldClock.TavernTime(session.Hour) == "midday";
         }
 

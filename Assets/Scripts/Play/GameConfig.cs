@@ -23,6 +23,7 @@ namespace Caravans.Play
         static EndScreenFile endScreen;
         static AgentFile agents;
         static TavernEntriesFile tavernEntries;
+        static PlaceBlurbsFile placeBlurbs;
         static WeatherLookFile weatherLook;
         static MapTokenFile mapTokens;
         static ActionsFile actions;
@@ -146,6 +147,22 @@ namespace Caravans.Play
             return (lines[0] ?? string.Empty) + "\n\n" + (lines[1] ?? string.Empty);
         }
 
+        public static string PlaceLine(PlaceId dock)
+        {
+            EnsureLoaded();
+            if (placeBlurbs == null || placeBlurbs.places == null)
+                return string.Empty;
+            string place = dock.ToString();
+            for (int i = 0; i < placeBlurbs.places.Length; i++)
+            {
+                PlaceBlurbsFile.Place candidate = placeBlurbs.places[i];
+                if (candidate != null && candidate.place == place)
+                    return candidate.line ?? string.Empty;
+            }
+
+            return string.Empty;
+        }
+
         public static WeatherLookFile WeatherLook
         {
             get { EnsureLoaded(); return weatherLook; }
@@ -169,6 +186,7 @@ namespace Caravans.Play
             endScreen = null;
             agents = null;
             tavernEntries = null;
+            placeBlurbs = null;
             weatherLook = null;
             mapTokens = null;
             actions = null;
@@ -235,6 +253,8 @@ namespace Caravans.Play
             mounts = Read<ResolvedCaravans>("caravans_resolved.json", "rows", "id", "price", "speed");
             tavernEntries = Read<TavernEntriesFile>("tavern_entries.json",
                 "schemaVersion", "places", "place", "dawn", "midday", "dusk", "night");
+            placeBlurbs = Read<PlaceBlurbsFile>("place_blurbs.json",
+                "schemaVersion", "places", "place", "line", "approach");
             weatherLook = Read<WeatherLookFile>("weather_look.json",
                 "schemaVersion", "fadeSeconds", "showMasses",
                 "sandstormGrade", "sandstormGradeStrength", "sandstormHaze", "sandstormHazeAlpha",

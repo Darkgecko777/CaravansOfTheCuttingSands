@@ -9,7 +9,7 @@ Dark Sun is not the model. Hyborian proper nouns are not the source. The mouth-f
 
 **Old tongue.** Seats, villages, clans, people.
 
-**Road English.** Wagon names on some posts: Westmark, Highmark, Southmark, Brineford, Ridgewatch. Legal for a post. Illegal for a person or a village. Kaleth is old tongue and may sit on a post. Do not add more wagon-names of that kind unless the post is deliberately one. The ending on those three posts means march in the world language. It is not a system word.
+**Road English.** Caravan names on some posts: Westmark, Highmark, Southmark, Brineford, Ridgewatch. Legal for a post. Illegal for a person or a village. Kaleth is old tongue and may sit on a post. Do not add more caravan names of that kind unless the post is deliberately one. The ending on those three posts means march in the world language. It is not a system word.
 
 ## Shape
 

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "places": [
+    {
+      "place": "Kharun",
+      "line": "The mint city. Every coin on the map is struck here, every caravan is written into its book, and a price is said once.",
+      "approach": "Coin-hammers carry from inside the walls before the gate does. Jar smoke over the works. At the counting hides, clerks look at your packs before your face, and write both down."
+    },
+    {
+      "place": "Zamath",
+      "line": "Terraced coral-stone city of speakers, where lumber is argued out of the shore wood one beam at a time.",
+      "approach": "Brine on the wind off the salt pans, then the terraces: pale stone, step on step, voices on every one. Near the top, a single eyed tree. Below it, a pomegranate."
+    },
+    {
+      "place": "Thalor",
+      "line": "The shimmersteel mine and the Ishka door. Offers go in on hide slips, and you state your house before your name.",
+      "approach": "Ochre dust settles on your packs a day out. Furnace roar, then the walls. A weighmaster's boy meets you at the gate, already holding a slip for your load."
+    },
+    {
+      "place": "Veythar",
+      "line": "Rock-cut terraces that farm by night and sleep through noon. Outsiders stay below the first terrace. One offer, one answer.",
+      "approach": "Cool comes off the cut rock before the city shows. Channels of spring water run beside the road. At the gate shelf, show open hands, and wait for the warden to count the terraces."
+    },
+    {
+      "place": "Ghorath",
+      "line": "Oasis fortress of mud brick and hookah smoke, where every debt hangs knotted in a wick until it is burned.",
+      "approach": "Bog smell first, sour, then melon smoke over it. Walls of mud brick that never dries. Inside, a pool of turquoise water, and a word for it you will learn to use."
+    },
+    {
+      "place": "Ashar",
+      "line": "Fieldstone village on a rock spur. Nest-climbers rope down for terrorshriek talons. Food is short, and rations are counted twice.",
+      "approach": "A climb of switchbacks, then the spur, and the white of palestone in the lintels. Coils of sinew rope hang by every door. Overhead, wide shapes turn on the wind."
+    },
+    {
+      "place": "Moraq",
+      "line": "Dune village where water is chalked on the board by the hour. Its brew is sealed in the mollusk's own husk.",
+      "approach": "Husk heaps outside every dune-block door, the shells split and sun-cracked. A boy at the well is already rubbing out the hour's price and chalking up the next one."
+    },
+    {
+      "place": "Torvern",
+      "line": "Pen village of pincer beasts and kelkris. Fur is cut from the pen dead only, and the feather-pickers work by clapping.",
+      "approach": "You hear the pens before you see the road-hall: claws on stone, then clapping, then a burst of turquoise feathers over the wall. Dust in everything."
+    },
+    {
+      "place": "Draven",
+      "line": "Cave village of fungus cutters. Every cave is counted by hand each Morvek, and an outsider's cut costs twenty coin.",
+      "approach": "Cold that does not belong to the season meets you on the climb. Cave mouths in a row, breathing frost. Cutters with hooked knives watch you count them back."
+    },
+    {
+      "place": "Sorel",
+      "line": "Salt pans on the flats. Every cake carries its cutter's pan mark, and the cutters can tell a pan by taste.",
+      "approach": "White glare off the pans for an hour before the huts. Rakes stand outside them, handles burned with pan marks. The air bites your throat."
+    },
+    {
+      "place": "Kethra",
+      "line": "Molt-draggers' camp. Work happens on the three soft days after a clack fiend sheds, and on no others.",
+      "approach": "Hooked lumber poles stacked by the road, and chitin underfoot like broken pottery. A head plate the width of a tent stands over the camp. Somebody is always counting days."
+    },
+    {
+      "place": "Neth",
+      "line": "Village across the water, of a faith with one god under it. Reached by Neth boat from Zamath, and by nothing else.",
+      "approach": "A Neth boatman takes your coin and rows without talking. Stone and hide houses on the shore, nets drying. On the strand, a long shape under hide that nobody walks near."
+    },
+    {
+      "place": "Rukh",
+      "line": "Bane hunters' village on the western sea. The jaw on the gate came from one taken in Sarn's lifetime.",
+      "approach": "Rendered-liver smell reaches you a hill early. Then a round watch-hut on the point, baited lines running out to sea, and a gate built from one jawbone."
+    },
+    {
+      "place": "Ghul",
+      "line": "Shore village of hulv spindlers, who dart the herd with Numbspindle and run beside it until one drops.",
+      "approach": "Bones on the strand, then a whole ribcage standing up with hide stretched over it: the village hall. Sinew drying on racks. Runners lope in from the flats in a line."
+    },
+    {
+      "place": "Westmark",
+      "line": "Last post west, under the ranges. Past it, only Gathek's paths, and a gate that opens for six leaves.",
+      "approach": "Ranges black against the sunset for a day before the post. A skull crowns its tower. Eel boats tied up on the water below, and a post-clerk at the gate with rations."
+    },
+    {
+      "place": "Kaleth",
+      "line": "Oldest of the posts, standing before the Compact. Sarn's own place, and the only post on his leaves.",
+      "approach": "Tower blocks cut small and tight, a style nobody uses any more. Shore on one hand, scrub on the other. Old-tongue marks low on the stone, worn by thumbs."
+    },
+    {
+      "place": "Southmark",
+      "line": "Dry post on the southern flats. Tuma pours water by the cup before anyone gets a skin.",
+      "approach": "White sky, white dust, and the tower as the only shade for hours. A queue at the gate, each person holding a small cup. A bleached skull tops the tower."
+    },
+    {
+      "place": "Highmark",
+      "line": "Highland post where the Ishka come down for Draven fungus, and chew it before they hunt Giant Duzhu.",
+      "approach": "Dry wind and a hard glare on the high road. A skull faces north from the tower, toward the dunes. Scratched on a post by the gate: three marks and a rest."
+    },
+    {
+      "place": "Brineford",
+      "line": "Wet shore post where three roads meet. Drok walks the wrack line at dawn and sells whatever the sea leaves.",
+      "approach": "Brine smell, wet stones, a tower green at the base. Three roads run into one gate. Down the strand, a man bent over the wrack line, picking."
+    },
+    {
+      "place": "Ridgewatch",
+      "line": "Watch-post over the ridges where terrorshrieks take thrask. Food runs short here, and a talon pays a bounty.",
+      "approach": "Talon-scarred skull on a tall tower. A watcher on the ladder looks past you, at the sky. Talons nailed to the canopy pole click in the wind."
+    }
+  ]
+}

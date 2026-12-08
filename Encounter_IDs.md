@@ -154,11 +154,11 @@ These rows stay out of the road pool until a later pass can tell that the leg cr
 | CA-01 | day | The Empty Cairn |
 | CA-02 | night | Eyes at Night |
 | CA-03 | either | Soft Ground |
-| CA-04 | day | Glass-thorn Patch |
+| CA-04 | day | Splinterthorn |
 | CA-05 | night | False Dawn |
 | CA-06 | night | The Night-vein Maze |
 | CA-07 | night | Heat in the Sand |
 | CA-08 | either | Dust-moth Rise |
 | CA-09 | either | Salt-bell Rattle |
-| CA-10 | either | Bond Hesitation |
+| CA-10 | either | The Bond Goes Quiet |
 | CA-11 | day | The Hermit |

@@ -43,10 +43,10 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "The Empty Cairn",
-      "scene": "A cairn of fist stones beside the track, the kind raised over a cache. The top is pulled down. Whatever was left here is gone, or was never put.",
+      "scene": "Fist stones heaped by the track, the way Torvern drovers mark a cache. The top is torn down, and a molt-skin strip flaps in the gap. One set of footprints goes to it and comes away.",
       "choices": [
         {
-          "label": "Search the stones",
+          "label": "Dig through the stones",
           "skillMode": "shift",
           "skillShift": 20,
           "traitMode": "none",
@@ -56,7 +56,7 @@
               "weight": 40,
               "tone": "good",
               "milder": true,
-              "result": "Wedged deep, a molt-skin pouch someone forgot. Coin, a little.",
+              "result": "Deep in the heap, a forgotten molt-skin purse: fifteen in scrubstone, grit-aged, tied with a drover's knot.",
               "effects": {
                 "coin": 15
               }
@@ -66,7 +66,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "Stones and sand and nothing else. An hour gone to it.",
+              "result": "Sand, stones and a lizard's skull. An hour of daylight on your knees for that.",
               "effects": {
                 "delayHours": 1
               }
@@ -74,7 +74,7 @@
           ]
         },
         {
-          "label": "Leave it standing",
+          "label": "Ride past it",
           "skillMode": "none",
           "traitMode": "none",
           "outcomes": [
@@ -83,14 +83,14 @@
               "weight": 70,
               "tone": "good",
               "milder": true,
-              "result": "You ride on. The cairn shrinks behind you and keeps its secret."
+              "result": "You ride on. Behind you the strip flaps slower as the wind drops."
             },
             {
               "key": "b2",
               "weight": 30,
               "tone": "bad",
               "milder": false,
-              "result": "The duzhu noses the stones and will not come away. An hour lost.",
+              "result": "The {mount} noses the stones and will not be led off. An hour of coaxing before it comes away.",
               "effects": {
                 "delayHours": 1
               }
@@ -109,10 +109,10 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "Eyes at Night",
-      "scene": "Lamps of green light at the edge of sight, low to the ground, dozens of pairs. They keep pace with the caravan. They do not blink together.",
+      "scene": "Green eyes at the edge of the lamplight, low to the sand, dozens of pairs. They pace the caravan and do not blink together. You can hear them now: a dry clicking, closer each time you look.",
       "choices": [
         {
-          "label": "Bank the lamp, creep on",
+          "label": "Shade the lamp, creep on",
           "skillMode": "guarantee",
           "traitMode": "none",
           "outcomes": [
@@ -121,14 +121,14 @@
               "weight": 50,
               "tone": "good",
               "milder": true,
-              "result": "Kelkris, come for leavings. In the dark they lose the scent and drift off."
+              "result": "Kelkris, come for the leavings. In the dark they lose your scent and peel away, clicking."
             },
             {
               "key": "a2",
               "weight": 50,
               "tone": "bad",
               "milder": false,
-              "result": "Blind going. You wander off the track and spend hours finding it.",
+              "result": "Blind going. The track slides out from under you, and the stars take two hours to give it back.",
               "effects": {
                 "delayHours": 2
               }
@@ -145,7 +145,7 @@
               "weight": 55,
               "tone": "bad",
               "milder": false,
-              "result": "Kelkris, dozens, worrying at the packs till dawn. Nobody sleeps; the skins run low.",
+              "result": "Dozens of kelkris worry the packs till dawn. They get into the food and the water both, and nobody sleeps.",
               "effects": {
                 "waterLitres": -8,
                 "rationKg": -4
@@ -156,7 +156,7 @@
               "weight": 45,
               "tone": "good",
               "milder": true,
-              "result": "The light shows kelkris, nothing worse. They scatter and you make good ground.",
+              "result": "The light shows kelkris and nothing worse. They flare rose and saffron and scatter, and the ground ahead is good going.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -175,10 +175,10 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "Soft Ground",
-      "scene": "The crust gives under the lead beast. Below it the sand runs like water, and the beast sinks to the knee with the load slewing on its back.",
+      "scene": "The crust breaks under the {mount}. Beneath, the sand runs like water, and it sinks to the knee with the packs slewing. It bawls once, loud enough to hurt. The sand keeps pulling.",
       "choices": [
         {
-          "label": "Dig the beast free",
+          "label": "Dig it free",
           "skillMode": "guarantee",
           "traitMode": "none",
           "outcomes": [
@@ -187,7 +187,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "Three hours of digging and hauling before every foot stands on firm ground.",
+              "result": "Three hours with bare hands and a pack board before every foot stands on rock. Your nails stay full of sand for days.",
               "effects": {
                 "delayHours": 3
               }
@@ -197,7 +197,7 @@
               "weight": 40,
               "tone": "good",
               "milder": true,
-              "result": "Firmer than it looked. One hour and you are moving.",
+              "result": "Firmer than it looked. One hour and one torn nail, and you are moving.",
               "effects": {
                 "delayHours": 1
               }
@@ -205,7 +205,7 @@
           ]
         },
         {
-          "label": "Lead round the long way",
+          "label": "Lead it the long way",
           "skillMode": "guarantee",
           "traitMode": "none",
           "outcomes": [
@@ -214,7 +214,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "The long way is long. Two hours, and a hard pull that empties the skins.",
+              "result": "The long way is long. Two hours hauling in the sun, and the skins go slack.",
               "effects": {
                 "delayHours": 2,
                 "waterLitres": -6
@@ -225,7 +225,7 @@
               "weight": 40,
               "tone": "good",
               "milder": true,
-              "result": "A shelf of hard ground a stone's throw off. You lose nothing."
+              "result": "Hard shelf a stone's throw off. You lose nothing but the skin of one knuckle."
             }
           ]
         }
@@ -240,8 +240,8 @@
       "when": "day",
       "skillTag": "Handler",
       "traitTag": "",
-      "title": "Glass-thorn Patch",
-      "scene": "Low grey scrub across the track, every stem set with thorns clear as glass. They snap at a touch, and the slivers ride the wind.",
+      "title": "Splinterthorn",
+      "scene": "Grey splinterthorn across the track, every stem set with thorns as clear as palestone. They snap at a touch, and the slivers ride the wind into eyes, seams and load. They squeak against a blade.",
       "choices": [
         {
           "label": "Cut a path through",
@@ -253,7 +253,7 @@
               "weight": 55,
               "tone": "bad",
               "milder": false,
-              "result": "Slivers work into the load. One good comes out of it scored and picked at.",
+              "result": "Slivers work into the packs. One good comes out scored all over, as though something has been picking at it.",
               "effects": {
                 "cargo": [
                   {
@@ -268,7 +268,7 @@
               "weight": 45,
               "tone": "good",
               "milder": true,
-              "result": "Clean cuts, quick work. Straight through is shorter than around.",
+              "result": "Clean cuts, quick blades, an hour saved. You pick thorns out of your sleeves until dusk.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -285,7 +285,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "The patch runs on and on. Two hours skirting it.",
+              "result": "The patch runs on, glittering. Two hours skirting it under a white sun.",
               "effects": {
                 "delayHours": 2
               }
@@ -295,7 +295,7 @@
               "weight": 40,
               "tone": "good",
               "milder": true,
-              "result": "A gap where something large broke through before you. You lose nothing."
+              "result": "A gap where something big broke through before you. The thorns along it are flattened and stained dark."
             }
           ]
         }
@@ -311,7 +311,7 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "False Dawn",
-      "scene": "Light grows in the wrong quarter of the sky, grey and then rose. The beasts wake and pull toward it. The stars say morning is hours off.",
+      "scene": "Light swells in the wrong quarter of the sky, grey, then rose. The beasts wake and strain toward it. By the stars, real morning is three hours off.",
       "choices": [
         {
           "label": "Trust the stars",
@@ -324,14 +324,14 @@
               "weight": 55,
               "tone": "good",
               "milder": true,
-              "result": "You hold your line. The false light fades, and the true one comes where it should."
+              "result": "You hold the line. The false light sours and dies, and the true dawn comes up where it should."
             },
             {
               "key": "a2",
               "weight": 45,
               "tone": "bad",
               "milder": false,
-              "result": "Doubt slows you. You stop twice to check the sky.",
+              "result": "Twice you halt to read the sky again. Two hours lost to second guesses.",
               "effects": {
                 "delayHours": 2
               }
@@ -349,7 +349,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "Real dawn finds you far off the road, the skins lighter.",
+              "result": "Real dawn finds you three hours off the road, the beasts sullen and a skin lighter.",
               "effects": {
                 "delayHours": 3,
                 "waterLitres": -6
@@ -360,7 +360,7 @@
               "weight": 40,
               "tone": "good",
               "milder": true,
-              "result": "They take a line of their own. Harder ground, and straighter.",
+              "result": "They take a line of their own over hard ground, straighter than the road. Two hours gained.",
               "effects": {
                 "shortcutHours": 2
               }
@@ -379,7 +379,7 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "The Night-vein Maze",
-      "scene": "Pale seams run through the ground here, faintly lit, branching and rejoining. Every one of them looks like the track. None of them is.",
+      "scene": "Pale seams glow in the ground here, branching and rejoining, faint as breath on a cold morning. Every one of them looks like the track. Under your palm the glow is faintly warm.",
       "choices": [
         {
           "label": "Follow the brightest vein",
@@ -392,7 +392,7 @@
               "weight": 55,
               "tone": "bad",
               "milder": false,
-              "result": "It bends and bends again. Hours gone before you find the road.",
+              "result": "It bends, and bends again, and eats three hours before it spits you back onto the road.",
               "effects": {
                 "delayHours": 3
               }
@@ -402,7 +402,7 @@
               "weight": 45,
               "tone": "good",
               "milder": true,
-              "result": "It follows an old dry watercourse, and runs straighter than the road.",
+              "result": "This one follows an old dry watercourse, straighter than the road. Two hours gained.",
               "effects": {
                 "shortcutHours": 2
               }
@@ -410,7 +410,7 @@
           ]
         },
         {
-          "label": "Halt and fix on the stars",
+          "label": "Halt, read the stars",
           "skillMode": "shift",
           "skillShift": 25,
           "traitMode": "none",
@@ -420,7 +420,7 @@
               "weight": 55,
               "tone": "good",
               "milder": true,
-              "result": "A slow hour, then a sure line out of the seams.",
+              "result": "A slow hour reading the sky, then a sure line out of the glowing seams.",
               "effects": {
                 "delayHours": 1
               }
@@ -430,7 +430,7 @@
               "weight": 45,
               "tone": "bad",
               "milder": false,
-              "result": "The veins glare and the stars swim. Two hours to be sure.",
+              "result": "The veins glare and the stars swim. Two hours pass before you trust your own eyes.",
               "effects": {
                 "delayHours": 2
               }
@@ -449,7 +449,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "Heat in the Sand",
-      "scene": "Dusk is long gone, but the sand still breathes heat up into the dark. The duzhu pants, tongue grey. The skins slosh lighter than they should.",
+      "scene": "Dusk is long gone, but the sand still breathes heat into the dark. You feel it through your boot soles. The {mount} pants, tongue grey, and the skins slosh lighter than they should.",
       "choices": [
         {
           "label": "Drink and push on",
@@ -462,7 +462,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "You drink, the beasts drink, and the heat takes it back out of you.",
+              "result": "You drink, the beasts drink, and the night sweats every drop back out of you.",
               "effects": {
                 "waterLitres": -10
               }
@@ -472,7 +472,7 @@
               "weight": 40,
               "tone": "good",
               "milder": true,
-              "result": "The ground cools within the hour. You drink less than you feared.",
+              "result": "Within the hour the ground cools. You drink half what you feared.",
               "effects": {
                 "waterLitres": -5
               }
@@ -490,7 +490,7 @@
               "weight": 50,
               "tone": "bad",
               "milder": false,
-              "result": "It does not cool for a long while.",
+              "result": "It does not cool. Two hours sitting in an oven with no fire under it, sweating.",
               "effects": {
                 "delayHours": 2
               }
@@ -500,7 +500,7 @@
               "weight": 50,
               "tone": "good",
               "milder": true,
-              "result": "A wind comes off the dunes and the heat lifts. One hour.",
+              "result": "A wind comes off the dunes and the heat lifts. One hour, then on.",
               "effects": {
                 "delayHours": 1
               }
@@ -519,7 +519,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "Dust-moth Rise",
-      "scene": "The ground shivers, then lifts: grey moths off the sand, thick as smoke, into the eyes and into every seam of the load.",
+      "scene": "The ground shivers, then lifts: dust moths off the sand in a grey cloud, into eyes and mouths and every seam of the load. They taste of ash. They are after the food.",
       "choices": [
         {
           "label": "Cover the food and wait",
@@ -531,7 +531,7 @@
               "weight": 50,
               "tone": "good",
               "milder": true,
-              "result": "They pass over like weather. An hour, and the air is clear.",
+              "result": "An hour under hides with the food. They pass, and leave grey dust on everything you own.",
               "effects": {
                 "delayHours": 1
               }
@@ -541,7 +541,7 @@
               "weight": 50,
               "tone": "bad",
               "milder": false,
-              "result": "They find the ration bag anyway. You shake out what is left.",
+              "result": "They find the ration bag anyway. You shake out moths and crumbs, and it comes up a good deal lighter.",
               "effects": {
                 "rationKg": -4
               }
@@ -558,7 +558,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "They get into the food you carry and lay their dust in it.",
+              "result": "Out the far side with moth dust in the food packs. It will sell, cheaper, and it will crunch.",
               "effects": {
                 "cargo": [
                   {
@@ -573,7 +573,7 @@
               "weight": 40,
               "tone": "good",
               "milder": true,
-              "result": "Through and out the far side with nothing lost."
+              "result": "Through and out, spitting moths, with nothing lost."
             }
           ]
         }
@@ -589,7 +589,7 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "Salt-bell Rattle",
-      "scene": "A dry rattle from the ground ahead, like bells cut from salt. There is no wind to ring them. The duzhu's spines lift.",
+      "scene": "A dry rattle from the ground ahead, like small bells cut from salt. There is no wind to ring them. The {mount} stops chewing and stares toward the sound, and will not look away.",
       "choices": [
         {
           "label": "Go toward the sound",
@@ -602,7 +602,7 @@
               "weight": 40,
               "tone": "good",
               "milder": true,
-              "result": "Salt domes over an old seep, ticking as they cool. The pan around them is hard and flat, and fast.",
+              "result": "Salt domes over an old seep, ticking as they cool. The pan around them is hard and flat, and an hour faster.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -612,7 +612,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "A dome caves under a beast's foot. It limps for two hours.",
+              "result": "A dome caves under a foot. The {mount} limps for two hours and makes sure you hear about it.",
               "effects": {
                 "delayHours": 2
               }
@@ -630,14 +630,14 @@
               "weight": 55,
               "tone": "good",
               "milder": true,
-              "result": "The rattle falls behind you."
+              "result": "The rattle falls behind you, then stops all at once."
             },
             {
               "key": "b2",
               "weight": 45,
               "tone": "bad",
               "milder": false,
-              "result": "The bells ring on all around you for hours. The beasts shy and pull, and drink hard.",
+              "result": "For hours the rattle comes from every side. The beasts shy and pull, and drink hard at every halt you make.",
               "effects": {
                 "waterLitres": -8
               }
@@ -655,8 +655,8 @@
       "when": "either",
       "skillTag": "Handler",
       "traitTag": "",
-      "title": "Bond Hesitation",
-      "scene": "The duzhu stops dead. Through the bond comes nothing but a flat, stubborn quiet. It will not take another step and will not say why.",
+      "title": "The Bond Goes Quiet",
+      "scene": "The {mount} stops dead. Through the bond comes nothing but a flat, stubborn quiet, like a door shut on you. It will not take another step, and it will not tell you why.",
       "choices": [
         {
           "label": "Wait it out",
@@ -668,7 +668,7 @@
               "weight": 55,
               "tone": "bad",
               "milder": false,
-              "result": "Three hours of standing in the sun or the cold before it walks on.",
+              "result": "Three hours before it walks on. When it does, it looks at you as if you were the one who stopped.",
               "effects": {
                 "delayHours": 3
               }
@@ -678,7 +678,7 @@
               "weight": 45,
               "tone": "good",
               "milder": true,
-              "result": "An hour, then it goes on as if nothing happened.",
+              "result": "An hour, then it goes on. You check the ground ahead and find nothing.",
               "effects": {
                 "delayHours": 1
               }
@@ -695,7 +695,7 @@
               "weight": 55,
               "tone": "bad",
               "milder": false,
-              "result": "It balks and twists under its frame. A lashing gives, and one good takes a knock.",
+              "result": "It balks and twists under its frame. A lashing gives, and one good takes the fall.",
               "effects": {
                 "cargo": [
                   {
@@ -710,7 +710,7 @@
               "weight": 45,
               "tone": "good",
               "milder": true,
-              "result": "It goes. The bond warms again, the way it should."
+              "result": "Slowly the bond warms again, starting at the back of your neck, and then the {mount} walks."
             }
           ]
         }
@@ -725,8 +725,8 @@
       "when": "day",
       "skillTag": "Guard",
       "traitTag": "FriendOfBandits",
-      "title": "Riders on the Crest",
-      "scene": "Three riders on the dune crest, keeping pace, then not keeping pace. They come down at an easy walk. Nobody draws. Nobody needs to.",
+      "title": "Sova's Riders",
+      "scene": "Three riders keep pace along the crest, then drop toward the only seep for a day. Sova's crew waits at water, and that is where you meet them: blades sheathed, skins already full, squatting in the wet clay.",
       "choices": [
         {
           "label": "Open the packs",
@@ -739,7 +739,7 @@
             "weight": 60,
             "tone": "good",
             "milder": true,
-            "result": "They know your name, or the name you gave. You share their fire and ride on with full skins.",
+            "result": "Sova knows your face from another seep. Her riders pour for your beasts, and at dawn you leave with every skin full.",
             "effects": {
               "camp": true,
               "fillKit": true
@@ -751,7 +751,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "They go through the load at leisure and take the best of it.",
+              "result": "They unlash every pack and sniff every jar. An hour later your best piece rides off on a thrask that is not yours.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [
@@ -768,7 +768,7 @@
               "weight": 40,
               "tone": "bad",
               "milder": true,
-              "result": "A quick look, the best piece lifted, and they are gone back over the crest.",
+              "result": "A boy with Sova's chin points at one pack. Only that one. They are back over the crest, unhurried.",
               "effects": {
                 "cargo": [
                   {
@@ -792,14 +792,14 @@
               "weight": 45,
               "tone": "good",
               "milder": true,
-              "result": "Three riders will not chase a caravan that means it. You leave them on the crest."
+              "result": "Three riders will not chase a caravan that means it. You leave them at the seep, drinking."
             },
             {
               "key": "b2",
               "weight": 55,
               "tone": "bad",
               "milder": false,
-              "result": "They ride you down within the hour, and take the best piece for the trouble.",
+              "result": "Two hours on, they run you down. You water their thrask from your own skins, and Sova takes the best piece without a word.",
               "effects": {
                 "delayHours": 2,
                 "waterLitres": -8,
@@ -825,8 +825,8 @@
       "when": "night",
       "skillTag": "Guard",
       "traitTag": "FriendOfBandits",
-      "title": "Fires Across the Track",
-      "scene": "A ring of small fires across the road, a dozen shapes around them, and a voice that calls you by trade, not by name. Come in, merchant. Show us.",
+      "title": "Sova's Fires",
+      "scene": "Six small fires ring the well across the road, a dozen shapes in the smoke, and the smell of burning thrask dung. A woman hails you by your trade: \"Merchant. Come and show Sova.\"",
       "choices": [
         {
           "label": "Walk into the light",
@@ -839,7 +839,7 @@
             "weight": 60,
             "tone": "good",
             "milder": true,
-            "result": "The voice laughs and makes room at the fire. You sleep among thieves and wake with full skins.",
+            "result": "\"You again.\" Sova makes room at the well. You sleep among her crew and wake to skins filled to the knot.",
             "effects": {
               "camp": true,
               "fillKit": true
@@ -851,7 +851,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "A dozen hands go through the load. The best goes into the dark, and an hour with it.",
+              "result": "A dozen hands go through the load by firelight. Sova keeps the best piece and an hour of your night.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [
@@ -868,7 +868,7 @@
               "weight": 40,
               "tone": "bad",
               "milder": true,
-              "result": "Their chief wants one thing from the packs. Only one.",
+              "result": "Sova wants one thing from the packs. She picks the best by lifting each, never opening one.",
               "effects": {
                 "cargo": [
                   {
@@ -892,14 +892,14 @@
               "weight": 45,
               "tone": "good",
               "milder": true,
-              "result": "No lamp, no sound. The fires shrink behind you and nobody follows."
+              "result": "No lamp, no sound. The fires shrink to six red points behind you, and none of them moves."
             },
             {
               "key": "b2",
               "weight": 55,
               "tone": "bad",
               "milder": false,
-              "result": "They have riders out past the fires. You are brought back, and you pay.",
+              "result": "Her riders were out past the fires. They walk you back two hours, drink from your skins at the well, and Sova takes her pick.",
               "effects": {
                 "delayHours": 2,
                 "waterLitres": -8,
@@ -925,8 +925,8 @@
       "when": "either",
       "skillTag": "Guard",
       "traitTag": "FriendOfBandits",
-      "title": "Toll in the Cut",
-      "scene": "The track narrows between banks of broken ground. One man stands in it, empty-handed. Others are above you. You hear them before you see them.",
+      "title": "Dagh's Cut",
+      "scene": "The track narrows between banks of broken rock. Dagh stands in it, empty-handed, smiling. Above you a hulv-bone club knocks on stone, once for each pack you carry, and then stones shift.",
       "choices": [
         {
           "label": "Pay what he asks",
@@ -939,7 +939,7 @@
             "weight": 60,
             "tone": "good",
             "milder": true,
-            "result": "He knows the look of a friend. You camp in the cut with them and leave with full skins.",
+            "result": "A friend's face, Dagh says, is worth a night. You camp in the cut under his crew's lamps and ride out at dawn on full skins.",
             "effects": {
               "camp": true,
               "fillKit": true
@@ -951,7 +951,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "He asks for the best you carry, and takes his time choosing it.",
+              "result": "He asks for the best you carry, then opens every pack to be sure which that is. An hour of broken seals.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [
@@ -968,7 +968,7 @@
               "weight": 40,
               "tone": "bad",
               "milder": true,
-              "result": "He takes one piece, the best, and steps aside.",
+              "result": "Dagh weighs your best piece in one hand, nods, and steps aside. \"Polite,\" he says. \"Remember that.\"",
               "effects": {
                 "cargo": [
                   {
@@ -992,14 +992,14 @@
               "weight": 45,
               "tone": "good",
               "milder": true,
-              "result": "He jumps clear. Stones come down behind you, not on you."
+              "result": "Stones come down behind the {mount}, not on it. His laughter follows you all the way out of the cut."
             },
             {
               "key": "b2",
               "weight": 55,
               "tone": "bad",
               "milder": false,
-              "result": "The far end is blocked. They take their toll and keep you waiting for it.",
+              "result": "The far end is blocked with rock. Two hours shifting it while his crew drinks from your skins, then he takes his toll anyway.",
               "effects": {
                 "delayHours": 2,
                 "waterLitres": -8,
@@ -1026,7 +1026,7 @@
       "skillTag": "Gossip",
       "traitTag": "",
       "title": "The Hermit",
-      "scene": "A man sits by the track under a hide strip on two poles. No mount, no skin you can see, and the look of having been here a long while.",
+      "scene": "A man sits by the track under a hide strip on two poles. No mount, no skin you can see, lips cracked white. Round his neck, on a cord, hangs a Kharûn caravan tally cut with the year 111.",
       "choices": [
         {
           "label": "Share rations",
@@ -1039,7 +1039,7 @@
               "weight": 55,
               "tone": "good",
               "milder": true,
-              "result": "He eats, then draws a line in the sand with one finger: a shorter way. It is.",
+              "result": "He eats, then draws a line in the sand with one finger: a way two hours shorter. It is.",
               "effects": {
                 "rationKg": -3,
                 "shortcutHours": 2
@@ -1050,7 +1050,7 @@
               "weight": 45,
               "tone": "bad",
               "milder": false,
-              "result": "He eats slowly and says nothing worth hearing. The food is gone, and an hour with it.",
+              "result": "Every mouthful, his eyes stay on your bag. An hour later, when you ride on, they are still on it.",
               "effects": {
                 "rationKg": -3,
                 "delayHours": 1
@@ -1068,14 +1068,14 @@
               "weight": 60,
               "tone": "good",
               "milder": true,
-              "result": "He watches you go and says nothing at all."
+              "result": "Without a word he watches you go. The tally on its cord turns in the wind."
             },
             {
               "key": "b2",
               "weight": 40,
               "tone": "bad",
               "milder": false,
-              "result": "He calls a word after you. An hour later, mired, you understand it.",
+              "result": "\"Soft,\" he calls after you. Two hours later, mired to the hocks, you understand.",
               "effects": {
                 "delayHours": 2
               }
@@ -1095,10 +1095,10 @@
       "traitTag": "",
       "blockFlag": "prophet_ignored",
       "title": "Kulva's Warning",
-      "scene": "A gaunt woman in the road, skin blotched pale, arms open. Kulva, once of Neth. She speaks of the god under the water, and of the roads it watches, then asks for food.",
+      "scene": "A gaunt woman blocks the road, arms open, skin blotched pale as salt. Kulva, once of Neth. The god under the water watches the roads, she says, and Neth cast her out for saying so. Then she asks for food.",
       "choices": [
         {
-          "label": "Share rations and listen",
+          "label": "Feed her and listen",
           "skillMode": "guarantee",
           "traitMode": "none",
           "outcomes": [
@@ -1107,7 +1107,7 @@
               "weight": 55,
               "tone": "good",
               "milder": true,
-              "result": "She eats, tells you the hours when the water lies quiet, and where old stones lie. You remember.",
+              "result": "She eats, then tells you the hours the water lies quiet and where old stones stand on the shore. A lead worth keeping.",
               "effects": {
                 "rationKg": -3,
                 "rumourStars": 1,
@@ -1121,7 +1121,7 @@
               "weight": 45,
               "tone": "bad",
               "milder": false,
-              "result": "She eats, takes more, and is gone into the dunes with it.",
+              "result": "Gone into the dunes before you finish packing, with half your ration bag.",
               "effects": {
                 "rationKg": -6,
                 "setFlags": [
@@ -1141,7 +1141,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "Her words follow you a while, then the road swallows them.",
+              "result": "Her voice follows you a long way down the road, saying the same thing over until the wind takes it.",
               "effects": {
                 "setFlags": [
                   "prophet_ignored"
@@ -1153,7 +1153,7 @@
               "weight": 40,
               "tone": "bad",
               "milder": false,
-              "result": "She will not move aside. You go round. Behind you she shouts the warning once more.",
+              "result": "An hour going round her, because she will not step aside. Behind you she shouts the warning once more.",
               "effects": {
                 "delayHours": 1,
                 "setFlags": [

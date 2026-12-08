@@ -177,6 +177,9 @@ namespace Caravans.Play
         TextMeshProUGUI tavernEntryBody;
         TextMeshProUGUI tavernEntryBodyShade;
         LayoutElement tavernEntryTitleFit;
+        TextMeshProUGUI tavernEntryLine;
+        TextMeshProUGUI tavernEntryLineShade;
+        LayoutElement tavernEntryLineFit;
         LayoutElement tavernEntryBodyFit;
         GameObject stablesSpot;
         PlaceId roadsDock;
@@ -202,6 +205,13 @@ namespace Caravans.Play
         Button steadyChoiceC;
         Image[] actionPips;
         TextMeshProUGUI rumourText;
+        RectTransform resourceCluster;
+        Vector2 placeRestMin;
+        Vector2 placeRestMax;
+        Vector2 clockRestMin;
+        Vector2 clockRestMax;
+        Vector2 clusterRestMin;
+        Vector2 clusterRestMax;
         TextMeshProUGUI tavernBadge;
         Sprite actionPipFull;
         Sprite actionPipSpent;
@@ -1158,12 +1168,6 @@ namespace Caravans.Play
             row.childForceExpandHeight = false;
             ApprovedArt art = ApprovedArt.Load();
             BuildActionPips(cluster);
-            rumourText = HudText(cluster, 320f, TextAlignmentOptions.MidlineLeft);
-            rumourText.fontSize = 18f;
-            rumourText.textWrappingMode = TextWrappingModes.NoWrap;
-            rumourText.overflowMode = TextOverflowModes.Ellipsis;
-            rumourText.color = Ink;
-            rumourText.gameObject.SetActive(false);
             HudIcon(cluster, art != null ? art.iconScrubstone : null);
             coinText = HudText(cluster, 80f, TextAlignmentOptions.MidlineLeft);
             coinText.color = Ink;
@@ -1232,6 +1236,24 @@ namespace Caravans.Play
             gearButton = BarSeal(optionsGroup, "Options", TogglePause);
             ResizePlate(gearButton, 147f, 40f);
             PadHit(gearButton);
+            resourceCluster = cluster;
+            placeRestMin = placeText.rectTransform.offsetMin;
+            placeRestMax = placeText.rectTransform.offsetMax;
+            clockRestMin = clockText.rectTransform.offsetMin;
+            clockRestMax = clockText.rectTransform.offsetMax;
+            clusterRestMin = cluster.offsetMin;
+            clusterRestMax = cluster.offsetMax;
+            rumourText = Body(bar, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            rumourText.color = Ink;
+            rumourText.textWrappingMode = TextWrappingModes.NoWrap;
+            rumourText.overflowMode = TextOverflowModes.Overflow;
+            var rumourRt = rumourText.rectTransform;
+            rumourRt.anchorMin = new Vector2(0f, 0f);
+            rumourRt.anchorMax = new Vector2(1f, 0f);
+            rumourRt.pivot = new Vector2(0.5f, 0f);
+            rumourRt.offsetMin = new Vector2(UiType.BoneEdge + UiType.Gap + 10f, 0f);
+            rumourRt.offsetMax = new Vector2(-(UiType.BoneEdge + UiType.Gap), 28f);
+            rumourText.gameObject.SetActive(false);
             BuildKitTip(bar);
         }
 
@@ -1729,6 +1751,7 @@ namespace Caravans.Play
 
             const float lineW = 884f;
             EntryLine(tavernEntryPanel, out tavernEntryTitle, out tavernEntryTitleShade, out tavernEntryTitleFit, "Tavern", UiType.Header, FrontArt.Display(), lineW);
+            EntryLine(tavernEntryPanel, out tavernEntryLine, out tavernEntryLineShade, out tavernEntryLineFit, " ", UiType.Body, FrontArt.Regular(), lineW);
             EntryLine(tavernEntryPanel, out tavernEntryBody, out tavernEntryBodyShade, out tavernEntryBodyFit, " ", UiType.Body, FrontArt.Regular(), lineW);
             FrontUi.MenuItem(tavernEntryPanel, "Continue", true, CloseTavernEntry, lineW, 52f);
             tavernEntryRoot.gameObject.SetActive(false);
@@ -1771,6 +1794,12 @@ namespace Caravans.Play
                 return;
             const float lineW = 884f;
             SetEntryLine(tavernEntryTitle, tavernEntryTitleShade, tavernEntryTitleFit, session.TavernEntryTitle, UiType.Header, lineW);
+            string placeLine = GameConfig.PlaceLine(session.Dock);
+            bool hasLine = !string.IsNullOrEmpty(placeLine);
+            if (tavernEntryLine != null)
+                tavernEntryLine.transform.parent.gameObject.SetActive(hasLine);
+            if (hasLine)
+                SetEntryLine(tavernEntryLine, tavernEntryLineShade, tavernEntryLineFit, placeLine, UiType.Body, lineW);
             SetEntryLine(tavernEntryBody, tavernEntryBodyShade, tavernEntryBodyFit, session.TavernEntryBody, UiType.Body, lineW);
             if (tavernEntryPanel != null)
                 LayoutRebuilder.ForceRebuildLayoutImmediate(tavernEntryPanel);
@@ -4127,6 +4156,30 @@ namespace Caravans.Play
                 rumourText.gameObject.SetActive(show);
             if (show)
                 rumourText.text = line;
+            ApplyRumourRoom(show);
+        }
+
+        void ApplyRumourRoom(bool show)
+        {
+            if (placeText == null || clockText == null || resourceCluster == null)
+                return;
+            if (show)
+            {
+                placeText.rectTransform.offsetMin = new Vector2(placeRestMin.x, 30f);
+                placeText.rectTransform.offsetMax = new Vector2(placeRestMax.x, -2f);
+                clockText.rectTransform.offsetMin = new Vector2(clockRestMin.x, 30f);
+                clockText.rectTransform.offsetMax = new Vector2(clockRestMax.x, -2f);
+                resourceCluster.offsetMin = new Vector2(clusterRestMin.x, 30f);
+                resourceCluster.offsetMax = new Vector2(clusterRestMax.x, -2f);
+                return;
+            }
+
+            placeText.rectTransform.offsetMin = placeRestMin;
+            placeText.rectTransform.offsetMax = placeRestMax;
+            clockText.rectTransform.offsetMin = clockRestMin;
+            clockText.rectTransform.offsetMax = clockRestMax;
+            resourceCluster.offsetMin = clusterRestMin;
+            resourceCluster.offsetMax = clusterRestMax;
         }
 
         static Sprite actionDisc;
@@ -4936,7 +4989,7 @@ namespace Caravans.Play
             return session.EncounterPending
                 && !session.EncounterResolved
                 && session.EncounterId == "TE-BL-02"
-                && session.EncounterTitle == "Glints on the Ridge"
+                && session.EncounterTitle == "Dagh Counts Packs"
                 && session.EncounterChoiceCount >= 3;
         }
 
