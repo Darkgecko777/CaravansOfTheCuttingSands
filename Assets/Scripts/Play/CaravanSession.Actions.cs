@@ -13,6 +13,7 @@ namespace Caravans.Play
         int rumourBuy;
         int rumourSell;
         int rumourExpiry;
+        readonly List<RumourNote> rumourNotes = new List<RumourNote>();
         bool hagglePending;
         int haggleDock;
         float hardMarchHours;
@@ -41,16 +42,42 @@ namespace Caravans.Play
 
         public string RumourLine()
         {
-            if (!rumourActive || Day >= rumourExpiry)
+            PruneRumours();
+            if (rumourNotes.Count == 0)
                 return string.Empty;
-            if (rumourGood < 0 || rumourGood >= WorldIds.GoodCount)
+            RumourNote note = rumourNotes[rumourNotes.Count - 1];
+            if (!RumourFits(note))
                 return string.Empty;
-            if (rumourTown < 0 || rumourTown >= WorldIds.PlaceCount)
+            return "Rumours · " + GoodName((GoodId)note.Good)
+                + " in " + PlaceName((PlaceId)note.Town)
+                + ", buy " + CoinSide(note.Buy)
+                + ", sell " + CoinSide(note.Sell);
+        }
+
+        public int ActiveRumourCount()
+        {
+            PruneRumours();
+            return rumourNotes.Count;
+        }
+
+        public string RumourBoardLine(int newestFirst)
+        {
+            PruneRumours();
+            int index = rumourNotes.Count - 1 - newestFirst;
+            if (index < 0 || index >= rumourNotes.Count)
                 return string.Empty;
-            return "Rumours · " + GoodName((GoodId)rumourGood)
-                + " in " + PlaceName((PlaceId)rumourTown)
-                + ", buy " + CoinSide(rumourBuy)
-                + ", sell " + CoinSide(rumourSell);
+            RumourNote note = rumourNotes[index];
+            if (!RumourFits(note))
+                return string.Empty;
+            int left = note.Expiry - Day;
+            if (left < 0)
+                left = 0;
+            string days = left == 1 ? "1 day left" : left + " days left";
+            return GoodName((GoodId)note.Good)
+                + " in " + PlaceName((PlaceId)note.Town)
+                + ", buy " + CoinSide(note.Buy)
+                + ", sell " + CoinSide(note.Sell)
+                + ", " + days;
         }
 
         public bool CanSocialize()
@@ -78,12 +105,7 @@ namespace Caravans.Play
             var town = (PlaceId)pick.Town;
             var good = (GoodId)pick.Good;
             RememberRumourGood(town, good);
-            rumourActive = true;
-            rumourGood = pick.Good;
-            rumourTown = pick.Town;
-            rumourBuy = QuoteBuy(town, good);
-            rumourSell = QuoteSell(town, good);
-            rumourExpiry = Day + GameConfig.Actions.rumourDays;
+            AddRumour(town, good, QuoteBuy(town, good), QuoteSell(town, good));
             Touch();
             return true;
         }
@@ -234,12 +256,8 @@ namespace Caravans.Play
         void ResetActions()
         {
             actionPoints = ActionMax();
-            rumourActive = false;
-            rumourGood = 0;
-            rumourTown = 0;
-            rumourBuy = -1;
-            rumourSell = -1;
-            rumourExpiry = 0;
+            rumourNotes.Clear();
+            MirrorNewestRumour();
             hagglePending = false;
             haggleDock = 0;
             hardMarchHours = 0f;
@@ -278,6 +296,8 @@ namespace Caravans.Play
 
         void CaptureActions(RunSave save)
         {
+            PruneRumours();
+            MirrorNewestRumour();
             save.actionPointsKnown = true;
             save.actionPoints = actionPoints;
             save.rumourActive = rumourActive;
@@ -286,6 +306,7 @@ namespace Caravans.Play
             save.rumourBuy = rumourBuy;
             save.rumourSell = rumourSell;
             save.rumourExpiry = rumourExpiry;
+            save.rumours = RumourRows();
             save.hagglePending = hagglePending;
             save.haggleDock = haggleDock;
             save.hardMarchHours = hardMarchHours;
@@ -306,14 +327,41 @@ namespace Caravans.Play
                     actionPoints = max;
             }
 
-            rumourActive = save != null && save.rumourActive;
-            rumourGood = save == null ? 0 : save.rumourGood;
-            rumourTown = save == null ? 0 : save.rumourTown;
-            rumourBuy = save == null ? -1 : save.rumourBuy;
-            rumourSell = save == null ? -1 : save.rumourSell;
-            rumourExpiry = save == null ? 0 : save.rumourExpiry;
-            if (rumourGood < 0 || rumourGood >= WorldIds.GoodCount || rumourTown < 0 || rumourTown >= WorldIds.PlaceCount)
-                rumourActive = false;
+            rumourNotes.Clear();
+            if (save != null && save.rumours != null)
+            {
+                for (int i = 0; i < save.rumours.Length; i++)
+                {
+                    RunSave.RumourRow row = save.rumours[i];
+                    if (row == null)
+                        continue;
+                    var note = new RumourNote
+                    {
+                        Good = row.good,
+                        Town = row.town,
+                        Buy = row.buy,
+                        Sell = row.sell,
+                        Expiry = row.expiry
+                    };
+                    if (RumourFits(note))
+                        rumourNotes.Add(note);
+                }
+            }
+            else if (save != null && save.rumourActive)
+            {
+                var note = new RumourNote
+                {
+                    Good = save.rumourGood,
+                    Town = save.rumourTown,
+                    Buy = save.rumourBuy,
+                    Sell = save.rumourSell,
+                    Expiry = save.rumourExpiry
+                };
+                if (RumourFits(note) && Day < note.Expiry)
+                    rumourNotes.Add(note);
+            }
+
+            MirrorNewestRumour();
 
             hagglePending = save != null && save.hagglePending;
             haggleDock = save == null ? 0 : save.haggleDock;
@@ -533,6 +581,118 @@ namespace Caravans.Play
             }
 
             return false;
+        }
+
+        struct RumourNote
+        {
+            public int Good;
+            public int Town;
+            public int Buy;
+            public int Sell;
+            public int Expiry;
+        }
+
+        void AddRumour(PlaceId town, GoodId good, int buy, int sell)
+        {
+            int expiry = Day + GameConfig.Actions.rumourDays;
+            int goodIndex = (int)good;
+            int townIndex = (int)town;
+            for (int i = 0; i < rumourNotes.Count; i++)
+            {
+                RumourNote held = rumourNotes[i];
+                if (held.Good != goodIndex || held.Town != townIndex)
+                    continue;
+                held.Buy = buy;
+                held.Sell = sell;
+                held.Expiry = expiry;
+                rumourNotes[i] = held;
+                MirrorNewestRumour();
+                return;
+            }
+
+            rumourNotes.Add(new RumourNote
+            {
+                Good = goodIndex,
+                Town = townIndex,
+                Buy = buy,
+                Sell = sell,
+                Expiry = expiry
+            });
+            MirrorNewestRumour();
+        }
+
+        internal void PlantShotRumour(PlaceId town, GoodId good)
+        {
+            RememberRumourGood(town, good);
+            AddRumour(town, good, QuoteBuy(town, good), QuoteSell(town, good));
+        }
+
+#if UNITY_EDITOR
+        internal void ShotPlantStoreRumours()
+        {
+            rumourNotes.Clear();
+            PlantShotRumour(PlaceId.Zamath, GoodId.ShimmersteelJars);
+            PlantShotRumour(PlaceId.Thalor, GoodId.DreamLotusNectar);
+        }
+#endif
+
+        void PruneRumours()
+        {
+            for (int i = rumourNotes.Count - 1; i >= 0; i--)
+            {
+                if (!RumourFits(rumourNotes[i]) || Day >= rumourNotes[i].Expiry)
+                    rumourNotes.RemoveAt(i);
+            }
+        }
+
+        static bool RumourFits(RumourNote note)
+        {
+            if (note.Good < 0 || note.Good >= WorldIds.GoodCount)
+                return false;
+            if (note.Town < 0 || note.Town >= WorldIds.PlaceCount)
+                return false;
+            return true;
+        }
+
+        void MirrorNewestRumour()
+        {
+            if (rumourNotes.Count == 0)
+            {
+                rumourActive = false;
+                rumourGood = 0;
+                rumourTown = 0;
+                rumourBuy = -1;
+                rumourSell = -1;
+                rumourExpiry = 0;
+                return;
+            }
+
+            RumourNote note = rumourNotes[rumourNotes.Count - 1];
+            rumourActive = true;
+            rumourGood = note.Good;
+            rumourTown = note.Town;
+            rumourBuy = note.Buy;
+            rumourSell = note.Sell;
+            rumourExpiry = note.Expiry;
+        }
+
+        RunSave.RumourRow[] RumourRows()
+        {
+            var rows = new RunSave.RumourRow[rumourNotes.Count];
+            for (int i = 0; i < rumourNotes.Count; i++)
+            {
+                RumourNote note = rumourNotes[i];
+                rows[i] = new RunSave.RumourRow
+                {
+                    good = note.Good,
+                    town = note.Town,
+                    buy = note.Buy,
+                    sell = note.Sell,
+                    expiry = note.Expiry
+                };
+            }
+
+            return rows;
         }
 
         static string CoinSide(int coin)

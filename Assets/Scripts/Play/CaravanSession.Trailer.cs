@@ -465,7 +465,7 @@ namespace Caravans.Play
 
         void StepStorm(ref float distance, ref Vector2 center, Vector2 velocity)
         {
-            float speed = Mathf.Max(0.01f, TravelScale.Speed(ChosenPace));
+            float speed = Mathf.Max(0.01f, MoveSpeed(ChosenPace));
             float scale = Mathf.Max(0.01f, LegScale);
             float duration = TravelScale.RealSeconds * (edgeLength / RoadPath.Length) * scale / speed;
             float step = edgeLength / duration * Pace * (1f / 60f);
@@ -493,7 +493,7 @@ namespace Caravans.Play
 
         float HoursForTicks(int ticks)
         {
-            float speed = Mathf.Max(0.01f, TravelScale.Speed(ChosenPace));
+            float speed = Mathf.Max(0.01f, MoveSpeed(ChosenPace));
             float scale = Mathf.Max(0.01f, LegScale);
             float duration = TravelScale.RealSeconds * (edgeLength / RoadPath.Length) * scale / speed;
             float step = edgeLength / duration * Pace * (1f / 60f);

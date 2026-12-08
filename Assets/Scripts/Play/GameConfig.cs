@@ -26,6 +26,7 @@ namespace Caravans.Play
         static WeatherLookFile weatherLook;
         static MapTokenFile mapTokens;
         static ActionsFile actions;
+        static ResolvedCaravans mounts;
 
         public static ConsumptionFile Consumption
         {
@@ -102,6 +103,11 @@ namespace Caravans.Play
             get { EnsureLoaded(); return actions; }
         }
 
+        public static ResolvedCaravans Mounts
+        {
+            get { EnsureLoaded(); return mounts; }
+        }
+
         public static TavernEntriesFile TavernEntries
         {
             get { EnsureLoaded(); return tavernEntries; }
@@ -166,6 +172,7 @@ namespace Caravans.Play
             weatherLook = null;
             mapTokens = null;
             actions = null;
+            mounts = null;
             global::Caravans.Play.WeatherLook.Forget();
             EconomyCatalog.ForgetLoaded();
             EncounterCards.ForgetLoaded();
@@ -225,6 +232,7 @@ namespace Caravans.Play
                 "rumourDays", "rumourHops", "haggleSpread", "haggleTravellingSpread",
                 "forageWaterLitres", "forageRationKg", "forageBetter", "foragePoorer",
                 "hardMarchHours");
+            mounts = Read<ResolvedCaravans>("caravans_resolved.json", "rows", "id", "price", "speed");
             tavernEntries = Read<TavernEntriesFile>("tavern_entries.json",
                 "schemaVersion", "places", "place", "dawn", "midday", "dusk", "night");
             weatherLook = Read<WeatherLookFile>("weather_look.json",

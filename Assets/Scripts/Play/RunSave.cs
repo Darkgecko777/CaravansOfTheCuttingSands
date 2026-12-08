@@ -28,6 +28,7 @@ namespace Caravans.Play
         public PackRow[] packs;
 
         public int merchantMountTier;
+        public string stableId;
         public int[] packBeasts;
 
         public bool scoutHired;
@@ -48,6 +49,7 @@ namespace Caravans.Play
         public PriceRow[] loggedBuy;
         public PriceRow[] loggedSale;
         public TownPriceRow[] townPrices;
+        public TradeRow[] trades;
 
         public float[] influence;
         public int[] patron;
@@ -97,6 +99,7 @@ namespace Caravans.Play
         public int rumourBuy;
         public int rumourSell;
         public int rumourExpiry;
+        public RumourRow[] rumours;
         public bool hagglePending;
         public int haggleDock;
         public float hardMarchHours;
@@ -117,6 +120,26 @@ namespace Caravans.Play
             public bool seen;
             public int coin;
             public int place;
+        }
+
+        [Serializable]
+        public class TradeRow
+        {
+            public int good;
+            public int place;
+            public int coin;
+            public int day;
+            public bool buy;
+        }
+
+        [Serializable]
+        public class RumourRow
+        {
+            public int good;
+            public int town;
+            public int buy;
+            public int sell;
+            public int expiry;
         }
 
         [Serializable]

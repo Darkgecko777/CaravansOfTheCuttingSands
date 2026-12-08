@@ -22,6 +22,7 @@ namespace Caravans.Play
     public sealed partial class CaravanSession
     {
         int merchantMountTier = 1;
+        string stableId = "";
         int agents;
         int[] packBeasts = new int[0];
         bool deathPending;
@@ -83,6 +84,11 @@ namespace Caravans.Play
         public int MerchantMountTier
         {
             get { return merchantMountTier; }
+        }
+
+        public string StableId
+        {
+            get { return stableId ?? ""; }
         }
 
         public string LastNotice
@@ -219,6 +225,95 @@ namespace Caravans.Play
             merchantMountTier = tier;
             agents = hired;
             Touch();
+        }
+
+        public bool MountOwned(string id)
+        {
+            if (!ShownStable(id))
+                return false;
+            if (string.IsNullOrEmpty(stableId))
+                return id == "standard";
+            return stableId == id;
+        }
+
+        public bool TryBuyMount(string id)
+        {
+            ResolvedCaravans.Row row = FindStable(id);
+            if (row == null || MountOwned(id))
+                return false;
+            int price = row.price < 0 ? 0 : row.price;
+            if (Coin < price)
+                return false;
+            Coin -= price;
+            stableId = id;
+            int hired = row.agents > 0 ? row.agents : agents;
+            SetCaravan(row.merchantMountTier, hired);
+            return true;
+        }
+
+        public string MountTitle(string id)
+        {
+            if (id == "standard")
+                return "standard thrask";
+            return id ?? "";
+        }
+
+        internal void ReapplyStable()
+        {
+            if (string.IsNullOrEmpty(stableId))
+                return;
+            ResolvedCaravans.Row row = FindStable(stableId);
+            if (row == null || row.agents <= 0)
+                return;
+            int tier = row.merchantMountTier;
+            if (tier < 1)
+                tier = 1;
+            if (tier > 3)
+                tier = 3;
+            merchantMountTier = tier;
+            agents = row.agents;
+        }
+
+        internal void RememberStable(string id)
+        {
+            stableId = id ?? "";
+        }
+
+        float MoveSpeed(RoadPace pace)
+        {
+            return TravelScale.Speed(pace) * MountPace();
+        }
+
+        float MountPace()
+        {
+            if (string.IsNullOrEmpty(stableId))
+                return 1f;
+            ResolvedCaravans.Row row = FindStable(stableId);
+            if (row == null || row.speed <= 0.001f)
+                return 1f;
+            return row.speed;
+        }
+
+        static bool ShownStable(string id)
+        {
+            return id == "standard" || id == "duzhu" || id == "duzhu+2" || id == "pincer";
+        }
+
+        static ResolvedCaravans.Row FindStable(string id)
+        {
+            if (!ShownStable(id))
+                return null;
+            ResolvedCaravans file = GameConfig.Mounts;
+            if (file == null || file.rows == null)
+                return null;
+            for (int i = 0; i < file.rows.Length; i++)
+            {
+                ResolvedCaravans.Row row = file.rows[i];
+                if (row != null && row.id == id)
+                    return row;
+            }
+
+            return null;
         }
 
         internal void SetCoin(int coin)
@@ -675,7 +770,7 @@ namespace Caravans.Play
 
         float ForecastHours(PlaceId destination, RoadPace pace)
         {
-            float speed = Mathf.Max(0.01f, TravelScale.Speed(pace));
+            float speed = Mathf.Max(0.01f, MoveSpeed(pace));
             if (previewSteady > 0.0001f)
                 return previewSteady * Mathf.Max(0.01f, previewScale) / speed;
             if (OnMapLeg())

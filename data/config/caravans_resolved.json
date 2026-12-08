@@ -9,7 +9,9 @@
       "kitWater": 40,
       "kitRations": 16,
       "cargoSpace": 4,
-      "cargoWeight": 10
+      "cargoWeight": 10,
+      "price": 0,
+      "speed": 1.0
     },
     {
       "id": "duzhu",
@@ -20,7 +22,9 @@
       "kitWater": 75,
       "kitRations": 30,
       "cargoSpace": 8,
-      "cargoWeight": 20
+      "cargoWeight": 20,
+      "price": 800,
+      "speed": 1.15
     },
     {
       "id": "duzhu+2",
@@ -31,7 +35,9 @@
       "kitWater": 115,
       "kitRations": 46,
       "cargoSpace": 8,
-      "cargoWeight": 20
+      "cargoWeight": 20,
+      "price": 1600,
+      "speed": 1.1
     },
     {
       "id": "pincer",
@@ -42,7 +48,9 @@
       "kitWater": 170,
       "kitRations": 68,
       "cargoSpace": 16,
-      "cargoWeight": 40
+      "cargoWeight": 40,
+      "price": 3500,
+      "speed": 1.25
     },
     {
       "id": "big",

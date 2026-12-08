@@ -152,6 +152,8 @@ namespace Caravans.Play
         TextMeshProUGUI detailSell;
         TextMeshProUGUI detailLocal;
         TextMeshProUGUI detailHold;
+        TextMeshProUGUI detailSeen;
+        TextMeshProUGUI detailSeenBody;
         TextMeshProUGUI detailName;
         TextMeshProUGUI weightText;
         Image detailCell;
@@ -200,6 +202,7 @@ namespace Caravans.Play
         Button steadyChoiceC;
         Image[] actionPips;
         TextMeshProUGUI rumourText;
+        TextMeshProUGUI tavernBadge;
         Sprite actionPipFull;
         Sprite actionPipSpent;
         bool actionPipArt;
@@ -532,6 +535,7 @@ namespace Caravans.Play
             row.childForceExpandHeight = false;
             marketTab = DockSeal(tabs, "Market", "seal_market", OpenMarket);
             tavernTab = DockSeal(tabs, "Tavern", "seal_tavern", OpenTavern);
+            BuildRumourBadge();
             gatesTab = DockSeal(tabs, "Gates", "seal_gates", OpenGates);
             stablesTab = DockSeal(tabs, "Stables", "seal_stables", OpenStables);
             houseTab = DockSeal(tabs, "House", "seal_house", OpenHouse);
@@ -690,6 +694,17 @@ namespace Caravans.Play
             detailSell = DetailRow(prices);
             detailLocal = DetailRow(prices);
             detailHold = DetailRow(prices);
+            detailSeen = DetailRow(prices);
+            detailSeen.color = FrontUi.Gold;
+            detailSeen.alignment = TextAlignmentOptions.Center;
+            detailSeenBody = Body(prices, UiType.Small, TextAlignmentOptions.Center);
+            detailSeenBody.color = Ink;
+            detailSeenBody.textWrappingMode = TextWrappingModes.Normal;
+            detailSeenBody.overflowMode = TextOverflowModes.Overflow;
+            var seenFit = detailSeenBody.gameObject.AddComponent<LayoutElement>();
+            seenFit.minHeight = 72f;
+            seenFit.preferredHeight = 120f;
+            seenFit.preferredWidth = 268f;
             var trades = Child(detail, "Trades");
             trades.gameObject.AddComponent<LayoutElement>().preferredHeight = 120f;
             var tradeRow = trades.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -902,12 +917,7 @@ namespace Caravans.Play
 
             var stables = Spot(page, "Stables");
             stablesSpot = stables.gameObject;
-            var stablesColumn = CompactCard(stables, UiType.CardMinH);
-            var stablesText = Body(stablesColumn, UiType.Body, TextAlignmentOptions.Center);
-            stablesText.color = Ink;
-            stablesText.text = "Mount upgrades are not in this slice.";
-            var stablesFit = stablesText.gameObject.AddComponent<LayoutElement>();
-            stablesFit.preferredHeight = 80f;
+            BuildStables(stables);
             return page.gameObject;
         }
 
@@ -1988,7 +1998,8 @@ namespace Caravans.Play
             houseTab.gameObject.SetActive(session.Dock == PlaceId.Kharun
                 || (ShowUnfinishedFeatures && EconomyCatalog.IsCity(session.Dock)));
             tavernTab.gameObject.SetActive(true);
-            stablesTab.gameObject.SetActive(ShowUnfinishedFeatures);
+            stablesTab.gameObject.SetActive(EconomyCatalog.IsCity(session.Dock));
+            PaintRumourBadge();
             TintPace(marketTab, page == Page.Market);
             TintPace(houseTab, page == Page.House);
             bool side = travelDemo != null;
@@ -2090,11 +2101,9 @@ namespace Caravans.Play
 
         void HideUnfinished()
         {
-            if (ShowUnfinishedFeatures)
-                return;
-            if (page == Page.House && session.Dock != PlaceId.Kharun)
+            if (!ShowUnfinishedFeatures && page == Page.House && session.Dock != PlaceId.Kharun)
                 page = Page.Market;
-            if (plazaSpot == PlazaSpot.Stables)
+            if (plazaSpot == PlazaSpot.Stables && (session == null || !EconomyCatalog.IsCity(session.Dock)))
                 plazaSpot = PlazaSpot.Gates;
         }
 
@@ -2668,9 +2677,17 @@ namespace Caravans.Play
                 detailSell.text = string.Empty;
                 detailLocal.text = string.Empty;
                 detailHold.text = string.Empty;
+                detailBuy.gameObject.SetActive(false);
+                detailSell.gameObject.SetActive(false);
+                detailLocal.gameObject.SetActive(false);
                 detailHold.gameObject.SetActive(false);
+                PaintMemory(false, default(GoodId));
                 return;
             }
+
+            detailBuy.gameObject.SetActive(true);
+            detailSell.gameObject.SetActive(true);
+            detailLocal.gameObject.SetActive(true);
 
             GoodId good = SelectedGood();
             bool cargo = wagonPick >= 0 && wagonPick < session.CargoCount;
@@ -2697,6 +2714,60 @@ namespace Caravans.Play
             bool held = EconomyCatalog.IsContraband(session.Dock, good);
             detailHold.gameObject.SetActive(held);
             detailHold.text = held ? "Contraband" : string.Empty;
+            PaintMemory(true, good);
+        }
+
+        void PaintMemory(bool selected, GoodId good)
+        {
+            if (detailSeen == null || detailSeenBody == null || session == null)
+                return;
+            if (!selected)
+            {
+                detailSeen.gameObject.SetActive(false);
+                int count = session.RecentTradeCount();
+                if (count == 0)
+                {
+                    detailSeenBody.text = "No trades yet.";
+                    return;
+                }
+
+                var lines = new System.Text.StringBuilder();
+                for (int i = 0; i < count; i++)
+                {
+                    if (i > 0)
+                        lines.Append('\n');
+                    lines.Append(session.RecentTradeLine(i));
+                }
+
+                detailSeenBody.text = lines.ToString();
+                return;
+            }
+
+            detailSeen.gameObject.SetActive(true);
+            detailSeen.text = "Seen elsewhere";
+            var found = new CaravanSession.ElsewherePrice[4];
+            int known = session.CopyElsewhere(good, found);
+            if (known == 0)
+            {
+                detailSeenBody.text = "No other prices known.";
+                return;
+            }
+
+            var body = new System.Text.StringBuilder();
+            for (int i = 0; i < known; i++)
+            {
+                if (i > 0)
+                    body.Append('\n');
+                int ago = found[i].DaysAgo;
+                string when = ago <= 0 ? "today" : ago == 1 ? "1 day ago" : ago + " days ago";
+                body.Append(found[i].Town);
+                body.Append("  ");
+                body.Append(found[i].Coin);
+                body.Append("  ");
+                body.Append(when);
+            }
+
+            detailSeenBody.text = body.ToString();
         }
 
         void MakeSquare(RectTransform host, string name, string label, string count, bool selected, UnityEngine.Events.UnityAction action, GoodId? icon = null)
@@ -3337,6 +3408,7 @@ namespace Caravans.Play
             TintPace(gatesTab, plaza && plazaSpot == PlazaSpot.Gates);
             TintPace(tavernTab, plaza && plazaSpot == PlazaSpot.Tavern);
             TintPace(stablesTab, plaza && plazaSpot == PlazaSpot.Stables);
+            PaintStables();
         }
 
         void OpenHouse()
@@ -3841,6 +3913,46 @@ namespace Caravans.Play
             return button;
         }
 
+        void BuildRumourBadge()
+        {
+            if (tavernTab == null)
+                return;
+            Transform mark = tavernTab.transform.Find("Mark");
+            if (mark == null)
+                return;
+            var host = Child((RectTransform)mark, "Badge");
+            host.anchorMin = new Vector2(1f, 1f);
+            host.anchorMax = new Vector2(1f, 1f);
+            host.pivot = new Vector2(1f, 1f);
+            host.sizeDelta = new Vector2(32f, 32f);
+            host.anchoredPosition = new Vector2(6f, 6f);
+            host.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            var plate = host.gameObject.AddComponent<Image>();
+            plate.sprite = quad;
+            plate.color = new Color(0.16f, 0.10f, 0.06f, 0.92f);
+            plate.raycastTarget = false;
+            tavernBadge = Body(host, UiType.Small, TextAlignmentOptions.Center);
+            tavernBadge.color = FrontUi.Gold;
+            tavernBadge.textWrappingMode = TextWrappingModes.NoWrap;
+            var textRt = tavernBadge.rectTransform;
+            textRt.anchorMin = Vector2.zero;
+            textRt.anchorMax = Vector2.one;
+            textRt.offsetMin = Vector2.zero;
+            textRt.offsetMax = Vector2.zero;
+            host.gameObject.SetActive(false);
+        }
+
+        void PaintRumourBadge()
+        {
+            if (tavernBadge == null)
+                return;
+            int count = session != null ? session.ActiveRumourCount() : 0;
+            GameObject host = tavernBadge.transform.parent.gameObject;
+            host.SetActive(count > 0);
+            if (count > 0)
+                tavernBadge.text = count.ToString();
+        }
+
         static Image SealChrome(RectTransform parent, string name, string resource, Vector2 size, Vector2 position, Vector2 pivot, bool fillCenter)
         {
             var rect = Child(parent, name);
@@ -4335,7 +4447,7 @@ namespace Caravans.Play
             if (detailName == null)
                 return;
             bool live = SelectionLive();
-            detailName.text = live ? CaravanSession.GoodName(SelectedGood()) : "Select a good";
+            detailName.text = live ? CaravanSession.GoodName(SelectedGood()) : "Recent trades";
             detailName.color = live ? FrontUi.Gold : Quiet;
             if (detailCell != null)
             {
@@ -4506,6 +4618,8 @@ namespace Caravans.Play
                     return ShotPlaza(PlazaSpot.Tavern, false, false);
                 case "stables":
                     return ShotPlaza(PlazaSpot.Stables, false, false);
+                case "tavern-rumours":
+                    return ShotPlaza(PlazaSpot.Tavern, false, false);
                 case "house":
                     ShotClearOverlays();
                     if (session.Dock != PlaceId.Kharun || session.Traveling)
@@ -4849,6 +4963,7 @@ namespace Caravans.Play
         {
             if (!ShotPlaza(PlazaSpot.Gates, true, false))
                 return false;
+            session.SetCaravan(1, 0);
             session.ShotShowNpcTokens();
             FinishShot();
             return roadLit && pendingDest == PlaceId.Draven && session.MerchantMountTier == 1;
@@ -4933,7 +5048,10 @@ namespace Caravans.Play
                 session.ShotClearMapState();
                 session.ShotClearAgents();
                 session.ShotClearNpcTokens();
-                session.SetCaravan(1, 0);
+                if (session.ShotStoreDressed)
+                    session.ShotHoldStore();
+                else
+                    session.SetCaravan(1, 0);
                 session.TravelConsequences = false;
             }
 

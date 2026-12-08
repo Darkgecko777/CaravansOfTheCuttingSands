@@ -481,6 +481,180 @@ namespace Caravans.Play
             }
         }
 
+        public struct ElsewherePrice
+        {
+            public string Town;
+            public int Coin;
+            public int DaysAgo;
+        }
+
+        struct TradeNote
+        {
+            public int Good;
+            public int Place;
+            public int Coin;
+            public int Day;
+            public bool Buy;
+        }
+
+        const int TradeKeep = 8;
+        readonly System.Collections.Generic.List<TradeNote> trades = new System.Collections.Generic.List<TradeNote>();
+
+        public int RecentTradeCount()
+        {
+            int count = trades.Count;
+            return count > 3 ? 3 : count;
+        }
+
+        public string RecentTradeLine(int newestFirst)
+        {
+            int index = trades.Count - 1 - newestFirst;
+            if (index < 0 || index >= trades.Count)
+                return string.Empty;
+            TradeNote note = trades[index];
+            if (note.Good < 0 || note.Good >= WorldIds.GoodCount)
+                return string.Empty;
+            if (note.Place < 0 || note.Place >= WorldIds.PlaceCount)
+                return string.Empty;
+            string verb = note.Buy ? "Bought" : "Sold";
+            return verb + " " + GoodName((GoodId)note.Good)
+                + " at " + PlaceName((PlaceId)note.Place)
+                + " for " + note.Coin + " coin";
+        }
+
+        public int CopyElsewhere(GoodId good, ElsewherePrice[] into)
+        {
+            if (into == null || into.Length == 0)
+                return 0;
+            int goodIndex = (int)good;
+            if (goodIndex < 0 || goodIndex >= WorldIds.GoodCount)
+                return 0;
+            int count = 0;
+            for (int place = 0; place < townQuotes.Length; place++)
+            {
+                if ((PlaceId)place == Dock)
+                    continue;
+                TownQuote quote = townQuotes[place];
+                if (quote == null || !quote.Known)
+                    continue;
+                int coin = quote.Buy[goodIndex];
+                if (coin < 0)
+                    coin = quote.Sell[goodIndex];
+                if (coin < 0)
+                    continue;
+                int ago = Day - quote.Day;
+                if (ago < 0)
+                    ago = 0;
+                var row = new ElsewherePrice
+                {
+                    Town = PlaceName((PlaceId)place),
+                    Coin = coin,
+                    DaysAgo = ago
+                };
+                count = InsertElsewhere(into, count, row);
+            }
+
+            return count;
+        }
+
+        static int InsertElsewhere(ElsewherePrice[] into, int count, ElsewherePrice row)
+        {
+            int slot = count;
+            if (slot > into.Length)
+                slot = into.Length;
+            int at = slot;
+            for (int i = 0; i < slot; i++)
+            {
+                if (EarlierPrice(row, into[i]))
+                {
+                    at = i;
+                    break;
+                }
+            }
+
+            if (at >= into.Length)
+                return count;
+            int last = count < into.Length ? count : into.Length - 1;
+            for (int i = last; i > at; i--)
+                into[i] = into[i - 1];
+            into[at] = row;
+            if (count < into.Length)
+                count++;
+            return count;
+        }
+
+        static bool EarlierPrice(ElsewherePrice row, ElsewherePrice other)
+        {
+            if (row.DaysAgo != other.DaysAgo)
+                return row.DaysAgo < other.DaysAgo;
+            return string.CompareOrdinal(row.Town, other.Town) < 0;
+        }
+
+        void NoteTrade(GoodId good, bool buy, int coin)
+        {
+            trades.Add(new TradeNote
+            {
+                Good = (int)good,
+                Place = (int)Dock,
+                Coin = coin,
+                Day = Day,
+                Buy = buy
+            });
+            while (trades.Count > TradeKeep)
+                trades.RemoveAt(0);
+        }
+
+        void ClearTrades()
+        {
+            trades.Clear();
+        }
+
+        RunSave.TradeRow[] TradeRows()
+        {
+            var rows = new RunSave.TradeRow[trades.Count];
+            for (int i = 0; i < trades.Count; i++)
+            {
+                TradeNote note = trades[i];
+                rows[i] = new RunSave.TradeRow
+                {
+                    good = note.Good,
+                    place = note.Place,
+                    coin = note.Coin,
+                    day = note.Day,
+                    buy = note.Buy
+                };
+            }
+
+            return rows;
+        }
+
+        void CopyTrades(RunSave.TradeRow[] source)
+        {
+            trades.Clear();
+            if (source == null)
+                return;
+            for (int i = 0; i < source.Length; i++)
+            {
+                RunSave.TradeRow row = source[i];
+                if (row == null)
+                    continue;
+                if (row.good < 0 || row.good >= WorldIds.GoodCount)
+                    continue;
+                if (row.place < 0 || row.place >= WorldIds.PlaceCount)
+                    continue;
+                trades.Add(new TradeNote
+                {
+                    Good = row.good,
+                    Place = row.place,
+                    Coin = row.coin,
+                    Day = row.day,
+                    Buy = row.buy
+                });
+                if (trades.Count >= TradeKeep)
+                    break;
+            }
+        }
+
         void RememberTown(PlaceId place)
         {
             int index = (int)place;
@@ -646,6 +820,7 @@ namespace Caravans.Play
             Coin -= price;
             NoteBuyCoin(price);
             NoteVisitBuy(good);
+            NoteTrade(good, true, price);
             if (deal)
                 ClearHaggle();
             Touch();
@@ -742,6 +917,7 @@ namespace Caravans.Play
             PutStock(Dock, shelf, StockOf(Dock, shelf) + 1);
             Coin += net;
             NoteSale(good, net, Dock);
+            NoteTrade(good, false, net);
             bool sameVisit = TakeVisitBuy(good);
             bool refreshed = false;
             if (!sameVisit && House != null && !EconomyCatalog.IsCity(Dock))
@@ -1234,7 +1410,7 @@ namespace Caravans.Play
                 march = hours < hardMarchHours ? hours : hardMarchHours;
             if (march > 0.00001f)
             {
-                TravelDistance += DistanceAt(march, TravelScale.Speed(RoadPace.Rush));
+                TravelDistance += DistanceAt(march, MoveSpeed(RoadPace.Rush));
                 if (TravelDistance > edgeLength)
                     TravelDistance = edgeLength;
                 hardMarchHours -= march;
@@ -1249,7 +1425,7 @@ namespace Caravans.Play
             float rest = hours - march;
             if (rest <= 0.00001f)
                 return;
-            TravelDistance += DistanceAt(rest, TravelScale.Speed(ChosenPace));
+            TravelDistance += DistanceAt(rest, MoveSpeed(ChosenPace));
             if (TravelDistance > edgeLength)
                 TravelDistance = edgeLength;
             SpendWindow(rest, TravelScale.Kit(ChosenPace), true);
@@ -2052,7 +2228,7 @@ namespace Caravans.Play
 
         float ClockHoursUntilStop(PlaceId destination, RoadPace pace)
         {
-            float speed = Mathf.Max(0.01f, TravelScale.Speed(pace));
+            float speed = Mathf.Max(0.01f, MoveSpeed(pace));
             float leg;
             if (OnMapLeg())
                 leg = MapHoursRemaining(pace);
@@ -2100,10 +2276,10 @@ namespace Caravans.Play
         {
             if (distance <= 0f)
                 return 0f;
-            float chosen = Mathf.Max(0.01f, TravelScale.Speed(ChosenPace));
+            float chosen = Mathf.Max(0.01f, MoveSpeed(ChosenPace));
             if (hardMarchHours <= 0.00001f)
                 return HoursAt(distance, chosen);
-            float rush = Mathf.Max(0.01f, TravelScale.Speed(RoadPace.Rush));
+            float rush = Mathf.Max(0.01f, MoveSpeed(RoadPace.Rush));
             float rushDist = DistanceAt(hardMarchHours, rush);
             if (rushDist >= distance)
                 return HoursAt(distance, rush);
@@ -2129,7 +2305,7 @@ namespace Caravans.Play
 
         float DistanceForHours(float hours)
         {
-            return DistanceAt(hours, TravelScale.Speed(ChosenPace));
+            return DistanceAt(hours, MoveSpeed(ChosenPace));
         }
 
         void AdvanceClock(float hours)
@@ -3136,6 +3312,112 @@ namespace Caravans.Play
 
             for (int i = 0; i < CargoCount; i++)
                 NoteShownSale(i);
+            ShotDressStore();
+        }
+
+        bool storeDressed;
+
+        internal bool ShotStoreDressed
+        {
+            get { return storeDressed; }
+        }
+
+        internal void ShotHoldStore()
+        {
+            if (!storeDressed)
+                return;
+            RememberStable("duzhu");
+            SetCaravan(2, 0);
+            if (WaterLitres < KitWaterCapacity)
+                WaterLitres = KitWaterCapacity;
+            if (RationKg < KitRationCapacity)
+                RationKg = KitRationCapacity;
+            Coin = TravelScale.StartingCoin + 400;
+            actionPoints = 2;
+            RestoreStorePacks();
+            RememberTown(PlaceId.Zamath);
+            RememberTown(PlaceId.Thalor);
+            RememberTown(PlaceId.Veythar);
+            RememberTown(PlaceId.Westmark);
+            StampQuote(PlaceId.Zamath, Day - 1);
+            StampQuote(PlaceId.Thalor, Day - 3);
+            StampQuote(PlaceId.Veythar, Day - 6);
+            ShotPlantStoreRumours();
+        }
+
+        void ShotDressStore()
+        {
+            storeDressed = true;
+            RememberStable("duzhu");
+            SetCaravan(2, 0);
+            WaterLitres = KitWaterCapacity;
+            RationKg = KitRationCapacity;
+            Coin = TravelScale.StartingCoin + 400;
+            actionPoints = 2;
+            RememberTown(PlaceId.Zamath);
+            RememberTown(PlaceId.Thalor);
+            RememberTown(PlaceId.Veythar);
+            RememberTown(PlaceId.Westmark);
+            StampQuote(PlaceId.Zamath, Day - 1);
+            StampQuote(PlaceId.Thalor, Day - 3);
+            StampQuote(PlaceId.Veythar, Day - 6);
+            PlantShotRumour(PlaceId.Zamath, GoodId.ShimmersteelJars);
+            PlantShotRumour(PlaceId.Thalor, GoodId.DreamLotusNectar);
+            RememberStorePacks();
+        }
+
+        struct ShotPack
+        {
+            public GoodId Good;
+            public float Integrity;
+            public int DecayedOnDay;
+            public int Basis;
+        }
+
+        readonly List<ShotPack> storePacks = new List<ShotPack>();
+
+        void RememberStorePacks()
+        {
+            storePacks.Clear();
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                CargoUnit unit = stacks[i];
+                storePacks.Add(new ShotPack
+                {
+                    Good = unit.Good,
+                    Integrity = unit.Integrity,
+                    DecayedOnDay = unit.DecayedOnDay,
+                    Basis = unit.Basis
+                });
+            }
+        }
+
+        void RestoreStorePacks()
+        {
+            if (storePacks.Count == 0)
+                return;
+            stacks.Clear();
+            for (int i = 0; i < storePacks.Count; i++)
+            {
+                ShotPack pack = storePacks[i];
+                stacks.Add(new CargoUnit
+                {
+                    Good = pack.Good,
+                    Integrity = pack.Integrity,
+                    DecayedOnDay = pack.DecayedOnDay,
+                    Basis = pack.Basis
+                });
+            }
+
+            Touch();
+        }
+
+        void StampQuote(PlaceId place, int day)
+        {
+            int index = (int)place;
+            if (index < 0 || index >= townQuotes.Length || !townQuotes[index].Known)
+                return;
+            townQuotes[index].Day = day;
         }
 
         public void ShotDockAt(PlaceId place)

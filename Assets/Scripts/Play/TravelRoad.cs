@@ -118,6 +118,7 @@ namespace Caravans.Play
             distance = Mathf.Min(boundSession.LegProgress, 0.999f) * chart.WorldLength;
             ClearFade();
             view.ResetTo(chart.SegmentTerrain(distance));
+            view.SetMountTier(boundSession.MerchantMountTier);
             view.Show(chart, distance, boundSession.Hour, 0f);
         }
 
@@ -169,6 +170,12 @@ namespace Caravans.Play
                         ears[j].enabled = false;
                 }
             }
+        }
+
+        public void SetMountTier(int tier)
+        {
+            if (view != null)
+                view.SetMountTier(tier);
         }
 
         public void BindSession(CaravanSession session, TravelDemoChart bound)
@@ -527,6 +534,7 @@ namespace Caravans.Play
                 AdvanceFade(delta);
             if (!FadeHoldsRoad())
                 WatchChart();
+            view.SetMountTier(boundSession.MerchantMountTier);
             view.Show(chart, distance, boundSession.Hour, scroll);
             PullKit();
             RefreshHud();

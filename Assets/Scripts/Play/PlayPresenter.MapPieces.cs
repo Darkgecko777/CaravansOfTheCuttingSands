@@ -170,6 +170,7 @@ namespace Caravans.Play
             ClearChildren(tavernRows);
             var copy = new StringBuilder();
             AppendAgentRows(copy);
+            AppendRumourRows(copy);
             TextMeshProUGUI header = Body(tavernRows, UiType.Body, TextAlignmentOptions.Center);
             header.color = FrontUi.Gold;
             header.text = "Sarn's map";
@@ -264,6 +265,42 @@ namespace Caravans.Play
 
             awayAgents.gameObject.SetActive(rows > 0);
             tavernCopy = copy.ToString();
+        }
+
+        void AppendRumourRows(StringBuilder copy)
+        {
+            TextMeshProUGUI header = Body(tavernRows, UiType.Body, TextAlignmentOptions.Center);
+            header.color = FrontUi.Gold;
+            header.text = "Rumours";
+            header.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
+            copy.Append('\n');
+            copy.Append(header.text);
+            int count = session != null ? session.ActiveRumourCount() : 0;
+            if (count == 0)
+            {
+                TextMeshProUGUI empty = Body(tavernRows, UiType.Small, TextAlignmentOptions.MidlineLeft);
+                empty.color = Ink;
+                empty.text = "No rumours. Socialize to hear one.";
+                empty.textWrappingMode = TextWrappingModes.NoWrap;
+                empty.overflowMode = TextOverflowModes.Ellipsis;
+                empty.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+                copy.Append('\n');
+                copy.Append(empty.text);
+                return;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                string line = session.RumourBoardLine(i);
+                TextMeshProUGUI text = Body(tavernRows, UiType.Small, TextAlignmentOptions.MidlineLeft);
+                text.color = Ink;
+                text.text = line;
+                text.textWrappingMode = TextWrappingModes.NoWrap;
+                text.overflowMode = TextOverflowModes.Ellipsis;
+                text.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+                copy.Append('\n');
+                copy.Append(line);
+            }
         }
 
         void ClearTavernBuys()

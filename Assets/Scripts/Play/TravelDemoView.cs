@@ -72,6 +72,11 @@ namespace Caravans.Play
         const float BobHeight = 0.025f;
         const float StrideLength = 0.9f;
         const float MountSink = 0.25f;
+        // The sampled crest is the back edge of the near strip. The mount walks the sand in front of it.
+        const float NearLane = 1.6f;
+        // About a fifth of the 10.8-unit view, so the mount is the subject.
+        const float MountScreenShare = 0.20f;
+        const float MountViewHeight = 10.8f;
         // sky is -100 and the back plain is -30, both below these.
         const int FillOrder = -20;
         const int FarOrder = 0;
@@ -81,8 +86,8 @@ namespace Caravans.Play
         const int PlainOrder = 12;
         const int PropOrder = 16;
         const int BackPropOrder = 40;
-        // The thrask draws behind the near strip and in front of the back-row tops.
-        const int MountOrder = 48;
+        // The mount draws in front of the near strip and the haze, on the near lane.
+        const int MountOrder = 302;
         const int GroundOrder = 50;
         const int NearOrder = 56;
         // Front-row Y-sort starts above the near strips. Haze stays above the deepest base.
@@ -98,6 +103,7 @@ namespace Caravans.Play
         Sprite[] skySprites;
         Transform caravan;
         SpriteRenderer mountRenderer;
+        int mountTierShown = -1;
         float mountY;
         float mountFeetY;
         bool mountReady;
@@ -1715,7 +1721,7 @@ namespace Caravans.Play
             if (!IsBack(lane, index) || sprite == null)
                 return;
             float mountHeight = mountRenderer != null && mountRenderer.sprite != null
-                ? mountRenderer.sprite.bounds.size.y
+                ? mountRenderer.sprite.bounds.size.y * Mathf.Abs(mountRenderer.transform.lossyScale.y)
                 : 0f;
             float spriteHeight = sprite.bounds.size.y;
             if (mountHeight <= 0.01f || spriteHeight <= 0.01f)
@@ -2050,19 +2056,82 @@ namespace Caravans.Play
             sandFill.color = new Color(sand.r, sand.g, sand.b, alpha);
         }
 
+        public void SetMountTier(int tier)
+        {
+            if (mountRenderer == null)
+                return;
+            if (tier < 1)
+                tier = 1;
+            if (tier > 3)
+                tier = 3;
+            if (tier == mountTierShown && mountRenderer.sprite != null)
+                return;
+            mountTierShown = tier;
+            Sprite sprite = SpriteForTier(tier);
+            if (sprite != null && mountRenderer.sprite != sprite)
+            {
+                mountRenderer.sprite = sprite;
+                FitMount();
+                PlantCaravan();
+                return;
+            }
+
+            FitMount();
+        }
+
+        static Sprite SpriteForTier(int tier)
+        {
+            string path = tier >= 3
+                ? "Art/Travel/Avatar/avatar_t3_pincer_01"
+                : tier == 2
+                    ? "Art/Travel/Avatar/avatar_t2_duzhu_01"
+                    : "Art/Travel/Avatar/avatar_t1_bird_01";
+            Sprite sprite = TravelDemoSprites.LoadOrNull(path);
+            if (sprite == null)
+                sprite = TravelDemoSprites.LoadOrNull("Art/Travel/Avatar/avatar_t1_bird_01");
+            return sprite;
+        }
+
+        void FitMount()
+        {
+            if (caravan == null)
+                return;
+            Sprite sprite = mountRenderer != null ? mountRenderer.sprite : null;
+            float localH = sprite != null ? sprite.bounds.size.y : 2.58f;
+            if (localH < 0.01f)
+                localH = 2.58f;
+            float viewH = cam != null ? cam.orthographicSize * 2f : MountViewHeight;
+            float scale = viewH * MountScreenShare / localH;
+            caravan.localScale = new Vector3(scale, scale, 1f);
+        }
+
+        void MountSpan(out float height, out float minY)
+        {
+            Sprite sprite = mountRenderer != null ? mountRenderer.sprite : null;
+            float scale = caravan != null ? Mathf.Abs(caravan.localScale.y) : 1f;
+            if (scale < 0.0001f)
+                scale = 1f;
+            float localH = sprite != null ? sprite.bounds.size.y : 2.58f;
+            float localMin = sprite != null ? sprite.bounds.min.y : 0f;
+            height = localH * scale;
+            minY = localMin * scale;
+        }
+
         void PlantCaravan()
         {
             if (caravan == null || mountRenderer == null)
                 return;
-            Sprite sprite = mountRenderer.sprite;
-            float height = sprite != null ? sprite.bounds.size.y : 2.58f;
-            float minY = sprite != null ? sprite.bounds.min.y : 0f;
-            mountFeetY = SandTop - MountSink * height;
+            FitMount();
+            float height;
+            float minY;
+            MountSpan(out height, out minY);
+            mountFeetY = SandTop - MountSink * height - NearLane;
             WalkLane = mountFeetY;
             mountY = mountFeetY - minY;
             mountReady = false;
             caravan.position = new Vector3(CaravanX, mountY, 0f);
             mountRenderer.sortingOrder = MountOrder;
+            mountRenderer.color = Color.white;
         }
 
         void TintCaravan(Color day, float distance, float scroll, float nearSpeed)
@@ -2080,7 +2149,7 @@ namespace Caravans.Play
             caravan.position = new Vector3(CaravanX, mountY + bob, 0f);
             if (mountRenderer == null)
                 return;
-            mountRenderer.color = day;
+            mountRenderer.color = Color.white;
             mountRenderer.sortingOrder = MountOrder;
         }
 
@@ -2091,10 +2160,10 @@ namespace Caravans.Play
             float surface;
             if (!TryCrest(CaravanX, out surface))
                 return;
-            Sprite sprite = mountRenderer.sprite;
-            float height = sprite != null ? sprite.bounds.size.y : 2.58f;
-            float minY = sprite != null ? sprite.bounds.min.y : 0f;
-            float target = surface - MountSink * height;
+            float height;
+            float minY;
+            MountSpan(out height, out minY);
+            float target = surface - MountSink * height - NearLane;
             if (!mountReady || refill)
                 mountFeetY = target;
             else

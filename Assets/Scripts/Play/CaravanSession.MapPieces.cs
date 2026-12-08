@@ -463,7 +463,7 @@ namespace Caravans.Play
         public void SplitLandmarkHours(float steadyHours, RoadPace pace, out float dayHours, out float nightHours)
         {
             float scale = TravelScale.TimeScale(WeatherOnSegment(RoadGraph.DockPoint(PlaceId.Westmark), RestPoint()));
-            float speed = Mathf.Max(0.01f, TravelScale.Speed(pace));
+            float speed = Mathf.Max(0.01f, MoveSpeed(pace));
             float hours = steadyHours * Mathf.Max(0.01f, scale) / speed;
             TravelScale.SplitDayNight(Hour, hours, out dayHours, out nightHours);
         }
@@ -636,7 +636,7 @@ namespace Caravans.Play
             float remaining = (edgeLength - TravelDistance) / edgeLength;
             if (remaining < 0f)
                 remaining = 0f;
-            float speed = Mathf.Max(0.01f, TravelScale.Speed(pace));
+            float speed = Mathf.Max(0.01f, MoveSpeed(pace));
             return mapSteadyHours * remaining * Mathf.Max(0.01f, LegScale) / speed;
         }
 

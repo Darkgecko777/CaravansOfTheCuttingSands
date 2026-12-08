@@ -76,6 +76,7 @@ namespace Caravans.Play
             }
 
             save.merchantMountTier = merchantMountTier;
+            save.stableId = stableId ?? "";
             save.packBeasts = packBeasts == null ? new int[0] : (int[])packBeasts.Clone();
             save.scoutHired = scoutHired;
             save.hagglerHired = hagglerHired;
@@ -108,6 +109,7 @@ namespace Caravans.Play
             save.loggedBuy = Prices(loggedBuy);
             save.loggedSale = Prices(loggedSale);
             save.townPrices = TownPrices();
+            save.trades = TradeRows();
             save.influence = new float[places * houses];
             save.patron = new int[places];
             save.kharunFlipSeen = (bool[])kharunFlipSeen.Clone();
@@ -222,6 +224,7 @@ namespace Caravans.Play
             }
 
             merchantMountTier = save.merchantMountTier;
+            stableId = save.stableId ?? "";
             packBeasts = (int[])save.packBeasts.Clone();
             scoutHired = save.scoutHired;
             hagglerHired = save.hagglerHired;
@@ -267,6 +270,7 @@ namespace Caravans.Play
             CopyPrices(loggedBuy, save.loggedBuy);
             CopyPrices(loggedSale, save.loggedSale);
             CopyTownPrices(save.townPrices);
+            CopyTrades(save.trades);
 
             npcs.Clear();
             for (int i = 0; i < save.npcs.Length; i++)

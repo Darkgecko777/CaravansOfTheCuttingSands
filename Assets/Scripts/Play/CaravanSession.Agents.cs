@@ -347,6 +347,7 @@ namespace Caravans.Play
             if (guardHired && !guardParked)
                 count++;
             agents = count;
+            ReapplyStable();
         }
 
         void ClearAgentRoles()
