@@ -257,13 +257,12 @@ namespace Caravans.FrontDoor
         public static Image FrameSheet(RectTransform rect)
         {
             var sheet = rect.gameObject.AddComponent<Image>();
-            Sprite hide = FrontArt.HidePanel();
+            Sprite hide = FrontArt.HideFill();
             sheet.sprite = hide;
             sheet.type = hide != null ? Image.Type.Sliced : Image.Type.Simple;
             sheet.color = Color.white;
             sheet.raycastTarget = true;
-            if (hide != null)
-                sheet.pixelsPerUnitMultiplier = UiType.Tuck(hide, 28f);
+            sheet.pixelsPerUnitMultiplier = 1f;
 
             var edgeGo = new GameObject("Edge", typeof(RectTransform));
             edgeGo.transform.SetParent(rect, false);

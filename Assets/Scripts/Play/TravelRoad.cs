@@ -97,6 +97,30 @@ namespace Caravans.Play
             get { return live && view != null && !string.IsNullOrEmpty(view.ShownTerrain); }
         }
 
+        // The road picture is up, and the biome fade is not covering it.
+        public bool PictureShown
+        {
+            get
+            {
+                return OpeningShown
+                    && fadePhase != FadePhase.Out
+                    && fadePhase != FadePhase.Hold
+                    && fadePhase != FadePhase.In
+                    && blackAlpha < 0.02f;
+            }
+        }
+
+        // Drop a leftover fade and plant the terrain the session is actually on.
+        public void SnapPicture()
+        {
+            if (!live || boundSession == null || chart == null || view == null)
+                return;
+            distance = Mathf.Min(boundSession.LegProgress, 0.999f) * chart.WorldLength;
+            ClearFade();
+            view.ResetTo(chart.SegmentTerrain(distance));
+            view.Show(chart, distance, boundSession.Hour, 0f);
+        }
+
         // The second chart segment is on screen, and the Changing Biomes card is not covering it.
         public bool SecondLegShown
         {

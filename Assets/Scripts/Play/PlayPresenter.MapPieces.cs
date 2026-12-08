@@ -189,8 +189,7 @@ namespace Caravans.Play
                 layout.childForceExpandHeight = false;
                 bool owned = session.MapPieceOwned(i);
                 bool onSale = session.MapPieceOnSale(i);
-                string title = "Piece " + i + " of " + count + "  ·  " + session.MapPieceName(i);
-                string body = session.MapPieceBody();
+                string title = "Sarn's map, piece " + i + " of " + count;
                 string status;
                 if (owned)
                     status = "Owned";
@@ -200,23 +199,12 @@ namespace Caravans.Play
                     status = session.MapPieceLock(i);
                 TextMeshProUGUI line = Body(row, UiType.Small, TextAlignmentOptions.MidlineLeft);
                 line.color = Ink;
-                string full = title + "\n" + body + "\n" + status;
-                if (onSale)
-                {
-                    line.text = full;
-                    line.textWrappingMode = TextWrappingModes.Normal;
-                    line.gameObject.AddComponent<LayoutElement>().preferredHeight = 72f;
-                    row.gameObject.AddComponent<LayoutElement>().preferredHeight = 148f;
-                }
-                else
-                {
-                    line.text = title + "  ·  " + body + "  ·  " + status;
-                    line.textWrappingMode = TextWrappingModes.NoWrap;
-                    line.overflowMode = TextOverflowModes.Overflow;
-                    line.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
-                    row.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
-                }
-
+                string full = title + "  ·  " + status;
+                line.text = full;
+                line.textWrappingMode = TextWrappingModes.NoWrap;
+                line.overflowMode = TextOverflowModes.Ellipsis;
+                line.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+                row.gameObject.AddComponent<LayoutElement>().preferredHeight = onSale ? 108f : 36f;
                 copy.Append('\n');
                 copy.Append(full);
                 if (!onSale)
@@ -831,7 +819,8 @@ namespace Caravans.Play
                 && tavernTab != null
                 && tavernTab.gameObject.activeSelf
                 && tavernCopy.Contains("Needs Kharûn rank 1")
-                && tavernCopy.Contains("A fragment of Sarn's map.")
+                && tavernCopy.Contains("Sarn's map, piece 1 of 6")
+                && !tavernCopy.Contains("A fragment of Sarn's map.")
                 && !tavernCopy.Contains("\nBuy");
         }
 
@@ -956,8 +945,8 @@ namespace Caravans.Play
                 && tavernCopy.Contains("\nHire")
                 && !tavernCopy.Contains("\nHire grey")
                 && !tavernCopy.Contains("\nDismiss")
-                && tavernCopy.Contains("Sarn's map")
-                && tavernCopy.Contains("A fragment of Sarn's map.");
+                && tavernCopy.Contains("Sarn's map, piece 1 of 6")
+                && !tavernCopy.Contains("A fragment of Sarn's map.");
         }
 
         bool ShotTavernAgentsHired()

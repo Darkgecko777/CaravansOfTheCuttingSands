@@ -9,6 +9,9 @@ namespace Caravans.Play
     {
         TextMeshProUGUI waterText;
         TextMeshProUGUI rationText;
+        RectTransform kitTip;
+        TextMeshProUGUI kitTipLabel;
+        RectTransform kitTipSource;
         Button supplyGoButton;
         bool departureOpen;
         bool departureFromCamp;
@@ -205,7 +208,7 @@ namespace Caravans.Play
             }
 
             if (hours <= session.LowHours + 0.0001f)
-                return new Color(0.93f, 0.72f, 0.38f, 1f);
+                return new Color(0.72f, 0.22f, 0.16f, 1f);
             return Ink;
         }
     }

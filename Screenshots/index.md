@@ -1,6 +1,6 @@
 # UI screenshots
 
-Captured 2026-12-07 at commit 4cf53d1 (working tree).
+Captured 2026-12-08 at commit 99064f3 (working tree).
 
 | File | Scene | State |
 | --- | --- | --- |
@@ -10,11 +10,11 @@ Captured 2026-12-07 at commit 4cf53d1 (working tree).
 | 05_title_new_confirm.png | TitleScreen | NEW GAME pressed with a save on disk. A wood confirmation over a dark backdrop reads 'Start a new run?' and 'This overwrites your saved run.', with text-only NEW GAME and BACK rows. BACK carries the shimmer tick, and a hover strip sits behind it. The title menu items are hidden. |
 | 03_intro_card.png | SampleScene | First-run intro card centred over the Gates at Kharûn. Header, body, tagline, and BEGIN as a menu row. The body names the caravan and the purse of scrubstone. Play input is locked. |
 | 68_factor_hint.png | SampleScene | Buy hint on the Gates at Kharûn after the intro is closed. A hide slip with a shimmer edge reads A factor of the House, the empty-packs line, and text-only Continue and Skip the hints. The Market seal carries a shimmer edge. The packs are empty. |
-| 10_market_empty.png | SampleScene | Market at Kharûn. No cell is selected. The wagon holds the seeded cargo. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows four action pips, water and rations, and the cargo cap is 4/10. The rank line is off the top bar. |
+| 10_market_empty.png | SampleScene | Market at Kharûn. No cell is selected. The caravan holds the seeded cargo. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows four action pips, water and rations, and the cargo cap is 4/10. The rank line is off the top bar. |
 | 11_market_selected_buy.png | SampleScene | Market at Kharûn. A shop cell with stock is selected. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 4/10. |
 | 12_market_sort_menu.png | SampleScene | Market at Kharûn. The sort menu is open. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 4/10. |
-| 13_market_selected_wagon.png | SampleScene | Market at Kharûn. A wagon cell is selected. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 4/10. |
-| 15_market_ridgewatch.png | SampleScene | Market parked at Ridgewatch, so the top bar shows that longer name beside the water and rations readout. The town panel shows House Kharûn, Rank 0, and progress 0 / 100, and that line does not clip the Ridgewatch name. The cargo cap is 4/10. The wagon still holds the seeded cargo. |
+| 13_market_selected_caravan.png | SampleScene | Market at Kharûn. A caravan cell is selected. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 4/10. |
+| 15_market_ridgewatch.png | SampleScene | Market parked at Ridgewatch, so the top bar shows that longer name beside the water and rations readout. The town panel shows House Kharûn, Rank 0, and progress 0 / 100, and that line does not clip the Ridgewatch name. The cargo cap is 4/10. The caravan still holds the seeded cargo. |
 | 20_plaza_inn.png | SampleScene | Tavern at Kharûn. Rest and Socialize sit side by side, then Wait an hour, Wait until dawn, and Wait until dusk, beside the hire and map board. Fill water and Fill food are on the Gates. The top bar shows four action pips, water and rations, and the cargo cap is 4/10. The entry card is already closed. |
 | 21_plaza_gates.png | SampleScene | Plaza, Gates, at Kharûn. No road is lit. Neighbour road buttons sit inside the gates panel. Scout market is grey. Fill water and Fill food sit above Embark. There is no pace row. The House seal is on the dock. The top bar shows four action pips, water and rations, and the cargo cap is 4/10. The three weather masses show as soft static haze patches where a new game places them. |
 | 40_logbook.png | SampleScene | Logbook open over the market at Kharûn, between the bars. A Sarn's map block lists one owned piece and the day it was bought. Seeded buy and sale figures are on the rows. Good names are fully readable. An unseen price is a dash. |
@@ -26,14 +26,14 @@ Captured 2026-12-07 at commit 4cf53d1 (working tree).
 | 33b_event_card.png | SampleScene | On the Draven road, mid-leg, the side-scroller is up. Glints on the Ridge is open: the title, the scene, and three choices with a hint under each. Steady sits beside the first and third choices. The certain toll does not show Steady. |
 | 34_camp.png | SampleScene | On the road from Kharûn to Draven, opening on Highlands. Camp is pressed on the 180 px travel panel. Forage is on that panel. Steady, Push, Hard march, and Fast sit on that panel. There is no Careful plate. The top bar shows four action pips and days of water and rations. The road is clear of the Make camp card. |
 | 35_resume_pace.png | SampleScene | On the road from Kharûn to Draven after camp, opening on Highlands. The clock has advanced. Steady is available on the travel panel. Hard march sits on that panel. Forage is hidden. Dawn and dusk stay off that panel. The top bar shows four action pips. The road is clear of the pace card. |
-| 36_supplies_hud.png | SampleScene | Market at Kharûn. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows one water skin in the packs, more than four days of water, four days of rations, and cargo 1/4. The weight cap is 10. |
+| 36_supplies_hud.png | SampleScene | Market at Kharûn. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. One water skin is aboard. The top bar shows water and rations side by side, more than four days of water, four days of rations, and cargo 1/4. The pack count is the water hover. The weight cap is 10. |
 | 37_skins_low.png | SampleScene | The Skins Run Low card on the Draven road, which opens on Highlands. One hide sheet with a shimmer edge, the title and the body in full, cream type and a shimmer header, and one Continue. |
 | 38_departure_short.png | SampleScene | You will run dry, before Brineford, with haul 1 water and 1 rations. Take the road anyway and Back are on the card. |
 | 39_rescue.png | SampleScene | Dry, the lead, and the first highlands rescue line. One Continue. The backdrop does not dismiss it. |
 | 42_standing_ranks.png | SampleScene | Market at Kharûn. The town panel shows House Kharûn, a forced mid rank (e.g. Rank 5), and progress to the next rank (e.g. 40 / 100). Cream / ink text, circumflex on Kharûn, no toast covering the grid. |
 | 43_standing_rankup.png | SampleScene | Rank-up toast over the market or dock: 'Your standing with House Kharûn has risen to rank 1.' Short toast, not a modal, hide with a shimmer edge, not the wood pause panel. |
 | 44_house.png | SampleScene | House at Kharûn. The standing line and the sentence The hall of House Kharûn. are on the room. The House seal carries the select line. |
-| 45_tavern_locked.png | SampleScene | Kharûn tavern. All six pieces of Sarn's map are listed. Rank is 0, so the first piece reads Needs Kharûn rank 1. No Buy is live. The fragment line is on each row. No named seller. The entry card is already closed. |
+| 45_tavern_locked.png | SampleScene | Kharûn tavern. All six pieces of Sarn's map are listed, one line each, such as Sarn's map, piece 1 of 6, with the lock. Rank is 0, so the first piece reads Needs Kharûn rank 1. No Buy is live. No named seller. The entry card is already closed. |
 | 46_tavern_buy.png | SampleScene | Kharûn tavern at rank 1 with one lead banked. Piece 1 is on sale at 540 coin, the lead line is visible, and Buy is a live shared plate at 130 by 64 with cream lettering. Later pieces stay locked. The entry card is already closed. |
 | 47_tavern_owned.png | SampleScene | Kharûn tavern after the first piece is bought. Piece 1 reads Owned. Piece 2 reads Needs Kharûn rank 3. Rank is still 1. The entry card is already closed. |
 | 48_westmark_gate.png | SampleScene | Gates at Westmark. The road to Sarn's Rest sits with the ordinary neighbours whether or not the six pieces are held. This shot holds all six. Leaving is a 12 hour fade, with no travel scene. No card covers the map. |
@@ -76,7 +76,7 @@ The House seal shows at Kharûn and opens a room with standing and the line The 
 
 The caravan is House Kharûn. This run buys the first goods Kharûn will sell until four units are aboard, and it records the buy and sale figures the market would show. The clock stays at the new-game hour until the camp shot on the Draven road. A new game cargo cap is 4 slots and 10 weight. The top bar shows water and rations beside the coin. On the road those supply lines use days.
 
-36_supplies_hud.png is the market with one water skin aboard, so the top bar reads 1/4 and the water line names the pack. 37_skins_low.png is The Skins Run Low. 38_departure_short.png is You will run dry before Brineford. 39_rescue.png is Dry and the first highlands line. Each of those cards is one frame.
+36_supplies_hud.png is the market with one water skin aboard, so the top bar reads 1/4. Water and rations sit side by side, and the pack count is the water hover. 37_skins_low.png is The Skins Run Low. 38_departure_short.png is You will run dry before Brineford. 39_rescue.png is Dry and the first highlands line. Each of those cards is one frame.
 
 The market panel shows standing with House Kharûn and progress to the next rank. That line stays off the top bar. 42_standing_ranks.png is Rank 5 with 40 / 100 still to go inside the rank. 43_standing_rankup.png is the short toast, Your standing with House Kharûn has risen to rank 1. A rank-up fires that toast. It is not the wood pause panel.
 

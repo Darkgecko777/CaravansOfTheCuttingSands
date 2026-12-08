@@ -148,7 +148,10 @@ namespace Caravans.Play
         RectTransform hoverSource;
         TextMeshProUGUI hoverLabel;
         bool shotHidesHover;
-        TextMeshProUGUI detailText;
+        TextMeshProUGUI detailBuy;
+        TextMeshProUGUI detailSell;
+        TextMeshProUGUI detailLocal;
+        TextMeshProUGUI detailHold;
         TextMeshProUGUI detailName;
         TextMeshProUGUI weightText;
         Image detailCell;
@@ -672,12 +675,21 @@ namespace Caravans.Play
             var nameFit = detailName.gameObject.AddComponent<LayoutElement>();
             nameFit.preferredHeight = 80f;
             nameFit.preferredWidth = 268f;
-            detailText = Body(detail, UiType.Price, TextAlignmentOptions.Center);
-            detailText.color = Ink;
-            detailText.overflowMode = TextOverflowModes.Ellipsis;
-            var lineFit = detailText.gameObject.AddComponent<LayoutElement>();
-            lineFit.preferredHeight = 96f;
-            lineFit.preferredWidth = 268f;
+            var prices = Child(detail, "Prices");
+            var pricesFit = prices.gameObject.AddComponent<LayoutElement>();
+            pricesFit.preferredWidth = 268f;
+            pricesFit.flexibleWidth = 0f;
+            var pricesCol = prices.gameObject.AddComponent<VerticalLayoutGroup>();
+            pricesCol.spacing = 2f;
+            pricesCol.childAlignment = TextAnchor.UpperCenter;
+            pricesCol.childControlWidth = true;
+            pricesCol.childControlHeight = true;
+            pricesCol.childForceExpandWidth = true;
+            pricesCol.childForceExpandHeight = false;
+            detailBuy = DetailRow(prices);
+            detailSell = DetailRow(prices);
+            detailLocal = DetailRow(prices);
+            detailHold = DetailRow(prices);
             var trades = Child(detail, "Trades");
             trades.gameObject.AddComponent<LayoutElement>().preferredHeight = 120f;
             var tradeRow = trades.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -1108,7 +1120,7 @@ namespace Caravans.Play
             FitLine(placeText, UiType.Header);
             var placeRt = placeText.rectTransform;
             placeRt.anchorMin = Vector2.zero;
-            placeRt.anchorMax = new Vector2(0.22f, 1f);
+            placeRt.anchorMax = new Vector2(0.18f, 1f);
             placeRt.offsetMin = new Vector2(UiType.BoneEdge + UiType.Gap + 10f, 22f);
             placeRt.offsetMax = new Vector2(-8f, -22f);
 
@@ -1116,18 +1128,19 @@ namespace Caravans.Play
             clockText.color = Ink;
             FitLine(clockText, UiType.Hud);
             var clockRt = clockText.rectTransform;
-            clockRt.anchorMin = new Vector2(0.22f, 0f);
-            clockRt.anchorMax = new Vector2(0.48f, 1f);
+            clockRt.anchorMin = new Vector2(0.18f, 0f);
+            clockRt.anchorMax = new Vector2(0.36f, 1f);
+            clockText.overflowMode = TextOverflowModes.Ellipsis;
             clockRt.offsetMin = new Vector2(8f, 4f);
             clockRt.offsetMax = new Vector2(-8f, -4f);
 
             var cluster = Child(bar, "Resources");
-            cluster.anchorMin = new Vector2(0.48f, 0f);
+            cluster.anchorMin = new Vector2(0.36f, 0f);
             cluster.anchorMax = Vector2.one;
             cluster.offsetMin = new Vector2(8f, 6f);
             cluster.offsetMax = new Vector2(-UiType.Gap, -6f);
             var row = cluster.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.spacing = 8f;
+            row.spacing = 6f;
             row.childAlignment = TextAnchor.MiddleRight;
             row.childControlWidth = true;
             row.childControlHeight = true;
@@ -1142,23 +1155,44 @@ namespace Caravans.Play
             rumourText.color = Ink;
             rumourText.gameObject.SetActive(false);
             HudIcon(cluster, art != null ? art.iconScrubstone : null);
-            coinText = HudText(cluster, 90f, TextAlignmentOptions.MidlineLeft);
+            coinText = HudText(cluster, 80f, TextAlignmentOptions.MidlineLeft);
             coinText.color = Ink;
             coinText.fontSize = UiType.Hud;
+            coinText.textWrappingMode = TextWrappingModes.NoWrap;
+            coinText.overflowMode = TextOverflowModes.Ellipsis;
+            var coinFit = coinText.GetComponent<LayoutElement>();
+            coinFit.minWidth = 80f;
+            coinFit.flexibleWidth = 0f;
             var kitColumn = Child(cluster, "Kit");
-            var kitLayout = kitColumn.gameObject.AddComponent<VerticalLayoutGroup>();
-            kitLayout.spacing = 0f;
+            var kitFit = kitColumn.gameObject.AddComponent<LayoutElement>();
+            kitFit.minWidth = 330f;
+            kitFit.preferredWidth = 360f;
+            kitFit.preferredHeight = 40f;
+            kitFit.flexibleWidth = 0f;
+            var kitLayout = kitColumn.gameObject.AddComponent<HorizontalLayoutGroup>();
+            kitLayout.spacing = 12f;
             kitLayout.childAlignment = TextAnchor.MiddleRight;
             kitLayout.childControlWidth = true;
             kitLayout.childControlHeight = true;
             kitLayout.childForceExpandWidth = false;
             kitLayout.childForceExpandHeight = false;
-            waterText = KitReadout(kitColumn, "Water", Resources.Load<Sprite>("Goods/Water"));
-            rationText = KitReadout(kitColumn, "Rations", Resources.Load<Sprite>("Goods/Rations"));
+            waterText = KitReadout(kitColumn, "Water", Resources.Load<Sprite>("Goods/Water"), true);
+            rationText = KitReadout(kitColumn, "Rations", Resources.Load<Sprite>("Goods/Rations"), false);
+            var cargoGap = Child(cluster, "CargoGap");
+            var cargoGapFit = cargoGap.gameObject.AddComponent<LayoutElement>();
+            cargoGapFit.preferredWidth = 18f;
+            cargoGapFit.minWidth = 18f;
+            cargoGapFit.preferredHeight = 40f;
+            cargoGapFit.flexibleWidth = 0f;
             HudIcon(cluster, art != null ? art.iconCapacity : null);
             cargoText = HudText(cluster, 70f, TextAlignmentOptions.MidlineLeft);
             cargoText.color = Ink;
             cargoText.fontSize = UiType.Hud;
+            cargoText.textWrappingMode = TextWrappingModes.NoWrap;
+            cargoText.overflowMode = TextOverflowModes.Ellipsis;
+            var cargoFit = cargoText.GetComponent<LayoutElement>();
+            cargoFit.minWidth = 70f;
+            cargoFit.flexibleWidth = 0f;
             logbookButton = BarSeal(cluster, "Logbook", ToggleLogbook);
             ResizePlate(logbookButton, 156f, 40f);
             PadHit(logbookButton);
@@ -1188,13 +1222,20 @@ namespace Caravans.Play
             gearButton = BarSeal(optionsGroup, "Options", TogglePause);
             ResizePlate(gearButton, 147f, 40f);
             PadHit(gearButton);
+            BuildKitTip(bar);
         }
 
-        TextMeshProUGUI KitReadout(RectTransform column, string name, Sprite icon)
+        TextMeshProUGUI KitReadout(RectTransform column, string name, Sprite icon, bool water)
         {
             var row = Child(column, name);
+            var hit = row.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+            hit.raycastTarget = true;
             var fit = row.gameObject.AddComponent<LayoutElement>();
-            fit.preferredHeight = 28f;
+            fit.minWidth = 160f;
+            fit.preferredWidth = 174f;
+            fit.preferredHeight = 40f;
+            fit.flexibleWidth = 0f;
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 6f;
             layout.childAlignment = TextAnchor.MiddleRight;
@@ -1210,13 +1251,73 @@ namespace Caravans.Play
             iconImage.color = icon != null ? Color.white : Color.clear;
             var iconFit = iconRt.gameObject.AddComponent<LayoutElement>();
             iconFit.preferredWidth = 28f;
+            iconFit.minWidth = 28f;
             iconFit.preferredHeight = 28f;
+            iconFit.flexibleWidth = 0f;
             TextMeshProUGUI text = Body(row, UiType.Small, TextAlignmentOptions.MidlineLeft);
             text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.overflowMode = TextOverflowModes.Overflow;
+            text.overflowMode = TextOverflowModes.Ellipsis;
             var textFit = text.gameObject.AddComponent<LayoutElement>();
             textFit.preferredHeight = 28f;
+            textFit.flexibleWidth = 1f;
+            var tip = row.gameObject.AddComponent<KitTip>();
+            tip.Bind(this, water);
             return text;
+        }
+
+        void BuildKitTip(RectTransform bar)
+        {
+            kitTip = Child(bar, "KitTip");
+            FrameSheet(kitTip, false);
+            kitTip.anchorMin = new Vector2(0.5f, 0f);
+            kitTip.anchorMax = new Vector2(0.5f, 0f);
+            kitTip.pivot = new Vector2(0.5f, 1f);
+            kitTip.sizeDelta = new Vector2(180f, 36f);
+            kitTipLabel = Body(kitTip, UiType.Small, TextAlignmentOptions.Center);
+            kitTipLabel.color = Ink;
+            kitTipLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            Stretch(kitTipLabel.rectTransform, 8f);
+            kitTip.gameObject.SetActive(false);
+        }
+
+        public void ShowSupplyTip(bool water, RectTransform slot)
+        {
+            if (shotHidesHover || kitTip == null || slot == null || session == null)
+            {
+                HideSupplyTip(slot);
+                return;
+            }
+
+            int packs = session.CargoOf(water ? GoodId.Water : GoodId.Rations);
+            if (packs <= 0)
+            {
+                HideSupplyTip(slot);
+                return;
+            }
+
+            string text = "+" + packs + " in packs";
+            kitTipSource = slot;
+            kitTipLabel.text = text;
+            float width = Mathf.Clamp(text.Length * UiType.Small * 0.58f + 28f, 148f, 280f);
+            kitTip.sizeDelta = new Vector2(width, 36f);
+            Vector3 bottom = slot.TransformPoint(new Vector3(slot.rect.center.x, slot.rect.yMin, 0f));
+            Vector2 screen = RectTransformUtility.WorldToScreenPoint(null, bottom);
+            Vector2 local;
+            var bar = (RectTransform)kitTip.parent;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(bar, screen, null, out local))
+                return;
+            kitTip.anchoredPosition = local + new Vector2(0f, -4f);
+            kitTip.gameObject.SetActive(true);
+            kitTip.SetAsLastSibling();
+        }
+
+        public void HideSupplyTip(RectTransform slot)
+        {
+            if (kitTipSource != null && slot != null && kitTipSource != slot)
+                return;
+            kitTipSource = null;
+            if (kitTip != null)
+                kitTip.gameObject.SetActive(false);
         }
 
         void BuildLogbook(RectTransform root)
@@ -1230,7 +1331,6 @@ namespace Caravans.Play
             RaiseCanvas(logbookRoot.gameObject, 18);
 
             var dateBand = Child(logbookRoot, "Date");
-            TopStrip(dateBand, 48f);
             logbookDate = Body(dateBand, UiType.Body, TextAlignmentOptions.Center);
             logbookDate.color = FrontUi.LogHeader;
             Stretch(logbookDate.rectTransform, 4f);
@@ -2364,7 +2464,7 @@ namespace Caravans.Play
                 MakeSquare(wagonHost, "Empty" + i, null, null, false, null);
 
             weightText.text = "Weight " + session.CargoWeight() + "/" + session.CargoWeightCap;
-            detailText.text = DetailLine();
+            PaintDetail();
             ShowDetail();
             sortMenu.gameObject.SetActive(sortMenuOpen);
             for (int i = 0; i < sortChoices.Count; i++)
@@ -2543,37 +2643,60 @@ namespace Caravans.Play
                 session.NoteShownBuy(pickedGood);
         }
 
-        string DetailLine()
+        TextMeshProUGUI DetailRow(RectTransform parent)
         {
+            TextMeshProUGUI text = Body(parent, UiType.Price, TextAlignmentOptions.Center);
+            text.color = Ink;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+            var fit = text.gameObject.AddComponent<LayoutElement>();
+            // Bona Nova's line is 1.2em (28.8px at this size). Ellipsis draws nothing in a shorter row.
+            fit.minHeight = 36f;
+            fit.preferredHeight = 36f;
+            fit.preferredWidth = 268f;
+            fit.flexibleHeight = 0f;
+            return text;
+        }
+
+        void PaintDetail()
+        {
+            if (detailBuy == null)
+                return;
             if (!SelectionLive())
-                return string.Empty;
-            GoodId good = SelectedGood();
-            bool wagon = wagonPick >= 0 && wagonPick < session.CargoCount;
-            var parts = new List<string>();
-            if (wagon)
             {
-                if (EconomyCatalog.Buys(session.Dock, good))
-                    parts.Add(session.DealSell(wagonPick) + " coin");
+                detailBuy.text = string.Empty;
+                detailSell.text = string.Empty;
+                detailLocal.text = string.Empty;
+                detailHold.text = string.Empty;
+                detailHold.gameObject.SetActive(false);
+                return;
+            }
+
+            GoodId good = SelectedGood();
+            bool cargo = wagonPick >= 0 && wagonPick < session.CargoCount;
+            if (cargo)
+            {
+                detailBuy.text = "Buy —";
+                detailSell.text = EconomyCatalog.Buys(session.Dock, good)
+                    ? "Sell " + session.DealSell(wagonPick) + " coin"
+                    : "Sell —";
             }
             else
             {
-                parts.Add(session.DealBuy(good) + " coin");
+                detailBuy.text = "Buy " + session.DealBuy(good) + " coin";
+                detailSell.text = "Sell —";
             }
 
-            if (session.HasLoggedBuy(good))
-                parts.Add("lowest buy " + session.LoggedBuy(good) + " at " + CaravanSession.PlaceName(session.LoggedBuyPlace(good)));
-            if (session.HasLoggedSale(good))
-                parts.Add("highest sale " + session.LoggedSale(good) + " at " + CaravanSession.PlaceName(session.LoggedSalePlace(good)));
-            if (EconomyCatalog.IsContraband(session.Dock, good))
-                parts.Add("contraband");
             DemandBand band = EconomyCatalog.DemandOf(session.Dock, good, session.StockOf(session.Dock, good));
             if (band == DemandBand.High)
-                parts.Add("high demand");
-            else if (band == DemandBand.Mid)
-                parts.Add("mid demand");
+                detailLocal.text = "Local high";
             else if (band == DemandBand.Low)
-                parts.Add("low demand");
-            return string.Join("  ·  ", parts);
+                detailLocal.text = "Local low";
+            else
+                detailLocal.text = "Local mid";
+            bool held = EconomyCatalog.IsContraband(session.Dock, good);
+            detailHold.gameObject.SetActive(held);
+            detailHold.text = held ? "Contraband" : string.Empty;
         }
 
         void MakeSquare(RectTransform host, string name, string label, string count, bool selected, UnityEngine.Events.UnityAction action, GoodId? icon = null)
@@ -2936,13 +3059,13 @@ namespace Caravans.Play
                 meterFill.fillAmount = cap <= 0 ? 0f : Mathf.Clamp01(used / (float)cap);
             if (waterText != null)
             {
-                waterText.text = session.HudWater;
+                waterText.text = BarSupply(session.WaterLitres, "L", session.WaterDays());
                 waterText.color = KitTint(session.WaterSupplyHours);
             }
 
             if (rationText != null)
             {
-                rationText.text = session.HudRations;
+                rationText.text = BarSupply(session.RationKg, "kg", session.FoodDays());
                 rationText.color = KitTint(session.RationSupplyHours);
             }
 
@@ -3304,24 +3427,48 @@ namespace Caravans.Play
 
         void PlaceLogbookTable(float notesHeight)
         {
-            const float dateH = 48f;
+            const float pagePad = 48f;
+            const float dateH = 40f;
             const float headerH = 52f;
             if (notesHeight < 36f)
                 notesHeight = 36f;
-            if (logbookNotes != null)
+            if (logbookDate != null)
             {
-                logbookNotes.anchoredPosition = new Vector2(0f, -dateH);
-                logbookNotes.sizeDelta = new Vector2(0f, notesHeight);
+                var dateBand = logbookDate.rectTransform.parent as RectTransform;
+                if (dateBand != null)
+                {
+                    dateBand.anchorMin = new Vector2(0f, 1f);
+                    dateBand.anchorMax = Vector2.one;
+                    dateBand.pivot = new Vector2(0.5f, 1f);
+                    dateBand.anchoredPosition = new Vector2(0f, -pagePad);
+                    dateBand.sizeDelta = new Vector2(-pagePad * 2f, dateH);
+                }
             }
 
-            float headerY = -(dateH + notesHeight);
+            float belowDate = pagePad + dateH;
+            if (logbookNotes != null)
+            {
+                logbookNotes.anchoredPosition = new Vector2(0f, -belowDate);
+                logbookNotes.sizeDelta = new Vector2(-pagePad * 2f, notesHeight);
+            }
+
+            float headerY = -(belowDate + notesHeight);
             if (logbookHeader != null)
+            {
                 logbookHeader.anchoredPosition = new Vector2(0f, headerY);
+                logbookHeader.sizeDelta = new Vector2(-pagePad * 2f, headerH);
+            }
+
             if (logbookScroll != null)
             {
-                logbookScroll.offsetMin = new Vector2(8f, 8f);
-                logbookScroll.offsetMax = new Vector2(-8f, headerY - headerH - 8f);
+                logbookScroll.offsetMin = new Vector2(pagePad, pagePad);
+                logbookScroll.offsetMax = new Vector2(-pagePad, headerY - headerH);
             }
+        }
+
+        static string BarSupply(float kit, string unit, string days)
+        {
+            return kit.ToString("0.#", CultureInfo.InvariantCulture) + " " + unit + " · " + days;
         }
 
         string LoggedBuyText(GoodId good)
@@ -3817,7 +3964,9 @@ namespace Caravans.Play
             var pips = Child(cluster, "ActionPoints");
             var pipFit = pips.gameObject.AddComponent<LayoutElement>();
             pipFit.preferredWidth = count * 30f + Mathf.Max(0, count - 1) * 4f;
+            pipFit.minWidth = pipFit.preferredWidth;
             pipFit.preferredHeight = 32f;
+            pipFit.flexibleWidth = 0f;
             var row = pips.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.spacing = 4f;
             row.childAlignment = TextAnchor.MiddleCenter;
@@ -4144,7 +4293,9 @@ namespace Caravans.Play
             image.raycastTarget = false;
             var element = go.AddComponent<LayoutElement>();
             element.preferredWidth = 52f;
+            element.minWidth = 52f;
             element.preferredHeight = 52f;
+            element.flexibleWidth = 0f;
         }
 
         Image CellFace(RectTransform rect, bool selected)
@@ -4289,6 +4440,7 @@ namespace Caravans.Play
         bool eventCardPushed;
         bool campShotReady;
         bool resumeShotReady;
+        bool roadPictureSnap;
 
         public bool ShotMapReady => mapImage != null && mapImage.texture != null;
 
@@ -4566,13 +4718,23 @@ namespace Caravans.Play
                     resumeShotReady = true;
                 else
                     campShotReady = true;
+                roadPictureSnap = true;
                 page = Page.Plaza;
                 plazaSpot = PlazaSpot.Gates;
                 FinishShot();
                 return false;
             }
 
-            if (travelDemo == null || !travelDemo.OpeningShown)
+            if (travelDemo == null)
+                return false;
+            if (roadPictureSnap)
+            {
+                travelDemo.SnapPicture();
+                roadPictureSnap = false;
+                return false;
+            }
+
+            if (!travelDemo.PictureShown)
                 return false;
             if (cardRoot != null && cardRoot.gameObject.activeSelf)
                 return false;
@@ -5027,6 +5189,36 @@ namespace Caravans.Play
         {
             if (owner != null)
                 owner.HideHoverFrom((RectTransform)transform);
+        }
+    }
+
+    sealed class KitTip : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        PlayPresenter owner;
+        bool water;
+
+        public void Bind(PlayPresenter host, bool isWater)
+        {
+            owner = host;
+            water = isWater;
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            if (owner != null)
+                owner.ShowSupplyTip(water, (RectTransform)transform);
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            if (owner != null)
+                owner.HideSupplyTip((RectTransform)transform);
+        }
+
+        void OnDisable()
+        {
+            if (owner != null)
+                owner.HideSupplyTip((RectTransform)transform);
         }
     }
 
