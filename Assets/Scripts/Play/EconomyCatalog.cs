@@ -420,17 +420,31 @@ namespace Caravans.Play
 
         public static string WeatherTip(WeatherKind weather)
         {
+            return WeatherTip(weather, false);
+        }
+
+        public static string WeatherTip(WeatherKind weather, bool night)
+        {
+            string line;
             switch (weather)
             {
                 case WeatherKind.Heat:
-                    return "Heat. Spoils and Cracks go off more than twice as fast. Water use up a quarter. At night the heat bites half as hard.";
+                    line = "Heat. Spoils and Cracks go off more than twice as fast. Water use up a quarter. At night the heat bites half as hard.";
+                    break;
                 case WeatherKind.Wind:
-                    return "Wind. Fouls go off twice as fast. Water use as usual. At night the wind bites half as hard.";
+                    line = "Wind. Fouls go off twice as fast. Water use as usual. At night the wind bites half as hard.";
+                    break;
                 case WeatherKind.Sandstorm:
-                    return "Sandstorm. Fouls go off three times as fast. Cracks a fifth faster. Water use as usual. At night the storm bites half as hard.";
+                    line = "Sandstorm. Fouls go off three times as fast. Cracks a fifth faster. Water use as usual. At night the storm bites half as hard.";
+                    break;
                 default:
-                    return "Clear. No extra damage. Water use as usual.";
+                    line = "Clear. No extra damage. Water use as usual.";
+                    break;
             }
+
+            if (!night)
+                return line;
+            return line + "\nNight. Weather bites half as hard, and cargo ages slower. Bandits are half again as likely.";
         }
 
         static string DecaySentence(DecayKind kind)

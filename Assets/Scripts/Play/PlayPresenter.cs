@@ -124,6 +124,9 @@ namespace Caravans.Play
         Button encounterChoiceC;
         Button backPaceButton;
         Canvas topBarCanvas;
+        RectTransform topBar;
+        Image topBarImage;
+        bool roadBarOn;
         RectTransform optionsRoot;
         RectTransform pauseList;
         RectTransform pauseOptionsFrame;
@@ -223,6 +226,8 @@ namespace Caravans.Play
         Vector2 clockRestMax;
         Vector2 clusterRestMin;
         Vector2 clusterRestMax;
+        Vector2 rumourRestMin;
+        Vector2 rumourRestMax;
         TextMeshProUGUI tavernBadge;
         Sprite actionPipFull;
         Sprite actionPipSpent;
@@ -1186,8 +1191,10 @@ namespace Caravans.Play
 
         void BuildTopBar(RectTransform root)
         {
-            var bar = Child(root, "TopBar");
-            var barImage = bar.gameObject.AddComponent<Image>();
+            topBar = Child(root, "TopBar");
+            var bar = topBar;
+            topBarImage = bar.gameObject.AddComponent<Image>();
+            var barImage = topBarImage;
             FrontUi.HideBar(barImage, TopBarHeight);
             TopStrip(bar, TopBarHeight);
             topBarCanvas = RaiseCanvas(bar.gameObject, 20);
@@ -1313,6 +1320,8 @@ namespace Caravans.Play
             rumourRt.pivot = new Vector2(0.5f, 0f);
             rumourRt.offsetMin = new Vector2(UiType.BoneEdge + UiType.Gap + 10f, 0f);
             rumourRt.offsetMax = new Vector2(-(UiType.BoneEdge + UiType.Gap), 28f);
+            rumourRestMin = rumourRt.offsetMin;
+            rumourRestMax = rumourRt.offsetMax;
             rumourText.gameObject.SetActive(false);
             BuildKitTip(bar);
         }
@@ -2002,6 +2011,7 @@ namespace Caravans.Play
             }
             else if (travelDemo != null)
                 CloseSideScroller();
+            ApplyRoadChrome(travelDemo != null || WantSideScroller());
         }
 
         bool WantSideScroller()
@@ -2111,6 +2121,7 @@ namespace Caravans.Play
             TintPace(marketTab, page == Page.Market);
             TintPace(houseTab, page == Page.House);
             bool side = travelDemo != null || WantSideScroller();
+            ApplyRoadChrome(side);
             if (groundRoot != null)
                 groundRoot.SetActive(!side);
             if (mapFrame != null)
@@ -4268,10 +4279,63 @@ namespace Caravans.Play
             ApplyRumourRoom(show);
         }
 
+        void ApplyRoadChrome(bool road)
+        {
+            if (topBar == null)
+                return;
+            roadBarOn = road;
+            float height = road ? TravelRoad.TravelBar : TopBarHeight;
+            TopStrip(topBar, height);
+            if (topBarImage != null)
+                FrontUi.HideBar(topBarImage, height);
+            float below = -(height + UiType.Gap);
+            if (logbookRoot != null)
+                logbookRoot.offsetMax = new Vector2(-UiType.Gap, below);
+            if (loreRoot != null)
+                loreRoot.offsetMax = new Vector2(-UiType.Gap, below);
+            if (dock != null)
+                dock.offsetMax = new Vector2(dock.offsetMax.x, -height);
+            if (travel != null)
+                travel.offsetMax = new Vector2(travel.offsetMax.x, -height);
+            LayoutBarBands(rumourText != null && rumourText.gameObject.activeSelf);
+        }
+
         void ApplyRumourRoom(bool show)
         {
             if (placeText == null || clockText == null || resourceCluster == null)
                 return;
+            bool road = session != null && (travelDemo != null || WantSideScroller());
+            if (topBar != null && road != roadBarOn)
+            {
+                ApplyRoadChrome(road);
+                return;
+            }
+
+            LayoutBarBands(show);
+        }
+
+        void LayoutBarBands(bool show)
+        {
+            if (placeText == null || clockText == null || resourceCluster == null)
+                return;
+            if (roadBarOn)
+            {
+                placeText.rectTransform.offsetMin = new Vector2(placeRestMin.x, 44f);
+                placeText.rectTransform.offsetMax = new Vector2(placeRestMax.x, -8f);
+                clockText.rectTransform.offsetMin = new Vector2(clockRestMin.x, 44f);
+                clockText.rectTransform.offsetMax = new Vector2(clockRestMax.x, -8f);
+                resourceCluster.offsetMin = new Vector2(clusterRestMin.x, 44f);
+                resourceCluster.offsetMax = new Vector2(clusterRestMax.x, -8f);
+                if (rumourText != null)
+                {
+                    float left = UiType.BoneEdge + UiType.Gap + 10f;
+                    rumourText.rectTransform.offsetMin = new Vector2(left, 6f);
+                    rumourText.rectTransform.offsetMax = new Vector2(-(TravelRoad.WeatherBadgeWidth + 28f), 36f);
+                }
+
+                return;
+            }
+
             if (show)
             {
                 placeText.rectTransform.offsetMin = new Vector2(placeRestMin.x, 30f);
@@ -4280,15 +4344,22 @@ namespace Caravans.Play
                 clockText.rectTransform.offsetMax = new Vector2(clockRestMax.x, -2f);
                 resourceCluster.offsetMin = new Vector2(clusterRestMin.x, 30f);
                 resourceCluster.offsetMax = new Vector2(clusterRestMax.x, -2f);
-                return;
+            }
+            else
+            {
+                placeText.rectTransform.offsetMin = placeRestMin;
+                placeText.rectTransform.offsetMax = placeRestMax;
+                clockText.rectTransform.offsetMin = clockRestMin;
+                clockText.rectTransform.offsetMax = clockRestMax;
+                resourceCluster.offsetMin = clusterRestMin;
+                resourceCluster.offsetMax = clusterRestMax;
             }
 
-            placeText.rectTransform.offsetMin = placeRestMin;
-            placeText.rectTransform.offsetMax = placeRestMax;
-            clockText.rectTransform.offsetMin = clockRestMin;
-            clockText.rectTransform.offsetMax = clockRestMax;
-            resourceCluster.offsetMin = clusterRestMin;
-            resourceCluster.offsetMax = clusterRestMax;
+            if (rumourText != null)
+            {
+                rumourText.rectTransform.offsetMin = rumourRestMin;
+                rumourText.rectTransform.offsetMax = rumourRestMax;
+            }
         }
 
         static Sprite actionDisc;
@@ -4792,6 +4863,7 @@ namespace Caravans.Play
         bool shotSeeded;
         bool travelRoadShot;
         bool roadPushed;
+        bool rivalPassHeld;
         bool eventCardShot;
         bool eventCardPushed;
         bool campShotReady;
@@ -5066,6 +5138,8 @@ namespace Caravans.Play
                     return ShotTravelAt(17.5f);
                 case "travel-night":
                     return ShotTravelAt(21f);
+                case "travel-rival":
+                    return ShotRivalPass();
                 default:
                     return false;
             }
@@ -5144,11 +5218,30 @@ namespace Caravans.Play
                 }
 
                 session.SetPaused(true);
+                session.ClearPasses();
+                if (travelDemo != null)
+                    travelDemo.DismissPass();
                 roadPushed = true;
                 FinishShot();
             }
 
             return travelDemo != null && travelDemo.SecondLegShown;
+        }
+
+        bool ShotRivalPass()
+        {
+            if (!ShotTravelRoad())
+                return false;
+            if (travelDemo == null)
+                return false;
+            if (!rivalPassHeld)
+            {
+                travelDemo.HoldRivalPass(session.ShotRivalLine(), 0, true);
+                rivalPassHeld = true;
+                return false;
+            }
+
+            return travelDemo.RivalPassShown;
         }
 
         bool ShotEventCard()

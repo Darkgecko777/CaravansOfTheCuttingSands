@@ -26,10 +26,15 @@ namespace Caravans.Play
         // travel picture. The orthographic size is fixed, so raising the camera
         // band would slide that fill up with it. The panel grows past the band
         // and covers the fill plus a few pixels of the strip. The fade follows
-        // the panel, over the picture that stays visible.
+        // the panel, over the picture that stays visible. The road bar is 40
+        // percent taller than the town bar. The extra height crops sky from the
+        // top of this picture. The horizon, the road, and this panel stay put.
+        public const float TownBar = 76f;
+        public const float TravelBar = TownBar * 1.4f;
+        public const float WeatherBadgeWidth = 252f;
         const float CameraBand = 152f;
         const float PanelHeight = 180f;
-        const float TopInset = 76f;
+        const float TopInset = TravelBar;
 
         TravelDemoChart chart;
         TravelDemoView view;
@@ -41,7 +46,9 @@ namespace Caravans.Play
         TextMeshProUGUI foodValue;
         TextMeshProUGUI waterValue;
         TextMeshProUGUI cargoCount;
-        TextMeshProUGUI cargoLine;
+        RectTransform cargoHost;
+        TextMeshProUGUI cargoEmpty;
+        string cargoStamp = "";
         TextMeshProUGUI nextPlace;
         TextMeshProUGUI weatherLabel;
         HoverTooltip weatherTip;
@@ -82,8 +89,13 @@ namespace Caravans.Play
         float water = 1f;
         float distance;
         string shownMessage = "";
-        string shownCargo = "";
         string notice = "";
+        RectTransform passSlip;
+        TextMeshProUGUI passSlipLabel;
+        float passLeft;
+        bool passHold;
+        int passIndex;
+        bool passFromAhead;
         bool live;
         bool liveChrome;
         bool platesSynced;
@@ -91,7 +103,13 @@ namespace Caravans.Play
         static bool pendingLive;
         CaravanSession boundSession;
         int liveUsed;
-        string liveLine = "";
+
+        struct CargoIcon
+        {
+            public GoodId Good;
+            public int Count;
+            public float Integrity;
+        }
 
         public bool OpeningShown
         {
@@ -120,6 +138,7 @@ namespace Caravans.Play
             ClearFade();
             view.ResetTo(chart.SegmentTerrain(distance));
             view.SetMountTier(boundSession.MerchantMountTier);
+            FrameTravelCamera();
             view.Show(chart, distance, boundSession.Hour, 0f);
         }
 
@@ -206,6 +225,30 @@ namespace Caravans.Play
                 LiveUpdate();
         }
 
+        // DisplayFrame resets the projection when it writes the camera rect.
+        void LateUpdate()
+        {
+            if (live)
+                FrameTravelCamera();
+        }
+
+        void FrameTravelCamera()
+        {
+            if (cam == null)
+                return;
+            float picture = 1080f - CameraBand - TownBar;
+            if (picture < 1f)
+                picture = 1f;
+            DisplayFrame.SetFrame(cam, new Rect(0f, CameraBand / 1080f, 1f, (1080f - CameraBand - TopInset) / 1080f));
+            float half = cam.orthographicSize > 0.01f ? cam.orthographicSize : 5.4f;
+            float aspect = 1920f / picture;
+            cam.aspect = aspect;
+            float halfWidth = half * aspect;
+            float crop = (TopInset - TownBar) / picture * (half * 2f);
+            cam.projectionMatrix = Matrix4x4.Ortho(
+                -halfWidth, halfWidth, -half, half - crop, cam.nearClipPlane, cam.farClipPlane);
+        }
+
         void RefreshHud()
         {
             DriveFill(foodFill, food);
@@ -224,13 +267,7 @@ namespace Caravans.Play
                     LogRoad(line);
             }
 
-            string cargo = liveLine ?? "";
-            if (cargoLine != null && cargo != shownCargo)
-            {
-                shownCargo = cargo;
-                cargoLine.text = cargo;
-            }
-
+            RefreshCargo();
             RefreshRoute();
         }
 
@@ -492,7 +529,7 @@ namespace Caravans.Play
             cam.enabled = false;
             cam.depth = 20f;
             // The picture runs under the panel. The panel covers the sand fill at its bottom.
-            DisplayFrame.SetFrame(cam, new Rect(0f, CameraBand / 1080f, 1f, (1080f - CameraBand - TopInset) / 1080f));
+            FrameTravelCamera();
             AudioListener[] listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude);
             for (int i = 0; i < listeners.Length; i++)
             {
@@ -513,6 +550,7 @@ namespace Caravans.Play
             world.transform.SetParent(transform, false);
             view = world.AddComponent<TravelDemoView>();
             view.Build(cam);
+            FrameTravelCamera();
             if (chart != null && boundSession != null)
             {
                 distance = Mathf.Min(boundSession.LegProgress, 0.999f) * chart.WorldLength;
@@ -537,6 +575,7 @@ namespace Caravans.Play
         {
             if (chart == null || view == null || boundSession == null)
                 return;
+            FrameTravelCamera();
             for (int n = 0; n < 4; n++)
             {
                 string line = boundSession.TakeRoadLine();
@@ -544,6 +583,9 @@ namespace Caravans.Play
                     break;
                 LogRoad(line);
             }
+
+            PresentPass();
+            TickPassSlip(Time.unscaledDeltaTime);
             float delta = Time.unscaledDeltaTime;
             float next = Mathf.Min(boundSession.LegProgress, 0.999f) * chart.WorldLength;
             float scroll = 0f;
@@ -578,23 +620,90 @@ namespace Caravans.Play
                 fullRationKg = foodCap;
             cargoSpace = Mathf.Max(1, boundSession.CargoSpaceCap);
             liveUsed = boundSession.CargoSpace();
-            liveLine = SessionCargoLine();
         }
 
-        string SessionCargoLine()
+        void PresentPass()
         {
-            int count = boundSession.CargoCount;
-            if (count <= 0)
-                return "";
-            var text = new System.Text.StringBuilder();
-            for (int i = 0; i < count; i++)
+            if (passHold)
             {
-                if (i > 0)
-                    text.Append(", ");
-                text.Append(CaravanSession.GoodName(boundSession.CargoGoodAt(i)));
+                view.HoldPasser(passIndex, passFromAhead);
+                return;
             }
 
-            return text.ToString();
+            string line;
+            int index;
+            bool fromAhead;
+            if (!boundSession.TakePass(out line, out index, out fromAhead))
+                return;
+            LogRoad(line);
+            ShowPassSlip(line, false);
+            view.StartPasser(index, fromAhead);
+        }
+
+        public void HoldRivalPass(string line, int index, bool fromAhead)
+        {
+            passHold = true;
+            passIndex = index;
+            passFromAhead = fromAhead;
+            ShowPassSlip(line, true);
+            if (view != null)
+                view.HoldPasser(index, fromAhead);
+        }
+
+        public void DismissPass()
+        {
+            passHold = false;
+            passLeft = 0f;
+            if (passSlip != null)
+                passSlip.gameObject.SetActive(false);
+            if (view != null)
+                view.StopPasser();
+        }
+
+        public bool RivalPassShown
+        {
+            get { return passHold && passSlip != null && passSlip.gameObject.activeSelf && view != null && view.PasserShown; }
+        }
+
+        void ShowPassSlip(string line, bool hold)
+        {
+            EnsurePassSlip();
+            if (passSlip == null)
+                return;
+            passHold = hold;
+            passLeft = hold ? 1f : 4.5f;
+            if (passSlipLabel != null)
+                passSlipLabel.text = line ?? "";
+            passSlip.gameObject.SetActive(true);
+            passSlip.SetAsLastSibling();
+        }
+
+        void TickPassSlip(float delta)
+        {
+            if (passHold || passSlip == null || !passSlip.gameObject.activeSelf)
+                return;
+            passLeft -= delta;
+            if (passLeft <= 0f)
+                passSlip.gameObject.SetActive(false);
+        }
+
+        void EnsurePassSlip()
+        {
+            if (passSlip != null || canvas == null)
+                return;
+            passSlip = FrontUi.Box(canvas, "PassSlip", new Vector2(760f, 48f));
+            passSlip.anchorMin = new Vector2(0f, 1f);
+            passSlip.anchorMax = new Vector2(0f, 1f);
+            passSlip.pivot = new Vector2(0f, 1f);
+            passSlip.anchoredPosition = new Vector2(24f, -(TravelBar + 16f));
+            passSlip.sizeDelta = new Vector2(760f, 48f);
+            FrontUi.FrameSheet(passSlip);
+            passSlipLabel = Plain(passSlip, "Line", "", UiType.Small, UiType.Cream, TextAlignmentOptions.MidlineLeft);
+            Stretch(passSlipLabel.rectTransform, 16f, 4f, -16f, -4f);
+            passSlipLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            passSlipLabel.overflowMode = TextOverflowModes.Ellipsis;
+            passSlipLabel.transform.SetAsLastSibling();
+            passSlip.gameObject.SetActive(false);
         }
 
         void SyncPlates()
@@ -782,9 +891,9 @@ namespace Caravans.Play
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = true;
-            BuildSupplies(Column(row, "Supplies", 340f));
+            BuildSupplies(Column(row, "Supplies", 560f));
             VRule(row);
-            BuildRoadLog(Column(row, "RoadLog", 380f));
+            BuildRoadLog(Column(row, "RoadLog", 280f));
             VRule(row);
             RectTransform controls = Column(row, "Controls", 860f);
             controls.GetComponent<LayoutElement>().flexibleWidth = 1f;
@@ -878,23 +987,209 @@ namespace Caravans.Play
 
         void CargoRow(RectTransform parent)
         {
-            RectTransform row = BarRow(parent, "Cargo", 20f);
+            RectTransform row = BarRow(parent, "Cargo", 48f);
+            LayoutElement rowFit = row.GetComponent<LayoutElement>();
+            rowFit.preferredHeight = 48f;
+            rowFit.minHeight = 44f;
+            rowFit.flexibleHeight = 0f;
             ApprovedArt art = ApprovedArt.Load();
             HudIcon(row, art != null ? art.iconCapacity : null, 32f);
             TextMeshProUGUI title = Plain(row, "Caption", "Cargo", UiType.Small, UiType.Cream, TextAlignmentOptions.MidlineLeft);
             var titleFit = title.gameObject.AddComponent<LayoutElement>();
             titleFit.preferredWidth = 78f;
-            titleFit.preferredHeight = 18f;
-            cargoLine = Plain(row, "CargoLine", "", UiType.Small, UiType.Cream, TextAlignmentOptions.MidlineLeft);
-            cargoLine.textWrappingMode = TextWrappingModes.NoWrap;
-            cargoLine.overflowMode = TextOverflowModes.Ellipsis;
-            var lineFit = cargoLine.gameObject.AddComponent<LayoutElement>();
-            lineFit.flexibleWidth = 1f;
-            lineFit.preferredHeight = 18f;
+            titleFit.preferredHeight = 44f;
+            cargoHost = FrontUi.Box(row, "Icons", new Vector2(40f, 44f));
+            var hostFit = cargoHost.gameObject.AddComponent<LayoutElement>();
+            hostFit.flexibleWidth = 1f;
+            hostFit.preferredHeight = 44f;
+            hostFit.minHeight = 44f;
+            var icons = cargoHost.gameObject.AddComponent<HorizontalLayoutGroup>();
+            icons.spacing = 4f;
+            icons.childAlignment = TextAnchor.MiddleLeft;
+            icons.childControlWidth = true;
+            icons.childControlHeight = true;
+            icons.childForceExpandWidth = false;
+            icons.childForceExpandHeight = false;
+            cargoEmpty = Plain(row, "Empty", "Packs empty", UiType.Small, UiType.Cream, TextAlignmentOptions.MidlineLeft);
+            var emptyFit = cargoEmpty.gameObject.AddComponent<LayoutElement>();
+            emptyFit.flexibleWidth = 1f;
+            emptyFit.preferredHeight = 44f;
+            cargoEmpty.gameObject.SetActive(false);
             cargoCount = Plain(row, "Count", "", UiType.Small, UiType.Cream, TextAlignmentOptions.MidlineRight);
             var countFit = cargoCount.gameObject.AddComponent<LayoutElement>();
             countFit.preferredWidth = 88f;
-            countFit.preferredHeight = 32f;
+            countFit.preferredHeight = 44f;
+        }
+
+        void RefreshCargo()
+        {
+            if (cargoHost == null || boundSession == null)
+                return;
+            int count = boundSession.CargoCount;
+            if (count <= 0)
+            {
+                if (cargoStamp != "empty")
+                {
+                    cargoStamp = "empty";
+                    ClearCargoIcons();
+                }
+
+                if (cargoHost.gameObject.activeSelf)
+                    cargoHost.gameObject.SetActive(false);
+                if (cargoEmpty != null && !cargoEmpty.gameObject.activeSelf)
+                {
+                    cargoEmpty.text = "Packs empty";
+                    cargoEmpty.gameObject.SetActive(true);
+                }
+
+                return;
+            }
+
+            if (cargoEmpty != null && cargoEmpty.gameObject.activeSelf)
+                cargoEmpty.gameObject.SetActive(false);
+            if (!cargoHost.gameObject.activeSelf)
+                cargoHost.gameObject.SetActive(true);
+            float width = cargoHost.rect.width;
+            if (width < 8f)
+            {
+                Canvas.ForceUpdateCanvases();
+                width = cargoHost.rect.width;
+            }
+
+            if (width < 8f)
+                return;
+            bool group = count * 40f > width + 0.5f;
+            string stamp = CargoStamp(group);
+            if (stamp == cargoStamp)
+                return;
+            cargoStamp = stamp;
+            ClearCargoIcons();
+            var cells = new List<CargoIcon>();
+            if (!group)
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    cells.Add(new CargoIcon
+                    {
+                        Good = boundSession.CargoGoodAt(i),
+                        Count = 1,
+                        Integrity = boundSession.CargoIntegrityAt(i)
+                    });
+                }
+            }
+            else
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    GoodId good = boundSession.CargoGoodAt(i);
+                    float integrity = boundSession.CargoIntegrityAt(i);
+                    int found = -1;
+                    for (int c = 0; c < cells.Count; c++)
+                    {
+                        if (cells[c].Good != good)
+                            continue;
+                        found = c;
+                        break;
+                    }
+
+                    if (found < 0)
+                    {
+                        cells.Add(new CargoIcon { Good = good, Count = 1, Integrity = integrity });
+                        continue;
+                    }
+
+                    CargoIcon cell = cells[found];
+                    cell.Count += 1;
+                    if (integrity < cell.Integrity)
+                        cell.Integrity = integrity;
+                    cells[found] = cell;
+                }
+            }
+
+            for (int i = 0; i < cells.Count; i++)
+                BuildCargoIcon(cells[i]);
+        }
+
+        string CargoStamp(bool group)
+        {
+            var text = new System.Text.StringBuilder();
+            text.Append(boundSession.Day);
+            text.Append(':');
+            text.Append(Mathf.FloorToInt(boundSession.Hour));
+            text.Append(group ? ":g" : ":u");
+            int count = boundSession.CargoCount;
+            for (int i = 0; i < count; i++)
+            {
+                text.Append('|');
+                text.Append((int)boundSession.CargoGoodAt(i));
+                text.Append(':');
+                text.Append(Mathf.RoundToInt(boundSession.CargoIntegrityAt(i) * 100f));
+            }
+
+            return text.ToString();
+        }
+
+        void ClearCargoIcons()
+        {
+            if (cargoHost == null)
+                return;
+            for (int i = cargoHost.childCount - 1; i >= 0; i--)
+            {
+                Transform child = cargoHost.GetChild(i);
+                child.SetParent(null, false);
+                Destroy(child.gameObject);
+            }
+        }
+
+        void BuildCargoIcon(CargoIcon cell)
+        {
+            var rect = FrontUi.Box(cargoHost, "Unit", new Vector2(36f, 44f));
+            var fit = rect.gameObject.AddComponent<LayoutElement>();
+            fit.preferredWidth = 36f;
+            fit.preferredHeight = 44f;
+            fit.flexibleWidth = 0f;
+            var hit = rect.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+            hit.raycastTarget = true;
+            var icon = FrontUi.Box(rect, "Icon", new Vector2(32f, 32f));
+            icon.anchorMin = new Vector2(0.5f, 1f);
+            icon.anchorMax = new Vector2(0.5f, 1f);
+            icon.pivot = new Vector2(0.5f, 1f);
+            icon.anchoredPosition = Vector2.zero;
+            icon.sizeDelta = new Vector2(32f, 32f);
+            var image = icon.gameObject.AddComponent<Image>();
+            Sprite sprite = GoodSprite(cell.Good.ToString());
+            image.sprite = sprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            image.color = sprite != null ? Color.white : Color.clear;
+            var bar = FrontUi.Box(rect, "Condition", new Vector2(32f, 4f));
+            bar.anchorMin = new Vector2(0.5f, 0f);
+            bar.anchorMax = new Vector2(0.5f, 0f);
+            bar.pivot = new Vector2(0.5f, 0f);
+            bar.anchoredPosition = new Vector2(0f, 1f);
+            bar.sizeDelta = new Vector2(32f, 4f);
+            var track = bar.gameObject.AddComponent<Image>();
+            track.color = new Color(0.15f, 0.12f, 0.1f, 0.9f);
+            track.raycastTarget = false;
+            var fill = FrontUi.Box(bar, "Fill", Vector2.zero);
+            fill.anchorMin = Vector2.zero;
+            fill.anchorMax = new Vector2(Mathf.Clamp01(cell.Integrity), 1f);
+            fill.offsetMin = Vector2.zero;
+            fill.offsetMax = Vector2.zero;
+            var fillImage = fill.gameObject.AddComponent<Image>();
+            fillImage.color = FrontUi.Gold;
+            fillImage.raycastTarget = false;
+            if (cell.Count > 1)
+            {
+                TextMeshProUGUI count = Plain(rect, "Count", cell.Count.ToString(), 16f, UiType.Cream, TextAlignmentOptions.BottomRight);
+                Stretch(count.rectTransform, 0f, 4f, -2f, -2f);
+                count.transform.SetAsLastSibling();
+            }
+
+            int percent = Mathf.RoundToInt(Mathf.Clamp01(cell.Integrity) * 100f);
+            var tip = rect.gameObject.AddComponent<HoverTooltip>();
+            tip.SetText(EconomyCatalog.DecayTip(cell.Good) + "\nCondition " + percent + "%");
         }
 
         static RectTransform BarRow(RectTransform parent, string name, float height)
@@ -963,16 +1258,23 @@ namespace Caravans.Play
             nextPlace.rectTransform.anchorMin = new Vector2(0.34f, 0f);
             nextPlace.rectTransform.anchorMax = Vector2.one;
             nextPlace.rectTransform.offsetMin = Vector2.zero;
-            nextPlace.rectTransform.offsetMax = new Vector2(-188f, 0f);
+            nextPlace.rectTransform.offsetMax = new Vector2(-8f, 0f);
 
-            RectTransform badge = FrontUi.Box(next, "Weather", new Vector2(176f, 26f));
-            badge.anchorMin = new Vector2(1f, 0.5f);
-            badge.anchorMax = new Vector2(1f, 0.5f);
-            badge.pivot = new Vector2(1f, 0.5f);
-            badge.anchoredPosition = new Vector2(-4f, 0f);
-            badge.sizeDelta = new Vector2(176f, 26f);
+            RectTransform badge = FrontUi.Box(canvas, "Weather", new Vector2(WeatherBadgeWidth, 30f));
+            badge.anchorMin = new Vector2(1f, 1f);
+            badge.anchorMax = new Vector2(1f, 1f);
+            badge.pivot = new Vector2(1f, 1f);
+            badge.anchoredPosition = new Vector2(-16f, -(TravelBar - 36f));
+            badge.sizeDelta = new Vector2(WeatherBadgeWidth, 30f);
             FrontUi.FrameSheet(badge);
-            weatherLabel = Plain(badge, "Name", "Clear", UiType.Small, FrontUi.Gold, TextAlignmentOptions.Center);
+            var badgeCanvas = badge.gameObject.AddComponent<Canvas>();
+            badgeCanvas.overrideSorting = true;
+            badgeCanvas.sortingOrder = 40;
+            badgeCanvas.additionalShaderChannels = AdditionalCanvasShaderChannels.TexCoord1
+                | AdditionalCanvasShaderChannels.Normal
+                | AdditionalCanvasShaderChannels.Tangent;
+            badge.gameObject.AddComponent<GraphicRaycaster>();
+            weatherLabel = Plain(badge, "Name", "Day · Clear", UiType.Small, FrontUi.Gold, TextAlignmentOptions.Center);
             Stretch(weatherLabel.rectTransform, 8f, 0f, -8f, 0f);
             weatherLabel.raycastTarget = false;
             weatherLabel.textWrappingMode = TextWrappingModes.NoWrap;
@@ -1144,11 +1446,16 @@ namespace Caravans.Play
             if (weatherLabel == null)
                 return;
             WeatherKind kind = WeatherKind.Clear;
+            bool night = false;
             if (boundSession != null)
+            {
                 kind = boundSession.WeatherAt(boundSession.CaravanPoint);
-            weatherLabel.text = kind.ToString();
+                night = !TravelScale.IsDayHour(boundSession.Hour);
+            }
+
+            weatherLabel.text = (night ? "Night" : "Day") + " \u00b7 " + kind;
             if (weatherTip != null)
-                weatherTip.SetText(EconomyCatalog.WeatherTip(kind));
+                weatherTip.SetText(EconomyCatalog.WeatherTip(kind, night));
         }
 
         void RebuildRouteLegs()

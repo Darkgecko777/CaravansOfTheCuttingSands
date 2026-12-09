@@ -79,8 +79,8 @@ namespace Caravans.Play
         const string ThraskSprite = "Art/Travel/Avatar/avatar_t1_bird_02";
         const string DuzhuSprite = "Art/Travel/Avatar/avatar_t1_duzhu_02";
         const string PincerSprite = "Art/Travel/Avatar/avatar_t1_pincer_01";
-        // TravelRoad shows this picture under the 76 px bar. The camera starts
-        // 152 px up, and the 180 px panel covers the rest of that band.
+        // The mount limiter still measures the uncropped picture under a 76 px bar.
+        // On the road the bar is taller, and TravelRoad crops that extra sky in the projection.
         const float FrameTop = 76f;
         const float FrameCamera = 152f;
         const float FramePanel = 180f;
@@ -97,7 +97,9 @@ namespace Caravans.Play
         const int PropOrder = 16;
         const int BackPropOrder = 40;
         // Behind the near strip and the ground tiles, in front of the mid layer and the back-row tops.
+        const int PasserOrder = 46;
         const int MountOrder = 48;
+        const float PasserSeconds = 3.2f;
         const int GroundOrder = 50;
         const int NearOrder = 56;
         // Front-row Y-sort starts above the near strips. Haze stays above the deepest base.
@@ -113,6 +115,12 @@ namespace Caravans.Play
         Sprite[] skySprites;
         Transform caravan;
         SpriteRenderer mountRenderer;
+        SpriteRenderer passer;
+        int passerIndex = -1;
+        float passerT;
+        bool passerOn;
+        bool passerHold;
+        bool passerFromAhead;
         int mountTierShown = -1;
         float mountY;
         float mountFeetY;
@@ -382,7 +390,92 @@ namespace Caravans.Play
             ShowProps(chart, distance, day);
             ShowHaze(hour);
             TintCaravan(day, distance, scroll, nearSpeed);
+            TickPasser();
             opened = true;
+        }
+
+        public bool PasserShown
+        {
+            get { return passerOn && passer != null && passer.gameObject.activeSelf && passer.sprite != null; }
+        }
+
+        public void StartPasser(int index, bool fromAhead)
+        {
+            passerIndex = index;
+            passerFromAhead = fromAhead;
+            passerT = 0f;
+            passerOn = true;
+            passerHold = false;
+            PlacePasser();
+        }
+
+        public void HoldPasser(int index, bool fromAhead)
+        {
+            StartPasser(index, fromAhead);
+            passerHold = true;
+            passerT = PasserSeconds * 0.5f;
+            PlacePasser();
+        }
+
+        public void StopPasser()
+        {
+            passerOn = false;
+            passerHold = false;
+            if (passer != null)
+                passer.gameObject.SetActive(false);
+        }
+
+        void TickPasser()
+        {
+            if (!passerOn)
+                return;
+            if (!passerHold)
+                passerT += Time.unscaledDeltaTime;
+            if (passerT >= PasserSeconds)
+            {
+                StopPasser();
+                return;
+            }
+
+            PlacePasser();
+        }
+
+        void PlacePasser()
+        {
+            EnsurePasser();
+            string path = MapTokens.ResourcePath(MapTokens.NpcSpriteName(passerIndex));
+            Sprite sprite = Resources.Load<Sprite>(path);
+            passer.sprite = sprite;
+            if (sprite == null)
+            {
+                passer.gameObject.SetActive(false);
+                return;
+            }
+
+            float u = PasserSeconds > 0.01f ? Mathf.Clamp01(passerT / PasserSeconds) : 1f;
+            float half = ViewWidth() * 0.5f;
+            float span = half + 0.8f;
+            float x = passerFromAhead ? Mathf.Lerp(span, -span, u) : Mathf.Lerp(-span, span, u);
+            passer.transform.position = new Vector3(x, -1.05f, 0f);
+            float viewH = cam != null && cam.orthographicSize > 0.01f ? cam.orthographicSize * 2f : MountViewHeight;
+            float native = sprite.bounds.size.y;
+            if (native < 0.01f)
+                native = 1f;
+            float scale = viewH * 0.14f / native;
+            float face = passerFromAhead ? -1f : 1f;
+            passer.transform.localScale = new Vector3(face * scale, scale, 1f);
+            passer.gameObject.SetActive(true);
+        }
+
+        void EnsurePasser()
+        {
+            if (passer != null)
+                return;
+            var host = new GameObject("Passer");
+            host.transform.SetParent(transform, false);
+            passer = host.AddComponent<SpriteRenderer>();
+            passer.sortingOrder = PasserOrder;
+            UseSprite(passer);
         }
 
         static TravelDemoChart.Mix SolidMix(string terrain)

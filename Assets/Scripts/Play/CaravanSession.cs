@@ -252,7 +252,7 @@ namespace Caravans.Play
             return stacks[index].Good;
         }
 
-        internal float CargoIntegrityAt(int index)
+        public float CargoIntegrityAt(int index)
         {
             return stacks[index].Integrity;
         }
@@ -1472,13 +1472,16 @@ namespace Caravans.Play
             if (march > 0.00001f)
             {
                 DecayRoadHours(march, PushMoveSpeed());
+                float from = TravelDistance;
                 TravelDistance += DistanceAt(march, PushMoveSpeed());
                 if (TravelDistance > edgeLength)
                     TravelDistance = edgeLength;
                 pushHours -= march;
                 if (pushHours < 0.00001f)
                     pushHours = 0f;
+                WatchPass(from, TravelDistance, march);
                 SpendWindow(march, TravelScale.Kit(RoadPace.Steady), true);
+                EndPass();
                 LegTravelHours += march;
                 if (deathPending)
                     return;
@@ -1488,10 +1491,13 @@ namespace Caravans.Play
             if (rest <= 0.00001f)
                 return;
             DecayRoadHours(rest, MoveSpeed(ChosenPace));
+            float restFrom = TravelDistance;
             TravelDistance += DistanceAt(rest, MoveSpeed(ChosenPace));
             if (TravelDistance > edgeLength)
                 TravelDistance = edgeLength;
+            WatchPass(restFrom, TravelDistance, rest);
             SpendWindow(rest, TravelScale.Kit(ChosenPace), true);
+            EndPass();
             LegTravelHours += rest;
         }
 
@@ -3013,16 +3019,20 @@ namespace Caravans.Play
         {
             if (hours <= 0f)
                 return;
+            float origin = passCursor;
             for (int i = 0; i < npcs.Count; i++)
             {
                 float left = hours;
                 int guard = 0;
                 while (npcs[i].Traveling && left > 0.00001f && guard++ < 32)
-                    StepNpc(npcs[i], ref left);
+                    StepNpc(npcs[i], i, ref left, origin + (hours - left));
             }
+
+            if (passWatch)
+                passCursor += hours;
         }
 
-        void StepNpc(NpcCaravan npc, ref float left)
+        void StepNpc(NpcCaravan npc, int index, ref float left, float at)
         {
             if (npc.EdgeLength <= 0.000001f)
             {
@@ -3041,11 +3051,18 @@ namespace Caravans.Play
             float remainHours = hours * (remain / npc.EdgeLength);
             if (remainHours > left + 0.00001f)
             {
+                float start = npc.Distance;
+                float step = left;
                 npc.Distance += npc.EdgeLength * (left / hours);
+                if (npc.Distance > npc.EdgeLength)
+                    npc.Distance = npc.EdgeLength;
+                NoteNpcPass(npc, index, start, npc.Distance, at, at + step);
                 left = 0f;
                 return;
             }
 
+            float begun = npc.Distance;
+            NoteNpcPass(npc, index, begun, npc.EdgeLength, at, at + remainHours);
             left -= remainHours;
             npc.Distance = npc.EdgeLength;
             FinishEdge(npc);
