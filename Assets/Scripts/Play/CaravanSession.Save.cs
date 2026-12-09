@@ -288,6 +288,7 @@ namespace Caravans.Play
             npcs.Clear();
             for (int i = 0; i < save.npcs.Length; i++)
                 npcs.Add(RestoreNpc(save.npcs[i]));
+            StampNpcMasters();
             masses.Clear();
             for (int i = 0; i < save.weather.Length; i++)
             {

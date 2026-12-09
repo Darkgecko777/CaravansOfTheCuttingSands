@@ -149,6 +149,15 @@ namespace Caravans.Play
             if (panel != null && RectTransformUtility.ScreenPointToLocalPointInRectangle(panel, screen, camera, out local))
             {
                 local.y += 8f;
+                if (local.y + height > panel.rect.yMax - 12f)
+                {
+                    Vector3 bottom = host.TransformPoint(new Vector3(host.rect.center.x, host.rect.yMin, 0f));
+                    Vector2 belowScreen = RectTransformUtility.WorldToScreenPoint(camera, bottom);
+                    Vector2 below;
+                    if (RectTransformUtility.ScreenPointToLocalPointInRectangle(panel, belowScreen, camera, out below))
+                        local.y = below.y - 8f - height;
+                }
+
                 float half = tip.sizeDelta.x * 0.5f;
                 float min = panel.rect.xMin + half + 12f;
                 float max = panel.rect.xMax - half - 12f;
@@ -156,6 +165,9 @@ namespace Caravans.Play
                     local.x = min;
                 if (local.x > max)
                     local.x = max;
+                float floor = panel.rect.yMin + 12f;
+                if (local.y < floor)
+                    local.y = floor;
                 tip.anchoredPosition = local;
             }
             tip.SetAsLastSibling();

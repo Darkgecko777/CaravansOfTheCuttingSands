@@ -15,6 +15,7 @@ using UnityEngine.SceneManagement;
 public static class UiScreenshots
 {
     const string RunKey = "Caravans.UiShots";
+    const string OnlyKey = "Caravans.UiShots.Only";
     const string SandboxKey = "Caravans.UiShots.SaveDir";
     const string PrevKey = "Caravans.UiShots.PrevSize";
     const string PrevOk = "Caravans.UiShots.PrevOk";
@@ -49,16 +50,16 @@ public static class UiScreenshots
         ShotOf("intro", "03_intro_card.png", "SampleScene", "Intro card centred over the Gates at Kharûn, shown when Show intro again is on. Header, body, tagline, and BEGIN as a menu row. The body names the caravan and the purse of scrubstone. Play input is locked.", Kind.Play, Kind.Play),
         ShotOf("factor-hint", "68_factor_hint.png", "SampleScene", "Buy hint on the Gates at Kharûn. A new game opens on this slip. A hide slip with a shimmer edge reads Gesh, House Factor, then Your packs are empty. Start at the Market: click its seal below. Continue and Skip the hints are text rows. The Market seal carries a shimmer edge. The packs are empty.", Kind.Play, Kind.Play),
         ShotOf("seed", null, null, null, Kind.Play, Kind.Play),
-        ShotOf("market-empty", "10_market_empty.png", "SampleScene", "Market at Kharûn. No cell is selected. The centre column reads Recent trades and the seeded buys. The caravan holds the seeded cargo. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. The rank line is off the top bar.", Kind.Play, Kind.Play),
-        ShotOf("market-buy", "11_market_selected_buy.png", "SampleScene", "Market at Kharûn. A shop cell with stock is selected. The centre column shows that good, and its name holds an open tooltip with the decay line. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 8/20.", Kind.Play, Kind.Play),
+        ShotOf("market-empty", "10_market_empty.png", "SampleScene", "Market at Kharûn. No cell is selected. The centre column reads Recent trades and the seeded buys. The caravan holds the seeded cargo. The town panel shows House Kharûn, Rank 0, and progress 0 / 100, and beside it Patron: House Kharûn. Haggle holds an open tooltip. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. The rank line is off the top bar.", Kind.Play, Kind.Play),
+        ShotOf("market-buy", "11_market_selected_buy.png", "SampleScene", "Market at Kharûn. A shop cell with stock is selected. The centre column shows that good, and its name holds an open tooltip with the decay line. The town panel shows House Kharûn, Rank 0, and progress 0 / 100, and beside it Patron: House Kharûn. The top bar shows water and rations, and the cargo cap is 8/20.", Kind.Play, Kind.Play),
         ShotOf("market-sort", "12_market_sort_menu.png", "SampleScene", "Market at Kharûn. The sort menu is open. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 8/20.", Kind.Play, Kind.Play),
         ShotOf("market-wagon", "13_market_selected_caravan.png", "SampleScene", "Market at Kharûn. A caravan cell is selected. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 8/20.", Kind.Play, Kind.Play),
-        ShotOf("ridgewatch", "15_market_ridgewatch.png", "SampleScene", "Market parked at Ridgewatch, so the top bar shows that longer name beside the water and rations readout. The town panel shows House Kharûn, Rank 0, and progress 0 / 100, and that line does not clip the Ridgewatch name. The cargo cap is 8/20. The caravan still holds the seeded cargo.", Kind.Play, Kind.Play),
+        ShotOf("ridgewatch", "15_market_ridgewatch.png", "SampleScene", "Market parked at Ridgewatch, so the top bar shows that longer name beside the water and rations readout. The town panel shows House Kharûn, Rank 0, and progress 0 / 100, and beside it Patron: none. That patron line holds an open tooltip about a rival patron's cut, and the rank line does not clip the Ridgewatch name. The cargo cap is 8/20. The caravan still holds the seeded cargo.", Kind.Play, Kind.Play),
         ShotOf("inn", "20_plaza_inn.png", "SampleScene", "Tavern at Kharûn. Rest and Socialize sit side by side, then Wait an hour, Wait until dawn, and Wait until dusk, beside the hire and map board. Fill water and Fill food are on the Gates. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. The entry card is already closed.", Kind.Play, Kind.Play),
-        ShotOf("gates", "21_plaza_gates.png", "SampleScene", "Plaza, Gates, at Kharûn. No road is lit. Neighbour road buttons sit inside the gates panel. Scout market is grey. Fill water and Fill food sit above Embark. There is no pace row. The House seal is on the dock. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. The three weather masses show as soft static haze patches where a new game places them.", Kind.PlayMap, Kind.PlayMap),
+        ShotOf("gates", "21_plaza_gates.png", "SampleScene", "Plaza, Gates, at Kharûn. No road is lit. Neighbour road buttons sit inside the gates panel. Scout market is grey and holds an open tooltip. Fill water and Fill food sit above Embark. There is no pace row. The House seal is on the dock. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. The three weather masses show as soft static haze patches where a new game places them.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("logbook", "40_logbook.png", "SampleScene", "Logbook open over the market at Kharûn, between the bars. A Sarn's map block lists one owned piece and the day it was bought. Seeded buy and sale figures are on the rows. Good names are fully readable. An unseen price is a dash.", Kind.Play, Kind.Play),
         ShotOf("options", "41_pause_menu.png", "SampleScene", "Pause menu open over the Kharûn market. Compact wood panel, text-only RESUME, OPTIONS, MAIN MENU, and QUIT. A shimmer tick marks the selected row and that label brightens. Options sits at the far right of the top bar, past a steel line.", Kind.Play, Kind.Play),
-        ShotOf("travel", "30_travel_map.png", "SampleScene", "Gates at Kharûn with the Draven road lit. The painted trail and the destination circle are up. The player token is the duzhu. NPC merchants are static duzhu tokens. Neighbour road buttons stay on the gates panel. Scout market is live. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20.", Kind.PlayMap, Kind.PlayMap),
+        ShotOf("travel", "30_travel_map.png", "SampleScene", "Gates at Kharûn with the Draven road lit. The painted trail and the destination circle are up. The player token is the duzhu. NPC merchants are static duzhu tokens. Neighbour road buttons stay on the gates panel. Scout market is live and holds an open tooltip. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("road", "31_road_choice.png", "SampleScene", "Gates at Kharûn with the Draven road lit. Scout market is live. Fill water and Fill food sit above Embark. There is no pace row on this panel. Embark is live. The player token is the duzhu. No card covers the map.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("depart", "32_departure.png", "SampleScene", "En route to Draven, paused, opening on Highlands. The mount walks behind the near strip and in front of the mid layer. The side-scroller fills the band between the top bar and the travel panel. Camp is live. Steady, Push, and Fast are live. There is no Careful plate. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("encounter", "33_encounter.png", "SampleScene", "Encounter card open on the Draven road. The title is Soft Ground. The scene, two choices, and a hint under each choice are visible. Steady sits beside both choices.", Kind.PlayMap, Kind.PlayMap),
@@ -86,7 +87,7 @@ public static class UiScreenshots
         ShotOf("gates-storm", "56_gates_storm_road.png", "SampleScene", "Gates at Kharûn with the Draven road lit. That road opens on Highlands. A sandstorm sits across the middle of it. The storm is a soft ochre haze patch on the painted map, under the lit trail and the destination circle. The duzhu token sits above the patch. Heat and wind show as paler patches where they sit. The weather line reads The road ahead is Sandstorm.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("travel-duzhu", "57_travel_duzhu.png", "SampleScene", "Gates at Kharûn with the Draven road lit. The player token is the duzhu. No highlight and no animation.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("travel-pincer", "58_travel_pincer.png", "SampleScene", "Gates at Kharûn with the Draven road lit. The player token is the pincer beast. No highlight and no animation.", Kind.PlayMap, Kind.PlayMap),
-        ShotOf("travel-npcs", "59_travel_npcs.png", "SampleScene", "Gates at Kharûn with the Draven road lit. Three NPC merchants sit on that road as darkhide, rust, and ivory duzhu tokens. The player token is the thrask.", Kind.PlayMap, Kind.PlayMap),
+        ShotOf("travel-npcs", "59_travel_npcs.png", "SampleScene", "Gates at Kharûn with the Draven road lit. Three NPC merchants sit on that road as darkhide, rust, and ivory duzhu tokens. The first token holds an open tooltip, Sela, House Kharûn. The player token is the thrask.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("travel-road", "62_travel_road.png", "SampleScene", "On the road from Kharûn to Kaleth. The side-scroller fills the band between the shared top bar and the 180 px travel panel. The second stretch, Dune Sea, is in view. The route line shows a weather badge with the weather name. The owned duzhu walks behind the near strip and in front of the mid layer, at 1.1 times the thrask height. Camp is live. Steady, Push, and Fast are live. Forage is hidden. There is no Careful plate. The top bar shows two of four action pips. The painted map and the pace bar are hidden.", Kind.Play, Kind.Play),
         ShotOf("travel-dawn", "63_travel_dawn.png", "SampleScene", "On the road from Kharûn to Kaleth, Dune Sea in view, clock pinned near 5.5 so the day-part is Dawn. The painted dawn sky and haze strip are up, and the ground carries the dawn tint. The route line shows a weather badge with the weather name. The owned duzhu walks behind the near strip and in front of the mid layer, at 1.1 times the thrask height. Camp is live. Steady, Push, and Fast are live. Forage is hidden. The top bar shows two of four action pips.", Kind.Play, Kind.Play),
         ShotOf("travel-midday", "64_travel_midday.png", "SampleScene", "On the road from Kharûn to Kaleth, Dune Sea in view, clock pinned near 13.5 so the day-part is Midday. The painted midday sky and haze strip are up, and the ground carries the midday tint. The route line shows a weather badge with the weather name. The owned duzhu walks behind the near strip and in front of the mid layer, at 1.1 times the thrask height. Camp is live. Steady, Push, and Fast are live. Forage is hidden. The top bar shows two of four action pips.", Kind.Play, Kind.Play),
@@ -113,12 +114,12 @@ public static class UiScreenshots
         + "15_market_ridgewatch.png is the long dock name. Sarn's Rest is a landmark. House and Stables are off the bar in this capture. The Tavern is on at Ridgewatch, with Rest and Socialize side by side, then the waits, and without the Kharûn board. Fill water and Fill food are on the Gates.\n\n"
         + "The caravan is House Kharûn. This run buys the first goods Kharûn will sell until four units are aboard, and it records the buy and sale figures the market would show. The clock stays at the new-game hour until the camp shot on the Draven road. A new game cargo cap is 4 slots and 10 weight. This capture owns the duzhu, so the pictures show 8 slots and 20 weight, a full kit of 75 litres and 30 kilograms, and coin a few hundred above the start. Two rumours are active. 76_tavern_rumours.png lists them on the Kharûn board. The newest rumour sits in full along the bottom of the top bar. The top bar shows water and rations beside the coin. On the road those supply lines use days.\n\n"
         + "36_supplies_hud.png is the market with one water skin aboard, so the top bar reads 1/4. Water and rations sit side by side, and the pack count is the water hover. 37_skins_low.png is The Skins Run Low. 38_departure_short.png is You will run dry before Brineford. 39_rescue.png is Dry and the first highlands line. Each of those cards is one frame.\n\n"
-        + "The market panel shows standing with House Kharûn and progress to the next rank. That line stays off the top bar. 42_standing_ranks.png is Rank 5 with 40 / 100 still to go inside the rank. 43_standing_rankup.png is the short toast, Your standing with House Kharûn has risen to rank 1. A rank-up fires that toast. It is not the wood pause panel.\n\n"
+        + "The market panel shows standing with House Kharûn and progress to the next rank, and beside it Patron: with the house, or Patron: none. That line stays off the top bar. Hovering the patron line explains a city seat, or a rival patron's cut on a village or a post. 42_standing_ranks.png is Rank 5 with 40 / 100 still to go inside the rank. 43_standing_rankup.png is the short toast, Your standing with House Kharûn has risen to rank 1. A rank-up fires that toast. It is not the wood pause panel.\n\n"
         + "45_tavern_locked.png lists all six pieces with their captions and the first one locked. Tamsa, rack-clerk of the mint, is named under Sarn's map. 46_tavern_buy.png shows one lead and 540 coin with a live Buy. 47_tavern_owned.png shows the first piece owned, its caption, and Read the leaf. 77_tavern_leaf.png is that leaf open on a hide sheet, titled Leaf, torn at the fold, with the last line unfinished at At forty paces the. 48_westmark_gate.png is the Westmark road to Sarn's Rest, offered with or without the six pieces. Leaving is a 12 hour fade, with no travel scene. 49_sarns_rest.png is the arrival card after that fade, with all six held, so Embark is live and the ready line is on the card. There is no travel scene. 69_tavern_entry.png is the Kharûn tavern at midday with the entry card still up. The card shows the place line under Kharûn Tavern, then the two midday paragraphs. 70_sarns_rest_locked.png is the arrival card after the fade with two pieces, Embark greyed, and the locked line. There is no travel scene. 50_end_screen.png is the Embarked ledger. 71_tavern_zamath.png, 72_tavern_thalor.png, 73_tavern_veythar.png, and 74_tavern_ghorath.png are the tavern at those cities, with the entry card already closed and the hire board off. Each uses that city's location picture. Khârûn, the villages, the posts, and Sarn's Rest keep the generic settlement picture, so 20_plaza_inn.png stays the Kharûn tavern on that picture.\n\n"
         + "Kharûn's Tavern hires a haggler and a guard. 51_tavern_agents.png lists them unhired at rank 1, with Hire live. 52_tavern_agents_hired.png shows the haggler's dawn wage, Dismiss, and Park, and the guard still on Hire. 67_tavern_park.png shows the haggler parked here, with Recall, and the guard's Park grey. Push takes a cargo unit about one time in four on a bad encounter unless a travelling guard is along.\n\n"
         + "The run autosaves one slot on arrival in a town, at dawn, on the road, right after an action-point spend, and on quit. The title shows CONTINUE above NEW GAME only when a valid save exists. NEW GAME over a save asks first. The Embarked ending clears the save.\n\n"
         + "Weather is drawn statically. On a travel-scene road the side-scroller takes the band, and a sandstorm grades that view ochre while heat or wind pale it. On the gates map, a sea opening, or the final run, a sandstorm grades the painted map ochre and adds a dust haze darker at the edges, and heat or wind pale the map. The change fades in about 0.8 s. Each weather mass shows as a soft haze patch at its real place and size, under the roads and tokens, and the fog hides patches past the vision circle. Nothing on the map animates.\n\n"
-        + "The travel map and the Gates map use static caravan tokens. The player token follows the mount (thrask, duzhu, pincer beast) and survives Continue. NPC merchants are gear-coloured duzhus. Tokens sit above weather mass patches and the sight circle, and remain readable under the view-space haze. 57_travel_duzhu.png, 58_travel_pincer.png, and 59_travel_npcs.png show the other mounts and the three pack colours.\n\n"
+        + "The travel map and the Gates map use static caravan tokens. The player token follows the mount (thrask, duzhu, pincer beast) and survives Continue. NPC merchants are gear-coloured duzhus. Hovering a token names its master and house. Tokens sit above weather mass patches and the sight circle, and remain readable under the view-space haze. 57_travel_duzhu.png, 58_travel_pincer.png, and 59_travel_npcs.png show the other mounts and the three pack colours.\n\n"
         + "62_travel_road.png is the Kharûn to Kaleth road in play. The side-scroller sits between the shared top bar and the 180 px travel panel, with the middle stretch, Dune Sea, in view between the Dry Scrub ends. The route line shows a weather badge with the weather name. Camp is live. Steady, Push, and Fast are live. There is no Careful plate. The owned duzhu walks behind the near strip and in front of the mid layer, at full opacity, 1.1 times the thrask height. The top bar shows two of four action pips. The painted map and the pace bar stay hidden on that road.\n\n"
         + "63_travel_dawn.png, 64_travel_midday.png, 65_travel_dusk.png, and 66_travel_night.png are that same road with the owned duzhu walking behind the near strip and in front of the mid layer, at 1.1 times the thrask height, and the clock pinned near 5.5, 13.5, 17.5, and 21. The route line shows the same weather badge. The painted sky, the haze strip, and the ground tint follow the hour. At 21 the day-part is Night. Camp, Steady, Push, and Fast stay on the panel. Forage stays hidden. The top bar shows two of four action pips.\n";
 
@@ -143,6 +144,17 @@ public static class UiScreenshots
     [MenuItem("Caravans/Capture UI Screenshots")]
     static void Capture()
     {
+        BeginCaptureRun("");
+    }
+
+    [MenuItem("Caravans/Capture Clarity Screenshots")]
+    public static void CaptureClarity()
+    {
+        BeginCaptureRun("10_market_empty.png,11_market_selected_buy.png,15_market_ridgewatch.png,21_plaza_gates.png,30_travel_map.png,59_travel_npcs.png");
+    }
+
+    static void BeginCaptureRun(string only)
+    {
         Hook();
         string key = SessionState.GetString(RunKey, "");
         if (key == "enter" || key == "walk" || key == "exit")
@@ -151,6 +163,7 @@ public static class UiScreenshots
             return;
         }
 
+        SessionState.SetString(OnlyKey, only ?? "");
         if (EditorApplication.isPlaying)
         {
             SessionState.SetString(RunKey, "exit");
@@ -305,6 +318,12 @@ public static class UiScreenshots
         }
 
         Shot shot = Shots[step];
+        if (!Listed(shot))
+        {
+            Next();
+            return;
+        }
+
         if (phase == Phase.Wait)
         {
             if (TimedOut(shot))
@@ -440,12 +459,13 @@ public static class UiScreenshots
         int count = 0;
         for (int i = 0; i < Shots.Length; i++)
         {
-            if (!string.IsNullOrEmpty(Shots[i].File))
+            if (!string.IsNullOrEmpty(Shots[i].File) && Listed(Shots[i]))
                 count++;
         }
 
         WriteIndex();
         UnityEngine.Debug.Log("Captured " + count + " screenshots to Screenshots/.");
+        SessionState.SetString(OnlyKey, "");
         SessionState.SetString(RunKey, "done");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         RestoreBackground();
@@ -457,6 +477,7 @@ public static class UiScreenshots
     static void Abort(string reason)
     {
         UnityEngine.Debug.LogError("UI screenshot capture failed. " + reason);
+        SessionState.SetString(OnlyKey, "");
         SessionState.SetString(RunKey, "");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         RestoreBackground();
@@ -652,12 +673,24 @@ public static class UiScreenshots
     {
         string dir = Folder();
         Directory.CreateDirectory(dir);
+        if (!string.IsNullOrEmpty(SessionState.GetString(OnlyKey, "")))
+            return;
         string[] pngs = Directory.GetFiles(dir, "*.png");
         for (int i = 0; i < pngs.Length; i++)
             File.Delete(pngs[i]);
         string index = Path.Combine(dir, "index.md");
         if (File.Exists(index))
             File.Delete(index);
+    }
+
+    static bool Listed(Shot shot)
+    {
+        string only = SessionState.GetString(OnlyKey, "");
+        if (string.IsNullOrEmpty(only))
+            return true;
+        if (string.IsNullOrEmpty(shot.File))
+            return true;
+        return only.IndexOf(shot.File, StringComparison.Ordinal) >= 0;
     }
 
     static void WriteIndex()

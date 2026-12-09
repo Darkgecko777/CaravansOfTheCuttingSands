@@ -136,6 +136,8 @@ namespace Caravans.Play
         TextMeshProUGUI legText;
         TextMeshProUGUI housePageText;
         TextMeshProUGUI standingText;
+        TextMeshProUGUI patronText;
+        HoverTooltip patronTip;
         TextMeshProUGUI standingToast;
         float standingToastLeft;
         bool standingToastHold;
@@ -149,7 +151,14 @@ namespace Caravans.Play
         TextMeshProUGUI hoverLabel;
         bool shotHidesHover;
         bool shotGoodTip;
+        bool shotHaggleTip;
+        bool shotPatronTip;
+        bool shotScoutTip;
+        int shotNpcTip = -1;
         HoverTooltip detailTip;
+        HoverTooltip haggleTip;
+        HoverTooltip scoutTip;
+        TextMeshProUGUI haggleNote;
         TextMeshProUGUI detailBuy;
         TextMeshProUGUI detailSell;
         TextMeshProUGUI detailLocal;
@@ -587,11 +596,29 @@ namespace Caravans.Play
             standingBand.pivot = new Vector2(0f, 1f);
             standingBand.anchoredPosition = new Vector2(36f, -16f);
             standingBand.sizeDelta = new Vector2(-72f, 28f);
-            standingText = Body(standingBand, UiType.Small, TextAlignmentOptions.Center);
+            var standingRow = standingBand.gameObject.AddComponent<HorizontalLayoutGroup>();
+            standingRow.spacing = 16f;
+            standingRow.childAlignment = TextAnchor.MiddleCenter;
+            standingRow.childControlWidth = true;
+            standingRow.childControlHeight = true;
+            standingRow.childForceExpandWidth = false;
+            standingRow.childForceExpandHeight = true;
+            standingText = Body(standingBand, UiType.Small, TextAlignmentOptions.MidlineLeft);
             standingText.color = Ink;
-            Stretch(standingText.rectTransform);
             standingText.textWrappingMode = TextWrappingModes.NoWrap;
             standingText.overflowMode = TextOverflowModes.Overflow;
+            var standingFit = standingText.gameObject.AddComponent<LayoutElement>();
+            standingFit.flexibleWidth = 1f;
+            standingFit.minWidth = 0f;
+            patronText = Body(standingBand, UiType.Small, TextAlignmentOptions.MidlineRight);
+            patronText.color = Ink;
+            patronText.textWrappingMode = TextWrappingModes.NoWrap;
+            patronText.overflowMode = TextOverflowModes.Overflow;
+            patronText.raycastTarget = true;
+            var patronFit = patronText.gameObject.AddComponent<LayoutElement>();
+            patronFit.flexibleWidth = 1f;
+            patronFit.minWidth = 0f;
+            patronTip = patronText.gameObject.AddComponent<HoverTooltip>();
 
             var toastBar = Child(panel.rectTransform, "RankToast");
             toastBar.anchorMin = new Vector2(0.5f, 1f);
@@ -743,6 +770,16 @@ namespace Caravans.Play
             buyButton = TradeSeal(trades, "Buy", PressBuy);
             sellButton = TradeSeal(trades, "Sell", PressSell);
             haggleButton = StackButton(detail, "Haggle", PressHaggle);
+            haggleTip = haggleButton.gameObject.AddComponent<HoverTooltip>();
+            haggleTip.SetText("Haggle: 1 action point. Your next trade here pays a smaller spread: 10% instead of 15% each way, or 5% with a haggler travelling with you. One trade only.");
+            haggleNote = Body(detail, UiType.Small, TextAlignmentOptions.Center);
+            haggleNote.color = Ink;
+            haggleNote.textWrappingMode = TextWrappingModes.Normal;
+            haggleNote.overflowMode = TextOverflowModes.Overflow;
+            var haggleFit = haggleNote.gameObject.AddComponent<LayoutElement>();
+            haggleFit.preferredWidth = 268f;
+            haggleFit.preferredHeight = 72f;
+            haggleNote.gameObject.SetActive(false);
             var detailSpacer = Child(detail, "Spacer");
             detailSpacer.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
             var meter = Child(detail, "Meter");
@@ -890,9 +927,11 @@ namespace Caravans.Play
             scoutGatesText = Body(gatesColumn, UiType.Small, TextAlignmentOptions.Center);
             scoutGatesText.color = Ink;
             scoutGatesText.textWrappingMode = TextWrappingModes.Normal;
-            scoutGatesText.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
+            scoutGatesText.gameObject.AddComponent<LayoutElement>().preferredHeight = 72f;
             scoutGatesText.gameObject.SetActive(false);
             scoutMarketButton = StackButton(gatesColumn, "Scout market", PressScout);
+            scoutTip = scoutMarketButton.gameObject.AddComponent<HoverTooltip>();
+            scoutTip.SetText("Scout market: 2 action points. Learn this town's current prices before you set out. They show under Seen elsewhere when you pick a good at the Market.");
             waterButton = StackButton(gatesColumn, "Fill water", () => session.TryFillWater());
             foodButton = StackButton(gatesColumn, "Fill food", () => session.TryFillFood());
             embarkButton = StackButton(gatesColumn, "Embark", Embark);
@@ -1078,6 +1117,7 @@ namespace Caravans.Play
                 npcImage.preserveAspect = true;
                 npcImage.rectTransform.sizeDelta = new Vector2(MapTokens.PixelSize, MapTokens.PixelSize);
                 npcImage.rectTransform.pivot = MapTokens.Pivot;
+                npcImage.gameObject.AddComponent<HoverTooltip>();
                 npcTokens.Add(npcImage);
             }
 
@@ -3278,6 +3318,23 @@ namespace Caravans.Play
                 shifted.x += Mathf.Cos(angle) * 0.008f;
                 shifted.y += Mathf.Sin(angle) * 0.008f;
                 ApplyToken(npcTokens[i], MapTokens.NpcSpriteName(i));
+                npcTokens[i].raycastTarget = true;
+                HoverTooltip npcTip = npcTokens[i].GetComponent<HoverTooltip>();
+                if (npcTip != null)
+                {
+                    string master = string.IsNullOrEmpty(mark.Master)
+                        ? CaravanSession.HouseName(mark.House)
+                        : mark.Master;
+                    string line = master + ", House " + CaravanSession.HouseName(mark.House);
+                    if (session.AgentEyesOn(i))
+                    {
+                        // Cargo is listed here once a parked or travelling agent of the player is near this caravan.
+                    }
+
+                    npcTip.SetText(line);
+                    npcTip.ShowPinned(shotNpcTip == i);
+                }
+
                 npcFacing[i] = MapTokens.FacingSign(mark.HeadingX, npcFacing[i]);
                 PlaceToken(npcTokens[i].rectTransform, shifted, npcFacing[i]);
             }
@@ -4656,6 +4713,10 @@ namespace Caravans.Play
         {
             shotHidesHover = true;
             shotGoodTip = id == "market-buy";
+            shotHaggleTip = id == "market-empty";
+            shotPatronTip = id == "ridgewatch";
+            shotScoutTip = id == "gates" || id == "travel";
+            shotNpcTip = id == "travel-npcs" ? 0 : -1;
             HoverTooltip.SuppressPointer = true;
             HideHover();
             switch (id)
@@ -5190,8 +5251,32 @@ namespace Caravans.Play
 
         void PaintStanding()
         {
-            if (standingText != null && session != null)
+            if (session == null)
+                return;
+            if (standingText != null)
                 standingText.text = session.StandingLine();
+            if (patronText != null)
+                patronText.text = session.PatronCaption();
+            if (patronTip != null)
+            {
+                patronTip.SetText(session.PatronTip());
+                patronTip.ShowPinned(shotPatronTip && page == Page.Market);
+            }
+
+            PaintHaggleNote();
+        }
+
+        void PaintHaggleNote()
+        {
+            if (haggleNote == null || session == null)
+                return;
+            string line = session.HaggleNotice();
+            bool show = line.Length > 0;
+            haggleNote.gameObject.SetActive(show);
+            if (show)
+                haggleNote.text = line;
+            if (haggleTip != null)
+                haggleTip.ShowPinned(shotHaggleTip && page == Page.Market);
         }
 
         void PollRankToast()
@@ -5233,6 +5318,8 @@ namespace Caravans.Play
             scoutGatesText.gameObject.SetActive(show);
             if (show)
                 scoutGatesText.text = line;
+            if (scoutTip != null)
+                scoutTip.ShowPinned(shotScoutTip && page == Page.Plaza && plazaSpot == PlazaSpot.Gates);
         }
 
         void PollAgentToast()

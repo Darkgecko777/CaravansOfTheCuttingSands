@@ -1,3 +1,14 @@
 {
-  "hopLimit": 2
+  "hopLimit": 2,
+  "masters": [
+    { "name": "Sela", "house": "Kharun" },
+    { "name": "Dovan", "house": "Zamath" },
+    { "name": "Leshi", "house": "Zamath" },
+    { "name": "Gharm", "house": "Thalor" },
+    { "name": "Thema", "house": "Thalor" },
+    { "name": "Kolv", "house": "Veythar" },
+    { "name": "Desi", "house": "Veythar" },
+    { "name": "Ravik", "house": "Ghorath" },
+    { "name": "Shoma", "house": "Ghorath" }
+  ]
 }

@@ -16,6 +16,7 @@ namespace Caravans.Play
         readonly List<RumourNote> rumourNotes = new List<RumourNote>();
         bool hagglePending;
         int haggleDock;
+        string haggleSavedNotice = string.Empty;
         float pushHours;
         bool foragedThisCamp;
 
@@ -124,6 +125,7 @@ namespace Caravans.Play
                 return false;
             if (!TrySpend(GameConfig.Actions.haggle))
                 return false;
+            haggleSavedNotice = string.Empty;
             hagglePending = true;
             haggleDock = (int)Dock;
             Touch();
@@ -272,6 +274,7 @@ namespace Caravans.Play
             MirrorNewestRumour();
             hagglePending = false;
             haggleDock = 0;
+            haggleSavedNotice = string.Empty;
             pushHours = 0f;
             foragedThisCamp = false;
             socializeDraw = 0;
@@ -282,9 +285,36 @@ namespace Caravans.Play
             actionPoints = ActionMax();
         }
 
+        public string HaggleLiveLine()
+        {
+            if (!HagglePending)
+                return string.Empty;
+            int percent = Mathf.RoundToInt(DealSpread() * 100f);
+            return "Haggled: spread " + percent + "% on your next trade here";
+        }
+
+        public string HaggleNotice()
+        {
+            if (HagglePending)
+                return HaggleLiveLine();
+            return haggleSavedNotice ?? string.Empty;
+        }
+
+        void NoteHaggleSave(int saved)
+        {
+            if (saved <= 0)
+            {
+                haggleSavedNotice = string.Empty;
+                return;
+            }
+
+            haggleSavedNotice = "Haggle saved " + saved + " coin";
+        }
+
         void ClearHaggle()
         {
             hagglePending = false;
+            haggleSavedNotice = string.Empty;
         }
 
         void ClearPush()

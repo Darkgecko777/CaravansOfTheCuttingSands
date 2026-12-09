@@ -168,6 +168,7 @@ namespace Caravans.Play
             public int coin;
             public int day;
             public bool buy;
+            public int saved;
         }
 
         [Serializable]

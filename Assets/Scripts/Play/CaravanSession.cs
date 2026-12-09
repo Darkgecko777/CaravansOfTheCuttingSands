@@ -42,6 +42,7 @@ namespace Caravans.Play
     {
         public Vector2 Point;
         public HouseId House;
+        public string Master;
         public bool Traveling;
         public float HeadingX;
     }
@@ -51,6 +52,7 @@ namespace Caravans.Play
         sealed class NpcCaravan
         {
             public HouseId House;
+            public string Master;
             public PlaceId Dock;
             public bool Traveling;
             public PlaceId From;
@@ -446,7 +448,8 @@ namespace Caravans.Play
         {
             if (!HasPriceMemory(place))
                 return string.Empty;
-            return PlaceName(place) + " prices as of " + WorldClock.Date(townQuotes[(int)place].Day);
+            return PlaceName(place) + " prices as of " + WorldClock.Date(townQuotes[(int)place].Day)
+                + ". See Seen elsewhere at the Market.";
         }
 
         public int ShownBuy(PlaceId place, GoodId good)
@@ -496,6 +499,7 @@ namespace Caravans.Play
             public int Coin;
             public int Day;
             public bool Buy;
+            public int Saved;
         }
 
         const int TradeKeep = 8;
@@ -518,9 +522,12 @@ namespace Caravans.Play
             if (note.Place < 0 || note.Place >= WorldIds.PlaceCount)
                 return string.Empty;
             string verb = note.Buy ? "Bought" : "Sold";
-            return verb + " " + GoodName((GoodId)note.Good)
+            string line = verb + " " + GoodName((GoodId)note.Good)
                 + " at " + PlaceName((PlaceId)note.Place)
                 + " for " + note.Coin + " coin";
+            if (note.Saved > 0)
+                line += "\nHaggle saved " + note.Saved + " coin";
+            return line;
         }
 
         public int CopyElsewhere(GoodId good, ElsewherePrice[] into)
@@ -591,7 +598,7 @@ namespace Caravans.Play
             return string.CompareOrdinal(row.Town, other.Town) < 0;
         }
 
-        void NoteTrade(GoodId good, bool buy, int coin)
+        void NoteTrade(GoodId good, bool buy, int coin, int saved)
         {
             trades.Add(new TradeNote
             {
@@ -599,7 +606,8 @@ namespace Caravans.Play
                 Place = (int)Dock,
                 Coin = coin,
                 Day = Day,
-                Buy = buy
+                Buy = buy,
+                Saved = saved > 0 ? saved : 0
             });
             while (trades.Count > TradeKeep)
                 trades.RemoveAt(0);
@@ -622,7 +630,8 @@ namespace Caravans.Play
                     place = note.Place,
                     coin = note.Coin,
                     day = note.Day,
-                    buy = note.Buy
+                    buy = note.Buy,
+                    saved = note.Saved
                 };
             }
 
@@ -649,7 +658,8 @@ namespace Caravans.Play
                     Place = row.place,
                     Coin = row.coin,
                     Day = row.day,
-                    Buy = row.buy
+                    Buy = row.buy,
+                    Saved = row.saved
                 });
                 if (trades.Count >= TradeKeep)
                     break;
@@ -723,6 +733,24 @@ namespace Caravans.Play
             return HouseName(holder.Value) + " · " + percent + "%";
         }
 
+        public string PatronCaption()
+        {
+            HouseId? holder = PatronOf(Dock);
+            if (holder == null)
+                return "Patron: none";
+            return "Patron: House " + HouseName(holder.Value);
+        }
+
+        public string PatronTip()
+        {
+            if (EconomyCatalog.IsCity(Dock))
+                return "House seat. This city belongs to its own house and cannot change hands.";
+            return "A rival patron takes a " + EconomyRates.TariffBase
+                + "% cut of your trades here. Sell goods from other towns here to raise House "
+                + HouseName(HouseId.Kharun)
+                + "'s influence. The house with the most influence holds the place. Influence drops to three quarters each morning.";
+        }
+
         public string BoundLabel()
         {
             string landmark = LandmarkLabel();
@@ -755,6 +783,7 @@ namespace Caravans.Play
             {
                 Point = point,
                 House = npc.House,
+                Master = npc.Master,
                 Traveling = npc.Traveling,
                 HeadingX = heading
             };
@@ -778,6 +807,14 @@ namespace Caravans.Play
         internal PlaceId NpcDock(int index)
         {
             return npcs[index].Dock;
+        }
+
+        // Turns on when a parked or travelling agent of the player is near that caravan.
+        public bool AgentEyesOn(int npcIndex)
+        {
+            if (npcIndex < 0 || npcIndex >= npcs.Count)
+                return false;
+            return false;
         }
 
         public int NpcHopsRemaining(int index)
@@ -810,6 +847,14 @@ namespace Caravans.Play
             int stock = StockOf(Dock, good);
             bool deal = HaggleLive();
             int price = PricedBuy(Dock, good);
+            int saved = 0;
+            if (deal)
+            {
+                saved = BuyCost(Dock, good) - price;
+                if (saved < 0)
+                    saved = 0;
+            }
+
             PutStock(Dock, good, stock - 1);
             stacks.Add(new CargoUnit
             {
@@ -821,9 +866,12 @@ namespace Caravans.Play
             Coin -= price;
             NoteBuyCoin(price);
             NoteVisitBuy(good);
-            NoteTrade(good, true, price);
+            NoteTrade(good, true, price, saved);
             if (deal)
+            {
                 ClearHaggle();
+                NoteHaggleSave(saved);
+            }
             Touch();
             return true;
         }
@@ -911,6 +959,14 @@ namespace Caravans.Play
             float spread = deal ? DealSpread() : MerchantSpread();
             int gross = GrossAt(Dock, good, integrity, spread);
             int net = NetAt(Dock, good, integrity, TariffPercent(Dock), spread);
+            int saved = 0;
+            if (deal)
+            {
+                int ordinary = NetAt(Dock, good, integrity, TariffPercent(Dock), MerchantSpread());
+                saved = net - ordinary;
+                if (saved < 0)
+                    saved = 0;
+            }
             HouseId? patronBefore = PatronOf(Dock);
             int rankBefore = GetKharunRank();
             stacks.RemoveAt(index);
@@ -918,7 +974,7 @@ namespace Caravans.Play
             PutStock(Dock, shelf, StockOf(Dock, shelf) + 1);
             Coin += net;
             NoteSale(good, net, Dock);
-            NoteTrade(good, false, net);
+            NoteTrade(good, false, net, saved);
             bool sameVisit = TakeVisitBuy(good);
             bool refreshed = false;
             if (!sameVisit && House != null && !EconomyCatalog.IsCity(Dock))
@@ -955,7 +1011,10 @@ namespace Caravans.Play
 
             NoteStandingAchievements();
             if (deal)
+            {
                 ClearHaggle();
+                NoteHaggleSave(saved);
+            }
             Touch();
         }
 
@@ -2739,7 +2798,22 @@ namespace Caravans.Play
                 npcs.Add(npc);
             }
 
+            StampNpcMasters();
             ReplanDocked();
+        }
+
+        void StampNpcMasters()
+        {
+            RivalMaster[] masters = GameConfig.Rivals.masters;
+            for (int i = 0; i < npcs.Count; i++)
+            {
+                string master = null;
+                if (masters != null && i < masters.Length && masters[i] != null)
+                    master = masters[i].name;
+                if (string.IsNullOrEmpty(master))
+                    master = HouseName(npcs[i].House);
+                npcs[i].Master = master;
+            }
         }
 
         void ReplanDocked()
