@@ -74,8 +74,18 @@ namespace Caravans.Play
         const float MountSink = 0.25f;
         // The sampled crest is the back edge of the near strip. The mount walks the sand in front of it.
         const float NearLane = 1.6f;
-        // About a fifth of the 10.8-unit view, so the mount is the subject.
+        // A fifth of the 10.8-unit view for the thrask. The duzhu is 1.1 and the pincer 1.3.
         const float MountScreenShare = 0.20f;
+        const string ThraskSprite = "Art/Travel/Avatar/avatar_t1_bird_02";
+        const string DuzhuSprite = "Art/Travel/Avatar/avatar_t1_duzhu_02";
+        const string PincerSprite = "Art/Travel/Avatar/avatar_t1_pincer_01";
+        // TravelRoad shows this picture under the 76 px bar. The camera starts
+        // 152 px up, and the 180 px panel covers the rest of that band.
+        const float FrameTop = 76f;
+        const float FrameCamera = 152f;
+        const float FramePanel = 180f;
+        // Deepest opaque crest on the near strips, under the strip top.
+        const float LowCrestDrop = 0.7f;
         const float MountViewHeight = 10.8f;
         // sky is -100 and the back plain is -30, both below these.
         const int FillOrder = -20;
@@ -289,7 +299,7 @@ namespace Caravans.Play
             caravanObject.transform.SetParent(transform, false);
             caravan = caravanObject.transform;
             mountRenderer = caravanObject.AddComponent<SpriteRenderer>();
-            mountRenderer.sprite = TravelDemoSprites.LoadOrNull("Art/Travel/Avatar/avatar_t1_bird_01");
+            mountRenderer.sprite = TravelDemoSprites.LoadOrNull(ThraskSprite);
             if (mountRenderer.sprite == null)
                 mountRenderer.sprite = TravelDemoSprites.LoadOrNull("Travel/caravan");
             if (mountRenderer.sprite == null)
@@ -2082,14 +2092,23 @@ namespace Caravans.Play
         static Sprite SpriteForTier(int tier)
         {
             string path = tier >= 3
-                ? "Art/Travel/Avatar/avatar_t3_pincer_01"
+                ? PincerSprite
                 : tier == 2
-                    ? "Art/Travel/Avatar/avatar_t2_duzhu_01"
-                    : "Art/Travel/Avatar/avatar_t1_bird_01";
+                    ? DuzhuSprite
+                    : ThraskSprite;
             Sprite sprite = TravelDemoSprites.LoadOrNull(path);
-            if (sprite == null)
-                sprite = TravelDemoSprites.LoadOrNull("Art/Travel/Avatar/avatar_t1_bird_01");
+            if (sprite == null && path != ThraskSprite)
+                sprite = TravelDemoSprites.LoadOrNull(ThraskSprite);
             return sprite;
+        }
+
+        static float TierHeight(int tier)
+        {
+            if (tier >= 3)
+                return 1.3f;
+            if (tier == 2)
+                return 1.1f;
+            return 1f;
         }
 
         void FitMount()
@@ -2101,8 +2120,65 @@ namespace Caravans.Play
             if (localH < 0.01f)
                 localH = 2.58f;
             float viewH = cam != null ? cam.orthographicSize * 2f : MountViewHeight;
-            float scale = viewH * MountScreenShare / localH;
+            float scale = viewH * MountScreenShare * TierHeight(mountTierShown) / localH;
+            scale = LimitMount(scale, sprite, viewH);
             caravan.localScale = new Vector3(scale, scale, 1f);
+        }
+
+        // Shrink uniformly when the figure would leave the picture. Feet stay on the crest.
+        float LimitMount(float scale, Sprite sprite, float viewH)
+        {
+            if (sprite == null || scale <= 0.0001f)
+                return scale;
+
+            float halfW = ViewWidth() * 0.5f;
+            float minX = sprite.bounds.min.x;
+            float maxX = sprite.bounds.max.x;
+            if (minX < -0.0001f)
+            {
+                float limit = (halfW + CaravanX) / -minX;
+                if (limit < scale)
+                    scale = limit;
+            }
+
+            if (maxX > 0.0001f)
+            {
+                float limit = (halfW - CaravanX) / maxX;
+                if (limit < scale)
+                    scale = limit;
+            }
+
+            float halfH = cam != null ? cam.orthographicSize : viewH * 0.5f;
+            float camY = cam != null ? cam.transform.position.y : CameraY;
+            float picture = FrameHeight - FrameCamera - FrameTop;
+            float covered = picture > 1f ? (FramePanel - FrameCamera) / picture : 0f;
+            if (covered < 0f)
+                covered = 0f;
+            float clearBottom = camY - halfH + viewH * covered;
+            float localH = sprite.bounds.size.y;
+            if (localH < 0.01f)
+                localH = 0.01f;
+
+            float rise = localH * (1f - MountSink);
+            if (rise > 0.0001f)
+            {
+                float limit = (camY + halfH - (SandTop - NearLane)) / rise;
+                if (limit < scale)
+                    scale = limit;
+            }
+
+            float sink = MountSink * localH;
+            if (sink > 0.0001f)
+            {
+                float lowFeet = SandTop - LowCrestDrop - NearLane;
+                float limit = (lowFeet - clearBottom) / sink;
+                if (limit < scale)
+                    scale = limit;
+            }
+
+            if (scale < 0.01f)
+                scale = 0.01f;
+            return scale;
         }
 
         void MountSpan(out float height, out float minY)

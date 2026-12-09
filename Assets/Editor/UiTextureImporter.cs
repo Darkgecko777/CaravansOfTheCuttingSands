@@ -231,7 +231,8 @@ public class UiTextureImporter : AssetPostprocessor
     {
         if (string.IsNullOrEmpty(path))
             return false;
-        return path.Replace('\\', '/').EndsWith("Assets/Resources/Art/Travel/Avatar/avatar_t1_bird_01.png");
+        string slash = path.Replace('\\', '/');
+        return slash.StartsWith("Assets/Resources/Art/Travel/Avatar/") && slash.EndsWith(".png");
     }
 
     static bool TravelFeet(string path)
