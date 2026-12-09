@@ -89,6 +89,8 @@ namespace Caravans.Play
         readonly LoggedPrice[] loggedBuy = new LoggedPrice[WorldIds.GoodCount];
         readonly LoggedPrice[] loggedSale = new LoggedPrice[WorldIds.GoodCount];
         readonly int[] boughtHere = new int[WorldIds.GoodCount];
+        readonly bool[] loreGoods = new bool[WorldIds.GoodCount];
+        readonly int[] tavernVisits = new int[WorldIds.PlaceCount];
         bool tavernEntrySeen;
         readonly List<NpcCaravan> npcs = new List<NpcCaravan>();
         readonly List<WeatherMass> masses = new List<WeatherMass>();
@@ -3191,6 +3193,37 @@ namespace Caravans.Play
         void NoteVisitBuy(GoodId good)
         {
             boughtHere[(int)ShelfGood(good)] += 1;
+            UnlockLoreGood(good);
+        }
+
+        public bool LoreGoodOpen(GoodId good)
+        {
+            int index = (int)good;
+            return index >= 0 && index < loreGoods.Length && loreGoods[index];
+        }
+
+        public int TavernVisits(PlaceId place)
+        {
+            int index = (int)place;
+            if (index < 0 || index >= tavernVisits.Length)
+                return 0;
+            return tavernVisits[index];
+        }
+
+        void UnlockLoreGood(GoodId good)
+        {
+            int index = (int)good;
+            if (index < 0 || index >= loreGoods.Length || loreGoods[index])
+                return;
+            loreGoods[index] = true;
+        }
+
+        void ClearLore()
+        {
+            for (int i = 0; i < loreGoods.Length; i++)
+                loreGoods[i] = false;
+            for (int i = 0; i < tavernVisits.Length; i++)
+                tavernVisits[i] = 0;
         }
 
         bool TakeVisitBuy(GoodId good)
@@ -3228,6 +3261,9 @@ namespace Caravans.Play
             if (tavernEntrySeen)
                 return;
             tavernEntrySeen = true;
+            int index = (int)Dock;
+            if (index >= 0 && index < tavernVisits.Length)
+                tavernVisits[index] += 1;
             Touch();
         }
 
@@ -3330,6 +3366,7 @@ namespace Caravans.Play
             for (int i = 0; i < kharunFlipSeen.Length; i++)
                 kharunFlipSeen[i] = false;
             ClearVisitBuys();
+            ClearLore();
             ClearTavernEntry();
 
             ApplyDefaultCaravan();
@@ -3706,6 +3743,20 @@ namespace Caravans.Play
         internal void ShotResetWeather()
         {
             SeedWeather();
+            Touch();
+        }
+
+        internal void ShotDressLore()
+        {
+            UnlockLoreGood(GoodId.ShimmersteelJars);
+            UnlockLoreGood(GoodId.FingerFungus);
+            UnlockLoreGood(GoodId.Water);
+            UnlockLoreGood(GoodId.LurkthornFlesh);
+            UnlockLoreGood(GoodId.ScrubcastResin);
+            UnlockLoreGood(GoodId.LivingLumber);
+            UnlockLoreGood(GoodId.FireSalt);
+            tavernVisits[(int)PlaceId.Kharun] = 3;
+            tavernVisits[(int)PlaceId.Draven] = 1;
             Touch();
         }
 #endif

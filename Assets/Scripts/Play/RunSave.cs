@@ -45,6 +45,8 @@ namespace Caravans.Play
         public float[] eatAcc;
         public float[] makeAcc;
         public int[] boughtHere;
+        public bool[] loreGoods;
+        public int[] tavernVisits;
 
         public PriceRow[] loggedBuy;
         public PriceRow[] loggedSale;

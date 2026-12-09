@@ -1,6 +1,6 @@
 # UI screenshots
 
-Captured 2026-12-09 at commit 6236f4d (working tree).
+Captured 2026-12-09 at commit f542813 (working tree).
 
 | File | Scene | State |
 | --- | --- | --- |
@@ -62,6 +62,8 @@ Captured 2026-12-09 at commit 6236f4d (working tree).
 | 74_tavern_ghorath.png | SampleScene | Tavern at Ghorath. Rest and Socialize sit side by side, then Wait an hour, Wait until dawn, and Wait until dusk. The hire and map board stays off. The entry card is already closed. The Ghorath location picture is the ground. The top bar names Ghorath and shows two of four action pips. |
 | 75_stables.png | SampleScene | Stables at Kharûn. Two hide panels. The left reads Mounts for the road. The right lists standard thrask, duzhu, duzhu+2, and pincer with price, speed, cargo, and daily water and food. Duzhu reads Owned. The other rows offer Buy. The Stables seal carries the select line. |
 | 76_tavern_rumours.png | SampleScene | Tavern at Kharûn. The right-hand board lists two active rumours, each with the good, the town, the buy, the sell, and the days left. The Tavern seal shows a count of 2. The entry card is already closed. The map pieces stay on the board. |
+| 78_lore_book_goods.png | SampleScene | Lore Book open beside Logbook on the top bar, on the same palestone page as the logbook. The Goods tab is selected. Shimmersteel Jars is the open entry, with its draft text on the right. Locked goods are dim rows that read Not yet bought. |
+| 79_lore_book_places.png | SampleScene | Lore Book open on the Places tab. Kharûn is selected. The entry reads Tier 2 of 3, with the unlocked paragraphs and the line Visit the tavern here again to learn more. Every town name stays on the list. |
 
 The encounter card shows a title, a scene, and two or three choices. A hint can sit under a choice. Steady sits beside a choice that has more than one outcome. 33_encounter.png is Soft Ground with hints under both choices and Steady beside each. 33b_event_card.png is Dagh Counts Packs, mid-leg on the Draven road, with three choices and their hints. Steady sits beside the first and third. The certain middle choice does not show Steady. 34_camp.png is the Draven road, opening on Highlands, with Camp pressed on the travel panel and Forage visible. 35_resume_pace.png is that road after camp, opening on Highlands, with the clock advanced and Steady available on the panel. Forage is hidden there. Push sits on the travel panel. The capture holds two of four action pips until camp refills the pool to four. Hovering a good names it and how it fades. On a shop cell, a caravan cell, and the selected name, that line also names the town role in the role colour. The travel panel shows the current weather on a badge. Play has no separate dialog type.
 
@@ -96,3 +98,5 @@ The travel map and the Gates map use static caravan tokens. The player token fol
 62_travel_road.png is the Kharûn to Kaleth road in play. The side-scroller sits between the shared top bar and the 180 px travel panel, with the middle stretch, Dune Sea, in view between the Dry Scrub ends. The route line shows a weather badge with the weather name. Camp is live. Steady, Push, and Fast are live. There is no Careful plate. The owned duzhu walks behind the near strip and in front of the mid layer, at full opacity, 1.1 times the thrask height. The top bar shows two of four action pips. The painted map and the pace bar stay hidden on that road.
 
 63_travel_dawn.png, 64_travel_midday.png, 65_travel_dusk.png, and 66_travel_night.png are that same road with the owned duzhu walking behind the near strip and in front of the mid layer, at 1.1 times the thrask height, and the clock pinned near 5.5, 13.5, 17.5, and 21. The route line shows the same weather badge. The painted sky, the haze strip, and the ground tint follow the hour. At 21 the day-part is Night. Camp, Steady, Push, and Fast stay on the panel. Forage stays hidden. The top bar shows two of four action pips.
+
+Lore Book sits on the top bar beside Logbook and opens the same palestone page. Goods and Places are the tabs on the left. A good's entry unlocks the first time that good is bought. A locked good is a dim row that reads Not yet bought. A place always lists its name. The entry shows Tier N of 3 once the tavern has been visited enough times, and a locked tier adds Visit the tavern here again to learn more. 78_lore_book_goods.png is the goods tab with Shimmersteel Jars open. 79_lore_book_places.png is Kharûn at Tier 2 of 3.

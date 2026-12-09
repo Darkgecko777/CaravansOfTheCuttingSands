@@ -107,6 +107,8 @@ namespace Caravans.Play
             save.eatAcc = new float[places * goods];
             save.makeAcc = new float[places * goods];
             save.boughtHere = (int[])boughtHere.Clone();
+            save.loreGoods = (bool[])loreGoods.Clone();
+            save.tavernVisits = (int[])tavernVisits.Clone();
             for (int place = 0; place < places; place++)
             {
                 for (int good = 0; good < goods; good++)
@@ -280,6 +282,21 @@ namespace Caravans.Play
 
             for (int i = 0; i < boughtHere.Length && i < save.boughtHere.Length; i++)
                 boughtHere[i] = save.boughtHere[i];
+            for (int i = 0; i < loreGoods.Length; i++)
+                loreGoods[i] = false;
+            if (save.loreGoods != null)
+            {
+                for (int i = 0; i < loreGoods.Length && i < save.loreGoods.Length; i++)
+                    loreGoods[i] = save.loreGoods[i];
+            }
+
+            for (int i = 0; i < tavernVisits.Length; i++)
+                tavernVisits[i] = 0;
+            if (save.tavernVisits != null)
+            {
+                for (int i = 0; i < tavernVisits.Length && i < save.tavernVisits.Length; i++)
+                    tavernVisits[i] = save.tavernVisits[i] < 0 ? 0 : save.tavernVisits[i];
+            }
             CopyPrices(loggedBuy, save.loggedBuy);
             CopyPrices(loggedSale, save.loggedSale);
             CopyTownPrices(save.townPrices);

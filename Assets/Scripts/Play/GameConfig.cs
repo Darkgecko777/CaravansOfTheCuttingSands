@@ -26,6 +26,7 @@ namespace Caravans.Play
         static TavernEntriesFile tavernEntries;
         static DocumentFile documents;
         static PlaceBlurbsFile placeBlurbs;
+        static LoreBookFile loreBook;
         static WeatherLookFile weatherLook;
         static MapTokenFile mapTokens;
         static ActionsFile actions;
@@ -185,6 +186,58 @@ namespace Caravans.Play
             return string.Empty;
         }
 
+        public static LoreBookFile LoreBook
+        {
+            get { EnsureLoaded(); return loreBook; }
+        }
+
+        public static int LoreTier(int visits)
+        {
+            EnsureLoaded();
+            if (loreBook == null || visits < 0)
+                visits = 0;
+            int tier = 0;
+            if (loreBook != null && visits >= loreBook.tier1Visits)
+                tier = 1;
+            if (loreBook != null && visits >= loreBook.tier2Visits)
+                tier = 2;
+            if (loreBook != null && visits >= loreBook.tier3Visits)
+                tier = 3;
+            return tier;
+        }
+
+        public static LoreBookFile.Good LoreGood(GoodId good)
+        {
+            EnsureLoaded();
+            if (loreBook == null || loreBook.goods == null)
+                return null;
+            string name = good.ToString();
+            for (int i = 0; i < loreBook.goods.Length; i++)
+            {
+                LoreBookFile.Good row = loreBook.goods[i];
+                if (row != null && row.good == name)
+                    return row;
+            }
+
+            return null;
+        }
+
+        public static LoreBookFile.Place LorePlace(PlaceId place)
+        {
+            EnsureLoaded();
+            if (loreBook == null || loreBook.places == null)
+                return null;
+            string name = place.ToString();
+            for (int i = 0; i < loreBook.places.Length; i++)
+            {
+                LoreBookFile.Place row = loreBook.places[i];
+                if (row != null && row.place == name)
+                    return row;
+            }
+
+            return null;
+        }
+
         public static WeatherLookFile WeatherLook
         {
             get { EnsureLoaded(); return weatherLook; }
@@ -211,6 +264,7 @@ namespace Caravans.Play
             tavernEntries = null;
             documents = null;
             placeBlurbs = null;
+            loreBook = null;
             weatherLook = null;
             mapTokens = null;
             actions = null;
@@ -283,6 +337,10 @@ namespace Caravans.Play
                 "schemaVersion", "documents", "id", "kind", "title", "author", "place", "date", "lines", "unlock");
             placeBlurbs = Read<PlaceBlurbsFile>("place_blurbs.json",
                 "schemaVersion", "places", "place", "line", "approach");
+            loreBook = Read<LoreBookFile>("lore_book.json",
+                "status", "tier1Visits", "tier2Visits", "tier3Visits",
+                "goods", "places", "good", "title", "text", "place", "tier1", "tier2", "tier3");
+            CheckLore(loreBook);
             weatherLook = Read<WeatherLookFile>("weather_look.json",
                 "schemaVersion", "fadeSeconds", "showMasses",
                 "sandstormGrade", "sandstormGradeStrength", "sandstormHaze", "sandstormHazeAlpha",
@@ -297,6 +355,37 @@ namespace Caravans.Play
             TravelEvents.EnsureLoaded();
             loaded = true;
             EconomyCatalog.BindDecay();
+        }
+
+        static void CheckLore(LoreBookFile file)
+        {
+            if (file == null || file.goods == null || file.goods.Length != WorldIds.GoodCount)
+                throw new InvalidOperationException("lore_book.json needs one row for every good.");
+            if (file.places == null || file.places.Length != WorldIds.PlaceCount)
+                throw new InvalidOperationException("lore_book.json needs one row for every place.");
+            if (file.tier1Visits < 1 || file.tier2Visits < file.tier1Visits || file.tier3Visits < file.tier2Visits)
+                throw new InvalidOperationException("lore_book.json visit tiers must rise.");
+            var seenGood = new bool[WorldIds.GoodCount];
+            for (int i = 0; i < file.goods.Length; i++)
+            {
+                LoreBookFile.Good row = file.goods[i];
+                if (row == null || !Enum.TryParse(row.good, false, out GoodId good))
+                    throw new InvalidOperationException("lore_book.json has an unknown good.");
+                if (seenGood[(int)good])
+                    throw new InvalidOperationException("lore_book.json repeats " + row.good + ".");
+                seenGood[(int)good] = true;
+            }
+
+            var seenPlace = new bool[WorldIds.PlaceCount];
+            for (int i = 0; i < file.places.Length; i++)
+            {
+                LoreBookFile.Place row = file.places[i];
+                if (row == null || !Enum.TryParse(row.place, false, out PlaceId place))
+                    throw new InvalidOperationException("lore_book.json has an unknown place.");
+                if (seenPlace[(int)place])
+                    throw new InvalidOperationException("lore_book.json repeats " + row.place + ".");
+                seenPlace[(int)place] = true;
+            }
         }
 
         static Recipe[] ReadWorkshops()

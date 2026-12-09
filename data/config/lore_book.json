@@ -1,0 +1,355 @@
+{
+  "status": "draft, needs Derek's text pass",
+  "tier1Visits": 1,
+  "tier2Visits": 3,
+  "tier3Visits": 6,
+  "goods": [
+    {
+      "good": "ShimmersteelJars",
+      "title": "Shimmersteel Jars",
+      "text": "The lowest grade of shimmersteel, worked at Kharûn into plain thick-walled jars. A crate is a bit heavy for the space, and the jars are meant to survive the road."
+    },
+    {
+      "good": "FingerFungus",
+      "title": "Finger Fungus",
+      "text": "Cave growth at Draven, blooming in clusters that look like hands. It is edible and light, and the Ishka at Highmark buy it."
+    },
+    {
+      "good": "Water",
+      "title": "Water",
+      "text": "Fresh water. Every settlement makes some, and an abundant shelf opens cheaper than a scarce one."
+    },
+    {
+      "good": "Rations",
+      "title": "Rations",
+      "text": "Cooked travel food, not an origin good. The market does not buy or sell it. Fill food pours one shelf unit into the bag."
+    },
+    {
+      "good": "Shimmersteel",
+      "title": "Shimmersteel",
+      "text": "Raw bars from the mine at Thalor, heavy, with mine grit still on them. One metal, and it is not coin."
+    },
+    {
+      "good": "ShimmersteelCookware",
+      "title": "Shimmersteel Cookware",
+      "text": "The practical middle grade, worked at Thalor into a pot or a small road kitchen. Ordinary heft."
+    },
+    {
+      "good": "ShimmersteelFineware",
+      "title": "Shimmersteel Fineware",
+      "text": "The highest grade, worked at Veythar into a small precious set: cups, a bowl, and a dish. Light for metal."
+    },
+    {
+      "good": "FrostIron",
+      "title": "Frost Iron",
+      "text": "A small bar from the caves at Draven, cold to the touch and surprisingly heavy. It is not shimmersteel."
+    },
+    {
+      "good": "TitansHeartRock",
+      "title": "Titan's Heart-rock",
+      "text": "Forge rock from Veythar, kept for a very high heat. It takes the space of a sack of tubers and weighs much more. Dense, dark, and heat-scarred."
+    },
+    {
+      "good": "PalestoneBricks",
+      "title": "Palestone Bricks",
+      "text": "Light rigid stone from Ashar. It looks like stone and lifts like wood, with pale glassy edges."
+    },
+    {
+      "good": "LivingLumber",
+      "title": "Living Lumber",
+      "text": "Timber from the speaking trees of Zamath, argued out one beam at a time. A two-person beam, the largest ordinary cargo, and still wood that was spoken with."
+    },
+    {
+      "good": "HulvBone",
+      "title": "Hulv Bone",
+      "text": "A massive bone from the shore-grazer at Ghûl, hunted with Numbspindle. A beam, as awkward as living lumber and heavier."
+    },
+    {
+      "good": "WaterWitchingRods",
+      "title": "Water Witching Rods",
+      "text": "A single light rod cut from Zamath's living lumber, used to find water. Draven imports them for the deep caves."
+    },
+    {
+      "good": "KhorCraftedTools",
+      "title": "Khor Crafted Tools",
+      "text": "A bundle of practical tools from Kharûn. Solid, not precious."
+    },
+    {
+      "good": "VekKilnedPottery",
+      "title": "Vek-kilned Pottery",
+      "text": "Intricately worked ceramics from Veythar. A crate of ordinary clay heft."
+    },
+    {
+      "good": "ZarKunSinew",
+      "title": "Zar'Kun Sinew",
+      "text": "Tentacle rope from the non-sentient larval form, coiled at Ghûl. Bulky more than dense."
+    },
+    {
+      "good": "ScrubcastResin",
+      "title": "Scrubcast Resin",
+      "text": "A sticky industrial cake left when scrubstone is pulled at Kharûn. It is not the coin."
+    },
+    {
+      "good": "BrineScrub",
+      "title": "Brine Scrub",
+      "text": "Industrial salt from desalting sea water at Zamath. A heavy sack, and not the edible salts of Sorel."
+    },
+    {
+      "good": "MorRoot",
+      "title": "Mor Root",
+      "text": "Plant fibre from Ghorath, stacked light, for kindling and for lamp wicks. It is not a binding."
+    },
+    {
+      "good": "GiantDuzhuHide",
+      "title": "Giant Duzhu Hide",
+      "text": "An Ishka hide exported through Thalor, rolled from the giant of the starter mount. Bulky more than dense."
+    },
+    {
+      "good": "PincerBeastFur",
+      "title": "Pincer Beast Fur",
+      "text": "Uneven pelts from Torvern, stacked bulky more than dense. They are cut from the pen dead only."
+    },
+    {
+      "good": "ClackFiendMoltSkin",
+      "title": "Clack Fiend Molt-skin",
+      "text": "The nutrient-rich shed of a clack fiend, worked at Kethra into a thin oily sheet. Light, and not a hide from a kill."
+    },
+    {
+      "good": "LurkthornFlesh",
+      "title": "Lurkthorn Flesh",
+      "text": "Dense dark pulp from a squat carnivorous plant of the Kharûn scrub. Edible, a modest cut, meat more than salad."
+    },
+    {
+      "good": "KelEelFlesh",
+      "title": "Kel Eel Flesh",
+      "text": "Brine meat from Rukh, edible and easy to cure. Solid heft, and it breaks into rations at a bad rate."
+    },
+    {
+      "good": "ClackFiendLarvae",
+      "title": "Clack Fiend Larvae",
+      "text": "Large edible eggs of the clack fiend, crated at Kethra. Ordinary heft."
+    },
+    {
+      "good": "MoonSoakedZethiBulb",
+      "title": "Moon Soaked Zethi-Bulb",
+      "text": "An edible terrace tuber from Veythar. A sack of ordinary farm heft."
+    },
+    {
+      "good": "FireSalt",
+      "title": "Fire Salt",
+      "text": "Spicy edible salt from the pans at Sorel. A cake or a pouch of ordinary salt heft."
+    },
+    {
+      "good": "Sweetrock",
+      "title": "Sweetrock",
+      "text": "Sweet edible salt from the same pans. The same heft, and a different face."
+    },
+    {
+      "good": "SweetBliss",
+      "title": "Sweet Bliss Pomegranates",
+      "text": "Fruit of Zamath's speaking trees, sweet and euphoric. A light handful that fades fast and turns toxic."
+    },
+    {
+      "good": "SunburntBrew",
+      "title": "Sunburnt Brew",
+      "text": "Liquor from the fermented guts of Moraq's dune mollusks, sealed in the husk. A light bottle."
+    },
+    {
+      "good": "CrimsonEyedMelonJuice",
+      "title": "Crimson Eyed Melon Juice",
+      "text": "Legal hookah juice from Ghorath, poured for a cup or a pipe. A light flask."
+    },
+    {
+      "good": "DreamLotusNectar",
+      "title": "Dream Lotus Nectar",
+      "text": "A mind-altering nectar that leaves Ghorath only by smuggling. A small precious vial, and not a legal market good."
+    },
+    {
+      "good": "SarnsBaneLiver",
+      "title": "Sarn's Bane Liver",
+      "text": "Organ oil from the Sarn's Bane, casked at Rukh. Solid heft, and the good Kharûn's markets ask for."
+    },
+    {
+      "good": "Numbspindle",
+      "title": "Numbspindle",
+      "text": "A potent anesthetic from Ghorath, medicine in the city and the dart Ghûl uses on the hulv. A small light bundle."
+    },
+    {
+      "good": "DuneMolluskPearls",
+      "title": "Dune Mollusk Pearls",
+      "text": "A very light pouch from the desert shells at Moraq. A luxury, and not a sea oyster."
+    },
+    {
+      "good": "EyesOfArkhul",
+      "title": "Eyes of Arkhul",
+      "text": "Gizzard gems from Neth, a very light pouch. Taken from the gut of what that shore worships."
+    },
+    {
+      "good": "TerrorshriekTalons",
+      "title": "Terrorshriek Talons",
+      "text": "A few light talons from the oversized birds of prey over Ashar. Wrapped, and dangerous."
+    },
+    {
+      "good": "KelkrisFeathers",
+      "title": "Kelkris Feathers",
+      "text": "A light bundle of underfeathers from Torvern. The kelkris is a feathered rodent, not a bird."
+    },
+    {
+      "good": "RethsBlood",
+      "title": "Reth's Blood",
+      "text": "Gland ink from Neth. A light vial."
+    },
+    {
+      "good": "IshkaMusicMakers",
+      "title": "Ishka Crafted Music Makers",
+      "text": "Instruments exported through Thalor. An awkward bundle, and not lead-heavy."
+    },
+    {
+      "good": "SeaWater",
+      "title": "Sea Water",
+      "text": "Shore cargo, not an origin good, priced as the local pure water. The caravan does not desalt it."
+    }
+  ],
+  "places": [
+    {
+      "place": "Kharun",
+      "title": "Kharûn",
+      "tier1": "The mint city. Every coin on the map is struck here, every caravan is written into its book, and a price is said once.",
+      "tier2": "Tamsa keeps six pegs for Sarn's leaves and reads the year on each coin before she has eaten. Jar-smiths come in black to the wrist, and Gesh the Factor reads the day's prices aloud, Draven first.",
+      "tier3": "Tolm of Ridgewatch names his wage once, then looks at the door until the asker leaves. Sela drinks with her back to the leaves and offers one coin less than your last load."
+    },
+    {
+      "place": "Draven",
+      "title": "Draven",
+      "tier1": "Cave village of fungus cutters. Every cave is counted by hand each Morvek, and an outsider's cut costs twenty coin.",
+      "tier2": "The drying line is counted the same way, by hand, before anyone eats. An outsider's cluster is owed at twenty coin, even on the road to Highmark.",
+      "tier3": "The cutters pay a witching rod's price straight off and leave a Zamath speaker nothing to argue. They sell finger fungus to the Ishka and do not believe it stops the shakes."
+    },
+    {
+      "place": "Zamath",
+      "title": "Zamath",
+      "tier1": "Terraced coral-stone city of speakers, where lumber is argued out of the shore wood one beam at a time.",
+      "tier2": "Zeva asks what you want before she asks your name, and a price can take an hour with a speaker keeping it. The city keeps two trees inside the walls. The rest stand in the Stand.",
+      "tier3": "The Neth embassy names a price for its gems once, and names it again more slowly if you ask. Mezi the dowser wakes for a coin and tells which wells on the Kaleth road still answer a rod."
+    },
+    {
+      "place": "Thalor",
+      "title": "Thalor",
+      "tier1": "The shimmersteel mine and the Ishka door. Offers go in on hide slips, and you state your house before your name.",
+      "tier2": "An offer is written, never spoken, and the weighmaster's boy writes the load before the name. At dusk the Ishka drums start, three beats and a rest, and the room keeps time without meaning to.",
+      "tier3": "Kadmar weighs the Ishka bundles on two beams and writes the lower figure every time. Ask for the higher number and he shows you a slip with one figure on it."
+    },
+    {
+      "place": "Veythar",
+      "title": "Veythar",
+      "tier1": "Rock-cut terraces that farm by night and sleep through noon. Outsiders stay below the first terrace. One offer, one answer.",
+      "tier2": "A greeting is open hands, and a price is said once. Velka, warden of the first terrace, counts the terraces aloud while she talks, one to seven.",
+      "tier3": "The terraces work all night, and a sun-pulled sack that goes bitter on the road fetches nothing. A hide slip from Thalor is a habit nobody here wants to see."
+    },
+    {
+      "place": "Ghorath",
+      "title": "Ghorath",
+      "tier1": "Oasis fortress of mud brick and hookah smoke, where every debt hangs knotted in a wick until it is burned.",
+      "tier2": "A debt is tied in a wick and burned in front of the room when it is paid. The basin water is free, and melon smoke covers the sour of the bog.",
+      "tier3": "Naming the nectar empties the benches. Nashak cuts the old knot and ties a new one slower and tighter, then hangs it where the old one hung."
+    },
+    {
+      "place": "Ashar",
+      "title": "Ashar",
+      "tier1": "Fieldstone village on a rock spur. Nest-climbers rope down for terrorshriek talons. Food is short, and rations are counted twice.",
+      "tier2": "Every climber's line is checked by feel before the ranges, and a bad rope is cut and burned. The pot is scraped into bowls by count.",
+      "tier3": "Talons are paid for in rations, not coin. A buyer from Thalor lays the sack on the table, and every climber watches the sack."
+    },
+    {
+      "place": "Moraq",
+      "title": "Moraq",
+      "tier1": "Dune village where water is chalked on the board by the hour. Its brew is sealed in the mollusk's own husk.",
+      "tier2": "The dawn price is rubbed out with a thumb and chalked higher, and noon is the dearest hour. Sunburnt Brew sits sealed in the mollusk's own husk.",
+      "tier3": "A cutter drains a cup to the grit and sets it upside down on the board. Visitors sit out the hour so the next cups cost less."
+    },
+    {
+      "place": "Torvern",
+      "title": "Torvern",
+      "tier1": "Pen village of pincer beasts and kelkris. Fur is cut from the pen dead only, and the feather-pickers work by clapping.",
+      "tier2": "Gorm notches each pen death on the bone beam before he eats, and the fur stack is only those beasts. The pickers clap the kelkris into a flare and weigh the underfeathers on one finger.",
+      "tier3": "A trade here is a handful for a handful, and each side takes an extra when the other looks away. The hall will sell feathers before it will sell food."
+    },
+    {
+      "place": "Sorel",
+      "title": "Sorel",
+      "tier1": "Salt pans on the flats. Every cake carries its cutter's pan mark, and the cutters can tell a pan by taste.",
+      "tier2": "The rakes outside the hut carry the same sign burned into the handle, and a cutter can name a wrong cake by taste. Fire Salt and Sweetrock share the racks and not the face.",
+      "tier3": "A lighter cake is blamed on the wind. A speaker from Zamath can argue Sweetrock until the keeper starts charging for the lamp."
+    },
+    {
+      "place": "Kethra",
+      "title": "Kethra",
+      "tier1": "Molt-draggers' camp. Work happens on the three soft days after a clack fiend sheds, and on no others.",
+      "tier2": "The draggers count the soft days on the hand before they sit, and the hall they sit in is a lashed carapace. Molt-skin sacks stand stacked to the shell.",
+      "tier3": "Gesh the Factor prices each sack aloud for the House book, and the draggers nod and go on eating. A hired guard counts his coin at dawn before he picks up his club."
+    },
+    {
+      "place": "Neth",
+      "title": "Neth",
+      "tier1": "Village across the water, of a faith with one god under it. Reached by Neth boat from Zamath, and by nothing else.",
+      "tier2": "The boatman will not cross at dusk. Asked why, the room looks at the water, and one old woman draws a line in the air.",
+      "tier3": "Eyes of Arkhul and Reth's Blood sit on a bone shelf with nothing written on them. An hour of Zamath argument buys nothing: the seller pushes the pouch back and does not speak."
+    },
+    {
+      "place": "Rukh",
+      "title": "Rukh",
+      "tier1": "Bane hunters' village on the western sea. The jaw on the gate came from one taken in Sarn's lifetime.",
+      "tier2": "Outsiders are told the jaw on the gate and the liver in the jars, and no more. Mazra skims the vat at first light and seals the good jars for Kharûn.",
+      "tier3": "Water at the cask is free. Ask past the jaw and the liver and she names a figure, or scratches it into the seal, and keeps working until you stop."
+    },
+    {
+      "place": "Ghul",
+      "title": "Ghûl",
+      "tier1": "Shore village of hulv spindlers, who dart the herd with Numbspindle and run beside it until one drops.",
+      "tier2": "Nedra tests each dart on the back of her own hand before the hunt goes out, and counts them into the pouch. The herd is run until one drops.",
+      "tier3": "A salt debt is paid in sinew, length for length, and the spindlers watch the measuring the way they watch a hulv. At night a hand stays on the dart pouch even in sleep."
+    },
+    {
+      "place": "Westmark",
+      "title": "Westmark",
+      "tier1": "Last post west, under the ranges. Past it, only Gathek's paths, and a gate that opens for six leaves.",
+      "tier2": "Gathek pours his first cup on the ground every morning, and he counts the people he has buried on both hands. Water and rations are sold at the gate, not in the hall.",
+      "tier3": "Nothing west of the tower is lit at night. Rukh's eel boats tie up below, and a molt-skin sale is counted on the fingers a seller still has."
+    },
+    {
+      "place": "Kaleth",
+      "title": "Kaleth",
+      "tier1": "Oldest of the posts, standing before the Compact. Sarn's own place, and the only post on his leaves.",
+      "tier2": "The tower's blocks are cut smaller and tighter than any other post. Vasi says the old-tongue cuts low on the stone read Kaleth, and nothing more.",
+      "tier3": "Sarn came from here, and that is all the keeper will say. She holds the lamp on those cuts at every lamp-out. Stone here takes no arguing, which is why a Zamath speaker will stop to lay a palm on it."
+    },
+    {
+      "place": "Southmark",
+      "title": "Southmark",
+      "tier1": "Dry post on the southern flats. Tuma pours water by the cup before anyone gets a skin.",
+      "tier2": "The first water of the day is sold by the cup, and Tuma pours one for herself before a caravan gets a skin. Each night she knots the cups she sold, one knot a cup.",
+      "tier3": "Riders of a hard house wait outside the post, and nobody under the canopy stands until they have gone. A runner from Ghûl can buy those cups with sinew measured on Tuma's forearm."
+    },
+    {
+      "place": "Highmark",
+      "title": "Highmark",
+      "tier1": "Highland post where the Ishka come down for Draven fungus, and chew it before they hunt Giant Duzhu.",
+      "tier2": "Their drum sign, three and a rest, is scratched deep on a post by the gate. Sadek sets the fungus sacks out and counts them twice before the Ishka come.",
+      "tier3": "A price can be drummed on the bench, beat by beat, and the clerk writes it down as a number. Kadmar weighs each bundle that changes hands and keeps the lower figure for himself."
+    },
+    {
+      "place": "Brineford",
+      "title": "Brineford",
+      "tier1": "Wet shore post where three roads meet. Drok walks the wrack line at dawn and sells whatever the sea leaves.",
+      "tier2": "Drok prices the dawn wrack out loud, ignores every answer, and sells the first piece anyone will take. The cups are ordinary, like the water.",
+      "tier3": "A cutter from Moraq counts every cup on his fingers and does the sum twice, aloud, for what the same water fetches at home. At night the three roads wait until morning."
+    },
+    {
+      "place": "Ridgewatch",
+      "title": "Ridgewatch",
+      "tier1": "Watch-post over the ridges where terrorshrieks take thrask. Food runs short here, and a talon pays a bounty.",
+      "tier2": "The watch nails a talon to the canopy pole for each thrask the birds take, and the bounty is paid out of the patron's cut and written down twice. Food is measured. Water less so.",
+      "tier3": "A wrap of talons from Ashar is counted into rations, and neither side speaks until the counts match. A none on the day's tally is still a number, and it is written down."
+    }
+  ]
+}

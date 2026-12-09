@@ -419,7 +419,7 @@ namespace Caravans.Play
         {
             if (!leafOpen || session == null)
                 return false;
-            if (session.Traveling || introOpen || optionsOpen || logbookOpen || WantTavernEntry())
+            if (session.Traveling || introOpen || optionsOpen || logbookOpen || loreOpen || WantTavernEntry())
                 return false;
             if (session.EndScreenUp || session.RestPending || hintOpen)
                 return false;

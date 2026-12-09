@@ -516,6 +516,7 @@ namespace Caravans.Play
             BuildTravel();
             BuildTopBar(root);
             BuildLogbook(root);
+            BuildLore(root);
             dimmer = ImageOn(Child(root, "Dimmer"), new Color(0.05f, 0.04f, 0.03f, 0.72f), true);
             Stretch(dimmer.rectTransform);
             RaiseCanvas(dimmer.gameObject, 12);
@@ -1264,12 +1265,15 @@ namespace Caravans.Play
             cargoFit.minWidth = 70f;
             cargoFit.flexibleWidth = 0f;
             logbookButton = BarSeal(cluster, "Logbook", ToggleLogbook);
-            ResizePlate(logbookButton, 156f, 40f);
+            ResizePlate(logbookButton, 128f, 40f);
             PadHit(logbookButton);
+            loreButton = BarSeal(cluster, "Lore Book", ToggleLore);
+            ResizePlate(loreButton, 148f, 40f);
+            PadHit(loreButton);
             var optionsGap = Child(cluster, "OptionsGap");
             var gapFit = optionsGap.gameObject.AddComponent<LayoutElement>();
-            gapFit.preferredWidth = 32f;
-            gapFit.minWidth = 32f;
+            gapFit.preferredWidth = 8f;
+            gapFit.minWidth = 8f;
             gapFit.preferredHeight = 40f;
             gapFit.flexibleWidth = 0f;
             var optionsRule = Child(cluster, "OptionsRule");
@@ -1880,6 +1884,7 @@ namespace Caravans.Play
                 && !introOpen
                 && !optionsOpen
                 && !logbookOpen
+                && !loreOpen
                 && !session.EndScreenUp
                 && !session.RestPending
                 && page == Page.Plaza
@@ -1921,6 +1926,13 @@ namespace Caravans.Play
             var keyboard = Keyboard.current;
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
                 return;
+            if (!optionsOpen && loreOpen)
+            {
+                loreOpen = false;
+                Redraw();
+                return;
+            }
+
             if (!optionsOpen)
             {
                 OpenPause();
@@ -2118,6 +2130,8 @@ namespace Caravans.Play
             if (pauseOptionsFrame != null)
                 pauseOptionsFrame.gameObject.SetActive(optionsPage);
             logbookRoot.gameObject.SetActive(logbookOpen && !introOpen && !hintOpen);
+            if (loreRoot != null)
+                loreRoot.gameObject.SetActive(loreOpen && !introOpen && !hintOpen);
             if (introRoot != null)
                 introRoot.gameObject.SetActive(introOpen);
             bool tavernEntryOpen = WantTavernEntry();
@@ -2149,6 +2163,7 @@ namespace Caravans.Play
             RebuildMarket();
             NoteSelection();
             RebuildLogbook();
+            RebuildLore();
             SyncRoads();
             PlaceRoadButtons();
             if (introOpen)
@@ -2197,6 +2212,7 @@ namespace Caravans.Play
                 ApplyFreeButtons();
             }
 
+            ApplyLoreInput();
             PaintTrade(buyButton);
             PaintTrade(sellButton);
             UpdateLive();
@@ -2549,7 +2565,7 @@ namespace Caravans.Play
             HideHover();
             buttons.RemoveAll(button => button == null);
 
-            if (page != Page.Market || logbookOpen || optionsOpen || choosingRoad
+            if (page != Page.Market || logbookOpen || loreOpen || optionsOpen || choosingRoad
                 || session.CampPending || session.AwaitingPace || session.EncounterPending)
                 sortMenuOpen = false;
 
@@ -3138,6 +3154,7 @@ namespace Caravans.Play
         {
             gearButton.interactable = true;
             logbookButton.interactable = true;
+            loreButton.interactable = true;
             marketTab.interactable = true;
             houseTab.interactable = EconomyCatalog.IsCity(session.Dock);
             for (int i = 0; i < neighborRoads.Count; i++)
@@ -3282,6 +3299,7 @@ namespace Caravans.Play
             TintPace(pace2, session.Pace == 2);
             TintPace(pace4, session.Pace == 4);
             TintPace(logbookButton, logbookOpen);
+            TintPace(loreButton, loreOpen);
             TintPace(gearButton, optionsOpen);
             UpdateMap();
         }
@@ -3555,6 +3573,8 @@ namespace Caravans.Play
         void ToggleLogbook()
         {
             logbookOpen = !logbookOpen;
+            if (logbookOpen)
+                loreOpen = false;
             Redraw();
         }
 
@@ -3562,6 +3582,7 @@ namespace Caravans.Play
         {
             return page == Page.Market
                 && !logbookOpen
+                && !loreOpen
                 && !optionsOpen
                 && !lookingAtMap
                 && !session.Traveling;
@@ -4866,6 +4887,10 @@ namespace Caravans.Play
                     logbookOpen = true;
                     FinishShot();
                     return logbookOpen && session.MapLogbookBlock().Contains("Piece 1 of 6");
+                case "lore-goods":
+                    return ShotLoreBook(false);
+                case "lore-places":
+                    return ShotLoreBook(true);
                 case "options":
                     ShotClearOverlays();
                     page = Page.Market;
@@ -5262,6 +5287,7 @@ namespace Caravans.Play
             introOpen = false;
             DismissHintForShot();
             logbookOpen = false;
+            loreOpen = false;
             choosingRoad = false;
             lookingAtMap = false;
             roadLit = false;
@@ -5443,7 +5469,7 @@ namespace Caravans.Play
                 return false;
             if (page == Page.Plaza && plazaSpot == PlazaSpot.Gates)
                 return false;
-            if (introOpen || hintOpen || optionsOpen || logbookOpen || departureOpen || session.EndScreenUp)
+            if (introOpen || hintOpen || optionsOpen || logbookOpen || loreOpen || departureOpen || session.EndScreenUp)
                 return false;
             if (cardRoot != null && cardRoot.gameObject.activeSelf)
                 return false;
