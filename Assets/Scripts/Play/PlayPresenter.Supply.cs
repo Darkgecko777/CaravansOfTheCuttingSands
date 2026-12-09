@@ -71,6 +71,7 @@ namespace Caravans.Play
             lookingAtMap = false;
             departureOpen = false;
             session.DepartTo(dest);
+            HideMapForRoad();
         }
 
         bool SupplyCardUp()

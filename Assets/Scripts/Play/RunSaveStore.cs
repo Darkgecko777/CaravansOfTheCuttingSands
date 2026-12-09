@@ -14,7 +14,7 @@ namespace Caravans.Play
 
         public static bool TryWrite(CaravanSession session)
         {
-            if (session == null || !session.AtSafePoint)
+            if (session == null || !session.CanWriteSave)
                 return false;
             try
             {
@@ -187,6 +187,10 @@ namespace Caravans.Play
                 return false;
             if (save.rescueCount < 0)
                 return false;
+            if (!Finite(save.pushHours) || save.pushHours < 0f)
+                return false;
+            if (save.onRoad && !Road(save))
+                return false;
             if (save.achievementIds == null || save.achievementFires == null)
                 return false;
             if (save.achievementIds.Length != save.achievementFires.Length)
@@ -195,6 +199,42 @@ namespace Caravans.Play
             {
                 if (string.IsNullOrEmpty(save.achievementIds[i]) || save.achievementFires[i] < 1)
                     return false;
+            }
+
+            return true;
+        }
+
+        static bool Road(RunSave save)
+        {
+            if (!Finite(save.roadEdge) || save.roadEdge <= 0f)
+                return false;
+            if (!Finite(save.travelDistance) || save.travelDistance < 0f)
+                return false;
+            if (!Finite(save.legTravelHours) || save.legTravelHours < 0f)
+                return false;
+            if (save.legWeather < 0 || save.legWeather > (int)WeatherKind.Sandstorm)
+                return false;
+            if (!Finite(save.legScale) || save.legScale <= 0f)
+                return false;
+            if (save.playbackPace != 0 && save.playbackPace != 1 && save.playbackPace != 2 && save.playbackPace != 4)
+                return false;
+            if (!Finite(save.encounterHour))
+                return false;
+            if (save.mapLeg < 0 || save.mapLeg > 3)
+                return false;
+            if (!Finite(save.mapFromX) || !Finite(save.mapFromY) || !Finite(save.mapToX) || !Finite(save.mapToY))
+                return false;
+            if (!Finite(save.mapSteadyHours) || save.mapSteadyHours < 0f)
+                return false;
+            if (!Finite(save.previewSteady) || !Finite(save.previewScale))
+                return false;
+            if (save.drawnThisLeg != null)
+            {
+                for (int i = 0; i < save.drawnThisLeg.Length; i++)
+                {
+                    if (save.drawnThisLeg[i] == null)
+                        return false;
+                }
             }
 
             return true;

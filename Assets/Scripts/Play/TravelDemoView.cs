@@ -72,7 +72,7 @@ namespace Caravans.Play
         const float BobHeight = 0.025f;
         const float StrideLength = 0.9f;
         const float MountSink = 0.25f;
-        // The sampled crest is the back edge of the near strip. The mount walks the sand in front of it.
+        // FitMount still measures the old foreground lane so the on-screen size stays put.
         const float NearLane = 1.6f;
         // A fifth of the 10.8-unit view for the thrask. The duzhu is 1.1 and the pincer 1.3.
         const float MountScreenShare = 0.20f;
@@ -96,8 +96,8 @@ namespace Caravans.Play
         const int PlainOrder = 12;
         const int PropOrder = 16;
         const int BackPropOrder = 40;
-        // The mount draws in front of the near strip and the haze, on the near lane.
-        const int MountOrder = 302;
+        // Behind the near strip and the ground tiles, in front of the mid layer and the back-row tops.
+        const int MountOrder = 48;
         const int GroundOrder = 50;
         const int NearOrder = 56;
         // Front-row Y-sort starts above the near strips. Haze stays above the deepest base.
@@ -2201,7 +2201,7 @@ namespace Caravans.Play
             float height;
             float minY;
             MountSpan(out height, out minY);
-            mountFeetY = SandTop - MountSink * height - NearLane;
+            mountFeetY = SandTop - MountSink * height;
             WalkLane = mountFeetY;
             mountY = mountFeetY - minY;
             mountReady = false;
@@ -2239,7 +2239,7 @@ namespace Caravans.Play
             float height;
             float minY;
             MountSpan(out height, out minY);
-            float target = surface - MountSink * height - NearLane;
+            float target = surface - MountSink * height;
             if (!mountReady || refill)
                 mountFeetY = target;
             else

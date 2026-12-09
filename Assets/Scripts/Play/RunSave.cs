@@ -102,8 +102,46 @@ namespace Caravans.Play
         public RumourRow[] rumours;
         public bool hagglePending;
         public int haggleDock;
-        public float hardMarchHours;
+        public float pushHours;
         public bool foragedThisCamp;
+
+        public bool onRoad;
+        public float roadEdge;
+        public float travelDistance;
+        public float legTravelHours;
+        public int legWeather;
+        public float legScale;
+        public bool spent;
+        public bool awaitingPace;
+        public bool campPending;
+        public int playbackPace;
+        public bool holdTravel;
+        public bool encounterArmed;
+        public float encounterHour;
+        public string encounterId;
+        public bool encounterPending;
+        public bool encounterResolved;
+        public string encounterResult;
+        public bool beatSchedule;
+        public bool beatRolling;
+        public int beatIndex;
+        public string pendingBeatId;
+        public string heldArmId;
+        public string[] drawnThisLeg;
+        public int[] crossedBounds;
+        public int mapLeg;
+        public float mapFromX;
+        public float mapFromY;
+        public float mapToX;
+        public float mapToY;
+        public float mapSteadyHours;
+        public bool atRest;
+        public bool scriptCard;
+        public string scriptTitle;
+        public string scriptBody;
+        public int cardIndex;
+        public float previewSteady;
+        public float previewScale;
 
         [Serializable]
         public class PackRow

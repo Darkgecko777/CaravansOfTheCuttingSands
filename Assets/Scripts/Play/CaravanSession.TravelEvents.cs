@@ -295,13 +295,7 @@ namespace Caravans.Play
             EncounterPending = false;
             EncounterResolved = false;
             EncounterResult = null;
-            if (CampPending)
-            {
-                EncounterId = null;
-                return;
-            }
-
-            HoldTravel = false;
+            ReleaseAfterCard();
             EncounterId = savedArmed ? savedId : null;
         }
 

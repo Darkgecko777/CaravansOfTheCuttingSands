@@ -238,7 +238,7 @@ namespace Caravans.Play
                 "dayHours", "morningHour", "nightHour", "realSeconds", "seaHourFloor",
                 "travelWindowHours", "reserveHours", "townRestHours", "campHours",
                 "rushSpeed", "rushKit", "steadySpeed", "steadyKit", "carefulSpeed", "carefulKit",
-                "dayKit");
+                "dayKit", "pushCost", "pushHours", "pushSpeed");
             rivals = Read<RivalFile>("rivals.json", "hopLimit");
             encounters = Read<EncounterFile>("encounters.json",
                 "baseChance", "carefulOffset", "rushOffset", "floorChance",
@@ -263,10 +263,9 @@ namespace Caravans.Play
                 "scoutHire", "scoutWage", "hagglerHire", "hagglerWage",
                 "guardHire", "guardWage", "hagglerSpread", "rushCargoLossChance");
             actions = Read<ActionsFile>("actions.json",
-                "maxPoints", "socialize", "haggle", "scout", "forage", "hardMarch", "steady",
+                "maxPoints", "socialize", "haggle", "scout", "forage", "steady",
                 "rumourDays", "rumourHops", "haggleSpread", "haggleTravellingSpread",
-                "forageWaterLitres", "forageRationKg", "forageBetter", "foragePoorer",
-                "hardMarchHours");
+                "forageWaterLitres", "forageRationKg", "forageBetter", "foragePoorer");
             mounts = Read<ResolvedCaravans>("caravans_resolved.json", "rows", "id", "price", "speed");
             tavernEntries = Read<TavernEntriesFile>("tavern_entries.json",
                 "schemaVersion", "places", "place", "dawn", "midday", "dusk", "night");
@@ -467,7 +466,6 @@ namespace Caravans.Play
         public int haggle;
         public int scout;
         public int forage;
-        public int hardMarch;
         public int steady;
         public int rumourDays;
         public int rumourHops;
@@ -477,7 +475,6 @@ namespace Caravans.Play
         public float forageRationKg;
         public float forageBetter;
         public float foragePoorer;
-        public float hardMarchHours;
     }
 
     [Serializable]
@@ -513,6 +510,9 @@ namespace Caravans.Play
         public float carefulSpeed;
         public float carefulKit;
         public float dayKit;
+        public int pushCost;
+        public float pushHours;
+        public float pushSpeed;
     }
 
     [Serializable]

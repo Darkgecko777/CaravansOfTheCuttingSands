@@ -16,8 +16,10 @@ namespace Caravans.Play
         readonly List<RumourNote> rumourNotes = new List<RumourNote>();
         bool hagglePending;
         int haggleDock;
-        float hardMarchHours;
+        float pushHours;
         bool foragedThisCamp;
+
+        internal static System.Action<CaravanSession> SaveNow;
         int socializeDraw;
 
         public int ActionPoints
@@ -35,9 +37,9 @@ namespace Caravans.Play
             get { return HaggleLive(); }
         }
 
-        public float HardMarchHours
+        public float PushHours
         {
-            get { return hardMarchHours; }
+            get { return pushHours; }
         }
 
         public string RumourLine()
@@ -107,6 +109,7 @@ namespace Caravans.Play
             RememberRumourGood(town, good);
             AddRumour(town, good, QuoteBuy(town, good), QuoteSell(town, good));
             Touch();
+            NoteSpend();
             return true;
         }
 
@@ -124,6 +127,7 @@ namespace Caravans.Play
             hagglePending = true;
             haggleDock = (int)Dock;
             Touch();
+            NoteSpend();
             return true;
         }
 
@@ -144,6 +148,7 @@ namespace Caravans.Play
                 return false;
             RememberTown(place);
             Touch();
+            NoteSpend();
             return true;
         }
 
@@ -184,30 +189,36 @@ namespace Caravans.Play
                 : "Forage added " + Amount(water) + " L of water and " + Amount(food) + " kg of food.";
             lastNotice = line;
             Touch();
+            NoteSpend();
             return line;
         }
 
-        public bool CanHardMarch()
+        public bool CanPush()
         {
-            if (!Traveling || Spent || EncounterPending || HoldTravel)
+            if (!Traveling || EncounterPending || DeathPending)
                 return false;
-            if (hardMarchHours > 0.00001f)
+            if (pushHours > 0.00001f)
                 return false;
-            if (ChosenPace == RoadPace.Rush)
-                return false;
-            return actionPoints >= GameConfig.Actions.hardMarch;
+            return actionPoints >= PushCost();
         }
 
-        public bool TryHardMarch()
+        public bool TryPush()
         {
-            if (!CanHardMarch())
+            if (!CanPush())
                 return false;
-            if (!TrySpend(GameConfig.Actions.hardMarch))
+            if (!TrySpend(PushCost()))
                 return false;
-            hardMarchHours = GameConfig.Actions.hardMarchHours;
-            if (hardMarchHours < 0f)
-                hardMarchHours = 0f;
+            pushHours = GameConfig.Travel.pushHours;
+            if (pushHours < 0f)
+                pushHours = 0f;
+            ChosenPace = RoadPace.Steady;
+            AwaitingPace = false;
+            CampPending = false;
+            HoldTravel = false;
+            if (Pace <= 0)
+                Pace = 1;
             Touch();
+            NoteSpend();
             return true;
         }
 
@@ -228,6 +239,7 @@ namespace Caravans.Play
             if (target == null || !TrySpend(GameConfig.Actions.steady))
                 return false;
             CommitOutcome(target);
+            NoteSpend();
             return true;
         }
 
@@ -260,7 +272,7 @@ namespace Caravans.Play
             MirrorNewestRumour();
             hagglePending = false;
             haggleDock = 0;
-            hardMarchHours = 0f;
+            pushHours = 0f;
             foragedThisCamp = false;
             socializeDraw = 0;
         }
@@ -275,23 +287,40 @@ namespace Caravans.Play
             hagglePending = false;
         }
 
-        void ClearHardMarch()
+        void ClearPush()
         {
-            hardMarchHours = 0f;
+            pushHours = 0f;
         }
 
         string PaceForOdds()
         {
-            if (hardMarchHours > 0.00001f)
+            if (pushHours > 0.00001f)
                 return "Steady";
             if (ChosenPace == RoadPace.Rush)
                 return "Rush";
             return ChosenPace.ToString();
         }
 
-        bool Marching()
+        float PushMoveSpeed()
         {
-            return hardMarchHours > 0.00001f;
+            float speed = GameConfig.Travel.pushSpeed;
+            if (speed <= 0f)
+                speed = TravelScale.Speed(RoadPace.Rush);
+            return speed * MountPace();
+        }
+
+        static int PushCost()
+        {
+            int cost = GameConfig.Travel.pushCost;
+            if (cost < 1)
+                cost = 1;
+            return cost;
+        }
+
+        void NoteSpend()
+        {
+            if (SaveNow != null)
+                SaveNow(this);
         }
 
         void CaptureActions(RunSave save)
@@ -309,7 +338,7 @@ namespace Caravans.Play
             save.rumours = RumourRows();
             save.hagglePending = hagglePending;
             save.haggleDock = haggleDock;
-            save.hardMarchHours = hardMarchHours;
+            save.pushHours = pushHours;
             save.foragedThisCamp = foragedThisCamp;
         }
 
@@ -368,12 +397,12 @@ namespace Caravans.Play
             if (haggleDock < 0 || haggleDock >= WorldIds.PlaceCount)
                 hagglePending = false;
 
-            hardMarchHours = save == null ? 0f : save.hardMarchHours;
-            if (float.IsNaN(hardMarchHours) || float.IsInfinity(hardMarchHours) || hardMarchHours < 0f)
-                hardMarchHours = 0f;
-            float cap = GameConfig.Actions.hardMarchHours;
-            if (cap > 0f && hardMarchHours > cap)
-                hardMarchHours = cap;
+            pushHours = save == null ? 0f : save.pushHours;
+            if (float.IsNaN(pushHours) || float.IsInfinity(pushHours) || pushHours < 0f)
+                pushHours = 0f;
+            float cap = GameConfig.Travel.pushHours;
+            if (cap > 0f && pushHours > cap)
+                pushHours = cap;
             foragedThisCamp = save != null && save.foragedThisCamp;
         }
 

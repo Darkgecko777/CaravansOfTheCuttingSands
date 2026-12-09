@@ -104,6 +104,9 @@ namespace Caravans.Play
 
         void OnDestroy()
         {
+            if (CaravanSession.SaveNow != null)
+                SaveOnLeave(session);
+            CaravanSession.SaveNow = null;
             ReleaseSteamSync();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             PlayDebugPanel.ResetTickScale();

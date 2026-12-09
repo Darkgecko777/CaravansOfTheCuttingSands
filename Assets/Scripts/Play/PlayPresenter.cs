@@ -267,6 +267,7 @@ namespace Caravans.Play
             }
 
             session.TravelConsequences = true;
+            CaravanSession.SaveNow = PersistNow;
             SteamAchievements.StatsReceived += PushSteamAchievements;
             PushSteamAchievements();
 
@@ -364,7 +365,7 @@ namespace Caravans.Play
 
             NoteArrivalForHints(arrived);
             wasTraveling = session.Traveling;
-            bool side = travelDemo != null;
+            bool side = travelDemo != null || WantSideScroller();
             if (session.Revision != drawn || side != sideScrollerUp)
             {
                 sideScrollerUp = side;
@@ -398,10 +399,17 @@ namespace Caravans.Play
                 return;
             }
 
-            if (!session.SaveDue || !session.AtSafePoint)
+            if (!session.SaveDue || !RunSaveStore.TryWrite(session))
                 return;
-            RunSaveStore.TryWrite(session);
             session.ClearSaveDue();
+        }
+
+        void PersistNow(CaravanSession target)
+        {
+            if (target == null || target != session || !target.CanWriteSave)
+                return;
+            if (RunSaveStore.TryWrite(target))
+                target.ClearSaveDue();
         }
 
         internal static void SaveOnLeave(CaravanSession leaving)
@@ -410,7 +418,7 @@ namespace Caravans.Play
                 return;
             if (leaving.DeathPending)
                 leaving.ContinueDeath();
-            if (!leaving.AtSafePoint)
+            if (!leaving.CanWriteSave)
                 return;
             RunSaveStore.TryWrite(leaving);
             leaving.ClearSaveDue();
@@ -1590,6 +1598,17 @@ namespace Caravans.Play
             roadLit = false;
             lookingAtMap = false;
             session.DepartTo(dest);
+            HideMapForRoad();
+        }
+
+        void HideMapForRoad()
+        {
+            if (!WantSideScroller())
+                return;
+            if (groundRoot != null)
+                groundRoot.SetActive(false);
+            if (mapFrame != null)
+                mapFrame.gameObject.SetActive(false);
         }
 
         void BuildOptions(RectTransform root)
@@ -2035,7 +2054,7 @@ namespace Caravans.Play
             PaintRumourBadge();
             TintPace(marketTab, page == Page.Market);
             TintPace(houseTab, page == Page.House);
-            bool side = travelDemo != null;
+            bool side = travelDemo != null || WantSideScroller();
             if (groundRoot != null)
                 groundRoot.SetActive(!side);
             if (mapFrame != null)
@@ -3226,6 +3245,8 @@ namespace Caravans.Play
             EnsureMap();
             PaintWeatherLook();
 
+            if (WantSideScroller())
+                return;
             Vector2 point = session.CaravanPoint;
             bool close = session.Traveling;
             float radius = session.VisionRadius();

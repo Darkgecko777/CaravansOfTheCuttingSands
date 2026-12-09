@@ -17,5 +17,8 @@
   "steadyKit": 1,
   "carefulSpeed": 0.5,
   "carefulKit": 0.75,
-  "dayKit": 1.5
+  "dayKit": 1.5,
+  "pushCost": 1,
+  "pushHours": 3,
+  "pushSpeed": 1.5
 }

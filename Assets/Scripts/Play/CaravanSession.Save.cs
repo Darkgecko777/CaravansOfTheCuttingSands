@@ -30,6 +30,18 @@ namespace Caravans.Play
             }
         }
 
+        public bool CanWriteSave
+        {
+            get
+            {
+                if (EndScreenUp || DeathPending || RestPending)
+                    return false;
+                if (Traveling)
+                    return true;
+                return AtSafePoint;
+            }
+        }
+
         internal void ClearSaveDue()
         {
             saveDue = false;
@@ -181,6 +193,7 @@ namespace Caravans.Play
             save.rescueRngState = rescueRandom.State;
             save.npcRngState = npcRandom.State;
             CaptureActions(save);
+            CaptureRoad(save);
             return save;
         }
 
@@ -351,7 +364,129 @@ namespace Caravans.Play
 
             NoteStandingAchievements();
             ApplyActions(save);
+            if (save.onRoad)
+                ApplyRoad(save);
             Touch();
+        }
+
+        void CaptureRoad(RunSave save)
+        {
+            save.onRoad = Traveling;
+            save.roadEdge = edgeLength;
+            save.travelDistance = TravelDistance;
+            save.legTravelHours = LegTravelHours;
+            save.legWeather = (int)LegWeather;
+            save.legScale = LegScale;
+            save.spent = Spent;
+            save.awaitingPace = AwaitingPace;
+            save.campPending = CampPending;
+            save.playbackPace = Pace;
+            save.holdTravel = HoldTravel;
+            save.encounterArmed = encounterArmed;
+            save.encounterHour = EncounterHour;
+            save.encounterId = EncounterId ?? "";
+            save.encounterPending = EncounterPending;
+            save.encounterResolved = EncounterResolved;
+            save.encounterResult = EncounterResult ?? "";
+            save.beatSchedule = beatSchedule;
+            save.beatRolling = beatRolling;
+            save.beatIndex = beatIndex;
+            save.pendingBeatId = pendingBeatId ?? "";
+            save.heldArmId = heldArmId ?? "";
+            save.drawnThisLeg = new string[drawnThisLeg.Count];
+            drawnThisLeg.CopyTo(save.drawnThisLeg);
+            save.crossedBounds = new int[crossedBounds.Count];
+            crossedBounds.CopyTo(save.crossedBounds);
+            save.mapLeg = (int)mapLeg;
+            save.mapFromX = mapFrom.x;
+            save.mapFromY = mapFrom.y;
+            save.mapToX = mapTo.x;
+            save.mapToY = mapTo.y;
+            save.mapSteadyHours = mapSteadyHours;
+            save.atRest = atRest;
+            save.scriptCard = scriptCard;
+            save.scriptTitle = scriptTitle ?? "";
+            save.scriptBody = scriptBody ?? "";
+            save.cardIndex = cardIndex;
+            save.previewSteady = previewSteady;
+            save.previewScale = previewScale;
+        }
+
+        void ApplyRoad(RunSave save)
+        {
+            Traveling = true;
+            edgeLength = save.roadEdge;
+            if (edgeLength <= 0.000001f)
+                edgeLength = RoadGraph.Length(travelFrom, travelTo);
+            TravelDistance = save.travelDistance;
+            if (TravelDistance < 0f)
+                TravelDistance = 0f;
+            if (edgeLength > 0f && TravelDistance > edgeLength)
+                TravelDistance = edgeLength;
+            LegTravelHours = save.legTravelHours < 0f ? 0f : save.legTravelHours;
+            int weather = save.legWeather;
+            if (weather < 0 || weather > (int)WeatherKind.Sandstorm)
+                weather = 0;
+            LegWeather = (WeatherKind)weather;
+            LegScale = save.legScale > 0.000001f ? save.legScale : 1f;
+            Spent = save.spent;
+            AwaitingPace = save.awaitingPace;
+            CampPending = save.campPending;
+            Pace = save.playbackPace;
+            if (Pace != 0 && Pace != 1 && Pace != 2 && Pace != 4)
+                Pace = 1;
+            HoldTravel = save.holdTravel;
+            encounterArmed = save.encounterArmed;
+            EncounterHour = save.encounterHour;
+            EncounterId = string.IsNullOrEmpty(save.encounterId) ? null : save.encounterId;
+            EncounterPending = save.encounterPending;
+            EncounterResolved = save.encounterResolved;
+            EncounterResult = string.IsNullOrEmpty(save.encounterResult) ? null : save.encounterResult;
+            if (EncounterPending && string.IsNullOrEmpty(EncounterId))
+            {
+                EncounterPending = false;
+                EncounterResolved = false;
+                HoldTravel = false;
+            }
+
+            beatSchedule = save.beatSchedule;
+            beatRolling = save.beatRolling;
+            beatIndex = save.beatIndex < 0 ? 0 : save.beatIndex;
+            pendingBeatId = string.IsNullOrEmpty(save.pendingBeatId) ? null : save.pendingBeatId;
+            heldArmId = string.IsNullOrEmpty(save.heldArmId) ? null : save.heldArmId;
+            drawnThisLeg.Clear();
+            if (save.drawnThisLeg != null)
+            {
+                for (int i = 0; i < save.drawnThisLeg.Length; i++)
+                {
+                    if (!string.IsNullOrEmpty(save.drawnThisLeg[i]))
+                        drawnThisLeg.Add(save.drawnThisLeg[i]);
+                }
+            }
+
+            crossedBounds.Clear();
+            if (save.crossedBounds != null)
+            {
+                for (int i = 0; i < save.crossedBounds.Length; i++)
+                    crossedBounds.Add(save.crossedBounds[i]);
+            }
+
+            int leg = save.mapLeg;
+            if (leg < 0 || leg > (int)MapLegKind.Final)
+                leg = 0;
+            mapLeg = (MapLegKind)leg;
+            mapFrom = new Vector2(save.mapFromX, save.mapFromY);
+            mapTo = new Vector2(save.mapToX, save.mapToY);
+            mapSteadyHours = save.mapSteadyHours < 0f ? 0f : save.mapSteadyHours;
+            atRest = save.atRest;
+            scriptCard = save.scriptCard;
+            scriptTitle = string.IsNullOrEmpty(save.scriptTitle) ? null : save.scriptTitle;
+            scriptBody = string.IsNullOrEmpty(save.scriptBody) ? null : save.scriptBody;
+            cardIndex = save.cardIndex < 0 ? 0 : save.cardIndex;
+            previewSteady = save.previewSteady;
+            previewScale = save.previewScale <= 0f ? 1f : save.previewScale;
+            if (HoldTravel && !EncounterPending && !AwaitingPace && !CampPending)
+                HoldTravel = false;
         }
 
         RunSave.TownPriceRow[] TownPrices()

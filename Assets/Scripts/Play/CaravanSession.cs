@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using Caravans.Steam;
 using UnityEngine;
@@ -1253,9 +1254,8 @@ namespace Caravans.Play
                 heldArmId = null;
             }
 
-            if (!CampPending)
-                HoldTravel = false;
-            if (mapLeg == MapLegKind.Final && !CampPending)
+            ReleaseAfterCard();
+            if (mapLeg == MapLegKind.Final)
                 SyncFinalCardHour();
             Touch();
         }
@@ -1406,16 +1406,16 @@ namespace Caravans.Play
             if (hours <= 0.00001f)
                 return;
             float march = 0f;
-            if (hardMarchHours > 0.00001f)
-                march = hours < hardMarchHours ? hours : hardMarchHours;
+            if (pushHours > 0.00001f)
+                march = hours < pushHours ? hours : pushHours;
             if (march > 0.00001f)
             {
-                TravelDistance += DistanceAt(march, MoveSpeed(RoadPace.Rush));
+                TravelDistance += DistanceAt(march, PushMoveSpeed());
                 if (TravelDistance > edgeLength)
                     TravelDistance = edgeLength;
-                hardMarchHours -= march;
-                if (hardMarchHours < 0.00001f)
-                    hardMarchHours = 0f;
+                pushHours -= march;
+                if (pushHours < 0.00001f)
+                    pushHours = 0f;
                 SpendWindow(march, TravelScale.Kit(RoadPace.Steady), true);
                 LegTravelHours += march;
                 if (deathPending)
@@ -1497,7 +1497,8 @@ namespace Caravans.Play
             CampPending = false;
             kitFactor = 1f;
             roadDrink = false;
-            AdvanceClock(TravelScale.CampHours);
+            float hours = TravelScale.CampHours;
+            AdvanceClock(hours);
             if (deathPending)
             {
                 Touch();
@@ -1511,7 +1512,46 @@ namespace Caravans.Play
             Spent = false;
             AwaitingPace = true;
             HoldTravel = true;
+            lastNotice = CampSentence(hours);
             Touch();
+        }
+
+        static string CampSentence(float hours)
+        {
+            int whole = Mathf.RoundToInt(hours);
+            bool exact = Mathf.Abs(hours - whole) <= 0.001f;
+            string count = exact ? HourWord(whole) : hours.ToString("0.#", CultureInfo.InvariantCulture);
+            bool one = exact && whole == 1;
+            return "You make camp. " + count + (one ? " hour passes." : " hours pass.");
+        }
+
+        static string HourWord(int hours)
+        {
+            switch (hours)
+            {
+                case 0: return "Zero";
+                case 1: return "One";
+                case 2: return "Two";
+                case 3: return "Three";
+                case 4: return "Four";
+                case 5: return "Five";
+                case 6: return "Six";
+                case 7: return "Seven";
+                case 8: return "Eight";
+                case 9: return "Nine";
+                case 10: return "Ten";
+                case 11: return "Eleven";
+                case 12: return "Twelve";
+                default: return hours.ToString(CultureInfo.InvariantCulture);
+            }
+        }
+
+        void ReleaseAfterCard()
+        {
+            CampPending = false;
+            HoldTravel = false;
+            if (Pace <= 0)
+                Pace = 1;
         }
 
         public bool TryRest()
@@ -2189,7 +2229,7 @@ namespace Caravans.Play
             ClearTavernEntry();
             RememberTown(place);
             ClearHaggle();
-            ClearHardMarch();
+            ClearPush();
             MarkSaveDue();
             Touch();
         }
@@ -2277,13 +2317,13 @@ namespace Caravans.Play
             if (distance <= 0f)
                 return 0f;
             float chosen = Mathf.Max(0.01f, MoveSpeed(ChosenPace));
-            if (hardMarchHours <= 0.00001f)
+            if (pushHours <= 0.00001f)
                 return HoursAt(distance, chosen);
-            float rush = Mathf.Max(0.01f, MoveSpeed(RoadPace.Rush));
-            float rushDist = DistanceAt(hardMarchHours, rush);
+            float rush = Mathf.Max(0.01f, PushMoveSpeed());
+            float rushDist = DistanceAt(pushHours, rush);
             if (rushDist >= distance)
                 return HoursAt(distance, rush);
-            return hardMarchHours + HoursAt(distance - rushDist, chosen);
+            return pushHours + HoursAt(distance - rushDist, chosen);
         }
 
         float HoursAt(float distance, float speed)

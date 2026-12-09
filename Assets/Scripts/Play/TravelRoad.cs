@@ -58,7 +58,6 @@ namespace Caravans.Play
         bool forwardStamp = true;
         string overrideStamp = "";
         readonly Button[] paceButtons = new Button[4];
-        Button hardMarchButton;
         Button forageButton;
         Button fastButton;
         FastMark fastMark;
@@ -158,6 +157,7 @@ namespace Caravans.Play
             Scene scene = gameObject.scene;
             if (!scene.IsValid() || !scene.isLoaded)
                 return;
+            HoldSceneCameras(scene);
             GameObject[] roots = scene.GetRootGameObjects();
             for (int i = 0; i < roots.Length; i++)
             {
@@ -183,6 +183,8 @@ namespace Caravans.Play
             live = true;
             pendingLive = false;
             boundSession = session;
+            if (boundSession != null && boundSession.ChosenPace == RoadPace.Rush && boundSession.PushHours <= 0.00001f)
+                boundSession.ChooseRoadPace(RoadPace.Steady);
             if (bound != null)
                 chart = bound;
             EnterLive();
@@ -285,19 +287,29 @@ namespace Caravans.Play
                 if (!boundSession.Traveling || boundSession.EncounterPending)
                     return;
                 boundSession.MakeCamp();
-                LogRoad("Camp pace.");
+                if (!string.IsNullOrEmpty(boundSession.LastNotice))
+                {
+                    notice = boundSession.LastNotice;
+                    shownMessage = notice;
+                    LogRoad(notice);
+                }
+
                 PaintSessionPace();
                 return;
             }
 
-            if (index != 2)
-                index = 1;
-            RoadPace road = index == 2 ? RoadPace.Rush : RoadPace.Steady;
-            bool changed = boundSession.ChosenPace != road || boundSession.AwaitingPace;
-            boundSession.ChooseRoadPace(road);
+            if (index == 2)
+            {
+                if (boundSession.TryPush())
+                    PaintSessionPace();
+                return;
+            }
+
+            bool changed = boundSession.ChosenPace != RoadPace.Steady || boundSession.AwaitingPace;
+            boundSession.ChooseRoadPace(RoadPace.Steady);
             PaintSessionPace();
             if (changed)
-                LogRoad(PaceName(index) + " pace.");
+                LogRoad("Steady pace.");
         }
 
         void PaintPace()
@@ -344,13 +356,15 @@ namespace Caravans.Play
                 label.color = chosen ? ButtonSkin.LabelSelected : ButtonSkin.LabelNormal;
         }
 
-        static string PaceName(int index)
+        static void HoldSceneCameras(Scene scene)
         {
-            if (index == 0)
-                return "Camp";
-            if (index == 2)
-                return "Push";
-            return "Steady";
+            Camera[] cameras = FindObjectsByType<Camera>(FindObjectsInactive.Include);
+            for (int i = 0; i < cameras.Length; i++)
+            {
+                Camera camera = cameras[i];
+                if (camera != null && camera.gameObject.scene == scene)
+                    camera.enabled = false;
+            }
         }
 
         static Sprite trackSprite;
@@ -449,7 +463,7 @@ namespace Caravans.Play
             view = null;
             Scene scene = gameObject.scene;
             cam = null;
-            Camera[] cameras = FindObjectsByType<Camera>(FindObjectsInactive.Exclude);
+            Camera[] cameras = FindObjectsByType<Camera>(FindObjectsInactive.Include);
             for (int i = 0; i < cameras.Length; i++)
             {
                 Camera camera = cameras[i];
@@ -473,6 +487,7 @@ namespace Caravans.Play
                 cam = cameraObject.AddComponent<Camera>();
             }
 
+            cam.enabled = false;
             cam.depth = 20f;
             // The picture runs under the panel. The panel covers the sand fill at its bottom.
             DisplayFrame.SetFrame(cam, new Rect(0f, CameraBand / 1080f, 1f, (1080f - CameraBand - TopInset) / 1080f));
@@ -496,6 +511,15 @@ namespace Caravans.Play
             world.transform.SetParent(transform, false);
             view = world.AddComponent<TravelDemoView>();
             view.Build(cam);
+            if (chart != null && boundSession != null)
+            {
+                distance = Mathf.Min(boundSession.LegProgress, 0.999f) * chart.WorldLength;
+                view.SetMountTier(boundSession.MerchantMountTier);
+                view.Show(chart, distance, boundSession.Hour, 0f);
+            }
+
+            if (cam != null)
+                cam.enabled = true;
             canvas = FrontUi.Canvas("TravelDemoCanvas", 10);
             canvas.SetParent(transform, false);
             LoadTuning();
@@ -595,7 +619,6 @@ namespace Caravans.Play
             BindPlate(paceButtons[0], () => SetPace(0));
             BindPlate(paceButtons[1], () => SetPace(1));
             BindPlate(paceButtons[2], () => SetPace(2));
-            BindPlate(hardMarchButton, HardMarch);
             BindPlate(forageButton, Forage);
             BindPlate(fastButton, ToggleFast);
             PaintSpeed();
@@ -636,19 +659,11 @@ namespace Caravans.Play
             int shown = 1;
             if (boundSession.AwaitingPace)
                 shown = 0;
-            else if (boundSession.ChosenPace == RoadPace.Rush)
+            else if (boundSession.PushHours > 0.0001f)
                 shown = 2;
             pace = shown;
-            PaintPace();
             PaintMarch();
-        }
-
-        void HardMarch()
-        {
-            if (boundSession == null)
-                return;
-            boundSession.TryHardMarch();
-            PaintSessionPace();
+            PaintPace();
         }
 
         void Forage()
@@ -685,28 +700,17 @@ namespace Caravans.Play
                 }
             }
 
-            if (hardMarchButton == null)
+            Button push = paceButtons.Length > 2 ? paceButtons[2] : null;
+            if (push == null)
                 return;
-            bool running = boundSession.HardMarchHours > 0.0001f;
-            bool can = boundSession.CanHardMarch();
-            if (running)
-            {
-                hardMarchButton.interactable = true;
-                MarkPlate(hardMarchButton, true);
+            bool running = boundSession.PushHours > 0.0001f;
+            push.interactable = running || boundSession.CanPush();
+            if (push.interactable)
                 return;
-            }
-
-            hardMarchButton.interactable = can;
-            if (!can)
-            {
-                ButtonSkin.SetChosen(hardMarchButton, false);
-                TextMeshProUGUI label = hardMarchButton.GetComponentInChildren<TextMeshProUGUI>();
-                if (label != null)
-                    label.color = ButtonSkin.LabelDisabled;
-                return;
-            }
-
-            MarkPlate(hardMarchButton, false);
+            ButtonSkin.SetChosen(push, false);
+            TextMeshProUGUI pushLabel = push.GetComponentInChildren<TextMeshProUGUI>();
+            if (pushLabel != null)
+                pushLabel.color = ButtonSkin.LabelDisabled;
         }
 
         static void HudIcon(RectTransform parent, Sprite sprite, float size)
@@ -998,7 +1002,7 @@ namespace Caravans.Play
             paceButtons[0] = CompactPlate(zone, "Camp", 164f, 60f, () => SetPace(0));
             paceButtons[1] = CompactPlate(zone, "Steady", 164f, 60f, () => SetPace(1));
             paceButtons[2] = CompactPlate(zone, "Push", 164f, 60f, () => SetPace(2));
-            hardMarchButton = CompactPlate(zone, "Hard march", 164f, 60f, HardMarch);
+            paceButtons[2].gameObject.AddComponent<PushTip>();
             forageButton = CompactPlate(zone, "Forage", 140f, 60f, Forage);
             forageButton.gameObject.SetActive(false);
             fastButton = FastPlate(zone);
@@ -1569,6 +1573,42 @@ namespace Caravans.Play
                 if (icon == null)
                     return;
                 icon.color = over || hot ? FrontUi.Gold : FrontUi.Hours;
+            }
+        }
+
+        sealed class PushTip : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+        {
+            const string Line = "Push: 1 action point. Travel faster for three hours.";
+            GameObject tip;
+
+            void Awake()
+            {
+                var rect = FrontUi.Box((RectTransform)transform, "Tip", new Vector2(640f, 36f));
+                var ignore = rect.gameObject.AddComponent<LayoutElement>();
+                ignore.ignoreLayout = true;
+                rect.anchorMin = new Vector2(0.5f, 1f);
+                rect.anchorMax = new Vector2(0.5f, 1f);
+                rect.pivot = new Vector2(0.5f, 0f);
+                rect.anchoredPosition = new Vector2(0f, 8f);
+                rect.sizeDelta = new Vector2(640f, 36f);
+                TextMeshProUGUI label = Plain(rect, "Line", Line, UiType.Small, FrontUi.Gold, TextAlignmentOptions.Center);
+                Stretch(label.rectTransform);
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                label.overflowMode = TextOverflowModes.Overflow;
+                tip = rect.gameObject;
+                tip.SetActive(false);
+            }
+
+            public void OnPointerEnter(PointerEventData eventData)
+            {
+                if (tip != null)
+                    tip.SetActive(true);
+            }
+
+            public void OnPointerExit(PointerEventData eventData)
+            {
+                if (tip != null)
+                    tip.SetActive(false);
             }
         }
     }
