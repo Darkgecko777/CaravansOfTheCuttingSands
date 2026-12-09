@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
@@ -99,6 +100,8 @@ namespace Caravans.Play
             save.guardPark = guardPark;
             save.agentCap = agentCap;
             save.roadNotes = roadNotes.ToArray();
+            save.messengerReports = messengerReports.ToArray();
+            save.rumoursHeard = rumoursHeard.ToArray();
 
             int places = WorldIds.PlaceCount;
             int goods = WorldIds.GoodCount;
@@ -258,6 +261,8 @@ namespace Caravans.Play
             roadNotes.Clear();
             for (int i = 0; i < save.roadNotes.Length; i++)
                 roadNotes.Add(save.roadNotes[i]);
+            CopyNotes(messengerReports, save.messengerReports);
+            CopyNotes(rumoursHeard, save.rumoursHeard);
 
             int places = WorldIds.PlaceCount;
             int goods = WorldIds.GoodCount;
@@ -428,6 +433,18 @@ namespace Caravans.Play
             save.cardIndex = cardIndex;
             save.previewSteady = previewSteady;
             save.previewScale = previewScale;
+        }
+
+        static void CopyNotes(List<string> into, string[] source)
+        {
+            into.Clear();
+            if (source == null)
+                return;
+            for (int i = 0; i < source.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(source[i]))
+                    into.Add(source[i]);
+            }
         }
 
         void ApplyRoad(RunSave save)

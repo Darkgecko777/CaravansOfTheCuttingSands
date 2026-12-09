@@ -218,7 +218,7 @@ namespace Caravans.Play
 
         void ApplyLoreInput()
         {
-            bool live = loreOpen && !introOpen && !hintOpen && !optionsOpen;
+            bool live = loreOpen && !introOpen && !hintOpen && !swiftOpen && !optionsOpen;
             if (session != null && (session.EndScreenUp || session.RestPending))
                 live = false;
             if (cardRoot != null && cardRoot.gameObject.activeSelf)

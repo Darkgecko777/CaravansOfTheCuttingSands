@@ -421,7 +421,7 @@ namespace Caravans.Play
                 return false;
             if (session.Traveling || introOpen || optionsOpen || logbookOpen || loreOpen || WantTavernEntry())
                 return false;
-            if (session.EndScreenUp || session.RestPending || hintOpen)
+            if (session.EndScreenUp || session.RestPending || hintOpen || swiftOpen)
                 return false;
             if (page != Page.Plaza || plazaSpot != PlazaSpot.Tavern)
                 return false;

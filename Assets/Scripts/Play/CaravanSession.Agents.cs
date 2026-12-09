@@ -358,6 +358,8 @@ namespace Caravans.Play
             hagglerParked = false;
             guardParked = false;
             roadNotes.Clear();
+            messengerReports.Clear();
+            rumoursHeard.Clear();
             agentNotice = null;
             rushChanceForced = false;
             rushCargoIndex = -1;

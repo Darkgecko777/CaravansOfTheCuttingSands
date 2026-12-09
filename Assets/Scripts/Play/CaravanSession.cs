@@ -349,13 +349,13 @@ namespace Caravans.Play
                 {
                     if (CargoOf(good) <= 0)
                         continue;
-                    RememberSale(good, SellValue(Dock, good));
+                    RememberSale(good, SellValue(Dock, good), Dock);
                 }
                 else
                 {
                     if (StockOf(Dock, good) <= 0)
                         continue;
-                    RememberBuy(good, BuyCost(Dock, good));
+                    RememberBuy(good, BuyCost(Dock, good), Dock);
                 }
             }
         }
@@ -366,7 +366,7 @@ namespace Caravans.Play
                 return;
             if (StockOf(Dock, good) <= 0)
                 return;
-            RememberBuy(good, BuyCost(Dock, good));
+            RememberBuy(good, BuyCost(Dock, good), Dock);
         }
 
         public void NoteShownSale(int index)
@@ -376,7 +376,7 @@ namespace Caravans.Play
             GoodId good = stacks[index].Good;
             if (good == GoodId.Rations || !EconomyCatalog.Buys(Dock, good))
                 return;
-            RememberSale(good, SellValueAt(index));
+            RememberSale(good, SellValueAt(index), Dock);
         }
 
         bool SkipMarketNote()
@@ -384,27 +384,31 @@ namespace Caravans.Play
             return Traveling || CampPending || AwaitingPace;
         }
 
-        void RememberBuy(GoodId good, int price)
+        void RememberBuy(GoodId good, int price, PlaceId place)
         {
+            if (price < 0)
+                return;
             int i = (int)good;
             LoggedPrice seen = loggedBuy[i];
             if (seen.Seen && price >= seen.Coin)
                 return;
             seen.Seen = true;
             seen.Coin = price;
-            seen.Place = Dock;
+            seen.Place = place;
             loggedBuy[i] = seen;
         }
 
-        void RememberSale(GoodId good, int price)
+        void RememberSale(GoodId good, int price, PlaceId place)
         {
+            if (price < 0)
+                return;
             int i = (int)good;
             LoggedPrice seen = loggedSale[i];
             if (seen.Seen && price <= seen.Coin)
                 return;
             seen.Seen = true;
             seen.Coin = price;
-            seen.Place = Dock;
+            seen.Place = place;
             loggedSale[i] = seen;
         }
 

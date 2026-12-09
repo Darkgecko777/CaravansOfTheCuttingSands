@@ -40,6 +40,8 @@ namespace Caravans.Play
         public int guardPark;
         public int agentCap;
         public string[] roadNotes;
+        public string[] messengerReports;
+        public string[] rumoursHeard;
 
         public int[] shelfStock;
         public float[] eatAcc;

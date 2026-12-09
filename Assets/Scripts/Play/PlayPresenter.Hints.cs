@@ -233,11 +233,11 @@ namespace Caravans.Play
                 return;
             if (!HintsHeld())
                 UpdateEncounterLine();
-            if (hintOpen || introOpen || HintsHeld())
+            if (hintOpen || introOpen || swiftOpen || HintsHeld())
                 return;
             if (!SessionSettings.ShouldShowHints())
                 return;
-            if (optionsOpen || logbookOpen || loreOpen || departureOpen || session.EndScreenUp || WantTavernEntry() || ShowMapLeaf())
+            if (optionsOpen || logbookOpen || loreOpen || departureOpen || swiftOpen || session.EndScreenUp || WantTavernEntry() || ShowMapLeaf())
                 return;
             if (session.EncounterPending || session.DeathPending || session.RestPending || session.CriticalPending)
                 return;

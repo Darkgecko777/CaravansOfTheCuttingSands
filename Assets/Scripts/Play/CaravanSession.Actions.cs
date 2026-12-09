@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 
 namespace Caravans.Play
@@ -14,6 +15,11 @@ namespace Caravans.Play
         int rumourSell;
         int rumourExpiry;
         readonly List<RumourNote> rumourNotes = new List<RumourNote>();
+        readonly List<string> messengerReports = new List<string>();
+        readonly List<string> rumoursHeard = new List<string>();
+        string swiftHeader = string.Empty;
+        string swiftDemand = string.Empty;
+        string swiftSupply = string.Empty;
         bool hagglePending;
         int haggleDock;
         string haggleSavedNotice = string.Empty;
@@ -108,7 +114,10 @@ namespace Caravans.Play
             var town = (PlaceId)pick.Town;
             var good = (GoodId)pick.Good;
             RememberRumourGood(town, good);
-            AddRumour(town, good, QuoteBuy(town, good), QuoteSell(town, good));
+            int rumourBuyPrice = QuoteBuy(town, good);
+            int rumourSellPrice = QuoteSell(town, good);
+            AddRumour(town, good, rumourBuyPrice, rumourSellPrice);
+            HearRumour(town, good, rumourBuyPrice, rumourSellPrice);
             Touch();
             NoteSpend();
             return true;
@@ -142,13 +151,41 @@ namespace Caravans.Play
             return actionPoints >= GameConfig.Actions.scout;
         }
 
+        public string SwiftHeader
+        {
+            get { return swiftHeader ?? string.Empty; }
+        }
+
+        public string SwiftDemand
+        {
+            get { return swiftDemand ?? string.Empty; }
+        }
+
+        public string SwiftSupply
+        {
+            get { return swiftSupply ?? string.Empty; }
+        }
+
+        public string MessengerReportsBlock()
+        {
+            return NoteBlock("Messenger reports", messengerReports);
+        }
+
+        public string RumoursHeardBlock()
+        {
+            return NoteBlock("Rumours heard", rumoursHeard);
+        }
+
         public bool TryScoutMarket(PlaceId place)
         {
             if (!CanScoutMarket(place))
                 return false;
+            SwiftPick pick;
+            if (!RankSwift(place, out pick))
+                return false;
             if (!TrySpend(GameConfig.Actions.scout))
                 return false;
-            RememberTown(place);
+            CommitSwift(place, pick);
             Touch();
             NoteSpend();
             return true;
@@ -644,6 +681,104 @@ namespace Caravans.Play
             return false;
         }
 
+        struct SwiftPick
+        {
+            public GoodId Demand;
+            public int Sell;
+            public GoodId Supply;
+            public int Buy;
+        }
+
+        bool RankSwift(PlaceId place, out SwiftPick pick)
+        {
+            pick = new SwiftPick();
+            bool demand = false;
+            bool supply = false;
+            float demandCover = 0f;
+            float supplyCover = 0f;
+            for (int i = 0; i < WorldIds.GoodCount; i++)
+            {
+                GoodId good = (GoodId)i;
+                if (good == GoodId.Rations)
+                    continue;
+                int stock = StockOf(place, good);
+                float unit = EconomyCatalog.DayUnit(place, good);
+                if (unit <= 0f)
+                    unit = 1f;
+                float cover = stock <= 0 ? 0f : stock / unit;
+                if (EconomyCatalog.Buys(place, good))
+                {
+                    int price = QuoteSell(place, good);
+                    if (price >= 0 && (!demand || cover < demandCover - 0.0001f || (SameCover(cover, demandCover) && price > pick.Sell)))
+                    {
+                        demand = true;
+                        demandCover = cover;
+                        pick.Demand = good;
+                        pick.Sell = price;
+                    }
+                }
+
+                if (stock <= 0)
+                    continue;
+                int buy = QuoteBuy(place, good);
+                if (buy >= 0 && (!supply || cover > supplyCover + 0.0001f || (SameCover(cover, supplyCover) && buy < pick.Buy)))
+                {
+                    supply = true;
+                    supplyCover = cover;
+                    pick.Supply = good;
+                    pick.Buy = buy;
+                }
+            }
+
+            return demand && supply;
+        }
+
+        static bool SameCover(float cover, float other)
+        {
+            return Mathf.Abs(cover - other) <= 0.0001f;
+        }
+
+        void CommitSwift(PlaceId place, SwiftPick pick)
+        {
+            RememberTown(place);
+            RememberSale(pick.Demand, pick.Sell, place);
+            RememberBuy(pick.Supply, pick.Buy, place);
+            string town = PlaceName(place);
+            string demandName = GoodName(pick.Demand);
+            string supplyName = GoodName(pick.Supply);
+            swiftHeader = "Sand swift from " + town;
+            swiftDemand = "Highest demand: " + demandName + ", sells for " + pick.Sell + " coin";
+            swiftSupply = "Highest supply: " + supplyName + ", costs " + pick.Buy + " coin";
+            messengerReports.Insert(0, WorldClock.Date(Day)
+                + " · Sand swift from " + town
+                + ": highest demand " + demandName + " (sells " + pick.Sell
+                + "), highest supply " + supplyName + " (costs " + pick.Buy + ").");
+        }
+
+        void HearRumour(PlaceId town, GoodId good, int buy, int sell)
+        {
+            rumoursHeard.Insert(0, WorldClock.Date(Day)
+                + " · " + GoodName(good)
+                + " in " + PlaceName(town)
+                + ", buy " + CoinSide(buy)
+                + ", sell " + CoinSide(sell));
+        }
+
+        static string NoteBlock(string title, List<string> lines)
+        {
+            if (lines == null || lines.Count == 0)
+                return string.Empty;
+            var builder = new StringBuilder();
+            builder.Append(title);
+            for (int i = 0; i < lines.Count; i++)
+            {
+                builder.Append('\n');
+                builder.Append(lines[i]);
+            }
+
+            return builder.ToString();
+        }
+
         struct RumourNote
         {
             public int Good;
@@ -694,6 +829,30 @@ namespace Caravans.Play
             rumourNotes.Clear();
             PlantShotRumour(PlaceId.Zamath, GoodId.ShimmersteelJars);
             PlantShotRumour(PlaceId.Thalor, GoodId.GiantDuzhuHide);
+        }
+
+        internal void ShotPlantLogNotes()
+        {
+            messengerReports.Clear();
+            rumoursHeard.Clear();
+            HearRumour(PlaceId.Zamath, GoodId.ShimmersteelJars, QuoteBuy(PlaceId.Zamath, GoodId.ShimmersteelJars), QuoteSell(PlaceId.Zamath, GoodId.ShimmersteelJars));
+            SwiftPick pick;
+            if (!RankSwift(PlaceId.Draven, out pick))
+                return;
+            string town = PlaceName(PlaceId.Draven);
+            messengerReports.Insert(0, WorldClock.Date(Day)
+                + " · Sand swift from " + town
+                + ": highest demand " + GoodName(pick.Demand) + " (sells " + pick.Sell
+                + "), highest supply " + GoodName(pick.Supply) + " (costs " + pick.Buy + ").");
+        }
+
+        internal void ShotEnsureScoutPoints()
+        {
+            int cost = GameConfig.Actions.scout;
+            if (cost < 1)
+                cost = 2;
+            if (actionPoints < cost)
+                actionPoints = cost;
         }
 #endif
 

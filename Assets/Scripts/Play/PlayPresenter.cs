@@ -218,7 +218,6 @@ namespace Caravans.Play
         Button steadyChoiceB;
         Button steadyChoiceC;
         Image[] actionPips;
-        TextMeshProUGUI rumourText;
         RectTransform resourceCluster;
         Vector2 placeRestMin;
         Vector2 placeRestMax;
@@ -226,8 +225,6 @@ namespace Caravans.Play
         Vector2 clockRestMax;
         Vector2 clusterRestMin;
         Vector2 clusterRestMax;
-        Vector2 rumourRestMin;
-        Vector2 rumourRestMax;
         TextMeshProUGUI tavernBadge;
         Sprite actionPipFull;
         Sprite actionPipSpent;
@@ -236,7 +233,6 @@ namespace Caravans.Play
         Button foodButton;
         Button embarkButton;
         TextMeshProUGUI nextCampText;
-        TextMeshProUGUI scoutGatesText;
         RectTransform awayAgents;
         TextMeshProUGUI scoutPaceText;
         TextMeshProUGUI paceHoursText;
@@ -339,10 +335,10 @@ namespace Caravans.Play
             EnsureMap();
             bool tavernEntryOpen = WantTavernEntry();
             bool leafShowing = ShowMapLeaf();
-            bool blockPause = introOpen || hintOpen || departureOpen || tavernEntryOpen || leafShowing || session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending;
+            bool blockPause = introOpen || hintOpen || swiftOpen || departureOpen || tavernEntryOpen || leafShowing || session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending;
             bool readIntro;
             bool readPause;
-            bool closedFrame = introClosedThisFrame || hintClosedThisFrame;
+            bool closedFrame = introClosedThisFrame || hintClosedThisFrame || swiftClosedThisFrame;
             MenuReads(blockPause, closedFrame, out readIntro, out readPause);
             if (readIntro && introOpen)
                 ReadIntroKeys();
@@ -352,11 +348,14 @@ namespace Caravans.Play
                 ReadMapLeafKeys();
             if (hintOpen && !introOpen)
                 ReadHintKeys();
-            if (readPause && !introClosedThisFrame && !hintClosedThisFrame)
+            if (swiftOpen && !introOpen)
+                ReadSwiftKeys();
+            if (readPause && !introClosedThisFrame && !hintClosedThisFrame && !swiftClosedThisFrame)
                 ReadEscape();
             introClosedThisFrame = false;
             hintClosedThisFrame = false;
-            if (!introOpen && !hintOpen && !departureOpen && session.Traveling && !session.HoldTravel && !optionsOpen && !lookingAtMap)
+            swiftClosedThisFrame = false;
+            if (!introOpen && !hintOpen && !swiftOpen && !departureOpen && session.Traveling && !session.HoldTravel && !optionsOpen && !lookingAtMap)
             {
                 float step = Time.unscaledDeltaTime;
 #if UNITY_EDITOR
@@ -529,6 +528,7 @@ namespace Caravans.Play
             BuildOptions(root);
             BuildIntro(root);
             BuildHint(root);
+            BuildSwift(root);
             BuildEndScreen(root);
             BuildMapLeaf(root);
             BuildJumpFade(root);
@@ -930,14 +930,9 @@ namespace Caravans.Play
             nextCampText.color = Ink;
             nextCampText.richText = true;
             nextCampText.gameObject.AddComponent<LayoutElement>().preferredHeight = 88f;
-            scoutGatesText = Body(gatesColumn, UiType.Small, TextAlignmentOptions.Center);
-            scoutGatesText.color = Ink;
-            scoutGatesText.textWrappingMode = TextWrappingModes.Normal;
-            scoutGatesText.gameObject.AddComponent<LayoutElement>().preferredHeight = 72f;
-            scoutGatesText.gameObject.SetActive(false);
-            scoutMarketButton = StackButton(gatesColumn, "Scout market", PressScout);
+            scoutMarketButton = StackButton(gatesColumn, "Send a sand swift", PressScout);
             scoutTip = scoutMarketButton.gameObject.AddComponent<HoverTooltip>();
-            scoutTip.SetText("Scout market: 2 action points. Learn this town's current prices before you set out. They show under Seen elsewhere when you pick a good at the Market.");
+            scoutTip.SetText("Send a sand swift: 2 action points. It comes back with this town's highest demand and highest supply. The report goes in your logbook and under Seen elsewhere at the Market.");
             waterButton = StackButton(gatesColumn, "Fill water", () => session.TryFillWater());
             foodButton = StackButton(gatesColumn, "Fill food", () => session.TryFillFood());
             embarkButton = StackButton(gatesColumn, "Embark", Embark);
@@ -1205,8 +1200,8 @@ namespace Caravans.Play
             var placeRt = placeText.rectTransform;
             placeRt.anchorMin = Vector2.zero;
             placeRt.anchorMax = new Vector2(0.18f, 1f);
-            placeRt.offsetMin = new Vector2(UiType.BoneEdge + UiType.Gap + 10f, 22f);
-            placeRt.offsetMax = new Vector2(-8f, -22f);
+            placeRt.offsetMin = new Vector2(UiType.BoneEdge + UiType.Gap + 10f, 14f);
+            placeRt.offsetMax = new Vector2(-8f, -14f);
 
             clockText = Body(bar, UiType.Hud, TextAlignmentOptions.Center);
             clockText.color = Ink;
@@ -1310,19 +1305,6 @@ namespace Caravans.Play
             clockRestMax = clockText.rectTransform.offsetMax;
             clusterRestMin = cluster.offsetMin;
             clusterRestMax = cluster.offsetMax;
-            rumourText = Body(bar, UiType.Small, TextAlignmentOptions.MidlineLeft);
-            rumourText.color = Ink;
-            rumourText.textWrappingMode = TextWrappingModes.NoWrap;
-            rumourText.overflowMode = TextOverflowModes.Overflow;
-            var rumourRt = rumourText.rectTransform;
-            rumourRt.anchorMin = new Vector2(0f, 0f);
-            rumourRt.anchorMax = new Vector2(1f, 0f);
-            rumourRt.pivot = new Vector2(0.5f, 0f);
-            rumourRt.offsetMin = new Vector2(UiType.BoneEdge + UiType.Gap + 10f, 0f);
-            rumourRt.offsetMax = new Vector2(-(UiType.BoneEdge + UiType.Gap), 28f);
-            rumourRestMin = rumourRt.offsetMin;
-            rumourRestMax = rumourRt.offsetMax;
-            rumourText.gameObject.SetActive(false);
             BuildKitTip(bar);
         }
 
@@ -2108,6 +2090,7 @@ namespace Caravans.Play
             bool gatesMap = !session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Gates;
             dock.gameObject.SetActive(!session.Traveling && !lookingAtMap && !session.RestPending);
             travel.gameObject.SetActive(session.Traveling || lookingAtMap || gatesMap);
+            PaintLegStrip();
             FitMapFrame();
             marketPage.SetActive(page == Page.Market);
             plazaPage.SetActive(page == Page.Plaza);
@@ -2126,23 +2109,21 @@ namespace Caravans.Play
                 groundRoot.SetActive(!side);
             if (mapFrame != null)
                 mapFrame.gameObject.SetActive(!side);
-            if (legStrip != null)
-                legStrip.SetActive(!side);
             paceBar.SetActive(session.Traveling && !side && !session.CampPending && !session.AwaitingPace && !session.EncounterPending);
             backButton.gameObject.SetActive(lookingAtMap && !session.Traveling);
             bool campPaceCard = session.Traveling && !WantSideScroller() && (session.CampPending || session.AwaitingPace);
             bool roadChoice = !session.EndScreenUp && (SupplyCardUp() || session.RestPending || session.EncounterPending || campPaceCard);
             cardRoot.gameObject.SetActive(roadChoice && !introOpen);
-            optionsRoot.gameObject.SetActive(optionsOpen && !introOpen && !hintOpen);
+            optionsRoot.gameObject.SetActive(optionsOpen && !introOpen && !hintOpen && !swiftOpen);
             if (topBarCanvas != null)
                 topBarCanvas.sortingOrder = optionsOpen && !introOpen ? 60 : 20;
             if (pauseList != null)
                 pauseList.gameObject.SetActive(!optionsPage);
             if (pauseOptionsFrame != null)
                 pauseOptionsFrame.gameObject.SetActive(optionsPage);
-            logbookRoot.gameObject.SetActive(logbookOpen && !introOpen && !hintOpen);
+            logbookRoot.gameObject.SetActive(logbookOpen && !introOpen && !hintOpen && !swiftOpen);
             if (loreRoot != null)
-                loreRoot.gameObject.SetActive(loreOpen && !introOpen && !hintOpen);
+                loreRoot.gameObject.SetActive(loreOpen && !introOpen && !hintOpen && !swiftOpen);
             if (introRoot != null)
                 introRoot.gameObject.SetActive(introOpen);
             bool tavernEntryOpen = WantTavernEntry();
@@ -2189,6 +2170,12 @@ namespace Caravans.Play
                 if (hintRoot != null)
                     EnableUnder(hintRoot);
             }
+            else if (swiftOpen)
+            {
+                LockButtons();
+                if (swiftPanel != null)
+                    EnableUnder(swiftPanel);
+            }
             else if (tavernEntryOpen)
             {
                 LockButtons();
@@ -2228,6 +2215,7 @@ namespace Caravans.Play
             PaintTrade(sellButton);
             UpdateLive();
             ApplyHintChrome();
+            ApplySwiftChrome();
         }
 
         void HideUnfinished()
@@ -3277,14 +3265,7 @@ namespace Caravans.Play
                 rationText.color = KitTint(session.RationSupplyHours);
             }
 
-            if (legText != null)
-            {
-                if (session.Traveling && !string.IsNullOrEmpty(session.LastNotice))
-                    legText.text = session.LastNotice;
-                else
-                    legText.text = session.Traveling ? session.LegWeatherLine() : string.Empty;
-            }
-
+            PaintLegStrip();
             PaintStanding();
             PollRankToast();
             PollAgentToast();
@@ -3379,6 +3360,24 @@ namespace Caravans.Play
             fogMaterial.SetFloat("_Aspect", RoadPath.Aspect);
         }
 
+        void PaintLegStrip()
+        {
+            if (legStrip == null || legText == null || session == null)
+                return;
+            string line = string.Empty;
+            if (session.Traveling)
+            {
+                if (!string.IsNullOrEmpty(session.LastNotice))
+                    line = session.LastNotice;
+                else
+                    line = session.LegWeatherLine();
+            }
+
+            legText.text = line ?? string.Empty;
+            bool side = travelDemo != null || WantSideScroller();
+            legStrip.SetActive(!side && !string.IsNullOrEmpty(legText.text));
+        }
+
         void FitMapFrame()
         {
             if (mapFrame == null)
@@ -3386,10 +3385,11 @@ namespace Caravans.Play
             if (session.Traveling || lookingAtMap)
             {
                 float bottom = session.Traveling ? UiType.Bar + UiType.Gap : UiType.Gap;
+                float top = legStrip != null && legStrip.activeSelf ? 56f : UiType.Gap;
                 mapFrame.anchorMin = Vector2.zero;
                 mapFrame.anchorMax = Vector2.one;
                 mapFrame.offsetMin = new Vector2(UiType.Gap, bottom);
-                mapFrame.offsetMax = new Vector2(-UiType.Gap, -56f);
+                mapFrame.offsetMax = new Vector2(-UiType.Gap, -top);
                 return;
             }
 
@@ -3607,10 +3607,15 @@ namespace Caravans.Play
             ClearChildren(logbookNotes);
             ClearChildren(logbookRows);
             string mapBlock = session.MapLogbookBlock();
+            string messengers = session.MessengerReportsBlock();
+            string heard = session.RumoursHeardBlock();
             string notes = session.RoadNotesBlock();
-            float notesHeight = LogbookBlock(logbookNotes, "SarnsMap", mapBlock)
-                + LogbookBlock(logbookNotes, "RoadNotes", notes)
-                + 10f;
+            float notesHeight = LogbookBlock(logbookNotes, "SarnsMap", mapBlock);
+            if (!string.IsNullOrEmpty(messengers))
+                notesHeight += LogbookBlock(logbookNotes, "MessengerReports", messengers);
+            if (!string.IsNullOrEmpty(heard))
+                notesHeight += LogbookBlock(logbookNotes, "RumoursHeard", heard);
+            notesHeight += LogbookBlock(logbookNotes, "RoadNotes", notes) + 10f;
             PlaceLogbookTable(notesHeight);
             for (int i = 0; i < WorldIds.GoodCount; i++)
             {
@@ -3639,16 +3644,7 @@ namespace Caravans.Play
 
         float LogbookBlock(RectTransform parent, string name, string block)
         {
-            int lines = 1;
-            if (block != null)
-            {
-                for (int n = 0; n < block.Length; n++)
-                {
-                    if (block[n] == '\n')
-                        lines++;
-                }
-            }
-
+            int lines = LogbookLines(block);
             float height = lines * 28f + 8f;
             var row = Child(parent, name);
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
@@ -3658,6 +3654,33 @@ namespace Caravans.Play
             Stretch(text.rectTransform);
             text.textWrappingMode = TextWrappingModes.Normal;
             return height;
+        }
+
+        static int LogbookLines(string block)
+        {
+            if (string.IsNullOrEmpty(block))
+                return 1;
+            const int perLine = 120;
+            int lines = 1;
+            int column = 0;
+            for (int i = 0; i < block.Length; i++)
+            {
+                if (block[i] == '\n')
+                {
+                    lines++;
+                    column = 0;
+                    continue;
+                }
+
+                column++;
+                if (column > perLine)
+                {
+                    lines++;
+                    column = 1;
+                }
+            }
+
+            return lines;
         }
 
         void PlaceLogbookTable(float notesHeight)
@@ -4191,9 +4214,11 @@ namespace Caravans.Play
 
         void PressScout()
         {
-            if (!roadLit || sarnRoadLit)
+            if (!roadLit || sarnRoadLit || session == null)
                 return;
-            session.TryScoutMarket(pendingDest);
+            if (!session.TryScoutMarket(pendingDest))
+                return;
+            OpenSwift();
         }
 
         void PressForage()
@@ -4267,16 +4292,6 @@ namespace Caravans.Play
                 else
                     pip.color = filled ? FrontUi.Gold : new Color(0.62f, 0.54f, 0.40f, 0.38f);
             }
-
-            if (rumourText == null)
-                return;
-            string line = session.RumourLine();
-            bool show = !string.IsNullOrEmpty(line);
-            if (rumourText.gameObject.activeSelf != show)
-                rumourText.gameObject.SetActive(show);
-            if (show)
-                rumourText.text = line;
-            ApplyRumourRoom(show);
         }
 
         void ApplyRoadChrome(bool road)
@@ -4297,69 +4312,30 @@ namespace Caravans.Play
                 dock.offsetMax = new Vector2(dock.offsetMax.x, -height);
             if (travel != null)
                 travel.offsetMax = new Vector2(travel.offsetMax.x, -height);
-            LayoutBarBands(rumourText != null && rumourText.gameObject.activeSelf);
+            LayoutBarBands();
         }
 
-        void ApplyRumourRoom(bool show)
-        {
-            if (placeText == null || clockText == null || resourceCluster == null)
-                return;
-            bool road = session != null && (travelDemo != null || WantSideScroller());
-            if (topBar != null && road != roadBarOn)
-            {
-                ApplyRoadChrome(road);
-                return;
-            }
-
-            LayoutBarBands(show);
-        }
-
-        void LayoutBarBands(bool show)
+        void LayoutBarBands()
         {
             if (placeText == null || clockText == null || resourceCluster == null)
                 return;
             if (roadBarOn)
             {
-                placeText.rectTransform.offsetMin = new Vector2(placeRestMin.x, 44f);
-                placeText.rectTransform.offsetMax = new Vector2(placeRestMax.x, -8f);
+                placeText.rectTransform.offsetMin = new Vector2(placeRestMin.x, 14f);
+                placeText.rectTransform.offsetMax = new Vector2(placeRestMax.x, -14f);
                 clockText.rectTransform.offsetMin = new Vector2(clockRestMin.x, 44f);
                 clockText.rectTransform.offsetMax = new Vector2(clockRestMax.x, -8f);
                 resourceCluster.offsetMin = new Vector2(clusterRestMin.x, 44f);
                 resourceCluster.offsetMax = new Vector2(clusterRestMax.x, -8f);
-                if (rumourText != null)
-                {
-                    float left = UiType.BoneEdge + UiType.Gap + 10f;
-                    rumourText.rectTransform.offsetMin = new Vector2(left, 6f);
-                    rumourText.rectTransform.offsetMax = new Vector2(-(TravelRoad.WeatherBadgeWidth + 28f), 36f);
-                }
-
                 return;
             }
 
-            if (show)
-            {
-                placeText.rectTransform.offsetMin = new Vector2(placeRestMin.x, 30f);
-                placeText.rectTransform.offsetMax = new Vector2(placeRestMax.x, -2f);
-                clockText.rectTransform.offsetMin = new Vector2(clockRestMin.x, 30f);
-                clockText.rectTransform.offsetMax = new Vector2(clockRestMax.x, -2f);
-                resourceCluster.offsetMin = new Vector2(clusterRestMin.x, 30f);
-                resourceCluster.offsetMax = new Vector2(clusterRestMax.x, -2f);
-            }
-            else
-            {
-                placeText.rectTransform.offsetMin = placeRestMin;
-                placeText.rectTransform.offsetMax = placeRestMax;
-                clockText.rectTransform.offsetMin = clockRestMin;
-                clockText.rectTransform.offsetMax = clockRestMax;
-                resourceCluster.offsetMin = clusterRestMin;
-                resourceCluster.offsetMax = clusterRestMax;
-            }
-
-            if (rumourText != null)
-            {
-                rumourText.rectTransform.offsetMin = rumourRestMin;
-                rumourText.rectTransform.offsetMax = rumourRestMax;
-            }
+            placeText.rectTransform.offsetMin = placeRestMin;
+            placeText.rectTransform.offsetMax = placeRestMax;
+            clockText.rectTransform.offsetMin = clockRestMin;
+            clockText.rectTransform.offsetMax = clockRestMax;
+            resourceCluster.offsetMin = clusterRestMin;
+            resourceCluster.offsetMax = clusterRestMax;
         }
 
         static Sprite actionDisc;
@@ -4955,10 +4931,14 @@ namespace Caravans.Play
                 case "logbook":
                     ShotClearOverlays();
                     session.ShotOwnPieces(1, false);
+                    session.ShotPlantLogNotes();
                     page = Page.Market;
                     logbookOpen = true;
                     FinishShot();
-                    return logbookOpen && session.MapLogbookBlock().Contains("Piece 1 of 6");
+                    return logbookOpen
+                        && session.MapLogbookBlock().Contains("Piece 1 of 6")
+                        && session.MessengerReportsBlock().Contains("Sand swift")
+                        && !string.IsNullOrEmpty(session.RumoursHeardBlock());
                 case "lore-goods":
                     return ShotLoreBook(false);
                 case "lore-places":
@@ -5140,6 +5120,8 @@ namespace Caravans.Play
                     return ShotTravelAt(21f);
                 case "travel-rival":
                     return ShotRivalPass();
+                case "sand-swift":
+                    return ShotSandSwift();
                 default:
                     return false;
             }
@@ -5318,6 +5300,30 @@ namespace Caravans.Play
             return roadLit && pendingDest == PlaceId.Draven && session.MerchantMountTier == 1;
         }
 
+        bool ShotSandSwift()
+        {
+            ShotClearOverlays();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Gates;
+            if (!session.CanTakeRoad())
+                return false;
+            pendingDest = PlaceId.Draven;
+            roadLit = true;
+            draftPace = RoadPace.Steady;
+            choosingRoad = false;
+            session.ShotEnsureScoutPoints();
+            if (!session.TryScoutMarket(PlaceId.Draven))
+                return false;
+            OpenSwift();
+            FinishShot();
+            return swiftRoot != null
+                && swiftRoot.gameObject.activeSelf
+                && swiftHeaderLabel != null
+                && swiftHeaderLabel.text.Contains("Draven");
+        }
+
         bool ShotPlaza(PlazaSpot spot, bool lit, bool choice)
         {
             ShotClearOverlays();
@@ -5379,6 +5385,7 @@ namespace Caravans.Play
             optionsPage = false;
             introOpen = false;
             DismissHintForShot();
+            DismissSwiftForShot();
             logbookOpen = false;
             loreOpen = false;
             choosingRoad = false;
@@ -5505,17 +5512,9 @@ namespace Caravans.Play
 
         void PaintScoutGates()
         {
-            if (scoutGatesText == null || session == null)
+            if (scoutTip == null)
                 return;
-            string line = string.Empty;
-            if (roadLit && !sarnRoadLit)
-                line = session.PriceMemoryLine(pendingDest);
-            bool show = !string.IsNullOrEmpty(line);
-            scoutGatesText.gameObject.SetActive(show);
-            if (show)
-                scoutGatesText.text = line;
-            if (scoutTip != null)
-                scoutTip.ShowPinned(shotScoutTip && page == Page.Plaza && plazaSpot == PlazaSpot.Gates);
+            scoutTip.ShowPinned(shotScoutTip && page == Page.Plaza && plazaSpot == PlazaSpot.Gates);
         }
 
         void PollAgentToast()
@@ -5562,7 +5561,7 @@ namespace Caravans.Play
                 return false;
             if (page == Page.Plaza && plazaSpot == PlazaSpot.Gates)
                 return false;
-            if (introOpen || hintOpen || optionsOpen || logbookOpen || loreOpen || departureOpen || session.EndScreenUp)
+            if (introOpen || hintOpen || swiftOpen || optionsOpen || logbookOpen || loreOpen || departureOpen || session.EndScreenUp)
                 return false;
             if (cardRoot != null && cardRoot.gameObject.activeSelf)
                 return false;
