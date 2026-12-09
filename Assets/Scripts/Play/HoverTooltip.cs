@@ -120,6 +120,7 @@ namespace Caravans.Play
             label.font = FrontArt.Regular();
             label.fontSize = UiType.Small;
             label.color = UiType.Cream;
+            label.richText = true;
             label.alignment = TextAlignmentOptions.TopLeft;
             label.textWrappingMode = TextWrappingModes.Normal;
             label.overflowMode = TextOverflowModes.Overflow;

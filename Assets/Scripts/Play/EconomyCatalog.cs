@@ -23,6 +23,14 @@ namespace Caravans.Play
         Hardy
     }
 
+    public enum LocalRoleKind
+    {
+        None,
+        MadeHere,
+        NeededHere,
+        Contraband
+    }
+
     public static class EconomyCatalog
     {
         static readonly string[] PlaceLabels =
@@ -354,6 +362,60 @@ namespace Caravans.Play
         public static string DecayTip(GoodId good)
         {
             return GoodName(good) + "\n" + DecaySentence(DecayTypeOf(good));
+        }
+
+        public static LocalRoleKind LocalRole(PlaceId place, GoodId good)
+        {
+            if (good == GoodId.Water || good == GoodId.SeaWater || good == GoodId.Rations)
+                return LocalRoleKind.None;
+            if (IsContraband(place, good))
+                return LocalRoleKind.Contraband;
+            if (IsProducer(place, good))
+                return LocalRoleKind.MadeHere;
+            if (UsedHere(place, good))
+                return LocalRoleKind.NeededHere;
+            return LocalRoleKind.None;
+        }
+
+        public static string GoodsTip(PlaceId place, GoodId good)
+        {
+            string tip = DecayTip(good);
+            string role = RoleLine(LocalRole(place, good));
+            if (role.Length == 0)
+                return tip;
+            return tip + "\n" + role;
+        }
+
+        public static string RoleLine(LocalRoleKind role)
+        {
+            switch (role)
+            {
+                case LocalRoleKind.MadeHere:
+                    return "<color=#C8923E>Made here.</color>";
+                case LocalRoleKind.NeededHere:
+                    return "<color=#8A9A6B>Needed here: used in local production.</color>";
+                case LocalRoleKind.Contraband:
+                    return "<color=#9E4B3A>Contraband here.</color>";
+                default:
+                    return "";
+            }
+        }
+
+        static bool UsedHere(PlaceId place, GoodId good)
+        {
+            Recipe[] recipes = EconomyRates.Recipes;
+            for (int i = 0; i < recipes.Length; i++)
+            {
+                Recipe recipe = recipes[i];
+                if (recipe.Place != place)
+                    continue;
+                if (recipe.InputA == good)
+                    return true;
+                if (recipe.HasSecond && recipe.InputB == good)
+                    return true;
+            }
+
+            return false;
         }
 
         public static string WeatherTip(WeatherKind weather)

@@ -2878,7 +2878,7 @@ namespace Caravans.Play
         {
             var rect = Child(host, name);
             bool empty = string.IsNullOrEmpty(label);
-            Image face = CellFace(rect, selected && !empty);
+            Image face = CellFace(rect, selected && !empty, empty ? (GoodId?)null : icon);
             face.raycastTarget = action != null;
             if (empty)
                 face.color = new Color(1f, 1f, 1f, 0.5f);
@@ -2921,7 +2921,7 @@ namespace Caravans.Play
             if (icon.HasValue)
             {
                 var tip = rect.gameObject.AddComponent<HoverTooltip>();
-                tip.SetText(EconomyCatalog.DecayTip(icon.Value));
+                tip.SetText(EconomyCatalog.GoodsTip(session.Dock, icon.Value));
             }
             else if (!showName && action != null)
             {
@@ -4551,7 +4551,7 @@ namespace Caravans.Play
             element.flexibleWidth = 0f;
         }
 
-        Image CellFace(RectTransform rect, bool selected)
+        Image CellFace(RectTransform rect, bool selected, GoodId? roleGood = null)
         {
             ApprovedArt art = ApprovedArt.Load();
             Sprite sprite = null;
@@ -4563,7 +4563,84 @@ namespace Caravans.Play
             image.preserveAspect = sprite != null;
             image.color = Color.white;
             image.raycastTarget = false;
+            if (roleGood.HasValue)
+                RoleBorder(rect, sprite != null ? sprite : quad, roleGood.Value);
             return image;
+        }
+
+        void RoleBorder(RectTransform rect, Sprite face, GoodId good)
+        {
+            if (session == null)
+                return;
+            LocalRoleKind role = EconomyCatalog.LocalRole(session.Dock, good);
+            if (role == LocalRoleKind.None)
+                return;
+
+            Color tint = RoleTint(role);
+            var edgeGo = new GameObject("RoleEdge", typeof(RectTransform));
+            edgeGo.transform.SetParent(rect, false);
+            var edgeRt = edgeGo.GetComponent<RectTransform>();
+            edgeRt.anchorMin = Vector2.zero;
+            edgeRt.anchorMax = Vector2.one;
+            edgeRt.offsetMin = Vector2.zero;
+            edgeRt.offsetMax = Vector2.zero;
+            float aspect = 1f;
+            if (face != null && face.rect.height > 1f)
+                aspect = face.rect.width / face.rect.height;
+            var fitter = edgeGo.AddComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            fitter.aspectRatio = aspect;
+            edgeGo.AddComponent<LayoutElement>().ignoreLayout = true;
+            // The shimmer edge sprite is a dark line, so a tint on it stays dark.
+            // Four white bars take the role colour.
+            RoleBar(edgeRt, true, true, tint);
+            RoleBar(edgeRt, true, false, tint);
+            RoleBar(edgeRt, false, false, tint);
+            RoleBar(edgeRt, false, true, tint);
+            edgeGo.transform.SetAsFirstSibling();
+        }
+
+        void RoleBar(RectTransform parent, bool horizontal, bool end, Color tint)
+        {
+            var go = new GameObject(horizontal ? (end ? "Top" : "Bottom") : (end ? "Right" : "Left"), typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var bar = go.GetComponent<RectTransform>();
+            if (horizontal)
+            {
+                bar.anchorMin = new Vector2(0f, end ? 1f : 0f);
+                bar.anchorMax = new Vector2(1f, end ? 1f : 0f);
+                bar.pivot = new Vector2(0.5f, end ? 1f : 0f);
+                bar.sizeDelta = new Vector2(0f, 3f);
+            }
+            else
+            {
+                bar.anchorMin = new Vector2(end ? 1f : 0f, 0f);
+                bar.anchorMax = new Vector2(end ? 1f : 0f, 1f);
+                bar.pivot = new Vector2(end ? 1f : 0f, 0.5f);
+                bar.sizeDelta = new Vector2(3f, 0f);
+            }
+
+            bar.anchoredPosition = Vector2.zero;
+            var image = go.AddComponent<Image>();
+            image.sprite = quad;
+            image.color = tint;
+            image.raycastTarget = false;
+        }
+
+        static Color RoleTint(LocalRoleKind role)
+        {
+            const float alpha = 0.8f;
+            switch (role)
+            {
+                case LocalRoleKind.MadeHere:
+                    return new Color(200f / 255f, 146f / 255f, 62f / 255f, alpha);
+                case LocalRoleKind.NeededHere:
+                    return new Color(138f / 255f, 154f / 255f, 107f / 255f, alpha);
+                case LocalRoleKind.Contraband:
+                    return new Color(158f / 255f, 75f / 255f, 58f / 255f, alpha);
+                default:
+                    return Color.clear;
+            }
         }
 
         RawImage GoodsPicture(RectTransform parent, Texture2D texture)
@@ -4592,7 +4669,7 @@ namespace Caravans.Play
             detailName.color = live ? FrontUi.Gold : Quiet;
             if (detailTip != null)
             {
-                detailTip.SetText(live ? EconomyCatalog.DecayTip(SelectedGood()) : "");
+                detailTip.SetText(live ? EconomyCatalog.GoodsTip(session.Dock, SelectedGood()) : "");
                 detailTip.ShowPinned(shotGoodTip && live);
             }
             if (detailCell != null)
