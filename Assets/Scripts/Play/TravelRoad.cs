@@ -43,6 +43,8 @@ namespace Caravans.Play
         TextMeshProUGUI cargoCount;
         TextMeshProUGUI cargoLine;
         TextMeshProUGUI nextPlace;
+        TextMeshProUGUI weatherLabel;
+        HoverTooltip weatherTip;
         TextMeshProUGUI originLabel;
         TextMeshProUGUI destLabel;
         TextMeshProUGUI roadLogOlder;
@@ -961,7 +963,23 @@ namespace Caravans.Play
             nextPlace.rectTransform.anchorMin = new Vector2(0.34f, 0f);
             nextPlace.rectTransform.anchorMax = Vector2.one;
             nextPlace.rectTransform.offsetMin = Vector2.zero;
-            nextPlace.rectTransform.offsetMax = new Vector2(-4f, 0f);
+            nextPlace.rectTransform.offsetMax = new Vector2(-188f, 0f);
+
+            RectTransform badge = FrontUi.Box(next, "Weather", new Vector2(176f, 26f));
+            badge.anchorMin = new Vector2(1f, 0.5f);
+            badge.anchorMax = new Vector2(1f, 0.5f);
+            badge.pivot = new Vector2(1f, 0.5f);
+            badge.anchoredPosition = new Vector2(-4f, 0f);
+            badge.sizeDelta = new Vector2(176f, 26f);
+            FrontUi.FrameSheet(badge);
+            weatherLabel = Plain(badge, "Name", "Clear", UiType.Small, FrontUi.Gold, TextAlignmentOptions.Center);
+            Stretch(weatherLabel.rectTransform, 8f, 0f, -8f, 0f);
+            weatherLabel.raycastTarget = false;
+            weatherLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            weatherLabel.overflowMode = TextOverflowModes.Overflow;
+            weatherLabel.transform.SetAsLastSibling();
+            weatherTip = badge.gameObject.AddComponent<HoverTooltip>();
+            weatherTip.SetText(EconomyCatalog.WeatherTip(WeatherKind.Clear));
 
             RectTransform strip = Dock(zone, "Strip", 26f, 22f);
             routeTrack = FrontUi.Box(strip, "Track", new Vector2(0f, 18f));
@@ -1109,6 +1127,7 @@ namespace Caravans.Play
 
             if (originLabel != null)
                 originLabel.text = OriginName();
+            RefreshWeatherBadge();
             if (destLabel != null)
                 destLabel.text = DestName();
             string shown = ShownTerrain();
@@ -1118,6 +1137,18 @@ namespace Caravans.Play
                     continue;
                 legLabels[i].color = legs[i].terrain == shown ? FrontUi.Gold : UiType.Cream;
             }
+        }
+
+        void RefreshWeatherBadge()
+        {
+            if (weatherLabel == null)
+                return;
+            WeatherKind kind = WeatherKind.Clear;
+            if (boundSession != null)
+                kind = boundSession.WeatherAt(boundSession.CaravanPoint);
+            weatherLabel.text = kind.ToString();
+            if (weatherTip != null)
+                weatherTip.SetText(EconomyCatalog.WeatherTip(kind));
         }
 
         void RebuildRouteLegs()

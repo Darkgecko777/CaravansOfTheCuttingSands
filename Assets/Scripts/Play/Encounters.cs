@@ -511,7 +511,9 @@ namespace Caravans.Play
 
             if (ready.Count == 0)
                 return null;
-            EncounterCategory category = ready[random.Next(ready.Count)];
+            EncounterCategory category = TravelScale.IsDayHour(hour)
+                ? ready[random.Next(ready.Count)]
+                : NightCategory(ready, random);
             List<EncounterCard> found = Matching(category, a, b, hour, hasFlag);
             if (found.Count == 0)
             {
@@ -521,6 +523,33 @@ namespace Caravans.Play
             }
 
             return Weighted(found, random).id;
+        }
+
+        static EncounterCategory NightCategory(List<EncounterCategory> ready, System.Random random)
+        {
+            float sum = 0f;
+            var weights = new float[ready.Count];
+            for (int i = 0; i < ready.Count; i++)
+            {
+                float weight = ready[i] == EncounterCategory.Bandits
+                    ? TravelEvents.NightCategoryOdds("Bandits")
+                    : 1f;
+                if (weight <= 0f)
+                    weight = 1f;
+                weights[i] = weight;
+                sum += weight;
+            }
+
+            double roll = random.NextDouble() * sum;
+            float acc = 0f;
+            for (int i = 0; i < ready.Count; i++)
+            {
+                acc += weights[i];
+                if (roll < acc)
+                    return ready[i];
+            }
+
+            return ready[ready.Count - 1];
         }
 
         public static bool ScriptedReplacement(PlaceId a, PlaceId b, Func<string, bool> hasFlag, out string id)
@@ -1087,6 +1116,7 @@ namespace Caravans.Play
         public float waterDays;
         public float rationDays;
         public float ageDays;
+        public string[] ageTypes;
         public float delayHours;
         public float shortcutHours;
         public bool camp;

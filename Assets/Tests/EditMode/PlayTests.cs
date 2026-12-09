@@ -245,7 +245,7 @@ namespace Caravans.Play.Tests
         }
 
         [Test]
-        public void FoodDecaysAndSweetBlissIsGoneAfterFourMornings()
+        public void DockedHoursLeaveCargoWhole()
         {
             var session = new CaravanSession();
             session.SetShelf(PlaceId.Kharun, GoodId.SweetBliss, 4);
@@ -256,14 +256,14 @@ namespace Caravans.Play.Tests
             session.GiveCargo(GoodId.Rations, 1f);
 
             session.AdvanceHours(24f);
-            Assert.AreEqual(0.75f, session.IntegrityOf(GoodId.SweetBliss), 0.001f);
-            Assert.AreEqual(0.90f, session.IntegrityOf(GoodId.FingerFungus), 0.001f);
+            Assert.AreEqual(1f, session.IntegrityOf(GoodId.SweetBliss), 0.001f);
+            Assert.AreEqual(1f, session.IntegrityOf(GoodId.FingerFungus), 0.001f);
             session.AdvanceHours(72f);
-            Assert.AreEqual(0, session.CargoOf(GoodId.SweetBliss));
+            Assert.AreEqual(1, session.CargoOf(GoodId.SweetBliss));
             Assert.AreEqual(1, session.CargoOf(GoodId.FingerFungus));
 
             session.AdvanceHours(24f * 6f);
-            Assert.AreEqual(0, session.CargoOf(GoodId.FingerFungus));
+            Assert.AreEqual(1, session.CargoOf(GoodId.FingerFungus));
             Assert.AreEqual(1, session.CargoOf(GoodId.Water));
             Assert.AreEqual(1f, session.IntegrityOf(GoodId.Water), 0.001f);
             Assert.AreEqual(1, session.CargoOf(GoodId.Rations));

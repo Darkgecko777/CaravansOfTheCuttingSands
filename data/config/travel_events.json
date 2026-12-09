@@ -1822,9 +1822,10 @@
               "key": "b1",
               "weight": 60,
               "tone": "bad",
-              "result": "Wet salt works into the food wraps. By dusk everything edible has aged a day and a half.",
+              "result": "Wet salt works into the wraps. By dusk the damp goods have aged half a day.",
               "effects": {
-                "ageDays": 1.5
+                "ageDays": 0.5,
+                "ageTypes": ["damp"]
               }
             },
             {

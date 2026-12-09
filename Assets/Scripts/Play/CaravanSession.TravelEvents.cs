@@ -299,17 +299,20 @@ namespace Caravans.Play
             EncounterId = savedArmed ? savedId : null;
         }
 
-        void AgePerishables(float days)
+        void AgePerishables(float days, string[] ageTypes)
         {
             if (days <= 0f)
                 return;
             for (int i = stacks.Count - 1; i >= 0; i--)
             {
-                float rate = EconomyCatalog.DecayOf(stacks[i].Good);
-                if (rate <= 0f)
+                GoodId good = stacks[i].Good;
+                if (!EconomyCatalog.EventAges(good, ageTypes))
+                    continue;
+                float loss = EconomyCatalog.EventLoss(good, days);
+                if (loss <= 0f)
                     continue;
                 CargoUnit unit = stacks[i];
-                unit.Integrity -= rate * days;
+                unit.Integrity -= loss;
                 if (unit.Integrity <= 0.001f)
                     stacks.RemoveAt(i);
                 else

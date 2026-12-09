@@ -1410,6 +1410,7 @@ namespace Caravans.Play
                 march = hours < pushHours ? hours : pushHours;
             if (march > 0.00001f)
             {
+                DecayRoadHours(march, PushMoveSpeed());
                 TravelDistance += DistanceAt(march, PushMoveSpeed());
                 if (TravelDistance > edgeLength)
                     TravelDistance = edgeLength;
@@ -1425,6 +1426,7 @@ namespace Caravans.Play
             float rest = hours - march;
             if (rest <= 0.00001f)
                 return;
+            DecayRoadHours(rest, MoveSpeed(ChosenPace));
             TravelDistance += DistanceAt(rest, MoveSpeed(ChosenPace));
             if (TravelDistance > edgeLength)
                 TravelDistance = edgeLength;
@@ -1498,6 +1500,7 @@ namespace Caravans.Play
             kitFactor = 1f;
             roadDrink = false;
             float hours = TravelScale.CampHours;
+            DecayStillHours(hours, false);
             AdvanceClock(hours);
             if (deathPending)
             {
@@ -1560,6 +1563,7 @@ namespace Caravans.Play
                 return false;
 
             kitFactor = 1f;
+            DecayStillHours(TravelScale.TownRestHours, true);
             AdvanceClock(TravelScale.TownRestHours);
             TravelHours = TravelScale.WindowHours;
             if (!deathPending)
@@ -1935,7 +1939,7 @@ namespace Caravans.Play
                 CheckDeath();
 
                 if (effects.ageDays > 0f)
-                    AgePerishables(effects.ageDays);
+                    AgePerishables(effects.ageDays, effects.ageTypes);
                 if (effects.cargo != null)
                 {
                     for (int i = 0; i < effects.cargo.Length; i++)
@@ -2476,7 +2480,6 @@ namespace Caravans.Play
                 }
             }
 
-            DecayCargo();
             for (int place = 0; place < WorldIds.PlaceCount; place++)
             {
                 if (EconomyCatalog.IsCity((PlaceId)place))
@@ -2564,21 +2567,117 @@ namespace Caravans.Play
                 makeAcc[p, g] = Mathf.Min(makeAcc[p, g], want);
         }
 
-        void DecayCargo()
+        void DecayRoadHours(float hours, float speed)
         {
+            if (hours <= 0.00001f)
+                return;
+            float left = hours;
+            float hour = Hour;
+            float distance = TravelDistance;
+            float length = edgeLength;
+            int guard = 0;
+            while (left > 0.00001f && guard++ < 48)
+            {
+                bool night = !TravelScale.IsDayHour(hour);
+                float toClock = HoursUntilBoundary(hour, night);
+                float fraction = length > 0.000001f ? Mathf.Clamp01(distance / length) : 0f;
+                float toBiome = HoursUntilBiome(fraction, length, speed);
+                float step = left;
+                if (toClock < step)
+                    step = toClock;
+                if (toBiome < step)
+                    step = toBiome;
+                if (step <= 0.00001f)
+                    step = left < 0.0001f ? left : 0.0001f;
+                Vector2 point = length <= 0.000001f
+                    ? CaravanPoint
+                    : RoadGraph.PointAlong(travelFrom, travelTo, Mathf.Min(distance, length));
+                ApplyCargoDecay(step, WeatherAt(point).ToString(), RoadBiome(fraction), night, false);
+                left -= step;
+                hour = WrapHour(hour + step);
+                distance += DistanceAt(step, speed);
+                if (length > 0f && distance > length)
+                    distance = length;
+            }
+        }
+
+        void DecayStillHours(float hours, bool town)
+        {
+            if (hours <= 0.00001f)
+                return;
+            float left = hours;
+            float hour = Hour;
+            string weather = WeatherAt(CaravanPoint).ToString();
+            string biome = RoadBiome(LegProgress);
+            int guard = 0;
+            while (left > 0.00001f && guard++ < 16)
+            {
+                bool night = !TravelScale.IsDayHour(hour);
+                float toClock = HoursUntilBoundary(hour, night);
+                float step = left < toClock ? left : toClock;
+                if (step <= 0.00001f)
+                    step = left;
+                ApplyCargoDecay(step, weather, biome, night, town);
+                left -= step;
+                hour = WrapHour(hour + step);
+            }
+        }
+
+        void ApplyCargoDecay(float hours, string weather, string biome, bool night, bool town)
+        {
+            if (hours <= 0f)
+                return;
             for (int i = stacks.Count - 1; i >= 0; i--)
             {
-                float rate = EconomyCatalog.DecayOf(stacks[i].Good);
-                if (rate <= 0f || stacks[i].DecayedOnDay == Day)
+                float rate = EconomyCatalog.DecayRatePerHour(stacks[i].Good, weather, biome, night, town);
+                if (rate <= 0f)
                     continue;
                 CargoUnit unit = stacks[i];
-                unit.Integrity -= rate;
-                unit.DecayedOnDay = Day;
+                unit.Integrity -= rate * hours;
                 if (unit.Integrity <= 0.001f)
                     stacks.RemoveAt(i);
                 else
                     stacks[i] = unit;
             }
+        }
+
+        static float HoursUntilBoundary(float hour, bool night)
+        {
+            float mark = night ? NextMorningMark(hour) : EconomyRates.NightHour;
+            float span = mark - hour;
+            if (span <= 0.00001f)
+                span = EconomyRates.DayHours;
+            return span;
+        }
+
+        static float NextMorningMark(float hour)
+        {
+            float morning = EconomyRates.MorningHour;
+            if (hour < morning)
+                return morning;
+            return EconomyRates.DayHours + morning;
+        }
+
+        float HoursUntilBiome(float fraction, float length, float speed)
+        {
+            if (speed <= 0.00001f || length <= 0.000001f)
+                return float.PositiveInfinity;
+            float end = TravelEvents.BiomeEnd(travelFrom, travelTo, fraction);
+            if (end <= fraction + 0.0000001f)
+                return float.PositiveInfinity;
+            return HoursAt((end - fraction) * length, speed);
+        }
+
+        static float WrapHour(float hour)
+        {
+            float day = EconomyRates.DayHours;
+            if (day <= 0.00001f)
+                return hour;
+            while (hour >= day)
+                hour -= day;
+            while (hour < 0f)
+                hour += day;
+            return hour;
         }
 
         int DecayStamp()

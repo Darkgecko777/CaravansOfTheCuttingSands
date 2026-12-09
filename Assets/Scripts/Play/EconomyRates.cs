@@ -171,16 +171,6 @@ namespace Caravans.Play
             get { return GameConfig.Travel.seaHourFloor; }
         }
 
-        public static float OrdinaryDecay
-        {
-            get { return GameConfig.Consumption.ordinaryDecay; }
-        }
-
-        public static float SweetBlissDecay
-        {
-            get { return GameConfig.Consumption.sweetBlissDecay; }
-        }
-
         public static Recipe[] Recipes
         {
             get { return GameConfig.Workshops; }

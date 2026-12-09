@@ -148,6 +148,8 @@ namespace Caravans.Play
         RectTransform hoverSource;
         TextMeshProUGUI hoverLabel;
         bool shotHidesHover;
+        bool shotGoodTip;
+        HoverTooltip detailTip;
         TextMeshProUGUI detailBuy;
         TextMeshProUGUI detailSell;
         TextMeshProUGUI detailLocal;
@@ -698,6 +700,8 @@ namespace Caravans.Play
             detailName.color = Quiet;
             detailName.text = "Select a good";
             detailName.overflowMode = TextOverflowModes.Ellipsis;
+            detailName.raycastTarget = true;
+            detailTip = detailName.gameObject.AddComponent<HoverTooltip>();
             var nameFit = detailName.gameObject.AddComponent<LayoutElement>();
             nameFit.preferredHeight = 80f;
             nameFit.preferredWidth = 268f;
@@ -2874,7 +2878,12 @@ namespace Caravans.Play
                 textRt.offsetMin = new Vector2(6f, string.IsNullOrEmpty(count) ? 4f : 28f);
                 textRt.offsetMax = new Vector2(-6f, 0f);
             }
-            else if (action != null)
+            if (icon.HasValue)
+            {
+                var tip = rect.gameObject.AddComponent<HoverTooltip>();
+                tip.SetText(EconomyCatalog.DecayTip(icon.Value));
+            }
+            else if (!showName && action != null)
             {
                 var hover = rect.gameObject.AddComponent<CellHover>();
                 hover.Bind(this, label);
@@ -3530,7 +3539,10 @@ namespace Caravans.Play
                 layout.childForceExpandWidth = false;
                 layout.childForceExpandHeight = true;
                 LogbookIcon(row, good);
-                ChartLabel(row, CaravanSession.GoodName(good), LogGoodW);
+                TextMeshProUGUI goodName = ChartLabel(row, CaravanSession.GoodName(good), LogGoodW);
+                goodName.raycastTarget = true;
+                var goodTip = goodName.gameObject.AddComponent<HoverTooltip>();
+                goodTip.SetText(EconomyCatalog.DecayTip(good));
                 ChartLabel(row, LoggedBuyText(good), LogPriceW).color = LogInk(session.HasLoggedBuy(good));
                 ChartLabel(row, LoggedSaleText(good), LogPriceW).color = LogInk(session.HasLoggedSale(good));
             }
@@ -4535,6 +4547,11 @@ namespace Caravans.Play
             bool live = SelectionLive();
             detailName.text = live ? CaravanSession.GoodName(SelectedGood()) : "Recent trades";
             detailName.color = live ? FrontUi.Gold : Quiet;
+            if (detailTip != null)
+            {
+                detailTip.SetText(live ? EconomyCatalog.DecayTip(SelectedGood()) : "");
+                detailTip.ShowPinned(shotGoodTip && live);
+            }
             if (detailCell != null)
             {
                 ApprovedArt art = ApprovedArt.Load();
@@ -4652,6 +4669,8 @@ namespace Caravans.Play
         public bool Shot(string id)
         {
             shotHidesHover = true;
+            shotGoodTip = id == "market-buy";
+            HoverTooltip.SuppressPointer = true;
             HideHover();
             switch (id)
             {

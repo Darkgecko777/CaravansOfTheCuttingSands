@@ -1,6 +1,4 @@
 {
-  "ordinaryDecay": 0.1,
-  "sweetBlissDecay": 0.25,
   "rationEat": 1,
   "waterLitresPerDay": 25,
   "rationsKgPerDay": 10,

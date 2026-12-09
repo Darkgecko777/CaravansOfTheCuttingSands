@@ -119,6 +119,36 @@ namespace Caravans.Play
             return terrain ?? "";
         }
 
+        public static float BiomeEnd(PlaceId from, PlaceId to, float fraction)
+        {
+            TravelSegmentsFile.Segment[] order = Ordered(from, to);
+            if (order == null || order.Length == 0)
+                return 1f;
+            if (fraction < 0f)
+                fraction = 0f;
+            float acc = 0f;
+            for (int i = 0; i < order.Length; i++)
+            {
+                TravelSegmentsFile.Segment segment = order[i];
+                if (segment == null)
+                    continue;
+                acc += segment.sharePercent / 100f;
+                if (fraction < acc - 0.0000001f || i == order.Length - 1)
+                    return acc > 1f ? 1f : acc;
+            }
+
+            return 1f;
+        }
+
+        public static float NightCategoryOdds(string category)
+        {
+            EnsureLoaded();
+            TravelOddsRow row = Row("nightCategory", category);
+            if (row == null || row.odds <= 0f)
+                return 1f;
+            return row.odds;
+        }
+
         public static string Near(PlaceId from, PlaceId to, float fraction)
         {
             string terrain;

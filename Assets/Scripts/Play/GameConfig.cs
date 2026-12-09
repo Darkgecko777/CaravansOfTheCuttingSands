@@ -9,6 +9,7 @@ namespace Caravans.Play
     {
         static bool loaded;
         static ConsumptionFile consumption;
+        static DecayFile decay;
         static PriceFile prices;
         static WeatherFile weather;
         static TravelFile travel;
@@ -33,6 +34,11 @@ namespace Caravans.Play
         public static ConsumptionFile Consumption
         {
             get { EnsureLoaded(); return consumption; }
+        }
+
+        public static DecayFile Decay
+        {
+            get { EnsureLoaded(); return decay; }
         }
 
         public static PriceFile Prices
@@ -198,6 +204,7 @@ namespace Caravans.Play
         static void Reset()
         {
             loaded = false;
+            decay = null;
             mapPieces = null;
             endScreen = null;
             agents = null;
@@ -219,10 +226,13 @@ namespace Caravans.Play
             if (loaded)
                 return;
             consumption = Read<ConsumptionFile>("consumption.json",
-                "ordinaryDecay", "sweetBlissDecay", "rationEat",
+                "rationEat",
                 "waterLitresPerDay", "rationsKgPerDay",
                 "canteenLitres", "rationBagKg",
                 "waterLitresPerUnit", "rationsKgPerUnit");
+            decay = Read<DecayFile>("decay.json",
+                "nightBase", "nightWeather", "cap", "townRate", "eventDay", "rows",
+                "Spoils", "Cracks", "Fouls", "Damp", "Hardy", "SweetBliss");
             prices = Read<PriceFile>("prices.json",
                 "fullCoverDays", "ordinaryCoverDays", "emptyMultiplier", "fullMultiplier", "merchantSpread", "productionScale",
                 "waterBasePrice", "waterWeight", "waterSpace",
@@ -286,6 +296,7 @@ namespace Caravans.Play
             EncounterCards.EnsureLoaded();
             TravelEvents.EnsureLoaded();
             loaded = true;
+            EconomyCatalog.BindDecay();
         }
 
         static Recipe[] ReadWorkshops()
@@ -423,8 +434,6 @@ namespace Caravans.Play
     [Serializable]
     public class ConsumptionFile
     {
-        public float ordinaryDecay;
-        public float sweetBlissDecay;
         public float rationEat;
         public float waterLitresPerDay;
         public float rationsKgPerDay;
@@ -432,6 +441,27 @@ namespace Caravans.Play
         public float rationBagKg;
         public float waterLitresPerUnit;
         public float rationsKgPerUnit;
+    }
+
+    [Serializable]
+    public class DecayFile
+    {
+        public int schemaVersion;
+        public float nightBase;
+        public float nightWeather;
+        public float cap;
+        public float townRate;
+        public float eventDay;
+        public DecayRow[] rows;
+    }
+
+    [Serializable]
+    public class DecayRow
+    {
+        public string group;
+        public string key;
+        public float value;
+        public string name;
     }
 
     [Serializable]

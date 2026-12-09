@@ -14,6 +14,15 @@ namespace Caravans.Play
         Low
     }
 
+    public enum DecayKind
+    {
+        Spoils,
+        Cracks,
+        Fouls,
+        Damp,
+        Hardy
+    }
+
     public static class EconomyCatalog
     {
         static readonly string[] PlaceLabels =
@@ -51,10 +60,14 @@ namespace Caravans.Play
         static int[,] cap = new int[WorldIds.PlaceCount, WorldIds.GoodCount];
         static float[] worldEat = new float[WorldIds.GoodCount];
         static float[] desired = new float[WorldIds.GoodCount];
+        static DecayKind[] decayKinds;
+        static bool decayReady;
 
         public static void ForgetLoaded()
         {
             loaded = false;
+            decayReady = false;
+            decayKinds = null;
         }
 
         public static void EnsureLoaded()
@@ -254,13 +267,143 @@ namespace Caravans.Play
             return cap[(int)place, (int)good];
         }
 
-        public static float DecayOf(GoodId good)
+        public static void BindDecay()
         {
-            if (good == GoodId.SweetBliss)
-                return EconomyRates.SweetBlissDecay;
-            if (IsOrdinaryFood(good))
-                return EconomyRates.OrdinaryDecay;
-            return 0f;
+            decayKinds = new DecayKind[WorldIds.GoodCount];
+            var seen = new bool[WorldIds.GoodCount];
+            DecayFile file = GameConfig.Decay;
+            if (file.rows == null)
+                throw new InvalidOperationException("decay.json has no rows.");
+            for (int i = 0; i < file.rows.Length; i++)
+            {
+                DecayRow row = file.rows[i];
+                if (row == null || !string.Equals(row.group, "type", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (!Enum.TryParse(row.key, false, out GoodId good))
+                    throw new InvalidOperationException("decay.json has an unknown good: " + row.key);
+                if (!Enum.TryParse(row.name, false, out DecayKind kind))
+                    throw new InvalidOperationException("decay.json has an unknown type for " + row.key + ": " + row.name);
+                int index = (int)good;
+                if (seen[index])
+                    throw new InvalidOperationException("decay.json repeats " + row.key + ".");
+                seen[index] = true;
+                decayKinds[index] = kind;
+            }
+
+            for (int i = 0; i < seen.Length; i++)
+            {
+                if (!seen[i])
+                    throw new InvalidOperationException("decay.json has no type for " + (GoodId)i + ".");
+            }
+
+            decayReady = true;
+        }
+
+        public static DecayKind DecayTypeOf(GoodId good)
+        {
+            if (!decayReady)
+                BindDecay();
+            return decayKinds[(int)good];
+        }
+
+        public static float DecayMult(GoodId good)
+        {
+            return DecayValue("mult", good.ToString(), 1f);
+        }
+
+        public static float DecayRatePerHour(GoodId good, string weather, string biome, bool night, bool town)
+        {
+            DecayKind kind = DecayTypeOf(good);
+            float basis = DecayValue("base", kind.ToString(), 0f);
+            if (basis <= 0f)
+                return 0f;
+            DecayFile file = GameConfig.Decay;
+            float effectiveBase = night ? basis * file.nightBase : basis;
+            float mult = DecayMult(good);
+            if (town)
+                return effectiveBase * mult * file.townRate;
+            float weatherFactor = DecayValue("weather", kind + "|" + weather, 1f);
+            float biomeFactor = string.IsNullOrEmpty(biome) ? 1f : DecayValue("biome", kind + "|" + biome, 1f);
+            float effectiveWeather = night ? 1f + (weatherFactor - 1f) * file.nightWeather : weatherFactor;
+            float combined = effectiveWeather * biomeFactor;
+            if (combined > file.cap)
+                combined = file.cap;
+            return effectiveBase * mult * combined;
+        }
+
+        public static bool EventAges(GoodId good, string[] ageTypes)
+        {
+            DecayKind kind = DecayTypeOf(good);
+            if (ageTypes == null || ageTypes.Length == 0)
+                return kind == DecayKind.Spoils;
+            string name = kind.ToString();
+            for (int i = 0; i < ageTypes.Length; i++)
+            {
+                if (string.Equals(ageTypes[i], name, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
+
+        public static float EventLoss(GoodId good, float days)
+        {
+            return GameConfig.Decay.eventDay * DecayMult(good) * days;
+        }
+
+        public static string DecayTip(GoodId good)
+        {
+            return GoodName(good) + "\n" + DecaySentence(DecayTypeOf(good));
+        }
+
+        public static string WeatherTip(WeatherKind weather)
+        {
+            switch (weather)
+            {
+                case WeatherKind.Heat:
+                    return "Heat. Spoils and Cracks go off more than twice as fast. Water use up a quarter. At night the heat bites half as hard.";
+                case WeatherKind.Wind:
+                    return "Wind. Fouls go off twice as fast. Water use as usual. At night the wind bites half as hard.";
+                case WeatherKind.Sandstorm:
+                    return "Sandstorm. Fouls go off three times as fast. Cracks a fifth faster. Water use as usual. At night the storm bites half as hard.";
+                default:
+                    return "Clear. No extra damage. Water use as usual.";
+            }
+        }
+
+        static string DecaySentence(DecayKind kind)
+        {
+            switch (kind)
+            {
+                case DecayKind.Cracks:
+                    return "Cracks. Dries and splits. Worse in heat and on the salt flats.";
+                case DecayKind.Fouls:
+                    return "Fouls. Grit gets in. Worse in wind and sandstorm.";
+                case DecayKind.Damp:
+                    return "Damp. Takes on wet and rust. Worse on the coast and in sea fog.";
+                case DecayKind.Hardy:
+                    return "Hardy. Weather does not touch it. Safe load, thin margin.";
+                default:
+                    return "Spoils. Rots on the road. Worse in heat and on the coast. Slower at night and in the highlands.";
+            }
+        }
+
+        static float DecayValue(string group, string key, float fallback)
+        {
+            DecayFile file = GameConfig.Decay;
+            if (file.rows == null || string.IsNullOrEmpty(key))
+                return fallback;
+            for (int i = 0; i < file.rows.Length; i++)
+            {
+                DecayRow row = file.rows[i];
+                if (row == null)
+                    continue;
+                if (string.Equals(row.group, group, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(row.key, key, StringComparison.OrdinalIgnoreCase))
+                    return row.value;
+            }
+
+            return fallback;
         }
 
         public static bool IsContraband(PlaceId place, GoodId good)
