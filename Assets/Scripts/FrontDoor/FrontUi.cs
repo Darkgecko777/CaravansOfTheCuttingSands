@@ -189,7 +189,7 @@ namespace Caravans.FrontDoor
             element.flexibleWidth = 0f;
             element.flexibleHeight = 0f;
             var hit = rect.gameObject.AddComponent<Image>();
-            hit.color = new Color(1f, 1f, 1f, 0.01f);
+            hit.color = new Color(1f, 1f, 1f, 0f);
             hit.raycastTarget = true;
 
             var row = rect.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -386,14 +386,14 @@ namespace Caravans.FrontDoor
             if (tick != null)
                 tick.color = shown ? Color.white : new Color(1f, 1f, 1f, 0f);
             if (strip != null)
-                strip.color = live && (over || selected || marked) ? Color.white : new Color(1f, 1f, 1f, 0f);
+                strip.color = live && over ? Color.white : new Color(1f, 1f, 1f, 0f);
             if (label == null)
                 return;
             if (!live)
                 label.color = FrontUi.Disabled;
             else if (pressed)
                 label.color = ButtonSkin.LabelPressed;
-            else if (over)
+            else if (over || shown)
                 label.color = FrontUi.GoldBright;
             else
                 label.color = FrontUi.Gold;
@@ -575,10 +575,10 @@ namespace Caravans.FrontDoor
         public const string Begin = "BEGIN";
     }
 
-    // Player-facing factor hints. One slip at a time, after the intro card.
+    // Player-facing factor hints. One slip at a time. A new game opens on the first slip.
     public static class FactorHintCopy
     {
-        public const string Header = "A factor of the House";
+        public const string Header = "Gesh, House Factor";
         public const string Continue = "Continue";
         public const string Skip = "Skip the hints";
 
@@ -598,7 +598,7 @@ namespace Caravans.FrontDoor
             BuyGates, BuyMarket, Route, Depart, Pace, Supplies, Camp, Encounter, Arrive, Standing
         };
 
-        public const string BuyGatesBody = "The packs are empty. The Market will fill them. Your purse is four hundred scrubstone.";
+        public const string BuyGatesBody = "Your packs are empty. Start at the Market: click its seal below.";
         public const string BuyMarketBody = "Buy where the shelf is full and the coin is low. The packs hold four units, ten weight. Selling back to this same shelf will not turn a profit.";
         public const string RouteBody = "Light a road. The hours are counted at Steady. Kaleth is the short hop from here, a little under half a day.";
         public const string DepartBody = "Fill the skins and the ration bag here if they run short. Embark leaves at once.";

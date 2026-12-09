@@ -102,6 +102,19 @@ public class UiTextureImporter : AssetPostprocessor
         return name == "ui_action_point.png" || name == "ui_action_point_spent.png";
     }
 
+    static bool DockSealFace(string path)
+    {
+        string slash = string.IsNullOrEmpty(path) ? "" : path.Replace('\\', '/');
+        if (!slash.Contains("/Ui/Locked/Seals/"))
+            return false;
+        string name = Path.GetFileName(path);
+        return name == "seal_market.png"
+            || name == "seal_gates.png"
+            || name == "seal_house.png"
+            || name == "seal_tavern.png"
+            || name == "seal_stables.png";
+    }
+
     static bool IsShimmerCursor(string path)
     {
         string name = Path.GetFileName(path);
@@ -117,6 +130,8 @@ public class UiTextureImporter : AssetPostprocessor
             || name == "banner.png" || name == "hide-header.png" || name == "bone-frame.png")
             return true;
         if (name.StartsWith("resin-seal"))
+            return true;
+        if (DockSealFace(path))
             return true;
         return TravelProfile(path);
     }

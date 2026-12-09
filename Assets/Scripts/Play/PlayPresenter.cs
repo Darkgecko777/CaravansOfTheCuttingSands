@@ -293,7 +293,7 @@ namespace Caravans.Play
                 plazaSpot = PlazaSpot.Gates;
             }
 
-            if (!continued && SessionSettings.ShouldShowIntro())
+            if (!continued && SessionSettings.ShowIntroAgain)
                 introOpen = true;
             PrepareHints(continued);
             wasTraveling = session.Traveling;
@@ -3922,10 +3922,7 @@ namespace Caravans.Play
         {
             var go = new GameObject(label, typeof(RectTransform));
             go.transform.SetParent(parent, false);
-            var hit = go.AddComponent<Image>();
-            hit.color = new Color(1f, 1f, 1f, 0.01f);
             var button = go.AddComponent<Button>();
-            button.targetGraphic = hit;
             button.transition = Selectable.Transition.None;
             var nav = button.navigation;
             nav.mode = Navigation.Mode.None;
@@ -3947,42 +3944,31 @@ namespace Caravans.Play
             var markFit = mark.gameObject.AddComponent<LayoutElement>();
             markFit.preferredWidth = 120f;
             markFit.preferredHeight = 120f;
-            var recess = Child(mark, "Recess");
-            var recessImage = recess.gameObject.AddComponent<Image>();
-            recessImage.sprite = Resources.Load<Sprite>("Ui/Locked/Seals/ui_seal_recess");
-            recessImage.type = Image.Type.Simple;
-            recessImage.preserveAspect = true;
-            recessImage.raycastTarget = false;
-            recess.anchorMin = new Vector2(0.5f, 0.5f);
-            recess.anchorMax = new Vector2(0.5f, 0.5f);
-            recess.pivot = new Vector2(0.5f, 0.5f);
-            recess.sizeDelta = new Vector2(110f * 1.08f, 112f * 1.08f);
-            recess.anchoredPosition = new Vector2(0f, -2f);
-            recess.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             var sealRt = Child(mark, "Seal");
             var seal = sealRt.gameObject.AddComponent<Image>();
             seal.sprite = Resources.Load<Sprite>("Ui/Locked/Seals/" + sealName);
             seal.type = Image.Type.Simple;
             seal.preserveAspect = true;
-            seal.raycastTarget = false;
+            seal.raycastTarget = true;
+            seal.alphaHitTestMinimumThreshold = 0.5f;
             sealRt.anchorMin = new Vector2(0.5f, 0.5f);
             sealRt.anchorMax = new Vector2(0.5f, 0.5f);
             sealRt.pivot = new Vector2(0.5f, 0.5f);
             sealRt.sizeDelta = new Vector2(110f, 112f);
             sealRt.anchoredPosition = Vector2.zero;
             sealRt.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            Image hoverEdge = SealChrome(mark, "HoverEdge", "Ui/Locked/ui_shimmer_edge_line", new Vector2(128f, 130f), Vector2.zero, new Vector2(0.5f, 0.5f), false);
             Image selectLine = SealChrome(mark, "SelectLine", "Ui/Locked/ui_shimmer_select_line", new Vector2(110f, 12f), new Vector2(0f, -54f), new Vector2(0.5f, 0f), true);
 
             var text = Body(go.GetComponent<RectTransform>(), UiType.Tab, TextAlignmentOptions.MidlineLeft);
             text.text = label;
             text.color = ButtonSkin.LabelNormal;
-            text.raycastTarget = false;
+            text.raycastTarget = true;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             var textFit = text.gameObject.AddComponent<LayoutElement>();
             textFit.preferredWidth = 110f;
             textFit.preferredHeight = 36f;
-            go.AddComponent<DockMark>().Bind(seal, text, hoverEdge, selectLine);
+            button.targetGraphic = seal;
+            go.AddComponent<DockMark>().Bind(seal, text, selectLine);
             buttons.Add(button);
             return button;
         }
@@ -5311,17 +5297,15 @@ namespace Caravans.Play
         {
             Image seal;
             TextMeshProUGUI label;
-            Image hoverEdge;
             Image selectLine;
             bool over;
             bool down;
             bool chosen;
 
-            public void Bind(Image face, TextMeshProUGUI text, Image edge, Image line)
+            public void Bind(Image face, TextMeshProUGUI text, Image line)
             {
                 seal = face;
                 label = text;
-                hoverEdge = edge;
                 selectLine = line;
                 Paint();
             }
@@ -5370,8 +5354,6 @@ namespace Caravans.Play
                         seal.color = Color.white;
                 }
 
-                if (hoverEdge != null)
-                    hoverEdge.gameObject.SetActive(hot);
                 if (selectLine != null)
                     selectLine.gameObject.SetActive(chosen);
 
