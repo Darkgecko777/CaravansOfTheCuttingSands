@@ -10,7 +10,7 @@
    "portrait": "Portraits/kharun_house_gesh",
    "canonLocal": true,
    "introId": "kharun.house.gesh.intro",
-   "intro": "Gesh, House Factor. Your standing with House Kharûn is a line in my book, and it climbs when you sell at a profit. I write down the prices you've seen, so tell me what you found out there and I'll read it back.",
+   "intro": "Your standing with House Kharûn is a line in my book, and it climbs when you sell at a profit. Tell me what you saw.",
    "pools": [],
    "lines": [
     {
@@ -224,7 +224,7 @@
    "portrait": "Portraits/kharun_market_sadek",
    "canonLocal": false,
    "introId": "kharun.market.sadek.intro",
-   "intro": "Counting hides are open. I'm Sadek, market clerk. I say a price once. If you want it lower, put coin on the hide and wait, and I'll tell you yes or no. Buy and sell off the shelves as you like.",
+   "intro": "Counting hides are open. I say a price once. If you want it lower, put coin on the hide and wait for my answer.",
    "pools": [
     "market.city",
     "market.state"
@@ -240,7 +240,7 @@
    "portrait": "Portraits/kharun_tavern-leaf-rack_tamsa",
    "canonLocal": true,
    "introId": "kharun.tavern-leaf-rack.tamsa.intro",
-   "intro": "Map leaves are on the back wall. Ask before you handle them, they're older than me. I'm Tamsa. Six leaves of Sarn's map hang on the rack, and I sell them one at a time, in order.",
+   "intro": "Map leaves are on the back wall. Ask before you handle them, they're older than me. Six leaves, sold in order.",
    "pools": [],
    "lines": [
     {
@@ -456,7 +456,7 @@
    "portrait": "Portraits/kharun_tavern-hire-board_tolm",
    "canonLocal": true,
    "introId": "kharun.tavern-hire-board.tolm.intro",
-   "intro": "Tolm. Guard for hire, eight coin a day, paid at dawn. The board here also has a scout and a haggler if you'd rather have one of them. A caravan carries two agents at most, so choose.",
+   "intro": "Guard for hire, eight coin a day, paid at dawn. There's a scout and a haggler too. Two agents at most per caravan.",
    "pools": [],
    "lines": [
     {
@@ -651,7 +651,7 @@
    "portrait": "Portraits/kharun_gates_navi",
    "canonLocal": false,
    "introId": "kharun.gates.navi.intro",
-   "intro": "Gates. Fill your skins and your ration bag here before you leave. Water's sold at every gate, that's in the Compact. When you're ready, say so and I'll open up.",
+   "intro": "Fill your skins and ration bag here before you leave. Water's sold at every gate, that's in the Compact.",
    "pools": [
     "gates.city",
     "gates.state"
@@ -667,7 +667,7 @@
    "portrait": "Portraits/kharun_stables_mazek",
    "canonLocal": false,
    "introId": "kharun.stables.mazek.intro",
-   "intro": "Mazek. I do the mucking out, mostly, but I know the prices. Thrask for the plain road, duzhu if you've got coin, pincer beast if you've got more. Speed and load are on the board.",
+   "intro": "I do the mucking out, mostly, but I know the prices. Thrask for the plain road, duzhu or pincer beast for more coin.",
    "pools": [
     "stables.city",
     "stables.state"
@@ -683,7 +683,7 @@
    "portrait": "Portraits/zamath_market_zeva",
    "canonLocal": true,
    "introId": "zamath.market.zeva.intro",
-   "intro": "What do you want? Name after. Lumber, rods and pomegranates are on the shelf, and the price includes the hour it took to settle it. I'm Zeva, I speak for the Stand.",
+   "intro": "What do you want? Name after. Lumber, rods and pomegranates are on the shelf, and the price includes the argument.",
    "pools": [
     "market.city",
     "market.state"
@@ -693,7 +693,7 @@
      "id": "zamath.market.zeva.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "Lumber on this shelf was argued out of the Stand, one beam at a time. If it looks dear, that's the argument you're paying for.",
+     "text": "Lumber on this shelf was argued out of the Stand, one beam at a time. If it looks dear, that's the argument you pay for.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -777,7 +777,7 @@
    "portrait": "Portraits/zamath_tavern_lothe",
    "canonLocal": true,
    "introId": "zamath.tavern.lothe.intro",
-   "intro": "Lothe, from the Neth embassy. Same corner since the awning went up, but there's a bench free. Rest here, or wait out the hour. Eyes of Arkhul and Reth's Blood I can sell, though I won't explain either.",
+   "intro": "Same corner since the awning went up, but there's a bench free. Rest here, or wait out the hour. I sell Neth goods.",
    "pools": [
     "tavern.city",
     "tavern.state"
@@ -873,7 +873,7 @@
    "portrait": "Portraits/zamath_gates_ruzak",
    "canonLocal": false,
    "introId": "zamath.gates.ruzak.intro",
-   "intro": "Ruzak, at the gates. Skins and ration bag get filled here, then tell me when to open up. Salt gets onto everything this close to the pans, so shake out your packs before you go.",
+   "intro": "Skins and ration bag get filled here, then tell me when to open up. Salt gets onto everything this close to the pans.",
    "pools": [
     "gates.city",
     "gates.state"
@@ -889,7 +889,7 @@
    "portrait": "Portraits/zamath_stables_thuli",
    "canonLocal": false,
    "introId": "zamath.stables.thuli.intro",
-   "intro": "I'm Thuli, stables. Thrask are cheap and sure on their feet. Duzhu cost more and carry more. A pincer beast eats enough for two. Everything's on the board, figures and all.",
+   "intro": "Thrask are cheap and sure on their feet. Duzhu cost more and carry more. A pincer beast eats enough for two.",
    "pools": [
     "stables.city",
     "stables.state"
@@ -905,7 +905,7 @@
    "portrait": "Portraits/thalor_market_sulak",
    "canonLocal": false,
    "introId": "thalor.market.sulak.intro",
-   "intro": "House and load first, name after. That's how it's done here. The board's shimmersteel bars, cookware, duzhu hide and Ishka music makers. Buy at the shelf, sell at the shelf. A written offer goes to the weighmaster on a slip.",
+   "intro": "House and load first, name after. Buy and sell at the shelf. Shimmersteel bars, cookware and duzhu hide are here.",
    "pools": [
     "market.city",
     "market.state"
@@ -921,7 +921,7 @@
    "portrait": "Portraits/thalor_tavern_vekra",
    "canonLocal": false,
    "introId": "thalor.tavern.vekra.intro",
-   "intro": "Tavern's open. Rest here, or wait out the hour. The slip box by the door is for written offers, so leave it alone unless you've got one.",
+   "intro": "Tavern's open. Rest here, or wait out the hour. The slip box by the door is for written offers, so leave it alone.",
    "pools": [
     "tavern.city",
     "tavern.state"
@@ -937,7 +937,7 @@
    "portrait": "Portraits/thalor_gates_kadmar",
    "canonLocal": true,
    "introId": "thalor.gates.kadmar.intro",
-   "intro": "Kadmar, weighmaster at the Ishka door. Everything that comes through gets weighed on two beams and I write the lower figure. The gate's this way. Fill your skins and your food, then you can leave.",
+   "intro": "Everything through the Ishka door is weighed on two beams, and I write the lower figure. Fill your skins and food here.",
    "pools": [
     "gates.city",
     "gates.state"
@@ -1033,7 +1033,7 @@
    "portrait": "Portraits/thalor_stables_sulena",
    "canonLocal": false,
    "introId": "thalor.stables.sulena.intro",
-   "intro": "Sulena. We keep thrask and duzhu, and a pincer beast when one's for sale. Ore dust gets into the beasts' feet, so I check each one before it goes out. Prices and loads are on the board.",
+   "intro": "We keep thrask and duzhu, and a pincer beast when one's for sale. Ore dust gets into their feet, so I check each one.",
    "pools": [
     "stables.city",
     "stables.state"
@@ -1049,7 +1049,7 @@
    "portrait": "Portraits/veythar_market_holva",
    "canonLocal": false,
    "introId": "veythar.market.holva.intro",
-   "intro": "Open hands, please. You trade at the gate shelf and nowhere above it. One offer, one answer. Buy and sell here, and if you want to haggle, make the offer you mean.",
+   "intro": "Open hands, please. You trade at the gate shelf and nowhere above it. One offer, one answer. Buy and sell here.",
    "pools": [
     "market.city",
     "market.state"
@@ -1065,7 +1065,7 @@
    "portrait": "Portraits/veythar_tavern_tharn",
    "canonLocal": false,
    "introId": "veythar.tavern.tharn.intro",
-   "intro": "Welcome to the first terrace. The room's cut out of the rock, so it stays cool. Rest, or wait out the hour. The terraces work at night, so the quiet hours are midday.",
+   "intro": "The room's cut out of the rock, so it stays cool. Rest, or wait out the hour. The terraces work at night.",
    "pools": [
     "tavern.city",
     "tavern.state"
@@ -1081,7 +1081,7 @@
    "portrait": "Portraits/veythar_gates_velka",
    "canonLocal": true,
    "introId": "veythar.gates.velka.intro",
-   "intro": "Velka, warden of the first terrace. You're standing on the first, and that's as far up as you go. Fill your skins here, it's cold spring water off the rock. I also buy raw shimmersteel for the smiths, if you're carrying any.",
+   "intro": "You're on the first terrace, as far up as you go. Fill your skins with cold spring water. I buy bars for the smiths.",
    "pools": [
     "gates.city",
     "gates.state"
@@ -1091,7 +1091,7 @@
      "id": "veythar.gates.velka.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "I buy raw shimmersteel at the gate for the fineware smiths. If you've got bars from Thalor, show me before you take them anywhere else.",
+     "text": "I buy raw shimmersteel at the gate for the fineware smiths. If you've got bars from Thalor, show me first.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -1177,7 +1177,7 @@
    "portrait": "Portraits/veythar_stables_moluth",
    "canonLocal": false,
    "introId": "veythar.stables.moluth.intro",
-   "intro": "Moluth, stables. Nothing up here is flat, so a beast needs good feet. Thrask are the safe pick. Duzhu if you're hauling heavy. What each one drinks is on the board.",
+   "intro": "Nothing up here is flat, so a beast needs good feet. Thrask are the safe pick. Duzhu if you're hauling heavy.",
    "pools": [
     "stables.city",
     "stables.state"
@@ -1193,7 +1193,7 @@
    "portrait": "Portraits/ghorath_market_thevra",
    "canonLocal": false,
    "introId": "ghorath.market.thevra.intro",
-   "intro": "Keep your voice down, people are doing sums in here. The board has Melon Juice, Mor Root and Numbspindle. Water's plentiful in Ghorath, so we don't buy yours.",
+   "intro": "Keep your voice down, people are doing sums in here. Melon Juice, Mor Root and Numbspindle are on the board.",
    "pools": [
     "market.city",
     "market.state"
@@ -1209,7 +1209,7 @@
    "portrait": "Portraits/ghorath_tavern_nashak",
    "canonLocal": true,
    "introId": "ghorath.tavern.nashak.intro",
-   "intro": "Nashak. This is the wick hall. Every debt in Ghorath hangs here as a knot, and the wick gets burned once it's paid. Sit anywhere, rest, or wait out the hour. The Melon Juice on the shelf is the hall's own stock.",
+   "intro": "This is the wick hall. Every debt hangs here as a knot, and the wick gets burned once it's paid. Sit anywhere.",
    "pools": [
     "tavern.city",
     "tavern.state"
@@ -1251,7 +1251,7 @@
    "portrait": "Portraits/ghorath_gates_morvi",
    "canonLocal": false,
    "introId": "ghorath.gates.morvi.intro",
-   "intro": "Morvi, at the gate. Water and rations are filled here at the board price. One thing before you go in or out: people here say 'the pool' and leave it at that. Don't name the nectar inside the walls.",
+   "intro": "Water and rations are filled here. People here say 'the pool' and leave it at that. Don't name the nectar in here.",
    "pools": [
     "gates.city",
     "gates.state"
@@ -1267,7 +1267,7 @@
    "portrait": "Portraits/ghorath_stables_kratha",
    "canonLocal": false,
    "introId": "ghorath.stables.kratha.intro",
-   "intro": "Kratha. The mountain road to Veythar is hard on feet, so I'd start with a duzhu if you can afford one. Thrask are cheaper. Loads and prices are on the board.",
+   "intro": "The mountain road to Veythar is hard on feet, so I'd start with a duzhu if you can afford one. Thrask are cheaper.",
    "pools": [
     "stables.city",
     "stables.state"
@@ -1283,7 +1283,7 @@
    "portrait": "Portraits/ashar_market_torek",
    "canonLocal": false,
    "introId": "ashar.market.torek.intro",
-   "intro": "Torek. The board's palestone bricks and terrorshriek talons, mostly. Talons are sharp, so I wrap them. Food comes up from Ridgewatch, so the ration shelf is thin and dear.",
+   "intro": "Palestone bricks and terrorshriek talons, mostly. Talons are sharp, so I wrap them. Food comes up from Ridgewatch.",
    "pools": [
     "market.village",
     "market.state"
@@ -1299,7 +1299,7 @@
    "portrait": "Portraits/ashar_tavern_kesi",
    "canonLocal": true,
    "introId": "ashar.tavern.kesi.intro",
-   "intro": "Kesi. I lead the climbers. Rest here, or wait out the hour. Mind the ropes on the beam, they're being checked. We try every one by feel before anyone trusts it.",
+   "intro": "I lead the climbers. Mind the ropes on the beam. We try every one by feel before anyone trusts it.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1368,7 +1368,7 @@
    "portrait": "Portraits/ashar_gates_sulvek",
    "canonLocal": false,
    "introId": "ashar.gates.sulvek.intro",
-   "intro": "Gate. Fill up here, but remember the food's carried up from Ridgewatch, so the ration bag costs more than you're used to. Water first, then the bag, then tell me and I'll open up.",
+   "intro": "The food's carried up from Ridgewatch, so the ration bag costs more than you're used to. Fill up here.",
    "pools": [
     "gates.village",
     "gates.state"
@@ -1384,7 +1384,7 @@
    "portrait": "Portraits/moraq_market_vuthra",
    "canonLocal": false,
    "introId": "moraq.market.vuthra.intro",
-   "intro": "Vuthra, water board. The price of water is chalked up by the hour, so don't trust what you paid last time. Pearls and Sunburnt Brew are on the shelf. The brew comes sealed in its own husk.",
+   "intro": "The price of water is chalked up by the hour, so don't trust last time's. Pearls and Sunburnt Brew are on the shelf.",
    "pools": [
     "market.village",
     "market.state"
@@ -1400,7 +1400,7 @@
    "portrait": "Portraits/moraq_tavern_tavik",
    "canonLocal": true,
    "introId": "moraq.tavern.tavik.intro",
-   "intro": "Tavik. I speak for the husk-cutters. Rest here, or wait out the hour. The brew you see on the shelf is sealed in the mollusk's own husk. It keeps best that way, so leave it sealed.",
+   "intro": "I speak for the husk-cutters. The brew is sealed in the mollusk's own husk. It keeps best that way, so leave it sealed.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1469,7 +1469,7 @@
    "portrait": "Portraits/moraq_gates_nekath",
    "canonLocal": false,
    "introId": "moraq.gates.nekath.intro",
-   "intro": "Nekath, gate. Water here is chalked by the hour, so check the chalk before you fill the skins. The dune road starts just past me. Carry more than you think you need.",
+   "intro": "Water here is chalked by the hour, so check the chalk before you fill the skins. The dune road starts just past me.",
    "pools": [
     "gates.village",
     "gates.state"
@@ -1485,7 +1485,7 @@
    "portrait": "Portraits/torvern_market_khora",
    "canonLocal": false,
    "introId": "torvern.market.khora.intro",
-   "intro": "Khora. Pincer beast fur and kelkris feathers are what we sell. The pelts come off beasts that died in the pens, never living ones. Feathers weigh almost nothing, so a bundle goes a long way.",
+   "intro": "Pincer beast fur and kelkris feathers are what we sell. The pelts come off beasts that died in the pens.",
    "pools": [
     "market.village",
     "market.state"
@@ -1501,7 +1501,7 @@
    "portrait": "Portraits/torvern_tavern_gorm",
    "canonLocal": true,
    "introId": "torvern.tavern.gorm.intro",
-   "intro": "Gorm, keeper of the pens. Excuse the smell, it's the pens. Rest, or wait out the hour, same as anywhere. Every pincer beast that dies gets marked on my tally, and the fur on the market came from those.",
+   "intro": "Excuse the smell, it's the pens. Every beast that dies there gets a mark on my tally. The fur comes from those.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1543,7 +1543,7 @@
    "portrait": "Portraits/torvern_gates_tori",
    "canonLocal": false,
    "introId": "torvern.gates.tori.intro",
-   "intro": "Tori, gate. Torvern sends a lot of food up the road to Thalor, so the ration shelf is full. Fill your skins and your bag, and tell me when you're ready. I'll swing the gate.",
+   "intro": "Torvern sends a lot of food up to Thalor, so the ration shelf is full. Fill your skins and bag, then tell me.",
    "pools": [
     "gates.village",
     "gates.state"
@@ -1559,7 +1559,7 @@
    "portrait": "Portraits/draven_market_thulak",
    "canonLocal": false,
    "introId": "draven.market.thulak.intro",
-   "intro": "Thulak. Finger fungus and Frost Iron are what we sell. The cutters count every cluster by hand, so don't cut your own. An outsider's cluster costs twenty coin.",
+   "intro": "Finger fungus and Frost Iron are what we sell. The cutters count every cluster, so don't cut your own. Twenty coin.",
    "pools": [
     "market.village",
     "market.state"
@@ -1603,7 +1603,7 @@
    "portrait": "Portraits/draven_tavern_durn",
    "canonLocal": true,
    "introId": "draven.tavern.durn.intro",
-   "intro": "Durn, I lead the cutters. Rest here, or wait out the hour if frost is coming up from the deep caves. That's normal. Don't touch the fungus on the walls, it's been counted.",
+   "intro": "Rest here, or wait out the hour if frost is coming up from the deep caves. Don't touch the fungus, it's been counted.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1672,7 +1672,7 @@
    "portrait": "Portraits/draven_gates_navi",
    "canonLocal": false,
    "introId": "draven.gates.navi.intro",
-   "intro": "Navi, gate. Skins and ration bag get filled here. If you're heading down toward the Kharûn road, that's Badlands, so bring more water than you think. Then tell me and I'll open the gate.",
+   "intro": "Skins and ration bag get filled here. The Kharûn road is Badlands, so bring more water than you think.",
    "pools": [
     "gates.village",
     "gates.state"
@@ -1688,7 +1688,7 @@
    "portrait": "Portraits/sorel_market_danu",
    "canonLocal": true,
    "introId": "sorel.market.danu.intro",
-   "intro": "Danu, rake-cutter. My pan's the nearest to the Southmark road. Every cake has its pan's stamp, so you can tell whose salt it is. Fire Salt and Sweetrock are both on the shelf. Ask for a pinch if you want to taste first.",
+   "intro": "My pan's nearest the Southmark road, and every cake has its pan's stamp. Fire Salt and Sweetrock are both here.",
    "pools": [
     "market.village",
     "market.state"
@@ -1730,7 +1730,7 @@
    "portrait": "Portraits/sorel_tavern_rethak",
    "canonLocal": false,
    "introId": "sorel.tavern.rethak.intro",
-   "intro": "Mind the walls, the salt blocks have sharp edges. Rest or wait out the hour. I weigh the cakes that come in from the pans, so if you hear the scale, that's me, not trouble.",
+   "intro": "Mind the walls, the salt blocks have sharp edges. I weigh the cakes from the pans, so if you hear the scale, that's me.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1746,7 +1746,7 @@
    "portrait": "Portraits/sorel_gates_khuli",
    "canonLocal": false,
    "introId": "sorel.gates.khuli.intro",
-   "intro": "Khuli, gate. If you walk the pans, carry your pole flat across the crust, in case it's hollow underneath. Fill your water first. It's a long way from here to anywhere.",
+   "intro": "If you walk the pans, carry your pole flat across the crust, in case it's hollow underneath. Fill your water first.",
    "pools": [
     "gates.village",
     "gates.state"
@@ -1762,7 +1762,7 @@
    "portrait": "Portraits/kethra_market_zurak",
    "canonLocal": false,
    "introId": "kethra.market.zurak.intro",
-   "intro": "Zurak. Molt-skin and larvae are what the board holds. The skins come off clack fiends after a molt, so they're light and strong. The larvae are food, if you can stomach them.",
+   "intro": "Molt-skin and larvae are what the board holds. The skins come off clack fiends after a molt, so they're light.",
    "pools": [
     "market.village",
     "market.state"
@@ -1778,7 +1778,7 @@
    "portrait": "Portraits/kethra_tavern_gura",
    "canonLocal": true,
    "introId": "kethra.tavern.gura.intro",
-   "intro": "Gura. Molt-dragger. Forty sheds so far. Rest here, or wait out the hour. If the hall's empty, everyone's out working. We only drag the three soft days after a fiend molts.",
+   "intro": "Forty sheds so far. If the hall's empty, everyone's out working. We only drag the three soft days after a fiend molts.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1820,7 +1820,7 @@
    "portrait": "Portraits/kethra_gates_thavi",
    "canonLocal": false,
    "introId": "kethra.gates.thavi.intro",
-   "intro": "Thavi, gate. There's loose rock all over the scree, so lead your beasts out instead of riding. Fill your skins and your food bag first, then I'll open the gate.",
+   "intro": "There's loose rock all over the scree, so lead your beasts out instead of riding. Fill your skins and food bag first.",
    "pools": [
     "gates.village",
     "gates.state"
@@ -1836,7 +1836,7 @@
    "portrait": "Portraits/neth_market_holv",
    "canonLocal": false,
    "introId": "neth.market.holv.intro",
-   "intro": "Holv. Eyes of Arkhul and Reth's Blood, that's what we sell. The prices are set, and we don't argue them. Look at what you want, say it, and pay.",
+   "intro": "Eyes of Arkhul and Reth's Blood, that's what we sell. Prices are set, and we don't argue them. Look, say it, pay.",
    "pools": [
     "market.village",
     "market.state"
@@ -1852,7 +1852,7 @@
    "portrait": "Portraits/neth_tavern_khera",
    "canonLocal": false,
    "introId": "neth.tavern.khera.intro",
-   "intro": "This is the shore room. Stone and hide, nets on the wall, a slit that looks out at the sea. Rest or wait out the hour. The boats don't leave at dusk, so if you're waiting on one, wait for dawn.",
+   "intro": "Stone and hide, nets on the wall. Rest or wait out the hour. The boats don't leave at dusk, so wait for dawn.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1868,7 +1868,7 @@
    "portrait": "Portraits/neth_gates_vuthar",
    "canonLocal": false,
    "introId": "neth.gates.vuthar.intro",
-   "intro": "Vuthar, boat landing. This is Neth's gate. There's no road, so the boat is how you leave. Fill your skins and your food here, then I'll put you on the crossing back to Zamath. Keep to the landing.",
+   "intro": "There's no road, so the boat is how you leave. Fill your skins and food here, then I'll put you on the crossing.",
    "pools": [
     "gates.shore",
     "gates.state"
@@ -1884,7 +1884,7 @@
    "portrait": "Portraits/rukh_market_vori",
    "canonLocal": false,
    "introId": "rukh.market.vori.intro",
-   "intro": "Vori. We sell Sarn's Bane liver oil and Kel Eel flesh. The oil comes in casks, the eel in cured sides. Kharûn asks for the oil, so carry some back there if you can.",
+   "intro": "We sell Sarn's Bane liver oil and Kel Eel flesh. The oil comes in casks, and Kharûn asks for it.",
    "pools": [
     "market.village",
     "market.state"
@@ -1900,7 +1900,7 @@
    "portrait": "Portraits/rukh_tavern_mazra",
    "canonLocal": true,
    "introId": "rukh.tavern.mazra.intro",
-   "intro": "Mazra. I keep the rendering vat. Rest here, or wait out the hour. Water's free from the cask. If you want the whole story of the Bane, it costs. The jaw and the liver I'll tell you for nothing.",
+   "intro": "I keep the rendering vat. Water's free from the cask. The jaw and the liver I'll tell you for nothing. The rest costs.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1942,7 +1942,7 @@
    "portrait": "Portraits/rukh_gates_theluk",
    "canonLocal": false,
    "introId": "rukh.gates.theluk.intro",
-   "intro": "Theluk, gate. The jaw over your head came off a Bane that was taken in Sarn's lifetime. Walk under it, it's safe. Fill your skins and your food on the way out.",
+   "intro": "The jaw over your head came off a Bane taken in Sarn's lifetime. Walk under it, it's safe. Fill up on the way out.",
    "pools": [
     "gates.shore",
     "gates.state"
@@ -1958,7 +1958,7 @@
    "portrait": "Portraits/ghul_market_molva",
    "canonLocal": false,
    "introId": "ghul.market.molva.intro",
-   "intro": "Molva. Sinew and hulv bone are on the shelf. The sinew is off the young ones, so it's soft and strong. Hulv bone comes as a beam, so make sure you've room for it before you buy.",
+   "intro": "Sinew and hulv bone are on the shelf. The sinew's soft and strong. Hulv bone comes as a beam, so check you've room.",
    "pools": [
     "market.village",
     "market.state"
@@ -1974,7 +1974,7 @@
    "portrait": "Portraits/ghul_tavern_nedra",
    "canonLocal": true,
    "introId": "ghul.tavern.nedra.intro",
-   "intro": "Nedra, I lead the spindlers. Tavern's open. Rest, or wait out the hour. If the hulv are running on the shore road, you'll hear us before you see them.",
+   "intro": "Tavern's open. Rest, or wait out the hour. If the hulv are running on the shore road, you'll hear us first.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -2016,7 +2016,7 @@
    "portrait": "Portraits/ghul_gates_hurek",
    "canonLocal": false,
    "introId": "ghul.gates.hurek.intro",
-   "intro": "Hurek, gate. Ghûl to Southmark is an ordinary road. The shore road floods with hulv when they run. Fill your skins and your food here, and go carefully.",
+   "intro": "Ghûl to Southmark is an ordinary road. The shore road floods with hulv when they run. Fill your skins and food here.",
    "pools": [
     "gates.village",
     "gates.state"
@@ -2032,7 +2032,7 @@
    "portrait": "Portraits/westmark_market_retha",
    "canonLocal": false,
    "introId": "westmark.market.retha.intro",
-   "intro": "Retha, post-clerk. I write prices on hide leaves and scrape off the old figure when it changes. Westmark's the last post west, so most of what's on the board came in on a caravan. Buy and sell as usual.",
+   "intro": "I write prices on hide leaves and scrape off the old figure. Last post west, so most of this board came in by caravan.",
    "pools": [
     "market.post",
     "market.state"
@@ -2048,7 +2048,7 @@
    "portrait": "Portraits/westmark_tavern_mazul",
    "canonLocal": false,
    "introId": "westmark.tavern.mazul.intro",
-   "intro": "Hide canopy hall, benches along the wall. Rest, or wait out the hour. The wranglers drink at the far end. If you want to ask about the ranges, ask them.",
+   "intro": "Hide canopy hall, benches along the wall. The wranglers drink at the far end, if you want to ask about the ranges.",
    "pools": [
     "tavern.post",
     "tavern.state"
@@ -2064,7 +2064,7 @@
    "portrait": "Portraits/westmark_gates_gathek",
    "canonLocal": true,
    "introId": "westmark.gates.gathek.intro",
-   "intro": "Gathek, wrangler. Thirty years walking people into the ranges. The west gate opens for a merchant holding all six leaves of Sarn's map. Until then, fill your water and food, and go back east.",
+   "intro": "Thirty years walking people into the ranges. The west gate opens for six leaves of Sarn's map. Until then, go back east.",
    "pools": [
     "gates.post",
     "gates.state"
@@ -2074,7 +2074,7 @@
      "id": "westmark.gates.gathek.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "I've walked people into those ranges for thirty years. I know a cut through, and I only show it to someone with six leaves.",
+     "text": "I've walked people into those ranges for thirty years. I know a cut through, and I show it only for six leaves.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2156,7 +2156,7 @@
    "portrait": "Portraits/kaleth_market_nekra",
    "canonLocal": false,
    "introId": "kaleth.market.nekra.intro",
-   "intro": "Nekra, post-clerk. Kaleth was a post before the Compact, but the board's plain. You buy, you sell, prices are on the leaf. If you're here about Sarn, Vasi at the tavern keeps the old ledger.",
+   "intro": "Kaleth was a post before the Compact, but the board's plain. Prices are on the leaf. Ask Vasi at the tavern about Sarn.",
    "pools": [
     "market.post",
     "market.state"
@@ -2172,7 +2172,7 @@
    "portrait": "Portraits/kaleth_tavern_vasi",
    "canonLocal": true,
    "introId": "kaleth.tavern.vasi.intro",
-   "intro": "Vasi. I keep the post, and the post ledger. Rest here, or wait out the hour. Kaleth's the only post older than the Compact, and the only one on Sarn's leaves.",
+   "intro": "I keep the post, and the post ledger. Kaleth's the only post older than the Compact, and the only one on Sarn's leaves.",
    "pools": [
     "tavern.post",
     "tavern.state"
@@ -2214,7 +2214,7 @@
    "portrait": "Portraits/kaleth_gates_korv",
    "canonLocal": false,
    "introId": "kaleth.gates.korv.intro",
-   "intro": "Korv, gate. A dowser named Mezi works the road out of here. Ten coin a dig, and about half the time there's water. Fill your skins before you count on that.",
+   "intro": "A dowser named Mezi works the road out of here. Ten coin a dig, and about half the time there's water.",
    "pools": [
     "gates.post",
     "gates.state"
@@ -2230,7 +2230,7 @@
    "portrait": "Portraits/southmark_market_zuli",
    "canonLocal": false,
    "introId": "southmark.market.zuli.intro",
-   "intro": "Zuli, post-clerk. Water's scarce at Southmark, and the board shows it. Everything else is ordinary. Check your skins before you buy anything else.",
+   "intro": "Water's scarce at Southmark, and the board shows it. Everything else is ordinary. Check your skins first.",
    "pools": [
     "market.post",
     "market.state"
@@ -2246,7 +2246,7 @@
    "portrait": "Portraits/southmark_tavern_sulak",
    "canonLocal": false,
    "introId": "southmark.tavern.sulak.intro",
-   "intro": "Tavern. Rest here, or wait out the hour. The room's in the tower's shade, which is the only shade for hours, so don't hog a bench.",
+   "intro": "Rest here, or wait out the hour. The room's in the tower's shade, the only shade for hours, so don't hog a bench.",
    "pools": [
     "tavern.post",
     "tavern.state"
@@ -2262,7 +2262,7 @@
    "portrait": "Portraits/southmark_gates_tuma",
    "canonLocal": true,
    "introId": "southmark.gates.tuma.intro",
-   "intro": "Tuma. I sell water at the gate, by the cup before I sell it by the skin. Cup first, then skins, then your ration bag. Riders wait outside and pay like anyone.",
+   "intro": "I sell water at the gate, by the cup before I sell it by the skin. Cup first, then skins, then your ration bag.",
    "pools": [
     "gates.post",
     "gates.state"
@@ -2329,7 +2329,7 @@
    "portrait": "Portraits/highmark_market_sadek-of-highmark",
    "canonLocal": true,
    "introId": "highmark.market.sadek-of-highmark.intro",
-   "intro": "Sadek, post clerk. I write every figure as a number, so there's no arguing over what I said. The Ishka come down for dried finger fungus. They chew it before a hunt. I say it stops the shakes.",
+   "intro": "I write every figure as a number, so there's no arguing. The Ishka come for dried finger fungus before a hunt.",
    "pools": [
     "market.post",
     "market.state"
@@ -2371,7 +2371,7 @@
    "portrait": "Portraits/highmark_tavern_suli",
    "canonLocal": false,
    "introId": "highmark.tavern.suli.intro",
-   "intro": "Wind off the dunes, so close the flap behind you. Rest or wait out the hour. The Ishka come in sometimes. They pay for talk in water, counted in mouthfuls.",
+   "intro": "Wind off the dunes, so close the flap. The Ishka come in sometimes and pay for talk in water, counted in mouthfuls.",
    "pools": [
     "tavern.post",
     "tavern.state"
@@ -2387,7 +2387,7 @@
    "portrait": "Portraits/highmark_gates_thulek",
    "canonLocal": false,
    "introId": "highmark.gates.thulek.intro",
-   "intro": "Gate. The skull on the tower faces north, toward the dunes. Fill your skins and food here. The high road's dry, and the wind takes more out of you than the sun does.",
+   "intro": "The skull on the tower faces north, toward the dunes. Fill your skins and food here. The high road's dry.",
    "pools": [
     "gates.post",
     "gates.state"
@@ -2403,7 +2403,7 @@
    "portrait": "Portraits/brineford_market_drok",
    "canonLocal": true,
    "introId": "brineford.market.drok.intro",
-   "intro": "Drok. I walk the wrack line at dawn and sell what the sea leaves. Husks, sinew, half a cup if I'm lucky. The rest of the board is whatever came through on a caravan.",
+   "intro": "I walk the wrack line at dawn and sell what the sea leaves. Husks, sinew, half a cup if I'm lucky.",
    "pools": [
     "market.post",
     "market.state"
@@ -2472,7 +2472,7 @@
    "portrait": "Portraits/brineford_tavern_khora",
    "canonLocal": false,
    "introId": "brineford.tavern.khora.intro",
-   "intro": "Wipe your feet, the floor's wet. It's always wet. Rest or wait out the hour. Three roads meet at Brineford, so there's always someone who's just come in from somewhere.",
+   "intro": "Wipe your feet, the floor's wet. Three roads meet at Brineford, so there's always someone just come in.",
    "pools": [
     "tavern.post",
     "tavern.state"
@@ -2488,7 +2488,7 @@
    "portrait": "Portraits/brineford_gates_vorek",
    "canonLocal": false,
    "introId": "brineford.gates.vorek.intro",
-   "intro": "Vorek, gate. Three roads come in, so decide which one you're taking before you fill up. Everything salts out here, so keep the food bag sealed.",
+   "intro": "Three roads come in, so decide which one you're taking before you fill up. Keep the food bag sealed, everything salts.",
    "pools": [
     "gates.post",
     "gates.state"
@@ -2504,7 +2504,7 @@
    "portrait": "Portraits/ridgewatch_market_thavi",
    "canonLocal": false,
    "introId": "ridgewatch.market.thavi.intro",
-   "intro": "Thavi, post-clerk. Food's scarce at Ridgewatch and the board shows it. Terrorshrieks take thrask off this road, so keep yours close at night. Buy and sell at the shelf.",
+   "intro": "Food's scarce at Ridgewatch and the board shows it. Terrorshrieks take thrask off this road, so keep yours close.",
    "pools": [
     "market.post",
     "market.state"
@@ -2520,7 +2520,7 @@
    "portrait": "Portraits/ridgewatch_tavern_mard",
    "canonLocal": true,
    "introId": "ridgewatch.tavern.mard.intro",
-   "intro": "Mard. I keep Ridgewatch. Rest here, or wait out the hour. There's a pole outside with talons nailed to it, one for every thrask the watch has seen taken. I pay four coin a talon at the pole.",
+   "intro": "There's a pole outside with talons nailed to it, one for every thrask the watch has seen taken. I pay four coin a talon.",
    "pools": [
     "tavern.post",
     "tavern.state"
@@ -2591,7 +2591,7 @@
    "portrait": "Portraits/ridgewatch_gates_morvi",
    "canonLocal": false,
    "introId": "ridgewatch.gates.morvi.intro",
-   "intro": "Morvi, on the watch. Gate's open. Fill your skins and food, and keep your thrask close on the ridge road. Terrorshrieks take thrask on this road.",
+   "intro": "Gate's open. Fill your skins and food, and keep your thrask close on the ridge road. Terrorshrieks take thrask here.",
    "pools": [
     "gates.post",
     "gates.state"
@@ -3198,7 +3198,7 @@
      "id": "market.post.08",
      "kind": "pool",
      "weight": 1,
-     "text": "When the shelf changes, I scrape the old figure off the leaf and write the new one. Check it again if you go away and come back.",
+     "text": "When the shelf changes, I scrape the old figure off the leaf and write the new one. Check it again if you come back.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4792,7 +4792,7 @@
      "id": "tavern.state.19",
      "kind": "poolState",
      "weight": 3,
-     "text": "Haven't hired anyone yet? That's done at the hire board in the Kharûn tavern. A scout, a haggler, a guard, paid by the day.",
+     "text": "Haven't hired anyone yet? That's done at the hire board in the Kharûn tavern. A scout, a haggler or a guard.",
      "weather": [],
      "dayPart": [],
      "month": [],

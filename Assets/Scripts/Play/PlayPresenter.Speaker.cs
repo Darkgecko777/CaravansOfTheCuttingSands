@@ -20,7 +20,7 @@ namespace Caravans.Play
         const float TalkRight = 36f;
         const float NameSize = 52f;
         const float RoleSize = 32f;
-        const float TalkSize = 40f;
+        const float TalkSize = 36f;
 
         RectTransform speakerRoot;
         Image speakerPortrait;
@@ -112,7 +112,7 @@ namespace Caravans.Play
             speakerBody = Body(speakerRoot, TalkSize, TextAlignmentOptions.MidlineLeft);
             speakerBody.color = Ink;
             speakerBody.textWrappingMode = TextWrappingModes.Normal;
-            speakerBody.overflowMode = TextOverflowModes.Ellipsis;
+            speakerBody.overflowMode = TextOverflowModes.Overflow;
             var talk = speakerBody.rectTransform;
             talk.anchorMin = new Vector2(0f, 0.5f);
             talk.anchorMax = new Vector2(1f, 0.5f);
