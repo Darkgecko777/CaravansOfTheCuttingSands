@@ -3372,6 +3372,7 @@ namespace Caravans.Play
             encounterRandom = RunRandom.ForStream(seed, 0xE5C04111UL);
             rescueRandom = RunRandom.ForStream(seed, 0x5E5C0E01UL);
             npcRandom = RunRandom.ForStream(seed, 0x4E5C0DE5UL);
+            lineRandom = null;
         }
 
         void ResetCaravan()
@@ -3436,6 +3437,7 @@ namespace Caravans.Play
             SpawnNpcs();
             ClearMapProgress();
             ResetActions();
+            ClearSpokenMemory();
         }
 
         void SitAtKharun()

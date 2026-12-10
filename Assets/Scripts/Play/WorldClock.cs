@@ -26,6 +26,14 @@ namespace Caravans.Play
             return dayOfMonth + " " + month + ", Year " + year;
         }
 
+        public static string MonthName(int day)
+        {
+            if (day < 1)
+                day = 1;
+            int dayOfYear = (day - 1) % 240;
+            return Months[dayOfYear / 30];
+        }
+
         public static string DayPart(float hour)
         {
             float h = hour % 24f;

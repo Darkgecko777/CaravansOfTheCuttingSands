@@ -90,6 +90,7 @@ namespace Caravans.Play
 
             save.merchantMountTier = merchantMountTier;
             save.stableId = stableId ?? "";
+            save.seenCharacters = ExportSeenCharacters();
             save.packBeasts = packBeasts == null ? new int[0] : (int[])packBeasts.Clone();
             save.scoutHired = scoutHired;
             save.hagglerHired = hagglerHired;
@@ -243,6 +244,7 @@ namespace Caravans.Play
 
             merchantMountTier = save.merchantMountTier;
             stableId = save.stableId ?? "";
+            ImportSeenCharacters(save.seenCharacters);
             packBeasts = (int[])save.packBeasts.Clone();
             scoutHired = save.scoutHired;
             hagglerHired = save.hagglerHired;

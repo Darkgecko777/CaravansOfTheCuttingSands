@@ -23,6 +23,7 @@ public class UiTextureImporter : AssetPostprocessor
         "Assets/Resources/MapMarkers/",
         "Assets/Resources/Travel/",
         "Assets/Resources/Art/Travel/",
+        "Assets/Resources/Portraits/",
     };
 
     void OnPreprocessTexture()
@@ -51,6 +52,7 @@ public class UiTextureImporter : AssetPostprocessor
             "Assets/Resources/Goods",
             "Assets/Resources/MapMarkers",
             "Assets/Resources/Art/Travel",
+            "Assets/Resources/Portraits",
         });
         var dirty = new List<string>();
         for (int i = 0; i < guids.Length; i++)
@@ -94,6 +96,18 @@ public class UiTextureImporter : AssetPostprocessor
         }
 
         return false;
+    }
+
+    static bool PortraitSprite(string path)
+    {
+        string slash = string.IsNullOrEmpty(path) ? "" : path.Replace('\\', '/');
+        return slash.StartsWith("Assets/Resources/Portraits/");
+    }
+
+    static bool PortraitFrame(string path)
+    {
+        string name = Path.GetFileName(path);
+        return name == "portrait_frame_b.png" || name == "portrait_frame_b_2x.png";
     }
 
     static bool ActionPip(string path)
@@ -391,6 +405,15 @@ public class UiTextureImporter : AssetPostprocessor
             importer.spritePixelsPerUnit = 195f;
             importer.SetTextureSettings(settings);
         }
+        else if (PortraitSprite(importer.assetPath) || PortraitFrame(importer.assetPath))
+        {
+            importer.mipmapEnabled = false;
+            importer.filterMode = FilterMode.Bilinear;
+            settings.mipmapEnabled = false;
+            settings.filterMode = FilterMode.Bilinear;
+            settings.spriteMeshType = SpriteMeshType.FullRect;
+            importer.SetTextureSettings(settings);
+        }
         else if (TravelArt(importer.assetPath))
         {
             settings.spriteMeshType = SpriteMeshType.FullRect;
@@ -485,6 +508,7 @@ public class UiTextureImporter : AssetPostprocessor
         if (importer.spriteImportMode != SpriteImportMode.Single)
             return false;
         if (!TravelAvatar(importer.assetPath) && !ActionPip(importer.assetPath)
+            && !PortraitSprite(importer.assetPath) && !PortraitFrame(importer.assetPath)
             && (!importer.mipmapEnabled || importer.filterMode != FilterMode.Trilinear))
             return false;
         if (importer.wrapMode != TextureWrapMode.Clamp)
@@ -533,6 +557,15 @@ public class UiTextureImporter : AssetPostprocessor
             var pip = new TextureImporterSettings();
             importer.ReadTextureSettings(pip);
             if (pip.mipmapEnabled || pip.filterMode != FilterMode.Bilinear)
+                return false;
+        }
+        else if (PortraitSprite(importer.assetPath) || PortraitFrame(importer.assetPath))
+        {
+            if (importer.mipmapEnabled || importer.filterMode != FilterMode.Bilinear)
+                return false;
+            var sharp = new TextureImporterSettings();
+            importer.ReadTextureSettings(sharp);
+            if (sharp.mipmapEnabled || sharp.filterMode != FilterMode.Bilinear)
                 return false;
         }
         else if (TravelAvatar(importer.assetPath))

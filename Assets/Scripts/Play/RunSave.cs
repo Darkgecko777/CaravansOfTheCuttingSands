@@ -29,6 +29,7 @@ namespace Caravans.Play
 
         public int merchantMountTier;
         public string stableId;
+        public string[] seenCharacters;
         public int[] packBeasts;
 
         public bool scoutHired;

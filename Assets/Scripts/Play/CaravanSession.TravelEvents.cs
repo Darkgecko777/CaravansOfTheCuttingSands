@@ -46,7 +46,7 @@ namespace Caravans.Play
         {
             if (string.IsNullOrEmpty(text) || text.IndexOf('{') < 0)
                 return text;
-            string mount = MerchantMountTier >= 3 ? "pincer beast" : MerchantMountTier == 2 ? "duzhu" : "thrask";
+            string mount = MountName();
             return text.Replace("{mount}", mount)
                 .Replace("{dest}", PlaceName(travelTo))
                 .Replace("{origin}", PlaceName(travelFrom));

@@ -531,6 +531,7 @@ namespace Caravans.Play
             BuildSwift(root);
             BuildEndScreen(root);
             BuildMapLeaf(root);
+            BuildSpeaker(root);
             BuildJumpFade(root);
         }
 
@@ -2216,6 +2217,7 @@ namespace Caravans.Play
             UpdateLive();
             ApplyHintChrome();
             ApplySwiftChrome();
+            SyncSpeaker();
         }
 
         void HideUnfinished()
@@ -5122,6 +5124,12 @@ namespace Caravans.Play
                     return ShotRivalPass();
                 case "sand-swift":
                     return ShotSandSwift();
+                case "speaker-intro":
+                    return ShotSpeakerIntro();
+                case "speaker-repeat":
+                    return ShotSpeakerRepeat();
+                case "speaker-tavern-keeper":
+                    return ShotSpeakerKeeper();
                 default:
                     return false;
             }
@@ -5172,7 +5180,8 @@ namespace Caravans.Play
 
         bool ShotTravelRoad()
         {
-            if (!travelRoadShot)
+            // A later shot docks the caravan. The road pictures after that have to depart again.
+            if (!travelRoadShot || !session.Traveling)
             {
                 ShotClearOverlays();
                 if (session.Dock != PlaceId.Kharun || session.Traveling)
@@ -5184,6 +5193,7 @@ namespace Caravans.Play
                 page = Page.Plaza;
                 travelRoadShot = true;
                 roadPushed = false;
+                rivalPassHeld = false;
                 FinishShot();
                 return false;
             }
@@ -5361,6 +5371,58 @@ namespace Caravans.Play
             session.NoteTavernEntry();
             FinishShot();
             return session.Dock == place && !session.Traveling && plazaSpot == PlazaSpot.Tavern && !roadLit;
+        }
+
+        bool ShotSpeakerIntro()
+        {
+            ShotClearOverlays();
+            session.ForgetCharacterSeen("kharun.market.sadek");
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            page = Page.Market;
+            speakerVisit = "";
+            FinishShot();
+            return speakerRoot != null
+                && speakerRoot.gameObject.activeSelf
+                && speakerName != null
+                && speakerName.text == "Sadek, Market clerk"
+                && speakerBody != null
+                && speakerBody.text.StartsWith("Counting hides");
+        }
+
+        bool ShotSpeakerRepeat()
+        {
+            ShotClearOverlays();
+            if (session.Traveling || session.Dock != PlaceId.Zamath)
+                session.ShotDockAt(PlaceId.Zamath);
+            session.MarkCharacterSeen("zamath.tavern.lothe");
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
+            speakerVisit = "";
+            FinishShot();
+            return speakerRoot != null
+                && speakerRoot.gameObject.activeSelf
+                && speakerName != null
+                && speakerName.text == "Lothe, Clerk of the Neth embassy"
+                && speakerBody != null
+                && !speakerBody.text.StartsWith("Lothe, from the Neth embassy");
+        }
+
+        bool ShotSpeakerKeeper()
+        {
+            ShotClearOverlays();
+            if (session.Traveling || session.Dock != PlaceId.Thalor)
+                session.ShotDockAt(PlaceId.Thalor);
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
+            speakerVisit = "";
+            FinishShot();
+            return speakerRoot != null
+                && speakerRoot.gameObject.activeSelf
+                && speakerName != null
+                && speakerName.text == "Tavern keeper";
         }
 
         void ShotMarket(bool shop, bool wagon, bool sort)

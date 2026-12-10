@@ -31,6 +31,7 @@ namespace Caravans.Play
         static MapTokenFile mapTokens;
         static ActionsFile actions;
         static ResolvedCaravans mounts;
+        static CharacterLinesFile characterLines;
 
         public static ConsumptionFile Consumption
         {
@@ -248,6 +249,11 @@ namespace Caravans.Play
             get { EnsureLoaded(); return mapTokens; }
         }
 
+        public static CharacterLinesFile CharacterLines
+        {
+            get { EnsureLoaded(); return characterLines; }
+        }
+
         public static T ReadFile<T>(string file, params string[] keys) where T : class
         {
             return Read<T>(file, keys);
@@ -269,6 +275,7 @@ namespace Caravans.Play
             mapTokens = null;
             actions = null;
             mounts = null;
+            characterLines = null;
             global::Caravans.Play.WeatherLook.Forget();
             EconomyCatalog.ForgetLoaded();
             EncounterCards.ForgetLoaded();
@@ -351,6 +358,7 @@ namespace Caravans.Play
                 "massCore", "noiseScale", "noiseStrength", "noiseSeed");
             global::Caravans.Play.WeatherLook.Validate(weatherLook);
             mapTokens = TryRead<MapTokenFile>("map_tokens.json", "schemaVersion", "pixelSize");
+            characterLines = Read<CharacterLinesFile>("character_lines.json", "schemaVersion", "characters", "pools", "venues");
             EncounterCards.EnsureLoaded();
             TravelEvents.EnsureLoaded();
             loaded = true;
