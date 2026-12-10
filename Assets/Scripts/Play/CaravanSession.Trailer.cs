@@ -320,13 +320,13 @@ namespace Caravans.Play
                 case "02_gates":
                     return TrailerStoreGates();
                 case "03_road_day":
-                    return TrailerStoreRoad(13.5f, 1, 0.45f);
+                    return TrailerStoreRoad(13.5f, 1, 0.40f);
                 case "04_road_dusk_to_night":
-                    return TrailerStoreRoad(17.2f, 1, 0.45f);
+                    return TrailerStoreRoad(17.2f, 1, 0.40f);
                 case "05_event":
                     return TrailerStoreEvent();
                 case "06_rival_pass":
-                    return TrailerStoreRoad(13.5f, 1, 0.45f);
+                    return TrailerStoreRoad(13.5f, 1, 0.40f);
                 case "07_tavern":
                     return TrailerStoreTavern();
                 case "08_lore_book":
@@ -358,7 +358,7 @@ namespace Caravans.Play
         bool TrailerStoreRoad(float hour, int pace, float fraction)
         {
             ShotArmStoreCapture();
-            // Steady, inside the Dune Sea, so a six or seven second clip does not cross into the next stretch.
+            // The Dune Sea is the middle fifth of this leg, 0.40 to 0.60. At Steady on the duzhu that is about seven seconds, so a store clip starts at the opening and stays inside it.
             if (!TrailerOpenLeg(PlaceId.Kaleth, pace, fraction, 1, hour))
                 return false;
             ClearPasses();

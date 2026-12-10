@@ -690,7 +690,7 @@ namespace Caravans.Play
             if (passSlip == null)
                 return;
             passHold = hold;
-            passLeft = hold ? 1f : 4.5f;
+            passLeft = hold ? 1f : TravelDemoView.PasserSeconds;
             if (passSlipLabel != null)
                 passSlipLabel.text = line ?? "";
             FitPassSlip();

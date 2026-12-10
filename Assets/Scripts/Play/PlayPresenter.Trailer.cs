@@ -338,13 +338,7 @@ namespace Caravans.Play
                         TrailerEmbark();
                     break;
                 case "06_rival_pass":
-                    if (frame < TrailerAt(0.8d))
-                    {
-                        session.ClearPasses();
-                        if (travelDemo != null)
-                            travelDemo.DismissPass();
-                    }
-                    else if (frame == TrailerAt(0.8d))
+                    if (frame == 0)
                     {
                         session.ClearPasses();
                         TrailerStartRival();
@@ -809,9 +803,10 @@ namespace Caravans.Play
                 case "01_market":
                 case "02_gates":
                 case "03_road_day":
-                case "06_rival_pass":
                 case "07_tavern":
                     return 360;
+                case "06_rival_pass":
+                    return 420;
                 case "05_event":
                     return 390;
                 case "04_road_dusk_to_night":

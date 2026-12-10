@@ -96,10 +96,11 @@ namespace Caravans.Play
         const int PlainOrder = 12;
         const int PropOrder = 16;
         const int BackPropOrder = 40;
-        // Behind the near strip and the ground tiles, in front of the mid layer and the back-row tops.
+        // Behind the player and the near strip, so a pass never draws over the player's face.
         const int PasserOrder = 46;
         const int MountOrder = 48;
-        const float PasserSeconds = 3.2f;
+        // Edge to edge. TravelRoad keeps the slip up for this same span.
+        public const float PasserSeconds = 7f;
         const int GroundOrder = 50;
         const int NearOrder = 56;
         // Front-row Y-sort starts above the near strips. Haze stays above the deepest base.
@@ -462,15 +463,40 @@ namespace Caravans.Play
             float half = ViewWidth() * 0.5f;
             float span = half + 0.8f;
             float x = passerFromAhead ? Mathf.Lerp(span, -span, u) : Mathf.Lerp(-span, span, u);
-            passer.transform.position = new Vector3(x, -1.05f, 0f);
-            float viewH = cam != null && cam.orthographicSize > 0.01f ? cam.orthographicSize * 2f : MountViewHeight;
             float native = sprite.bounds.size.y;
             if (native < 0.01f)
                 native = 1f;
-            float scale = viewH * 0.14f / native;
+            float height = PlayerWorldHeight();
+            float scale = height / native;
+            float minY = sprite.bounds.min.y * scale;
+            float surface;
+            float feet;
+            if (TryCrest(x, out surface))
+                feet = surface - MountSink * height;
+            else if (mountReady)
+                feet = mountFeetY;
+            else
+                feet = SandTop - MountSink * height;
+            passer.transform.position = new Vector3(x, feet - minY, 0f);
             float face = passerFromAhead ? -1f : 1f;
             passer.transform.localScale = new Vector3(face * scale, scale, 1f);
+            passer.sortingOrder = PasserOrder;
             passer.gameObject.SetActive(true);
+        }
+
+        // The rival matches the mount that is on the road. Same lane, same height.
+        float PlayerWorldHeight()
+        {
+            if (mountRenderer != null && mountRenderer.sprite != null && caravan != null)
+            {
+                float shown = mountRenderer.sprite.bounds.size.y * Mathf.Abs(caravan.localScale.y);
+                if (shown > 0.01f)
+                    return shown;
+            }
+
+            float viewH = cam != null && cam.orthographicSize > 0.01f ? cam.orthographicSize * 2f : MountViewHeight;
+            int tier = mountTierShown < 1 ? 1 : mountTierShown;
+            return viewH * MountScreenShare * TierHeight(tier);
         }
 
         void EnsurePasser()
@@ -1681,17 +1707,14 @@ namespace Caravans.Play
                 skip++;
             }
 
-            // On-screen backfill only on the first fill. A lagging cursor jumps past the right edge.
-            int spawn = 0;
+            // Keep props from the left edge out past the right edge. A missing near tile
+            // leaves the cursor where it is, so the same spot is tried once the strip arrives.
             int steps = 0;
-            while (spawn < 96 && steps < 96)
+            while (steps < 96)
             {
                 steps++;
                 float width = WidthAt(lane, lane.nextIndex);
                 float left = PlaceLeft(lane, lane.nextIndex);
-                float minLeft = travel + half + SpawnMargin;
-                if (!cover && left < minLeft)
-                    left = minLeft;
                 if (left - travel > half + SpawnMargin)
                     break;
                 int planted = SpawnProp(lane, distance, lane.nextIndex, left, width);
@@ -1700,15 +1723,9 @@ namespace Caravans.Play
                 float span = lane.lastSpan > 0.2f ? lane.lastSpan : width;
                 float right = left + span;
                 if (planted > 0)
-                {
                     NotePlacement(lane, lane.nextIndex, right);
-                    spawn++;
-                }
-
                 lane.cursor = right;
                 lane.nextIndex++;
-                if (!cover)
-                    break;
             }
         }
 
