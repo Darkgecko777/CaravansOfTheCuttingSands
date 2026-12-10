@@ -172,6 +172,7 @@ namespace Caravans.Play
         TextMeshProUGUI detailHold;
         TextMeshProUGUI detailSeen;
         TextMeshProUGUI detailSeenBody;
+        LayoutElement detailSeenFit;
         TextMeshProUGUI detailName;
         TextMeshProUGUI weightText;
         Image detailCell;
@@ -767,11 +768,11 @@ namespace Caravans.Play
             detailSeenBody = Body(prices, UiType.Small, TextAlignmentOptions.Center);
             detailSeenBody.color = Ink;
             detailSeenBody.textWrappingMode = TextWrappingModes.Normal;
-            detailSeenBody.overflowMode = TextOverflowModes.Ellipsis;
-            var seenFit = detailSeenBody.gameObject.AddComponent<LayoutElement>();
-            seenFit.minHeight = 48f;
-            seenFit.preferredHeight = 72f;
-            seenFit.preferredWidth = 268f;
+            detailSeenBody.overflowMode = TextOverflowModes.Overflow;
+            detailSeenFit = detailSeenBody.gameObject.AddComponent<LayoutElement>();
+            detailSeenFit.minHeight = 48f;
+            detailSeenFit.preferredHeight = 72f;
+            detailSeenFit.preferredWidth = 268f;
             var trades = Child(detail, "Trades");
             var tradesFit = trades.gameObject.AddComponent<LayoutElement>();
             tradesFit.preferredHeight = 64f;
@@ -2867,6 +2868,7 @@ namespace Caravans.Play
                 if (count == 0)
                 {
                     detailSeenBody.text = "No trades yet.";
+                    FitSeenBody();
                     return;
                 }
 
@@ -2879,6 +2881,7 @@ namespace Caravans.Play
                 }
 
                 detailSeenBody.text = lines.ToString();
+                FitSeenBody();
                 return;
             }
 
@@ -2889,6 +2892,7 @@ namespace Caravans.Play
             if (known == 0)
             {
                 detailSeenBody.text = "No other prices known.";
+                FitSeenBody();
                 return;
             }
 
@@ -2907,6 +2911,20 @@ namespace Caravans.Play
             }
 
             detailSeenBody.text = body.ToString();
+            FitSeenBody();
+        }
+
+        void FitSeenBody()
+        {
+            if (detailSeenBody == null || detailSeenFit == null)
+                return;
+            const float width = 268f;
+            Vector2 size = detailSeenBody.GetPreferredValues(detailSeenBody.text, width, 0f);
+            float height = size.y + 4f;
+            if (height < 48f)
+                height = 48f;
+            detailSeenFit.minHeight = height;
+            detailSeenFit.preferredHeight = height;
         }
 
         void MakeSquare(RectTransform host, string name, string label, string count, bool selected, UnityEngine.Events.UnityAction action, GoodId? icon = null)

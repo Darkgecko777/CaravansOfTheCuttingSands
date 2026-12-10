@@ -337,10 +337,6 @@ namespace Caravans.Play
                     else if (frame == TrailerAt(3.4d))
                         TrailerEmbark();
                     break;
-                case "05_event":
-                    if (frame == TrailerAt(3.0d))
-                        TrailerResolve(true);
-                    break;
                 case "06_rival_pass":
                     if (frame < TrailerAt(0.8d))
                     {

@@ -153,7 +153,7 @@ public static class TrailerCapture
         Make("02", "gates", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn Gates, Navi speaking, the Draven road lit, then embark.", new[] { "1.2", "3.4" }, new[] { "AskRoad(Draven)", "Embark()" }),
         Make("03", "road_day", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn to Kaleth at midday, Steady, inside the Dune Sea. The duzhu walks. Weather badge and cargo strip are up.", null, null),
         Make("04", "road_dusk_to_night", false, false, 7f, 0f, 0f, "SampleScene", "Kharûn to Kaleth from hour 17.2, Steady, inside the Dune Sea. The sky fades from dusk to night.", null, null),
-        Make("05", "event", false, false, 6.5f, 0f, 0f, "SampleScene", "Dagh Counts Packs, then the first choice.", new[] { "3.0" }, new[] { "ResolveOutcome good" }),
+        Make("05", "event", false, false, 6.5f, 0f, 0f, "SampleScene", "Dagh Counts Packs with its three choices.", null, null),
         Make("06", "rival_pass", false, false, 6f, 0f, 0f, "SampleScene", "A rival slides past with its slip, Steady, inside the Dune Sea.", new[] { "0.8" }, new[] { "PlayRivalPass" }),
         Make("07", "tavern", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn tavern. Tolm in the band. One map piece owned.", null, null),
         Make("08", "lore_book", false, false, 5f, 0f, 0f, "SampleScene", "Lore Book, Goods, Shimmersteel Jars open.", null, null)

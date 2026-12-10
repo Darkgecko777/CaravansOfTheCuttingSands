@@ -693,8 +693,24 @@ namespace Caravans.Play
             passLeft = hold ? 1f : 4.5f;
             if (passSlipLabel != null)
                 passSlipLabel.text = line ?? "";
+            FitPassSlip();
             passSlip.gameObject.SetActive(true);
             passSlip.SetAsLastSibling();
+        }
+
+        void FitPassSlip()
+        {
+            if (passSlip == null || passSlipLabel == null)
+                return;
+            float width = passSlipLabel.preferredWidth + 48f;
+            float height = passSlipLabel.preferredHeight + 20f;
+            if (width < 320f)
+                width = 320f;
+            if (height < 56f)
+                height = 56f;
+            if (width > 1280f)
+                width = 1280f;
+            passSlip.sizeDelta = new Vector2(width, height);
         }
 
         void TickPassSlip(float delta)
@@ -710,17 +726,17 @@ namespace Caravans.Play
         {
             if (passSlip != null || canvas == null)
                 return;
-            passSlip = FrontUi.Box(canvas, "PassSlip", new Vector2(760f, 48f));
-            passSlip.anchorMin = new Vector2(0f, 1f);
-            passSlip.anchorMax = new Vector2(0f, 1f);
-            passSlip.pivot = new Vector2(0f, 1f);
-            passSlip.anchoredPosition = new Vector2(24f, -(TravelBar + 16f));
-            passSlip.sizeDelta = new Vector2(760f, 48f);
+            passSlip = FrontUi.Box(canvas, "PassSlip", new Vector2(760f, 64f));
+            passSlip.anchorMin = new Vector2(0.5f, 1f);
+            passSlip.anchorMax = new Vector2(0.5f, 1f);
+            passSlip.pivot = new Vector2(0.5f, 1f);
+            passSlip.anchoredPosition = new Vector2(0f, -(TravelBar + 16f));
+            passSlip.sizeDelta = new Vector2(760f, 64f);
             FrontUi.FrameSheet(passSlip);
-            passSlipLabel = Plain(passSlip, "Line", "", UiType.Small, UiType.Cream, TextAlignmentOptions.MidlineLeft);
-            Stretch(passSlipLabel.rectTransform, 16f, 4f, -16f, -4f);
+            passSlipLabel = Plain(passSlip, "Line", "", UiType.Body, UiType.Cream, TextAlignmentOptions.Center);
+            Stretch(passSlipLabel.rectTransform, 20f, 8f, -20f, -8f);
             passSlipLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            passSlipLabel.overflowMode = TextOverflowModes.Ellipsis;
+            passSlipLabel.overflowMode = TextOverflowModes.Overflow;
             passSlipLabel.transform.SetAsLastSibling();
             passSlip.gameObject.SetActive(false);
         }

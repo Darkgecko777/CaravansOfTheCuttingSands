@@ -193,9 +193,15 @@ public static class UiScreenshots
     [MenuItem("Caravans/Store/Capture Store Screenshots")]
     public static void CaptureStore()
     {
+        CaptureStoreSubset("");
+    }
+
+    // only is a comma-separated list of still filenames. Empty captures the whole store set.
+    public static void CaptureStoreSubset(string only)
+    {
         SessionState.SetString(ListKey, "store");
         SessionState.SetString(FolderKey, "Screenshots/Store_Dec10");
-        BeginCaptureRun("");
+        BeginCaptureRun(only ?? "");
     }
 
     static void ClearStoreKeys()

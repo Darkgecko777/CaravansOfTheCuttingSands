@@ -49,8 +49,9 @@ namespace Caravans.Play
             var list = Child(loreRoot, "List");
             list.anchorMin = Vector2.zero;
             list.anchorMax = new Vector2(0.4f, 1f);
-            list.offsetMin = new Vector2(28f, 28f);
-            list.offsetMax = new Vector2(-12f, -28f);
+            // The palestone border is 48. The list stays inside that edge.
+            list.offsetMin = new Vector2(48f, 48f);
+            list.offsetMax = new Vector2(-16f, -48f);
 
             var tabs = Child(list, "Tabs");
             tabs.anchorMin = new Vector2(0f, 1f);
@@ -74,6 +75,8 @@ namespace Caravans.Play
             var scrollRt = Child(list, "Scroll");
             scrollRt.anchorMin = Vector2.zero;
             scrollRt.anchorMax = Vector2.one;
+            // Child starts at 100 by 100. Set both offsets or the viewport hangs off the page.
+            scrollRt.offsetMin = Vector2.zero;
             scrollRt.offsetMax = new Vector2(0f, -60f);
             loreScroll = scrollRt.gameObject.AddComponent<ScrollRect>();
             loreScroll.horizontal = false;
@@ -98,7 +101,7 @@ namespace Caravans.Play
             loreRows.sizeDelta = new Vector2(0f, 0f);
             var rows = loreRows.gameObject.AddComponent<VerticalLayoutGroup>();
             rows.spacing = 4f;
-            rows.padding = new RectOffset(0, 8, 4, 8);
+            rows.padding = new RectOffset(8, 8, 4, 8);
             rows.childControlWidth = true;
             rows.childControlHeight = true;
             rows.childForceExpandWidth = true;
