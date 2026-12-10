@@ -7,104 +7,121 @@ namespace Caravans.Play
 {
     public sealed partial class PlayPresenter
     {
-        const int SpeakerSort = 14;
-        const float FrameNativeW = 188f;
-        const float FrameNativeH = 222f;
-        const float FrameWindow = 14f;
+        const float BandLeft = 24f;
+        const float BandBottom = 129f;
+        const float BandHeight = 241f;
+        const float FrameSize = 188f;
+        const float FrameInset = 14f;
         const float FrameHole = 160f;
+        const float PortraitPad = 30f;
+        const float NameGap = 40f;
+        const float NameWidth = 500f;
+        const float TalkLeft = 782f;
+        const float TalkRight = 36f;
+        const float NameSize = 52f;
+        const float RoleSize = 32f;
+        const float TalkSize = 40f;
 
         RectTransform speakerRoot;
         Image speakerPortrait;
         TextMeshProUGUI speakerName;
+        TextMeshProUGUI speakerRole;
         TextMeshProUGUI speakerBody;
         string speakerVisit = "";
         bool speakerPicked;
         bool speakerHeld;
         bool speakerShown;
-        bool speakerDismissed;
         CharacterLines.Spoken speakerSpoken;
 
         void BuildSpeaker(RectTransform parent)
         {
             speakerRoot = Child(parent, "Speaker");
-            speakerRoot.anchorMin = Vector2.zero;
-            speakerRoot.anchorMax = Vector2.zero;
-            speakerRoot.pivot = Vector2.zero;
-            speakerRoot.sizeDelta = new Vector2(420f, 240f);
-            var hit = speakerRoot.gameObject.AddComponent<Image>();
-            hit.sprite = quad;
-            hit.color = new Color(1f, 1f, 1f, 0f);
-            hit.raycastTarget = true;
-            var button = speakerRoot.gameObject.AddComponent<Button>();
-            button.targetGraphic = hit;
-            button.transition = Selectable.Transition.None;
-            var navigation = button.navigation;
-            navigation.mode = Navigation.Mode.None;
-            button.navigation = navigation;
-            button.onClick.AddListener(DismissSpeaker);
-            RaiseCanvas(speakerRoot.gameObject, SpeakerSort);
+            speakerRoot.anchorMin = new Vector2(0f, 0f);
+            speakerRoot.anchorMax = new Vector2(1f, 0f);
+            speakerRoot.pivot = new Vector2(0.5f, 0f);
+            speakerRoot.anchoredPosition = new Vector2(0f, BandBottom);
+            speakerRoot.sizeDelta = new Vector2(-BandLeft * 2f, BandHeight);
+            FrameSheet(speakerRoot, false);
 
             var frame = Child(speakerRoot, "Frame");
-            frame.anchorMin = new Vector2(0f, 1f);
-            frame.anchorMax = new Vector2(0f, 1f);
-            frame.pivot = new Vector2(0f, 1f);
-            frame.sizeDelta = new Vector2(FrameNativeW, FrameNativeH);
-            var portrait = Child(frame, "Portrait");
+            frame.anchorMin = new Vector2(0f, 0.5f);
+            frame.anchorMax = new Vector2(0f, 0.5f);
+            frame.pivot = new Vector2(0f, 0.5f);
+            frame.anchoredPosition = new Vector2(PortraitPad, 0f);
+            frame.sizeDelta = new Vector2(FrameSize, FrameSize);
+
+            var window = Child(frame, "Window");
+            window.anchorMin = Vector2.zero;
+            window.anchorMax = Vector2.one;
+            window.offsetMin = new Vector2(FrameInset, FrameInset);
+            window.offsetMax = new Vector2(-FrameInset, -FrameInset);
+            window.gameObject.AddComponent<RectMask2D>();
+            var portrait = Child(window, "Portrait");
+            portrait.anchorMin = new Vector2(0.5f, 1f);
+            portrait.anchorMax = new Vector2(0.5f, 1f);
+            portrait.pivot = new Vector2(0.5f, 1f);
+            portrait.anchoredPosition = Vector2.zero;
+            portrait.sizeDelta = new Vector2(FrameHole, FrameHole);
             speakerPortrait = portrait.gameObject.AddComponent<Image>();
-            speakerPortrait.preserveAspect = true;
+            speakerPortrait.preserveAspect = false;
             speakerPortrait.raycastTarget = false;
+
             var frameFace = Child(frame, "Bone");
             Stretch(frameFace);
             var bone = frameFace.gameObject.AddComponent<Image>();
-            bone.sprite = Resources.Load<Sprite>("Ui/portrait_frame_b_2x");
+            bone.sprite = Resources.Load<Sprite>("Ui/portrait_frame_b_square_2x");
             bone.preserveAspect = false;
             bone.raycastTarget = false;
             bone.color = Color.white;
 
-            var sheet = Child(speakerRoot, "Sheet");
-            sheet.anchorMin = new Vector2(0f, 1f);
-            sheet.anchorMax = new Vector2(0f, 1f);
-            sheet.pivot = new Vector2(0f, 1f);
-            FrameSheet(sheet, false);
-            speakerName = Body(sheet, UiType.Header, TextAlignmentOptions.TopLeft);
+            var names = Child(speakerRoot, "Names");
+            names.anchorMin = new Vector2(0f, 0.5f);
+            names.anchorMax = new Vector2(0f, 0.5f);
+            names.pivot = new Vector2(0f, 0.5f);
+            names.anchoredPosition = new Vector2(PortraitPad + FrameSize + NameGap, 0f);
+            names.sizeDelta = new Vector2(NameWidth, 120f);
+            var nameColumn = names.gameObject.AddComponent<VerticalLayoutGroup>();
+            nameColumn.spacing = 4f;
+            nameColumn.padding = new RectOffset(0, 12, 0, 0);
+            nameColumn.childAlignment = TextAnchor.MiddleLeft;
+            nameColumn.childControlWidth = true;
+            nameColumn.childControlHeight = true;
+            nameColumn.childForceExpandWidth = true;
+            nameColumn.childForceExpandHeight = false;
+
+            speakerName = Body(names, NameSize, TextAlignmentOptions.MidlineLeft);
+            speakerName.font = FrontArt.Display();
+            speakerName.fontStyle = FontStyles.UpperCase;
             speakerName.color = FrontUi.Gold;
-            speakerName.textWrappingMode = TextWrappingModes.Normal;
+            speakerName.textWrappingMode = TextWrappingModes.NoWrap;
             speakerName.overflowMode = TextOverflowModes.Ellipsis;
-            speakerBody = Body(sheet, UiType.Body, TextAlignmentOptions.TopLeft);
+            var nameFit = speakerName.gameObject.AddComponent<LayoutElement>();
+            // One display line at 52 is 62.4 px. Ellipsis drops the line when the rect is shorter.
+            nameFit.preferredHeight = 70f;
+            nameFit.minHeight = 70f;
+
+            speakerRole = Body(names, RoleSize, TextAlignmentOptions.MidlineLeft);
+            speakerRole.color = Ink;
+            speakerRole.textWrappingMode = TextWrappingModes.NoWrap;
+            speakerRole.overflowMode = TextOverflowModes.Ellipsis;
+            var roleFit = speakerRole.gameObject.AddComponent<LayoutElement>();
+            roleFit.preferredHeight = 40f;
+            roleFit.minHeight = 40f;
+            speakerRole.gameObject.SetActive(false);
+
+            speakerBody = Body(speakerRoot, TalkSize, TextAlignmentOptions.MidlineLeft);
             speakerBody.color = Ink;
             speakerBody.textWrappingMode = TextWrappingModes.Normal;
             speakerBody.overflowMode = TextOverflowModes.Ellipsis;
-
-            var close = Child(speakerRoot, "Close");
-            close.anchorMin = new Vector2(1f, 1f);
-            close.anchorMax = new Vector2(1f, 1f);
-            close.pivot = new Vector2(1f, 1f);
-            close.sizeDelta = new Vector2(32f, 32f);
-            close.anchoredPosition = new Vector2(-6f, -6f);
-            var closeImage = close.gameObject.AddComponent<Image>();
-            closeImage.sprite = quad;
-            closeImage.color = new Color(1f, 1f, 1f, 0f);
-            closeImage.raycastTarget = true;
-            var closeButton = close.gameObject.AddComponent<Button>();
-            closeButton.targetGraphic = closeImage;
-            closeButton.transition = Selectable.Transition.None;
-            var closeNav = closeButton.navigation;
-            closeNav.mode = Navigation.Mode.None;
-            closeButton.navigation = closeNav;
-            closeButton.onClick.AddListener(DismissSpeaker);
-            var mark = Body(close, UiType.Body, TextAlignmentOptions.Center);
-            mark.text = "\u00d7";
-            mark.color = Ink;
-            Stretch(mark.rectTransform);
+            var talk = speakerBody.rectTransform;
+            talk.anchorMin = new Vector2(0f, 0.5f);
+            talk.anchorMax = new Vector2(1f, 0.5f);
+            talk.pivot = new Vector2(0f, 0.5f);
+            talk.anchoredPosition = Vector2.zero;
+            talk.offsetMin = new Vector2(TalkLeft, -48f);
+            talk.offsetMax = new Vector2(-TalkRight, 48f);
 
             speakerRoot.gameObject.SetActive(false);
-        }
-
-        void DismissSpeaker()
-        {
-            speakerDismissed = true;
-            if (speakerRoot != null)
-                speakerRoot.gameObject.SetActive(false);
         }
 
         void SyncSpeaker()
@@ -119,16 +136,9 @@ namespace Caravans.Play
                 speakerPicked = false;
                 speakerHeld = false;
                 speakerShown = false;
-                speakerDismissed = false;
             }
 
-            if (string.IsNullOrEmpty(key) || speakerDismissed || SpeakerCovered())
-            {
-                speakerRoot.gameObject.SetActive(false);
-                return;
-            }
-
-            if (SpeakerBlocked())
+            if (string.IsNullOrEmpty(key) || SpeakerCovered())
             {
                 speakerRoot.gameObject.SetActive(false);
                 return;
@@ -153,14 +163,29 @@ namespace Caravans.Play
                 speakerShown = true;
             }
 
-            PlaceSpeaker(screen);
             speakerRoot.gameObject.SetActive(true);
         }
 
         void PaintSpeaker()
         {
+            string line = speakerSpoken.speakerLine ?? "";
+            string name = line;
+            string role = "";
+            int split = line.IndexOf(", ", System.StringComparison.Ordinal);
+            if (split >= 0)
+            {
+                name = line.Substring(0, split);
+                role = line.Substring(split + 2);
+            }
+
             if (speakerName != null)
-                speakerName.text = speakerSpoken.speakerLine ?? "";
+                speakerName.text = name;
+            if (speakerRole != null)
+            {
+                speakerRole.text = role;
+                speakerRole.gameObject.SetActive(role.Length > 0);
+            }
+
             if (speakerBody != null)
                 speakerBody.text = speakerSpoken.text ?? "";
             if (speakerPortrait == null)
@@ -170,6 +195,24 @@ namespace Caravans.Play
                 face = Resources.Load<Sprite>(speakerSpoken.portrait);
             speakerPortrait.sprite = face;
             speakerPortrait.enabled = face != null;
+            FitPortrait(face);
+        }
+
+        void FitPortrait(Sprite face)
+        {
+            if (speakerPortrait == null || face == null)
+                return;
+            float width = face.rect.width;
+            float height = face.rect.height;
+            if (width < 1f || height < 1f)
+                return;
+            float scale = Mathf.Max(FrameHole / width, FrameHole / height);
+            var rect = speakerPortrait.rectTransform;
+            rect.anchorMin = new Vector2(0.5f, 1f);
+            rect.anchorMax = new Vector2(0.5f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(width * scale, height * scale);
         }
 
         string SpeakerScreen()
@@ -194,140 +237,6 @@ namespace Caravans.Play
         bool SpeakerCovered()
         {
             return logbookOpen || loreOpen || optionsOpen;
-        }
-
-        bool SpeakerBlocked()
-        {
-            if (introOpen || hintOpen || swiftOpen || departureOpen)
-                return true;
-            if (WantTavernEntry() || ShowMapLeaf())
-                return true;
-            if (session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending)
-                return true;
-            if (session.EncounterPending)
-                return true;
-            return cardRoot != null && cardRoot.gameObject.activeSelf;
-        }
-
-        void PlaceSpeaker(string screen)
-        {
-            float scale = 1.15f;
-            float textW = 440f;
-            float x = 40f;
-            float y = 160f;
-            float height = 300f;
-            bool kharunTavern = screen == "tavern" && session.Dock == PlaceId.Kharun;
-            if (screen == "market")
-            {
-                // Lower empty caravan frames, above the weight line. The shop, Haggle, and the weight stay clear.
-                scale = 1f;
-                textW = 214f;
-                x = 1420f;
-                y = 252f;
-                height = 240f;
-            }
-            else if (screen == "gates")
-            {
-                // The road list fills the left sheet and the painted map fills the rest. This sits on open sand, off that list.
-                scale = 1.15f;
-                textW = 420f;
-                float width = FrameNativeW * scale + 12f + textW;
-                x = 1868f - width;
-                y = 236f;
-                height = 300f;
-            }
-            else if (screen == "house")
-            {
-                scale = 1.25f;
-                textW = 460f;
-                float width = FrameNativeW * scale + 12f + textW;
-                x = (1920f - width) * 0.5f;
-                y = 144f;
-                height = 286f;
-            }
-            else if (screen == "stables")
-            {
-                // The left hide is empty under "Mounts for the road." A tall sheet keeps the line whole.
-                scale = 1f;
-                textW = 200f;
-                x = 40f;
-                y = 168f;
-                height = 640f;
-            }
-            else if (kharunTavern)
-            {
-                // Empty hide above Rest, Socialize, and the waits. The hire board stays clear.
-                scale = 1f;
-                textW = 196f;
-                x = 36f;
-                y = 752f;
-                height = 216f;
-            }
-            else
-            {
-                scale = 1.2f;
-                textW = 400f;
-                float width = FrameNativeW * scale + 12f + textW;
-                x = 684f - width;
-                if (x < 28f)
-                    x = 28f;
-                y = 400f;
-                height = 340f;
-            }
-
-            ApplySpeakerBox(scale, textW, x, y, height);
-        }
-
-        void ApplySpeakerBox(float scale, float textW, float x, float y, float height)
-        {
-            float frameW = FrameNativeW * scale;
-            float frameH = FrameNativeH * scale;
-            if (height < frameH)
-                height = frameH;
-            float width = frameW + 12f + textW;
-            speakerRoot.anchoredPosition = new Vector2(x, y);
-            speakerRoot.sizeDelta = new Vector2(width, height);
-
-            var frame = speakerRoot.Find("Frame") as RectTransform;
-            if (frame != null)
-            {
-                frame.sizeDelta = new Vector2(frameW, frameH);
-                var portrait = frame.Find("Portrait") as RectTransform;
-                if (portrait != null)
-                {
-                    portrait.anchorMin = new Vector2(0f, 1f);
-                    portrait.anchorMax = new Vector2(0f, 1f);
-                    portrait.pivot = new Vector2(0f, 1f);
-                    portrait.anchoredPosition = new Vector2(FrameWindow * scale, -FrameWindow * scale);
-                    portrait.sizeDelta = new Vector2(FrameHole * scale, FrameHole * scale);
-                }
-            }
-
-            var sheet = speakerRoot.Find("Sheet") as RectTransform;
-            if (sheet != null)
-            {
-                sheet.anchoredPosition = new Vector2(frameW + 12f, 0f);
-                sheet.sizeDelta = new Vector2(textW, height);
-            }
-
-            if (speakerName != null)
-            {
-                var name = speakerName.rectTransform;
-                name.anchorMin = new Vector2(0f, 1f);
-                name.anchorMax = new Vector2(1f, 1f);
-                name.pivot = new Vector2(0f, 1f);
-                name.offsetMin = new Vector2(16f, -104f);
-                name.offsetMax = new Vector2(-36f, -12f);
-            }
-
-            if (speakerBody != null)
-            {
-                var body = speakerBody.rectTransform;
-                body.anchorMin = Vector2.zero;
-                body.anchorMax = Vector2.one;
-                body.offsetMin = new Vector2(16f, 14f);
-                body.offsetMax = new Vector2(-16f, -108f);
-            }
         }
     }
 }

@@ -107,7 +107,8 @@ public class UiTextureImporter : AssetPostprocessor
     static bool PortraitFrame(string path)
     {
         string name = Path.GetFileName(path);
-        return name == "portrait_frame_b.png" || name == "portrait_frame_b_2x.png";
+        return name == "portrait_frame_b.png" || name == "portrait_frame_b_2x.png"
+            || name == "portrait_frame_b_square.png" || name == "portrait_frame_b_square_2x.png";
     }
 
     static bool ActionPip(string path)

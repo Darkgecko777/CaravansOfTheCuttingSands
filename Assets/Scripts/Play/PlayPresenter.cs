@@ -16,12 +16,14 @@ namespace Caravans.Play
     {
         const float TopBarHeight = UiType.Bar;
         const float DockHeight = 128f;
+        // Canvas y where sub-location sheets stop. The speaker band occupies 129–370, and the gap above it is the settlement ground.
+        const float ContentBottom = 382f;
         const float WagonPanelWidth = 440f;
         const float DetailWidth = 300f;
         const float FrameGap = UiType.Gap;
         const float FrameHeader = 72f;
         const float WeightLine = 40f;
-        const float MeterHeight = 72f;
+        const float MeterHeight = 52f;
         const float ShopCellW = 158f;
         const float ShopCellH = 120f;
         const float WagonCellW = 236f;
@@ -136,6 +138,7 @@ namespace Caravans.Play
         TextMeshProUGUI coinText;
         TextMeshProUGUI cargoText;
         TextMeshProUGUI outlookText;
+        LayoutElement outlookFit;
         TextMeshProUGUI legText;
         TextMeshProUGUI housePageText;
         TextMeshProUGUI standingText;
@@ -540,7 +543,7 @@ namespace Caravans.Play
             var body = Child(dock, "Body");
             body.anchorMin = Vector2.zero;
             body.anchorMax = Vector2.one;
-            body.offsetMin = new Vector2(0f, DockHeight);
+            body.offsetMin = new Vector2(0f, ContentBottom - FrameGap);
             body.offsetMax = Vector2.zero;
 
             marketPage = BuildMarket(body);
@@ -601,8 +604,8 @@ namespace Caravans.Play
             standingBand.anchorMin = new Vector2(0f, 1f);
             standingBand.anchorMax = new Vector2(1f, 1f);
             standingBand.pivot = new Vector2(0f, 1f);
-            standingBand.anchoredPosition = new Vector2(36f, -16f);
-            standingBand.sizeDelta = new Vector2(-72f, 28f);
+            standingBand.anchoredPosition = new Vector2(36f, -6f);
+            standingBand.sizeDelta = new Vector2(-72f, 26f);
             var standingRow = standingBand.gameObject.AddComponent<HorizontalLayoutGroup>();
             standingRow.spacing = 16f;
             standingRow.childAlignment = TextAnchor.MiddleCenter;
@@ -642,8 +645,9 @@ namespace Caravans.Play
             toastBar.gameObject.SetActive(false);
 
             var columns = Child(panel.rectTransform, "Columns");
-            Stretch(columns, 44f);
-            columns.offsetMax = new Vector2(-44f, -104f);
+            Stretch(columns);
+            columns.offsetMin = new Vector2(28f, 0f);
+            columns.offsetMax = new Vector2(-28f, -36f);
             var row = columns.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.spacing = 0f;
             row.padding = new RectOffset(8, 8, 8, 8);
@@ -659,7 +663,7 @@ namespace Caravans.Play
             shopFit.preferredWidth = 0f;
             shopFit.flexibleWidth = 1f;
             var shopCol = shop.gameObject.AddComponent<VerticalLayoutGroup>();
-            shopCol.spacing = UiType.Space;
+            shopCol.spacing = 6f;
             shopCol.padding = new RectOffset(8, 8, 0, 0);
             shopCol.childAlignment = TextAnchor.UpperLeft;
             shopCol.childControlWidth = true;
@@ -702,7 +706,7 @@ namespace Caravans.Play
             shopHost.gameObject.AddComponent<RectMask2D>();
             shopGrid = shopHost.gameObject.AddComponent<GridLayoutGroup>();
             shopGrid.cellSize = new Vector2(ShopCellW, ShopCellH);
-            shopGrid.spacing = new Vector2(8f, 8f);
+            shopGrid.spacing = new Vector2(8f, 4f);
             shopGrid.padding = new RectOffset(4, 4, 4, 4);
             shopGrid.startCorner = GridLayoutGroup.Corner.UpperLeft;
             shopGrid.startAxis = GridLayoutGroup.Axis.Horizontal;
@@ -718,8 +722,8 @@ namespace Caravans.Play
             detailFit.preferredWidth = DetailWidth;
             detailFit.flexibleWidth = 0f;
             var detailColumn = detail.gameObject.AddComponent<VerticalLayoutGroup>();
-            detailColumn.spacing = UiType.Space;
-            detailColumn.padding = new RectOffset(8, 8, 4, 4);
+            detailColumn.spacing = 2f;
+            detailColumn.padding = new RectOffset(8, 8, 2, 2);
             detailColumn.childAlignment = TextAnchor.UpperCenter;
             detailColumn.childControlWidth = true;
             detailColumn.childControlHeight = true;
@@ -727,8 +731,9 @@ namespace Caravans.Play
             detailColumn.childForceExpandHeight = false;
             detailCell = CellFace(Child(detail, "Preview"), false);
             var previewFit = detailCell.gameObject.AddComponent<LayoutElement>();
-            previewFit.preferredHeight = 168f;
-            previewFit.preferredWidth = 168f;
+            previewFit.preferredHeight = 80f;
+            previewFit.minHeight = 64f;
+            previewFit.preferredWidth = 80f;
             detailIcon = GoodsPicture(detailCell.rectTransform, null);
             detailName = Body(detail, UiType.DetailName, TextAlignmentOptions.Center);
             detailName.color = Quiet;
@@ -737,14 +742,15 @@ namespace Caravans.Play
             detailName.raycastTarget = true;
             detailTip = detailName.gameObject.AddComponent<HoverTooltip>();
             var nameFit = detailName.gameObject.AddComponent<LayoutElement>();
-            nameFit.preferredHeight = 80f;
+            nameFit.preferredHeight = 36f;
+            nameFit.minHeight = 36f;
             nameFit.preferredWidth = 268f;
             var prices = Child(detail, "Prices");
             var pricesFit = prices.gameObject.AddComponent<LayoutElement>();
             pricesFit.preferredWidth = 268f;
             pricesFit.flexibleWidth = 0f;
             var pricesCol = prices.gameObject.AddComponent<VerticalLayoutGroup>();
-            pricesCol.spacing = 2f;
+            pricesCol.spacing = 0f;
             pricesCol.childAlignment = TextAnchor.UpperCenter;
             pricesCol.childControlWidth = true;
             pricesCol.childControlHeight = true;
@@ -760,13 +766,15 @@ namespace Caravans.Play
             detailSeenBody = Body(prices, UiType.Small, TextAlignmentOptions.Center);
             detailSeenBody.color = Ink;
             detailSeenBody.textWrappingMode = TextWrappingModes.Normal;
-            detailSeenBody.overflowMode = TextOverflowModes.Overflow;
+            detailSeenBody.overflowMode = TextOverflowModes.Ellipsis;
             var seenFit = detailSeenBody.gameObject.AddComponent<LayoutElement>();
-            seenFit.minHeight = 72f;
-            seenFit.preferredHeight = 120f;
+            seenFit.minHeight = 48f;
+            seenFit.preferredHeight = 72f;
             seenFit.preferredWidth = 268f;
             var trades = Child(detail, "Trades");
-            trades.gameObject.AddComponent<LayoutElement>().preferredHeight = 120f;
+            var tradesFit = trades.gameObject.AddComponent<LayoutElement>();
+            tradesFit.preferredHeight = 64f;
+            tradesFit.minHeight = 64f;
             var tradeRow = trades.gameObject.AddComponent<HorizontalLayoutGroup>();
             tradeRow.spacing = UiType.Gap;
             tradeRow.childAlignment = TextAnchor.MiddleCenter;
@@ -785,12 +793,15 @@ namespace Caravans.Play
             haggleNote.overflowMode = TextOverflowModes.Overflow;
             var haggleFit = haggleNote.gameObject.AddComponent<LayoutElement>();
             haggleFit.preferredWidth = 268f;
-            haggleFit.preferredHeight = 72f;
+            haggleFit.preferredHeight = 36f;
+            haggleFit.minHeight = 36f;
             haggleNote.gameObject.SetActive(false);
             var detailSpacer = Child(detail, "Spacer");
             detailSpacer.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
             var meter = Child(detail, "Meter");
-            meter.gameObject.AddComponent<LayoutElement>().preferredHeight = MeterHeight;
+            var meterFit = meter.gameObject.AddComponent<LayoutElement>();
+            meterFit.preferredHeight = MeterHeight;
+            meterFit.minHeight = MeterHeight;
             BuildMeter(meter);
 
             ColumnRule(columns);
@@ -801,7 +812,7 @@ namespace Caravans.Play
             wagonFit.preferredWidth = WagonPanelWidth;
             wagonFit.flexibleWidth = 0f;
             var wagonCol = wagon.gameObject.AddComponent<VerticalLayoutGroup>();
-            wagonCol.spacing = UiType.Space;
+            wagonCol.spacing = 6f;
             wagonCol.padding = new RectOffset(8, 8, 0, 0);
             wagonCol.childAlignment = TextAnchor.UpperCenter;
             wagonCol.childControlWidth = true;
@@ -825,7 +836,7 @@ namespace Caravans.Play
             wagonHost.gameObject.AddComponent<RectMask2D>();
             wagonGrid = wagonHost.gameObject.AddComponent<GridLayoutGroup>();
             wagonGrid.cellSize = new Vector2(WagonCellW, WagonCellH);
-            wagonGrid.spacing = new Vector2(8f, 8f);
+            wagonGrid.spacing = new Vector2(8f, 4f);
             wagonGrid.padding = new RectOffset(4, 4, 4, 4);
             wagonGrid.startCorner = GridLayoutGroup.Corner.UpperLeft;
             wagonGrid.startAxis = GridLayoutGroup.Axis.Horizontal;
@@ -911,11 +922,11 @@ namespace Caravans.Play
             gatesColumn.anchorMax = new Vector2(0f, 1f);
             gatesColumn.pivot = new Vector2(0f, 0.5f);
             gatesColumn.offsetMin = new Vector2(FrameGap, FrameGap);
-            gatesColumn.offsetMax = new Vector2(GatesPanelRight, -FrameGap);
+            gatesColumn.offsetMax = new Vector2(GatesPanelRight, -8f);
             FrameSheet(gatesColumn, true);
             var gatesLayout = gatesColumn.gameObject.AddComponent<VerticalLayoutGroup>();
-            gatesLayout.spacing = UiType.Space;
-            gatesLayout.padding = new RectOffset(24, 24, 24, 24);
+            gatesLayout.spacing = 1f;
+            gatesLayout.padding = new RectOffset(16, 16, 2, 2);
             gatesLayout.childAlignment = TextAnchor.UpperCenter;
             gatesLayout.childControlWidth = true;
             gatesLayout.childControlHeight = true;
@@ -923,14 +934,17 @@ namespace Caravans.Play
             gatesLayout.childForceExpandHeight = false;
             outlookText = Body(gatesColumn, UiType.Body, TextAlignmentOptions.Center);
             outlookText.color = Ink;
-            var fit = outlookText.gameObject.AddComponent<LayoutElement>();
-            fit.preferredHeight = 120f;
+            outlookFit = outlookText.gameObject.AddComponent<LayoutElement>();
+            outlookFit.preferredHeight = 36f;
+            outlookFit.minHeight = 32f;
             var spacer = Child(gatesColumn, "Spacer");
             spacer.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
             nextCampText = Body(gatesColumn, UiType.Body, TextAlignmentOptions.Center);
             nextCampText.color = Ink;
             nextCampText.richText = true;
-            nextCampText.gameObject.AddComponent<LayoutElement>().preferredHeight = 88f;
+            var campFit = nextCampText.gameObject.AddComponent<LayoutElement>();
+            campFit.preferredHeight = 68f;
+            campFit.minHeight = 66f;
             scoutMarketButton = StackButton(gatesColumn, "Send a sand swift", PressScout);
             scoutTip = scoutMarketButton.gameObject.AddComponent<HoverTooltip>();
             scoutTip.SetText("Send a sand swift: 2 action points. It comes back with this town's highest demand and highest supply. The report goes in your logbook and under Seen elsewhere at the Market.");
@@ -2148,7 +2162,10 @@ namespace Caravans.Play
             PaintHouseRoom();
             PollRankToast();
             outlookText.text = session.OutlookLine();
-            nextCampText.text = NextCampLine();
+            string campLine = NextCampLine();
+            nextCampText.text = campLine;
+            nextCampText.gameObject.SetActive(!string.IsNullOrEmpty(campLine));
+            FitOutlook();
             PaintScoutGates();
             waterButton.GetComponentInChildren<TextMeshProUGUI>().text = FillLabel("Fill water", GoodId.Water, session.WaterLitres, session.KitWaterCapacity);
             foodButton.GetComponentInChildren<TextMeshProUGUI>().text = FillLabel("Fill food", GoodId.Rations, session.RationKg, session.KitRationCapacity);
@@ -3126,6 +3143,20 @@ namespace Caravans.Play
             session.MakeCamp();
         }
 
+        void FitOutlook()
+        {
+            if (outlookText == null || outlookFit == null)
+                return;
+            float width = outlookText.rectTransform.rect.width;
+            if (width < 200f)
+                width = GatesPanelRight - FrameGap - 32f;
+            float height = Mathf.Ceil(outlookText.GetPreferredValues(outlookText.text, width, 0f).y);
+            outlookFit.preferredHeight = height;
+            outlookFit.minHeight = height;
+            if (gatesColumn != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(gatesColumn);
+        }
+
         string NextCampLine()
         {
             if (!roadLit && !sarnRoadLit)
@@ -3395,10 +3426,37 @@ namespace Caravans.Play
                 return;
             }
 
+            float left = GatesPanelRight + UiType.Gap;
+            float right = UiType.Gap;
+            float areaBottom = ContentBottom;
+            float areaTop = UiType.Gap;
             mapFrame.anchorMin = Vector2.zero;
             mapFrame.anchorMax = Vector2.one;
-            mapFrame.offsetMin = new Vector2(GatesPanelRight + UiType.Gap, DockHeight + UiType.Gap);
-            mapFrame.offsetMax = new Vector2(-UiType.Gap, -UiType.Gap);
+            var mapParent = mapFrame.parent as RectTransform;
+            float parentW = mapParent != null ? mapParent.rect.width : 0f;
+            float parentH = mapParent != null ? mapParent.rect.height : 0f;
+            float areaW = parentW - left - right;
+            float areaH = parentH - areaBottom - areaTop;
+            float aspect = RoadPath.Aspect > 0.01f ? RoadPath.Aspect : 16f / 9f;
+            if (areaW < 10f || areaH < 10f)
+            {
+                mapFrame.offsetMin = new Vector2(left, areaBottom);
+                mapFrame.offsetMax = new Vector2(-right, -areaTop);
+                return;
+            }
+
+            float frameW = areaW;
+            float frameH = frameW / aspect;
+            if (frameH > areaH)
+            {
+                frameH = areaH;
+                frameW = frameH * aspect;
+            }
+
+            float padX = Mathf.Max(0f, (areaW - frameW) * 0.5f);
+            float padY = Mathf.Max(0f, (areaH - frameH) * 0.5f);
+            mapFrame.offsetMin = new Vector2(left + padX, areaBottom + padY);
+            mapFrame.offsetMax = new Vector2(-(right + padX), -(areaTop + padY));
         }
 
         void UpdateRoute()
@@ -3916,6 +3974,8 @@ namespace Caravans.Play
             element.preferredWidth = 0f;
             element.flexibleWidth = 1f;
             element.preferredHeight = 72f;
+            // A two-line outlook uses the spare. 56 still clears the one-line label.
+            element.minHeight = 56f;
             var text = button.GetComponentInChildren<TextMeshProUGUI>();
             if (text != null)
             {
@@ -3976,6 +4036,7 @@ namespace Caravans.Play
             Button button = BarSeal(parent, label, action);
             var element = button.GetComponent<LayoutElement>();
             element.preferredHeight = 56f;
+            element.minHeight = 56f;
             ButtonSkin.Fit(button);
             return button;
         }
@@ -3990,6 +4051,7 @@ namespace Caravans.Play
             element.preferredWidth = width;
             element.minWidth = width;
             element.preferredHeight = height;
+            element.minHeight = height;
             element.flexibleWidth = 0f;
             var rect = button.GetComponent<RectTransform>();
             rect.sizeDelta = new Vector2(width, height);
@@ -5385,7 +5447,10 @@ namespace Caravans.Play
             return speakerRoot != null
                 && speakerRoot.gameObject.activeSelf
                 && speakerName != null
-                && speakerName.text == "Sadek, Market clerk"
+                && speakerName.text == "Sadek"
+                && speakerRole != null
+                && speakerRole.gameObject.activeSelf
+                && speakerRole.text == "Market clerk"
                 && speakerBody != null
                 && speakerBody.text.StartsWith("Counting hides");
         }
@@ -5404,7 +5469,10 @@ namespace Caravans.Play
             return speakerRoot != null
                 && speakerRoot.gameObject.activeSelf
                 && speakerName != null
-                && speakerName.text == "Lothe, Clerk of the Neth embassy"
+                && speakerName.text == "Lothe"
+                && speakerRole != null
+                && speakerRole.gameObject.activeSelf
+                && speakerRole.text == "Clerk of the Neth embassy"
                 && speakerBody != null
                 && !speakerBody.text.StartsWith("Lothe, from the Neth embassy");
         }
@@ -5422,7 +5490,9 @@ namespace Caravans.Play
             return speakerRoot != null
                 && speakerRoot.gameObject.activeSelf
                 && speakerName != null
-                && speakerName.text == "Tavern keeper";
+                && speakerName.text == "Tavern keeper"
+                && speakerRole != null
+                && !speakerRole.gameObject.activeSelf;
         }
 
         void ShotMarket(bool shop, bool wagon, bool sort)
