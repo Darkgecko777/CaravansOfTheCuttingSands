@@ -3616,6 +3616,83 @@ namespace Caravans.Play
             StampQuote(PlaceId.Thalor, Day - 3);
             StampQuote(PlaceId.Veythar, Day - 6);
             ShotPlantStoreRumours();
+            // Store capture, editor-only. The review screenshots leave this flag off.
+            if (storeCapture)
+                ShotApplyStoreCapture();
+        }
+
+        bool storeCapture;
+
+        // Store capture, editor-only. Rank, lore, the map piece, and the fifth pack sit on top of ShotSeed.
+        internal void ShotArmStoreCapture()
+        {
+            storeCapture = true;
+            if (!storeDressed)
+            {
+                ShotPinRun();
+                ShotSeed();
+            }
+
+            ShotApplyStoreCapture();
+        }
+
+        void ShotApplyStoreCapture()
+        {
+            RememberStable("duzhu");
+            SetCaravan(2, 0);
+            if (WaterLitres < KitWaterCapacity)
+                WaterLitres = KitWaterCapacity;
+            if (RationKg < KitRationCapacity)
+                RationKg = KitRationCapacity;
+            if (Coin < TravelScale.StartingCoin + 400)
+                Coin = TravelScale.StartingCoin + 400;
+            if (actionPoints < 2)
+                actionPoints = 2;
+            SetKharunPoints(3f * EconomyRates.StandingPointsPerRank);
+            ShotDressLore();
+            ShotPlantLogNotes();
+            ShotPlantStoreRumours();
+            if (!MapPieceOwned(1))
+                ShotOwnPieces(1, true);
+            EnsureStorePacks();
+        }
+
+        void EnsureStorePacks()
+        {
+            int guard = 0;
+            while (CargoCount < 5 && guard++ < WorldIds.GoodCount)
+            {
+                if (!AddStorePack())
+                    break;
+            }
+
+            RememberStorePacks();
+        }
+
+        bool AddStorePack()
+        {
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int i = 0; i < WorldIds.GoodCount; i++)
+                {
+                    GoodId good = (GoodId)i;
+                    if (good == GoodId.Rations || good == GoodId.Water || good == GoodId.SeaWater)
+                        continue;
+                    if (CargoOf(good) > 0)
+                        continue;
+                    if (pass == 0)
+                    {
+                        if (TryBuy(good))
+                            return true;
+                        continue;
+                    }
+
+                    GiveCargo(good, 1f);
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         void ShotDressStore()

@@ -430,7 +430,13 @@ namespace Caravans.Play
             if (!passerOn)
                 return;
             if (!passerHold)
-                passerT += Time.unscaledDeltaTime;
+            {
+                float step = Time.unscaledDeltaTime;
+#if UNITY_EDITOR
+                step = Caravans.FrontDoor.TrailerClock.Delta(step);
+#endif
+                passerT += step;
+            }
             if (passerT >= PasserSeconds)
             {
                 StopPasser();

@@ -119,6 +119,8 @@ namespace Caravans.Play
 
             SnapWeatherLook();
             FinishShot();
+            if (StoreTrailerShot(trailerShot))
+                QuietStoreTips();
             trailerLength = TrailerFrames(trailerShot);
             if (trailerLength <= 0)
             {
@@ -134,6 +136,8 @@ namespace Caravans.Play
             Caravans.FrontDoor.TrailerClock.ResetFrames();
             trailerFrame = 0;
             trailerLive = true;
+            if (trailerShot == "03_road_day" || trailerShot == "04_road_dusk_to_night" || trailerShot == "06_rival_pass")
+                session.TrailerKeepPicture();
             trailerSawNight = false;
             trailerSawVision = false;
             trailerSawHaze = false;
@@ -202,6 +206,31 @@ namespace Caravans.Play
                         return false;
                     Embark();
                     return departureOpen && cardTitle != null && cardTitle.text == "You will run dry";
+                // Store capture, editor-only.
+                case "01_market":
+                    page = Page.Market;
+                    speakerVisit = "";
+                    return true;
+                case "02_gates":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Gates;
+                    speakerVisit = "";
+                    return true;
+                case "07_tavern":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Tavern;
+                    tavernFocusMap = true;
+                    session.NoteTavernEntry();
+                    speakerVisit = "";
+                    return true;
+                case "08_lore_book":
+                    page = Page.Market;
+                    logbookOpen = false;
+                    loreOpen = true;
+                    lorePlaces = false;
+                    lorePick = (int)GoodId.ShimmersteelJars;
+                    loreRowsFor = -1;
+                    return true;
                 default:
                     page = Page.Plaza;
                     plazaSpot = PlazaSpot.Gates;
@@ -297,7 +326,100 @@ namespace Caravans.Play
                     if (frame == TrailerAt(1.5d))
                         TrailerSelectStocked(true);
                     break;
+                // Store capture, editor-only.
+                case "01_market":
+                    if (frame == TrailerAt(2.0d))
+                        TrailerStoreBuy();
+                    break;
+                case "02_gates":
+                    if (frame == TrailerAt(1.2d))
+                        TrailerAskDraven();
+                    else if (frame == TrailerAt(3.4d))
+                        TrailerEmbark();
+                    break;
+                case "05_event":
+                    if (frame == TrailerAt(3.0d))
+                        TrailerResolve(true);
+                    break;
+                case "06_rival_pass":
+                    if (frame < TrailerAt(0.8d))
+                    {
+                        session.ClearPasses();
+                        if (travelDemo != null)
+                            travelDemo.DismissPass();
+                    }
+                    else if (frame == TrailerAt(0.8d))
+                    {
+                        session.ClearPasses();
+                        TrailerStartRival();
+                    }
+                    else
+                        session.ClearPasses();
+                    break;
             }
+        }
+
+        static bool StoreTrailerShot(string shotId)
+        {
+            switch (shotId)
+            {
+                case "01_market":
+                case "02_gates":
+                case "03_road_day":
+                case "04_road_dusk_to_night":
+                case "05_event":
+                case "06_rival_pass":
+                case "07_tavern":
+                case "08_lore_book":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        void TrailerStoreBuy()
+        {
+            GoodId pick = GoodId.ShimmersteelJars;
+            bool found = false;
+            for (int i = 0; i < WorldIds.GoodCount; i++)
+            {
+                GoodId good = (GoodId)i;
+                if (!session.CanBuy(good))
+                    continue;
+                pick = good;
+                found = true;
+                break;
+            }
+
+            if (!found)
+            {
+                FailTrailer("No good could be bought.");
+                return;
+            }
+
+            SelectShop(pick);
+            FinishShot();
+            if (!shopSelected)
+            {
+                FailTrailer("The buy did not select a shop cell.");
+                return;
+            }
+
+            TrailerBuy();
+            QuietStoreTips();
+        }
+
+        void TrailerStartRival()
+        {
+            if (travelDemo == null)
+            {
+                FailTrailer("The road is not up.");
+                return;
+            }
+
+            travelDemo.PlayRivalPass(session.ShotRivalLine(), 0, true);
+            QuietStoreTips();
+            NoteTrailer("rival-pass");
         }
 
         void SampleTrailerFrame()
@@ -686,6 +808,19 @@ namespace Caravans.Play
                 case "18_rank_up":
                 case "21_sarn_road":
                 case "27_ridgewatch_market":
+                    return 300;
+                // Store capture, editor-only.
+                case "01_market":
+                case "02_gates":
+                case "03_road_day":
+                case "06_rival_pass":
+                case "07_tavern":
+                    return 360;
+                case "05_event":
+                    return 390;
+                case "04_road_dusk_to_night":
+                    return 420;
+                case "08_lore_book":
                     return 300;
                 default:
                     return 0;

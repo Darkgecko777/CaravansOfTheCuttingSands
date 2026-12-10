@@ -585,7 +585,7 @@ namespace Caravans.Play
             }
 
             PresentPass();
-            TickPassSlip(Time.unscaledDeltaTime);
+            TickPassSlip(CaptureDelta(Time.unscaledDeltaTime));
             float delta = Time.unscaledDeltaTime;
             float next = Mathf.Min(boundSession.LegProgress, 0.999f) * chart.WorldLength;
             float scroll = 0f;
@@ -648,6 +648,25 @@ namespace Caravans.Play
             ShowPassSlip(line, true);
             if (view != null)
                 view.HoldPasser(index, fromAhead);
+        }
+
+        // Store capture, editor-only. The slip stays up while the token slides past.
+        public void PlayRivalPass(string line, int index, bool fromAhead)
+        {
+            passIndex = index;
+            passFromAhead = fromAhead;
+            ShowPassSlip(line, false);
+            if (view != null)
+                view.StartPasser(index, fromAhead);
+        }
+
+        static float CaptureDelta(float unscaled)
+        {
+#if UNITY_EDITOR
+            return TrailerClock.Delta(unscaled);
+#else
+            return unscaled;
+#endif
         }
 
         public void DismissPass()
@@ -1643,6 +1662,11 @@ namespace Caravans.Play
                 return;
             if (!string.IsNullOrEmpty(chart.TerrainOverride))
                 return;
+            // Store capture, editor-only. The store road clips keep the picture they opened on.
+#if UNITY_EDITOR
+            if (boundSession != null && boundSession.TrailerHoldPicture)
+                return;
+#endif
             string segment = chart.SegmentTerrain(distance);
             if (segment != view.ShownTerrain)
                 BeginFade(segment, true);

@@ -16,6 +16,8 @@ public static class UiScreenshots
 {
     const string RunKey = "Caravans.UiShots";
     const string OnlyKey = "Caravans.UiShots.Only";
+    const string ListKey = "Caravans.UiShots.List";
+    const string FolderKey = "Caravans.UiShots.Folder";
     const string SandboxKey = "Caravans.UiShots.SaveDir";
     const string PrevKey = "Caravans.UiShots.PrevSize";
     const string PrevOk = "Caravans.UiShots.PrevOk";
@@ -111,6 +113,22 @@ public static class UiScreenshots
         ShotOf("speaker-tavern-keeper", "84_speaker_tavern_keeper.png", "SampleScene", "Tavern at Thalor. The fixed bottom speaker band names Tavern keeper, with no role under the name. The entry card is already closed. The band sits clear of Rest, Socialize, and the waits. The talk fits on two lines and is not cut short.", Kind.Play, Kind.Play),
     };
 
+    // Store capture, editor-only. Not part of the review walk.
+    static readonly Shot[] StoreShots =
+    {
+        ShotOf("show-play", null, null, null, Kind.Title, Kind.Play),
+        ShotOf("store-market", "store_01_market_sadek.png", "SampleScene", "Kharûn market. Sadek in the band. Stocked caravan, no tooltip.", Kind.Play, Kind.Play),
+        ShotOf("store-gates", "store_02_gates_navi.png", "SampleScene", "Kharûn Gates, Draven lit, Navi in the band, the whole map, no tooltip.", Kind.PlayMap, Kind.PlayMap),
+        ShotOf("store-road-day", "store_03_road_day.png", "SampleScene", "Kaleth road at midday. The duzhu, the weather badge, and the cargo strip.", Kind.Play, Kind.Play),
+        ShotOf("store-road-night", "store_04_road_night.png", "SampleScene", "Kaleth road at night. The duzhu, the weather badge, and the cargo strip.", Kind.Play, Kind.Play),
+        ShotOf("store-event", "store_05_event_dagh.png", "SampleScene", "Dagh Counts Packs on the Draven road.", Kind.PlayMap, Kind.PlayMap),
+        ShotOf("store-rival", "store_06_rival_pass.png", "SampleScene", "A rival passing on the Kaleth road, slip up, no tooltip.", Kind.Play, Kind.Play),
+        ShotOf("store-swift", "store_07_sand_swift.png", "SampleScene", "Sand swift slip for Draven. No scout tooltip.", Kind.PlayMap, Kind.PlayMap),
+        ShotOf("store-tavern", "store_08_tavern_tolm_map.png", "SampleScene", "Kharûn tavern. Tolm in the band. One map piece owned.", Kind.Play, Kind.Play),
+        ShotOf("store-lore", "store_09_lore_goods.png", "SampleScene", "Lore Book, Goods, Shimmersteel Jars open.", Kind.Play, Kind.Play),
+        ShotOf("store-thalor", "store_10_thalor_tavern.png", "SampleScene", "Thalor tavern. The city picture and the tavern keeper.", Kind.Play, Kind.Play),
+    };
+
     const string Notes =
         "The encounter card shows a title, a scene, and two or three choices. A hint can sit under a choice. Steady sits beside a choice that has more than one outcome. 33_encounter.png is Soft Ground with hints under both choices and Steady beside each. 33b_event_card.png is Dagh Counts Packs, mid-leg on the Draven road, with three choices and their hints. Steady sits beside the first and third. The certain middle choice does not show Steady. 34_camp.png is the Draven road, opening on Highlands, with Camp pressed on the travel panel and Forage visible. 35_resume_pace.png is that road after camp, opening on Highlands, with the clock advanced and Steady available on the panel. Forage is hidden there. Push sits on the travel panel. The capture holds two of four action pips until camp refills the pool to four. Hovering a good names it and how it fades. On a shop cell, a caravan cell, and the selected name, that line also names the town role in the role colour. On a travel-scene road the weather badge sits on the lower band of the taller top bar and reads Day or Night and the weather. Play has no separate dialog type.\n\n"
         + "21_plaza_gates.png is the gates with no road lit. The painted map is the whole region, from Rukh and Sarn's Rest at the top down to Sorel, letterboxed above the band. 30_travel_map.png is those same gates with the Kharûn to Draven road lit. That gates view is the travel map the player opens, and the neighbour road buttons stay on its panel.\n\n"
@@ -154,19 +172,46 @@ public static class UiScreenshots
     [MenuItem("Caravans/Capture UI Screenshots")]
     static void Capture()
     {
+        ClearStoreKeys();
         BeginCaptureRun("");
     }
 
     [MenuItem("Caravans/Capture Clarity Screenshots")]
     public static void CaptureClarity()
     {
+        ClearStoreKeys();
         BeginCaptureRun("10_market_empty.png,11_market_selected_buy.png,15_market_ridgewatch.png,21_plaza_gates.png,30_travel_map.png,59_travel_npcs.png");
     }
 
     [MenuItem("Caravans/Capture Road Life Screenshots")]
     public static void CaptureRoadLife()
     {
+        ClearStoreKeys();
         BeginCaptureRun("62_travel_road.png,63_travel_dawn.png,64_travel_midday.png,65_travel_dusk.png,66_travel_night.png,80_travel_rival_pass.png");
+    }
+
+    [MenuItem("Caravans/Store/Capture Store Screenshots")]
+    public static void CaptureStore()
+    {
+        SessionState.SetString(ListKey, "store");
+        SessionState.SetString(FolderKey, "Screenshots/Store_Dec10");
+        BeginCaptureRun("");
+    }
+
+    static void ClearStoreKeys()
+    {
+        SessionState.SetString(ListKey, "");
+        SessionState.SetString(FolderKey, "");
+    }
+
+    static bool StoreList
+    {
+        get { return SessionState.GetString(ListKey, "") == "store"; }
+    }
+
+    static Shot[] ActiveShots()
+    {
+        return StoreList ? StoreShots : Shots;
     }
 
     static void BeginCaptureRun(string only)
@@ -327,13 +372,13 @@ public static class UiScreenshots
 
     static void Advance()
     {
-        if (step >= Shots.Length)
+        if (step >= ActiveShots().Length)
         {
             Finish();
             return;
         }
 
-        Shot shot = Shots[step];
+        Shot shot = ActiveShots()[step];
         if (!Listed(shot))
         {
             Next();
@@ -449,7 +494,7 @@ public static class UiScreenshots
         phase = Phase.Wait;
         stepStart = EditorApplication.timeSinceStartup;
         anchorFrame = -1;
-        if (step >= Shots.Length)
+        if (step >= ActiveShots().Length)
             Finish();
     }
 
@@ -459,7 +504,9 @@ public static class UiScreenshots
             || shot.Apply == "travel-dawn" || shot.Apply == "travel-midday"
             || shot.Apply == "travel-dusk" || shot.Apply == "travel-night"
             || shot.Apply == "travel-rival"
-            || shot.Apply == "event-card";
+            || shot.Apply == "event-card"
+            || shot.Apply == "store-road-day" || shot.Apply == "store-road-night"
+            || shot.Apply == "store-event" || shot.Apply == "store-rival";
     }
 
     static bool TimedOut(Shot shot)
@@ -473,16 +520,19 @@ public static class UiScreenshots
 
     static void Finish()
     {
+        Shot[] shots = ActiveShots();
         int count = 0;
-        for (int i = 0; i < Shots.Length; i++)
+        for (int i = 0; i < shots.Length; i++)
         {
-            if (!string.IsNullOrEmpty(Shots[i].File) && Listed(Shots[i]))
+            if (!string.IsNullOrEmpty(shots[i].File) && Listed(shots[i]))
                 count++;
         }
 
-        WriteIndex();
-        UnityEngine.Debug.Log("Captured " + count + " screenshots to Screenshots/.");
+        if (!StoreList)
+            WriteIndex();
+        UnityEngine.Debug.Log("Captured " + count + " screenshots to " + (StoreList ? "Screenshots/Store_Dec10/." : "Screenshots/."));
         SessionState.SetString(OnlyKey, "");
+        ClearStoreKeys();
         SessionState.SetString(RunKey, "done");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         RestoreBackground();
@@ -495,6 +545,7 @@ public static class UiScreenshots
     {
         UnityEngine.Debug.LogError("UI screenshot capture failed. " + reason);
         SessionState.SetString(OnlyKey, "");
+        ClearStoreKeys();
         SessionState.SetString(RunKey, "");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         RestoreBackground();
@@ -718,9 +769,10 @@ public static class UiScreenshots
         text.Append(" at commit ");
         text.Append(CommitLine());
         text.Append(".\n\n| File | Scene | State |\n| --- | --- | --- |\n");
-        for (int i = 0; i < Shots.Length; i++)
+        Shot[] shots = ActiveShots();
+        for (int i = 0; i < shots.Length; i++)
         {
-            Shot shot = Shots[i];
+            Shot shot = shots[i];
             if (string.IsNullOrEmpty(shot.File))
                 continue;
             text.Append("| ");
@@ -779,7 +831,10 @@ public static class UiScreenshots
 
     static string Folder()
     {
-        return Path.Combine(ProjectRoot(), "Screenshots");
+        string rel = SessionState.GetString(FolderKey, "");
+        if (string.IsNullOrEmpty(rel))
+            rel = "Screenshots";
+        return Path.Combine(ProjectRoot(), rel);
     }
 
     static string PicturePath(string file)

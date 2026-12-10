@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Text;
 using Caravans.FrontDoor;
 using Caravans.Play;
 using Caravans.Steam;
@@ -18,6 +19,8 @@ using UnityEngine.SceneManagement;
 public static class TrailerCapture
 {
     const string RunKey = "Caravans.Trailer";
+    const string SetKey = "Caravans.Trailer.Set";
+    const string FolderRelKey = "Caravans.Trailer.Folder";
     const string SandboxKey = "Caravans.Trailer.SaveDir";
     const string PrevKey = "Caravans.Trailer.PrevSize";
     const string PrevOk = "Caravans.Trailer.PrevOk";
@@ -143,6 +146,19 @@ public static class TrailerCapture
         Make("28", "road_night_4x", false, true, 6f, 0f, 0f, "SampleScene", "Kharûn → Draven, Steady, 4×, Day 2 at 22:00, leg advanced to 0.40, quiet road, clear sky.", null, null)
     };
 
+    // Store capture, editor-only. The 28 review clips stay on Shots.
+    static readonly Shot[] StoreShots =
+    {
+        Make("01", "market", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn market, Sadek speaking, then a buy.", new[] { "2.0" }, new[] { "SelectShop+Buy" }),
+        Make("02", "gates", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn Gates, Navi speaking, the Draven road lit, then embark.", new[] { "1.2", "3.4" }, new[] { "AskRoad(Draven)", "Embark()" }),
+        Make("03", "road_day", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn to Kaleth at midday, Steady, inside the Dune Sea. The duzhu walks. Weather badge and cargo strip are up.", null, null),
+        Make("04", "road_dusk_to_night", false, false, 7f, 0f, 0f, "SampleScene", "Kharûn to Kaleth from hour 17.2, Steady, inside the Dune Sea. The sky fades from dusk to night.", null, null),
+        Make("05", "event", false, false, 6.5f, 0f, 0f, "SampleScene", "Dagh Counts Packs, then the first choice.", new[] { "3.0" }, new[] { "ResolveOutcome good" }),
+        Make("06", "rival_pass", false, false, 6f, 0f, 0f, "SampleScene", "A rival slides past with its slip, Steady, inside the Dune Sea.", new[] { "0.8" }, new[] { "PlayRivalPass" }),
+        Make("07", "tavern", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn tavern. Tolm in the band. One map piece owned.", null, null),
+        Make("08", "lore_book", false, false, 5f, 0f, 0f, "SampleScene", "Lore Book, Goods, Shimmersteel Jars open.", null, null)
+    };
+
     static bool updateHooked;
     static bool modeHooked;
     static bool failed;
@@ -176,6 +192,8 @@ public static class TrailerCapture
     [MenuItem("Caravans/Trailer/Capture All")]
     static void Capture()
     {
+        SessionState.SetString(SetKey, "");
+        SessionState.SetString(FolderRelKey, "");
         Hook();
         string key = SessionState.GetString(RunKey, "");
         if (key == "enter" || key == "walk" || key == "exit")
@@ -192,6 +210,39 @@ public static class TrailerCapture
         }
 
         Begin();
+    }
+
+    [MenuItem("Caravans/Store/Capture Store Trailer Clips")]
+    static void CaptureStore()
+    {
+        Hook();
+        string key = SessionState.GetString(RunKey, "");
+        if (key == "enter" || key == "walk" || key == "exit")
+        {
+            UnityEngine.Debug.LogError("Trailer capture is already running.");
+            return;
+        }
+
+        SessionState.SetString(SetKey, "store");
+        SessionState.SetString(FolderRelKey, "Recordings/Store_Dec10");
+        if (EditorApplication.isPlaying)
+        {
+            SessionState.SetString(RunKey, "exit");
+            EditorApplication.isPlaying = false;
+            return;
+        }
+
+        Begin();
+    }
+
+    static bool StoreRun
+    {
+        get { return SessionState.GetString(SetKey, "") == "store"; }
+    }
+
+    static Shot[] ActiveShots()
+    {
+        return StoreRun ? StoreShots : Shots;
     }
 
     [MenuItem("Caravans/Trailer/Stop Capture")]
@@ -344,6 +395,8 @@ public static class TrailerCapture
         if (SessionState.GetBool(PrevOk, false))
             RestoreSize();
         SessionState.SetString(RunKey, "");
+        SessionState.SetString(SetKey, "");
+        SessionState.SetString(FolderRelKey, "");
         Unhook();
     }
 
@@ -398,13 +451,13 @@ public static class TrailerCapture
 
     static void Step()
     {
-        if (step >= Shots.Length)
+        if (step >= ActiveShots().Length)
         {
             Finish();
             return;
         }
 
-        Shot shot = Shots[step];
+        Shot shot = ActiveShots()[step];
         if (phase == Phase.Wait)
         {
             if (TimedOut(shot, WaitSeconds))
@@ -565,7 +618,7 @@ public static class TrailerCapture
 
     static bool ClipDone()
     {
-        Shot shot = Shots[step];
+        Shot shot = ActiveShots()[step];
         if (shot.Title)
             return TrailerClock.Frames >= shot.Frames;
         PlayPresenter play = FindPlay();
@@ -574,7 +627,7 @@ public static class TrailerCapture
 
     static bool ClipFailed()
     {
-        Shot shot = Shots[step];
+        Shot shot = ActiveShots()[step];
         if (shot.Title)
             return false;
         PlayPresenter play = FindPlay();
@@ -595,7 +648,7 @@ public static class TrailerCapture
 
     static void NoteAdvance()
     {
-        int frame = Shots[step].Title ? TrailerClock.Frames : FindPlay() != null ? FindPlay().TrailerFrameCount : 0;
+        int frame = ActiveShots()[step].Title ? TrailerClock.Frames : FindPlay() != null ? FindPlay().TrailerFrameCount : 0;
         if (frame != lastCaptureFrame)
         {
             lastCaptureFrame = frame;
@@ -609,7 +662,7 @@ public static class TrailerCapture
 
     static void FinishClip()
     {
-        Shot shot = Shots[step];
+        Shot shot = ActiveShots()[step];
         string endPrint = shot.Title ? "title" : FindPlay().TrailerFingerprint;
         int eventCount = 0;
         PlayPresenter play = shot.Title ? null : FindPlay();
@@ -679,7 +732,7 @@ public static class TrailerCapture
         havePreviousPlay = false;
         stepStart = EditorApplication.timeSinceStartup;
         anchorFrame = -1;
-        if (step >= Shots.Length)
+        if (step >= ActiveShots().Length)
             Finish();
     }
 
@@ -687,7 +740,10 @@ public static class TrailerCapture
     {
         StopRecorder();
         WriteManifest();
-        UnityEngine.Debug.Log("Trailer capture wrote " + Shots.Length + " clips to Recordings/Trailer/.");
+        bool store = StoreRun;
+        if (store)
+            JoinStoreTrailer();
+        UnityEngine.Debug.Log("Trailer capture wrote " + ActiveShots().Length + " clips to " + (store ? "Recordings/Store_Dec10/." : "Recordings/Trailer/."));
         SessionState.SetString(RunKey, "done");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         RestoreSize();
@@ -708,7 +764,7 @@ public static class TrailerCapture
         if (failed)
             return;
         failed = true;
-        string name = step >= 0 && step < Shots.Length ? Shots[step].Id : "the trailer";
+        string name = step >= 0 && step < ActiveShots().Length ? ActiveShots()[step].Id : "the trailer";
         UnityEngine.Debug.LogError("Trailer capture failed on " + name + ". " + reason);
         StopRecorder();
         SessionState.SetString(RunKey, "abort");
@@ -916,7 +972,118 @@ public static class TrailerCapture
 
     static string Folder()
     {
-        return Path.Combine(ProjectRoot(), "Recordings", "Trailer");
+        string rel = SessionState.GetString(FolderRelKey, "");
+        if (string.IsNullOrEmpty(rel))
+            rel = Path.Combine("Recordings", "Trailer");
+        return Path.Combine(ProjectRoot(), rel);
+    }
+
+    static void JoinStoreTrailer()
+    {
+        string dir = Folder();
+        string listPath = Path.Combine(dir, "concat.txt");
+        var list = new StringBuilder();
+        Shot[] shots = StoreShots;
+        for (int i = 0; i < shots.Length; i++)
+        {
+            string file = Path.Combine(dir, shots[i].Id + ".mp4").Replace('\\', '/');
+            list.Append("file '");
+            list.Append(file);
+            list.Append("'\n");
+        }
+
+        File.WriteAllText(listPath, list.ToString());
+        string output = Path.Combine(dir, "store_trailer_Dec10.mp4");
+        if (File.Exists(output))
+            File.Delete(output);
+        string args = "-y -f concat -safe 0 -i \"" + listPath + "\" -c:v libx264 -pix_fmt yuv420p -r 60 -an \"" + output + "\"";
+        int code = RunTool("ffmpeg", args, 180000);
+        if (code != 0)
+        {
+            UnityEngine.Debug.LogError("ffmpeg did not join the store trailer. Exit " + code + ".");
+            return;
+        }
+
+        try
+        {
+            File.Delete(listPath);
+        }
+        catch (Exception)
+        {
+        }
+
+        string probe = RunToolText("ffprobe", "-v error -show_entries format=duration -of default=nw=1:nk=1 \"" + output + "\"", 30000);
+        UnityEngine.Debug.Log("Store trailer joined. Duration " + (string.IsNullOrEmpty(probe) ? "unknown" : probe.Trim()) + " seconds.");
+    }
+
+    static int RunTool(string file, string args, int waitMs)
+    {
+        try
+        {
+            var start = new ProcessStartInfo();
+            start.FileName = file;
+            start.Arguments = args;
+            start.UseShellExecute = false;
+            start.CreateNoWindow = true;
+            start.RedirectStandardError = true;
+            start.RedirectStandardOutput = true;
+            using (Process process = Process.Start(start))
+            {
+                if (process == null)
+                    return -1;
+                // Read both pipes together. ffmpeg fills stderr, and a single ReadToEnd stalls the Editor.
+                string error = "";
+                var stdout = process.StandardOutput.ReadToEndAsync();
+                var stderr = process.StandardError.ReadToEndAsync();
+                if (!process.WaitForExit(waitMs))
+                    return -1;
+                process.WaitForExit();
+                stdout.Wait(waitMs);
+                stderr.Wait(waitMs);
+                error = stderr.IsCompleted ? stderr.Result : "";
+                if (process.ExitCode != 0 && !string.IsNullOrEmpty(error))
+                    UnityEngine.Debug.LogError(error);
+                return process.ExitCode;
+            }
+        }
+        catch (Exception error)
+        {
+            UnityEngine.Debug.LogError(error.Message);
+            return -1;
+        }
+    }
+
+    static string RunToolText(string file, string args, int waitMs)
+    {
+        try
+        {
+            var start = new ProcessStartInfo();
+            start.FileName = file;
+            start.Arguments = args;
+            start.UseShellExecute = false;
+            start.CreateNoWindow = true;
+            start.RedirectStandardOutput = true;
+            start.RedirectStandardError = true;
+            using (Process process = Process.Start(start))
+            {
+                if (process == null)
+                    return "";
+                var stdout = process.StandardOutput.ReadToEndAsync();
+                var stderr = process.StandardError.ReadToEndAsync();
+                if (!process.WaitForExit(waitMs))
+                    return "";
+                process.WaitForExit();
+                stdout.Wait(waitMs);
+                stderr.Wait(waitMs);
+                if (process.ExitCode != 0 || !stdout.IsCompleted)
+                    return "";
+                return stdout.Result;
+            }
+        }
+        catch (Exception)
+        {
+            return "";
+        }
     }
 
     static string ProjectRoot()

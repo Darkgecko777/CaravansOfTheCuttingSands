@@ -160,6 +160,7 @@ namespace Caravans.Play
         bool shotHaggleTip;
         bool shotPatronTip;
         bool shotScoutTip;
+        bool shotStore;
         int shotNpcTip = -1;
         HoverTooltip detailTip;
         HoverTooltip haggleTip;
@@ -3375,7 +3376,7 @@ namespace Caravans.Play
                     }
 
                     npcTip.SetText(line);
-                    npcTip.ShowPinned(shotNpcTip == i);
+                    npcTip.ShowPinned(!shotStore && shotNpcTip == i);
                 }
 
                 npcFacing[i] = MapTokens.FacingSign(mark.HeadingX, npcFacing[i]);
@@ -4802,7 +4803,7 @@ namespace Caravans.Play
             if (detailTip != null)
             {
                 detailTip.SetText(live ? EconomyCatalog.GoodsTip(session.Dock, SelectedGood()) : "");
-                detailTip.ShowPinned(shotGoodTip && live);
+                detailTip.ShowPinned(!shotStore && shotGoodTip && live);
             }
             if (detailCell != null)
             {
@@ -4927,6 +4928,16 @@ namespace Caravans.Play
             shotPatronTip = id == "ridgewatch";
             shotScoutTip = id == "gates" || id == "travel";
             shotNpcTip = id == "travel-npcs" ? 0 : -1;
+            shotStore = id.StartsWith("store-");
+            if (shotStore)
+            {
+                shotGoodTip = false;
+                shotHaggleTip = false;
+                shotPatronTip = false;
+                shotScoutTip = false;
+                shotNpcTip = -1;
+            }
+
             HoverTooltip.SuppressPointer = true;
             HideHover();
             switch (id)
@@ -5192,6 +5203,26 @@ namespace Caravans.Play
                     return ShotSpeakerRepeat();
                 case "speaker-tavern-keeper":
                     return ShotSpeakerKeeper();
+                case "store-market":
+                    return ShotStoreMarket();
+                case "store-gates":
+                    return ShotStoreGates();
+                case "store-road-day":
+                    return ShotStoreRoad(13.5f);
+                case "store-road-night":
+                    return ShotStoreRoad(21f);
+                case "store-event":
+                    return ShotStoreEvent();
+                case "store-rival":
+                    return ShotStoreRival();
+                case "store-swift":
+                    return ShotStoreSwift();
+                case "store-tavern":
+                    return ShotStoreTavern();
+                case "store-lore":
+                    return ShotStoreLore();
+                case "store-thalor":
+                    return ShotStoreThalor();
                 default:
                     return false;
             }
@@ -5575,6 +5606,8 @@ namespace Caravans.Play
             Canvas.ForceUpdateCanvases();
             Redraw();
             Canvas.ForceUpdateCanvases();
+            if (shotStore)
+                HideHover();
         }
 #endif
 
@@ -5595,7 +5628,7 @@ namespace Caravans.Play
             if (patronTip != null)
             {
                 patronTip.SetText(session.PatronTip());
-                patronTip.ShowPinned(shotPatronTip && page == Page.Market);
+                patronTip.ShowPinned(!shotStore && shotPatronTip && page == Page.Market);
             }
 
             PaintHaggleNote();
@@ -5611,7 +5644,7 @@ namespace Caravans.Play
             if (show)
                 haggleNote.text = line;
             if (haggleTip != null)
-                haggleTip.ShowPinned(shotHaggleTip && page == Page.Market);
+                haggleTip.ShowPinned(!shotStore && shotHaggleTip && page == Page.Market);
         }
 
         void PollRankToast()
@@ -5646,7 +5679,7 @@ namespace Caravans.Play
         {
             if (scoutTip == null)
                 return;
-            scoutTip.ShowPinned(shotScoutTip && page == Page.Plaza && plazaSpot == PlazaSpot.Gates);
+            scoutTip.ShowPinned(!shotStore && shotScoutTip && page == Page.Plaza && plazaSpot == PlazaSpot.Gates);
         }
 
         void PollAgentToast()

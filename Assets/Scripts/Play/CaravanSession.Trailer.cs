@@ -14,9 +14,18 @@ namespace Caravans.Play
             get { return rushCargoIndex; }
         }
 
+        internal bool TrailerHoldPicture { get; private set; }
+
         internal void TrailerReleaseQuiet()
         {
             TrailerQuietHeld = false;
+            TrailerHoldPicture = false;
+        }
+
+        // Store capture, editor-only. Keeps the road picture up while the sky changes.
+        internal void TrailerKeepPicture()
+        {
+            TrailerHoldPicture = true;
         }
 
         internal void TrailerSetClock(int day, float hour)
@@ -305,9 +314,81 @@ namespace Caravans.Play
                     return Dock == PlaceId.Ridgewatch && CargoCount == 0;
                 case "28_road_night_4x":
                     return TrailerOpenLeg(PlaceId.Draven, 4, 0.40f, 2, 22f);
+                // Store capture, editor-only.
+                case "01_market":
+                    return TrailerStoreMarket();
+                case "02_gates":
+                    return TrailerStoreGates();
+                case "03_road_day":
+                    return TrailerStoreRoad(13.5f, 1, 0.45f);
+                case "04_road_dusk_to_night":
+                    return TrailerStoreRoad(17.2f, 1, 0.45f);
+                case "05_event":
+                    return TrailerStoreEvent();
+                case "06_rival_pass":
+                    return TrailerStoreRoad(13.5f, 1, 0.45f);
+                case "07_tavern":
+                    return TrailerStoreTavern();
+                case "08_lore_book":
+                    return TrailerStoreLore();
                 default:
                     return false;
             }
+        }
+
+        // Store capture, editor-only.
+        bool TrailerStoreMarket()
+        {
+            ShotArmStoreCapture();
+            ShotDockAt(PlaceId.Kharun);
+            ForgetCharacterSeen("kharun.market.sadek");
+            TrailerSetClock(1, EconomyRates.MorningHour);
+            return !Traveling && Dock == PlaceId.Kharun && CargoCount >= 5 && GetKharunRank() >= 3 && MerchantMountTier == 2;
+        }
+
+        bool TrailerStoreGates()
+        {
+            ShotArmStoreCapture();
+            ShotDockAt(PlaceId.Kharun);
+            FillKit();
+            ForgetCharacterSeen("kharun.gates.navi");
+            return !Traveling && CanTakeRoad() && CargoCount >= 5 && MapPieceOwned(1);
+        }
+
+        bool TrailerStoreRoad(float hour, int pace, float fraction)
+        {
+            ShotArmStoreCapture();
+            // Steady, inside the Dune Sea, so a six or seven second clip does not cross into the next stretch.
+            if (!TrailerOpenLeg(PlaceId.Kaleth, pace, fraction, 1, hour))
+                return false;
+            ClearPasses();
+            return Traveling && LegDestination == PlaceId.Kaleth && MerchantMountTier == 2 && CargoCount >= 5 && WeatherAt(CaravanPoint) == WeatherKind.Clear;
+        }
+
+        bool TrailerStoreEvent()
+        {
+            ShotArmStoreCapture();
+            if (!TrailerOpenLeg(PlaceId.Draven, 2, 0.50f, 1, 13.5f))
+                return false;
+            SetPaused(true);
+            ShotEncounter("TE-BL-02");
+            return EncounterPending && EncounterId == "TE-BL-02" && EncounterTitle == "Dagh Counts Packs" && EncounterChoiceCount >= 3;
+        }
+
+        bool TrailerStoreTavern()
+        {
+            ShotArmStoreCapture();
+            ShotDockAt(PlaceId.Kharun);
+            MarkCharacterSeen(CharacterLines.TamsaId);
+            return !Traveling && Dock == PlaceId.Kharun && MapPieceOwned(1) && GetKharunRank() >= 3;
+        }
+
+        bool TrailerStoreLore()
+        {
+            ShotArmStoreCapture();
+            ShotDockAt(PlaceId.Kharun);
+            ShotDressLore();
+            return !Traveling && LoreGoodOpen(GoodId.ShimmersteelJars);
         }
 
         internal bool TrailerRivalInSight()
