@@ -9,6 +9,9 @@ namespace Caravans.Play
     {
         internal bool TrailerQuietHeld { get; private set; }
 
+        // Five seconds of road time runs past the dusk hour, so this capture keeps the clock where the shot set it.
+        internal bool TrailerHoldClock { get; private set; }
+
         int trailerResumePace;
 
         internal int TrailerRushIndex
@@ -22,7 +25,13 @@ namespace Caravans.Play
         {
             TrailerQuietHeld = false;
             TrailerHoldPicture = false;
+            TrailerHoldClock = false;
             trailerResumePace = 0;
+        }
+
+        internal void TrailerPinClock()
+        {
+            TrailerHoldClock = true;
         }
 
         // Trailer remake, editor-only. Holds the caravan still until the recorder starts, then restores the pace.
@@ -432,7 +441,10 @@ namespace Caravans.Play
                 case "m2_mount_duzhu_midday":
                     return TrailerDuzhu() && TrailerHoldRoad(PlaceId.Kaleth, 1, 0.41f, 1, 12f);
                 case "m3_mount_pincer_dusk":
-                    return TrailerPincer() && TrailerHoldRoad(PlaceId.Kaleth, 1, 0.41f, 1, 17.5f, 3);
+                    if (!TrailerPincer() || !TrailerHoldRoad(PlaceId.Kaleth, 1, 0.41f, 1, 17.5f, 3))
+                        return false;
+                    TrailerPinClock();
+                    return true;
                 default:
                     return false;
             }

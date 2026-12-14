@@ -2467,6 +2467,10 @@ namespace Caravans.Play
 
         void AdvanceClock(float hours)
         {
+#if UNITY_EDITOR
+            if (TrailerHoldClock)
+                return;
+#endif
             float span = EconomyRates.DayHours;
             int wraps = 0;
             while (span > 0.0001f && Hour >= span && wraps++ < 8)

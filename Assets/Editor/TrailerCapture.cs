@@ -338,6 +338,29 @@ public static class TrailerCapture
         Begin();
     }
 
+    [MenuItem("Caravans/Trailer/Recapture Montage m3")]
+    static void CaptureMontageM3()
+    {
+        Hook();
+        string key = SessionState.GetString(RunKey, "");
+        if (key == "enter" || key == "walk" || key == "exit")
+        {
+            UnityEngine.Debug.LogError("Trailer capture is already running.");
+            return;
+        }
+
+        SessionState.SetString(SetKey, "montage-m3");
+        SessionState.SetString(FolderRelKey, "Recordings/Trailer_Dec14");
+        if (EditorApplication.isPlaying)
+        {
+            SessionState.SetString(RunKey, "exit");
+            EditorApplication.isPlaying = false;
+            return;
+        }
+
+        Begin();
+    }
+
     static bool StoreRun
     {
         get { return SessionState.GetString(SetKey, "") == "store"; }
@@ -358,9 +381,14 @@ public static class TrailerCapture
         get { return SessionState.GetString(SetKey, "") == "montage"; }
     }
 
+    static bool MontageM3Run
+    {
+        get { return SessionState.GetString(SetKey, "") == "montage-m3"; }
+    }
+
     static bool RemakeSettle
     {
-        get { return RemakeRun || FixesRun || MontageRun; }
+        get { return RemakeRun || FixesRun || MontageRun || MontageM3Run; }
     }
 
     static bool IsFixShot(string id)
@@ -398,8 +426,37 @@ public static class TrailerCapture
         return found;
     }
 
+    static bool IsMontageM3(string id)
+    {
+        return id == "m3_mount_pincer_dusk";
+    }
+
+    static Shot[] MontageM3Shots()
+    {
+        int count = 0;
+        for (int i = 0; i < MontageShots.Length; i++)
+        {
+            if (IsMontageM3(MontageShots[i].Id))
+                count++;
+        }
+
+        var found = new Shot[count];
+        int at = 0;
+        for (int i = 0; i < MontageShots.Length; i++)
+        {
+            if (!IsMontageM3(MontageShots[i].Id))
+                continue;
+            found[at] = MontageShots[i];
+            at++;
+        }
+
+        return found;
+    }
+
     static Shot[] ActiveShots()
     {
+        if (MontageM3Run)
+            return MontageM3Shots();
         if (MontageRun)
             return MontageShots;
         if (FixesRun)
@@ -431,6 +488,11 @@ public static class TrailerCapture
             if (FixesRun)
             {
                 if (!LoadFixManifest())
+                    return;
+            }
+            else if (MontageM3Run)
+            {
+                if (!LoadMontageManifest())
                     return;
             }
             else
@@ -888,7 +950,7 @@ public static class TrailerCapture
             entry.events[i].t = play.TrailerEventFrame(i) / 60f;
         }
 
-        if (FixesRun)
+        if (FixesRun || MontageM3Run)
         {
             int found = -1;
             for (int i = 0; i < manifest.shots.Length; i++)
@@ -903,7 +965,7 @@ public static class TrailerCapture
 
             if (found < 0)
             {
-                Abort("shots.json has no entry for " + shot.Id + ".");
+                Abort((MontageM3Run ? "montage_shots.json" : "shots.json") + " has no entry for " + shot.Id + ".");
                 return;
             }
 
@@ -957,7 +1019,7 @@ public static class TrailerCapture
         bool store = StoreRun;
         if (store)
             JoinStoreTrailer();
-        string written = RemakeRun || FixesRun || MontageRun ? "Recordings/Trailer_Dec14/." : store ? "Recordings/Store_Dec10/." : "Recordings/Trailer/.";
+        string written = RemakeRun || FixesRun || MontageRun || MontageM3Run ? "Recordings/Trailer_Dec14/." : store ? "Recordings/Store_Dec10/." : "Recordings/Trailer/.";
         UnityEngine.Debug.Log("Trailer capture wrote " + ActiveShots().Length + " clips to " + written);
         SessionState.SetString(RunKey, "done");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
@@ -1156,6 +1218,36 @@ public static class TrailerCapture
         return true;
     }
 
+    static bool LoadMontageManifest()
+    {
+        string index = Path.Combine(Folder(), "montage_shots.json");
+        if (!File.Exists(index))
+        {
+            Abort("montage_shots.json is missing from Recordings/Trailer_Dec14.");
+            return false;
+        }
+
+        manifest = JsonUtility.FromJson<ManifestFile>(File.ReadAllText(index));
+        if (manifest == null || manifest.shots == null || manifest.shots.Length != 3)
+        {
+            Abort("montage_shots.json does not list 3 shots.");
+            return false;
+        }
+
+        if (manifest.shots[0] == null || manifest.shots[1] == null || manifest.shots[2] == null
+            || manifest.shots[0].file != "m1_mount_thrask_dawn.mp4"
+            || manifest.shots[1].file != "m2_mount_duzhu_midday.mp4"
+            || manifest.shots[2].file != "m3_mount_pincer_dusk.mp4")
+        {
+            Abort("montage_shots.json is not m1, m2, then m3.");
+            return false;
+        }
+
+        manifest.capturedAtUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+        manifest.gitHead = GitHead();
+        return true;
+    }
+
     static void PrepareFolder()
     {
         string dir = Folder();
@@ -1172,7 +1264,7 @@ public static class TrailerCapture
     {
         if (manifest == null)
             return;
-        string name = MontageRun ? "montage_shots.json" : "shots.json";
+        string name = MontageRun || MontageM3Run ? "montage_shots.json" : "shots.json";
         File.WriteAllText(Path.Combine(Folder(), name), JsonUtility.ToJson(manifest, true));
     }
 
