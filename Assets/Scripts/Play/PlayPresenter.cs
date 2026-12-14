@@ -131,6 +131,12 @@ namespace Caravans.Play
         LayoutElement outlookFit;
         TextMeshProUGUI legText;
         TextMeshProUGUI housePageText;
+        RawImage housePlate;
+        RawImage houseRoom;
+        RawImage houseRoomNext;
+        int houseArtRank = -1;
+        bool houseArtNight;
+        float houseFadeLeft;
         TextMeshProUGUI standingText;
         TextMeshProUGUI patronText;
         HoverTooltip patronTip;
@@ -404,6 +410,7 @@ namespace Caravans.Play
             }
 #if UNITY_EDITOR
             StepWeatherLook(Caravans.FrontDoor.TrailerClock.Delta(Time.unscaledDeltaTime));
+            PaintCaptureStorm();
 #else
             StepWeatherLook(Time.unscaledDeltaTime);
 #endif
@@ -989,10 +996,36 @@ namespace Caravans.Play
         {
             var page = Child(body, "House");
             Stretch(page);
-            var card = CompactCard(page, UiType.CardMinH);
-            housePageText = Body(card, UiType.Body, TextAlignmentOptions.Center);
+            var plate = Child(page, "City");
+            plate.anchorMin = new Vector2(-170f / 1920f, 60f / 1080f);
+            plate.anchorMax = new Vector2(1750f / 1920f, 1140f / 1080f);
+            plate.offsetMin = Vector2.zero;
+            plate.offsetMax = Vector2.zero;
+            housePlate = plate.gameObject.AddComponent<RawImage>();
+            housePlate.raycastTarget = false;
+            housePlate.uvRect = new Rect(0f, 0f, 1f, 1f);
+            var room = Child(page, "Room");
+            Stretch(room);
+            houseRoom = room.gameObject.AddComponent<RawImage>();
+            houseRoom.raycastTarget = false;
+            var next = Child(page, "RoomNext");
+            Stretch(next);
+            houseRoomNext = next.gameObject.AddComponent<RawImage>();
+            houseRoomNext.raycastTarget = false;
+            houseRoomNext.color = new Color(1f, 1f, 1f, 0f);
+            houseRoomNext.enabled = false;
+            var card = Child(page, "Standing");
+            card.anchorMin = new Vector2(1f, 0f);
+            card.anchorMax = new Vector2(1f, 0f);
+            card.pivot = new Vector2(1f, 0f);
+            card.anchoredPosition = new Vector2(-18f, 16f);
+            card.sizeDelta = new Vector2(480f, 96f);
+            FrameSheet(card, false);
+            housePageText = Body(card, UiType.Small, TextAlignmentOptions.Center);
             housePageText.color = Ink;
-            housePageText.gameObject.AddComponent<LayoutElement>().preferredHeight = 140f;
+            Stretch(housePageText.rectTransform);
+            housePageText.rectTransform.offsetMin = new Vector2(16f, 8f);
+            housePageText.rectTransform.offsetMax = new Vector2(-16f, -8f);
             housePageText.textWrappingMode = TextWrappingModes.Normal;
             PaintHouseRoom();
             return page.gameObject;
@@ -2890,8 +2923,9 @@ namespace Caravans.Play
             LedgerLine(row, "Sell", 56f, TextAlignmentOptions.MidlineRight, Quiet);
             var bar = Child(row, "Condition");
             var fit = bar.gameObject.AddComponent<LayoutElement>();
-            fit.preferredWidth = 72f;
-            fit.minWidth = 72f;
+            float slot = ConditionSlotWidth();
+            fit.preferredWidth = slot;
+            fit.minWidth = slot;
             fit.flexibleWidth = 0f;
         }
 
@@ -3477,12 +3511,31 @@ namespace Caravans.Play
             return text;
         }
 
+        float ConditionSlotWidth()
+        {
+#if UNITY_EDITOR
+            if (trailerShot == "09_manifest_spoilage")
+                return 160f;
+#endif
+            return 72f;
+        }
+
+        float ConditionBarHeight()
+        {
+#if UNITY_EDITOR
+            if (trailerShot == "09_manifest_spoilage")
+                return 18f;
+#endif
+            return 6f;
+        }
+
         void ConditionBar(RectTransform row, GoodId good, float integrity)
         {
             var slot = Child(row, "Condition");
             var fit = slot.gameObject.AddComponent<LayoutElement>();
-            fit.preferredWidth = 72f;
-            fit.minWidth = 72f;
+            float slotWidth = ConditionSlotWidth();
+            fit.preferredWidth = slotWidth;
+            fit.minWidth = slotWidth;
             fit.preferredHeight = 0f;
             fit.flexibleWidth = 0f;
             var hit = slot.gameObject.AddComponent<Image>();
@@ -3493,7 +3546,7 @@ namespace Caravans.Play
             bar.anchorMin = new Vector2(0f, 0.5f);
             bar.anchorMax = new Vector2(1f, 0.5f);
             bar.pivot = new Vector2(0.5f, 0.5f);
-            bar.sizeDelta = new Vector2(-8f, 6f);
+            bar.sizeDelta = new Vector2(-8f, ConditionBarHeight());
             var track = bar.gameObject.AddComponent<Image>();
             track.sprite = quad;
             track.color = new Color(0.15f, 0.12f, 0.1f, 0.9f);
@@ -3906,6 +3959,7 @@ namespace Caravans.Play
         {
             if (placeText == null)
                 return;
+            TickHouseFade();
             placeText.text = session.BoundLabel();
             clockText.text = WorldClock.Format(session.Day, session.Hour);
             if (logbookDate != null)
@@ -3950,7 +4004,7 @@ namespace Caravans.Play
             PaintStanding();
             PollRankToast();
             PollAgentToast();
-            if (!standingToastHold && standingToastLeft > 0f)
+            if (!RankToastStays() && standingToastLeft > 0f)
             {
 #if UNITY_EDITOR
                 standingToastLeft -= Caravans.FrontDoor.TrailerClock.Delta(Time.unscaledDeltaTime);
@@ -4287,6 +4341,89 @@ namespace Caravans.Play
             if (housePageText == null || session == null)
                 return;
             housePageText.text = session.StandingLine() + "\nThe hall of House Kharûn.";
+            if (houseFadeLeft > 0f)
+                return;
+            ApplyHouseArt(HouseArtRank(), HouseArtNight());
+        }
+
+        int HouseArtRank()
+        {
+            int rank = session.GetKharunRank();
+            if (rank < 1)
+                rank = 1;
+            if (rank > 7)
+                rank = 7;
+            return rank;
+        }
+
+        bool HouseArtNight()
+        {
+            return session.Hour >= EconomyRates.NightHour;
+        }
+
+        static string HouseArtPath(int rank, bool night)
+        {
+            return "Ui/Locations/House/apartment_rank0" + rank + "_room" + (night ? "_dusk" : "");
+        }
+
+        void ApplyHouseArt(int rank, bool night)
+        {
+            if (housePlate == null || houseRoom == null)
+                return;
+            if (rank == houseArtRank && night == houseArtNight && houseRoom.texture != null)
+                return;
+            houseArtRank = rank;
+            houseArtNight = night;
+            housePlate.texture = Resources.Load<Texture2D>(night
+                ? "Ui/Locations/House/kharun_city_plate_dusk"
+                : "Ui/Locations/House/kharun_city_plate_day");
+            housePlate.color = housePlate.texture != null ? Color.white : new Color(0.45f, 0.32f, 0.18f, 1f);
+            houseRoom.texture = Resources.Load<Texture2D>(HouseArtPath(rank, night));
+            houseRoom.color = Color.white;
+            if (houseRoomNext != null)
+            {
+                houseRoomNext.color = new Color(1f, 1f, 1f, 0f);
+                houseRoomNext.enabled = false;
+            }
+        }
+
+        void BeginHouseCrossfade(int rank)
+        {
+            if (houseRoom == null || houseRoomNext == null || session == null)
+                return;
+            if (rank < 1)
+                rank = 1;
+            if (rank > 7)
+                rank = 7;
+            bool night = HouseArtNight();
+            Texture2D next = Resources.Load<Texture2D>(HouseArtPath(rank, night));
+            if (next == null)
+                return;
+            houseRoomNext.texture = next;
+            houseRoomNext.color = new Color(1f, 1f, 1f, 0f);
+            houseRoomNext.enabled = true;
+            houseFadeLeft = 0.5f;
+            houseArtRank = rank;
+            houseArtNight = night;
+        }
+
+        void TickHouseFade()
+        {
+            if (houseFadeLeft <= 0f || houseRoom == null || houseRoomNext == null)
+                return;
+            float step = Time.unscaledDeltaTime;
+#if UNITY_EDITOR
+            step = Caravans.FrontDoor.TrailerClock.Delta(step);
+#endif
+            houseFadeLeft -= step;
+            float along = 1f - Mathf.Clamp01(houseFadeLeft / 0.5f);
+            houseRoomNext.color = new Color(1f, 1f, 1f, along);
+            if (houseFadeLeft > 0f)
+                return;
+            houseRoom.texture = houseRoomNext.texture;
+            houseRoom.color = Color.white;
+            houseRoomNext.color = new Color(1f, 1f, 1f, 0f);
+            houseRoomNext.enabled = false;
         }
 
         void ToggleLogbook()
@@ -5678,10 +5815,14 @@ namespace Caravans.Play
                     ShotClearOverlays();
                     if (session.Dock != PlaceId.Kharun || session.Traveling)
                         session.ShotDockAt(PlaceId.Kharun);
+                    session.TrailerSetClock(1, EconomyRates.MorningHour);
+                    session.SetKharunPoints(4f * EconomyRates.StandingPointsPerRank);
                     page = Page.House;
                     FinishShot();
                     return page == Page.House
                         && EconomyCatalog.IsCity(session.Dock)
+                        && session.GetKharunRank() == 4
+                        && session.Hour < EconomyRates.NightHour
                         && housePageText != null
                         && housePageText.text.Contains("The hall of House Kharûn.");
                 case "logbook":
@@ -6340,10 +6481,34 @@ namespace Caravans.Play
             session.ClearRankUpNotice();
         }
 
+        bool RankToastStays()
+        {
+#if UNITY_EDITOR
+            return standingToastHold || trailerShot == "14_rank_up_toast";
+#else
+            return standingToastHold;
+#endif
+        }
+
+        void FitRankToast()
+        {
+            if (standingToast == null)
+                return;
+            bool large = false;
+#if UNITY_EDITOR
+            large = trailerShot == "14_rank_up_toast";
+#endif
+            RectTransform bar = standingToast.transform.parent as RectTransform;
+            if (bar != null)
+                bar.sizeDelta = large ? new Vector2(1568f, 70f) : new Vector2(980f, 44f);
+            standingToast.fontSize = large ? 35f : UiType.Small;
+        }
+
         void ShowStandingToast(string line)
         {
             if (standingToast == null)
                 return;
+            FitRankToast();
             standingToast.text = line;
             standingToast.color = Ink;
             standingToast.transform.parent.gameObject.SetActive(true);

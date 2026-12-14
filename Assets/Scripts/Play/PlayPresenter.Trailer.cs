@@ -143,7 +143,7 @@ namespace Caravans.Play
             trailerFrame = 0;
             trailerLive = true;
             session.TrailerReleaseHold();
-            if (trailerShot == "03_road_day" || trailerShot == "04_road_dusk_to_night" || trailerShot == "06_rival_pass")
+            if (trailerShot == "03_road_day" || trailerShot == "04_road_dusk_to_night" || trailerShot == "06_rival_pass" || trailerShot == "10_sandstorm_in")
                 session.TrailerKeepPicture();
             trailerSawNight = false;
             trailerSawVision = false;
@@ -151,6 +151,14 @@ namespace Caravans.Play
             trailerBuys = 0;
             trailerEvents.Clear();
             trailerFault = string.Empty;
+        }
+
+        void PaintCaptureStorm()
+        {
+            if (travelDemo == null)
+                return;
+            float weight = trailerShot == "10_sandstorm_in" ? SandstormLookWeight : 0f;
+            travelDemo.ShowCaptureStorm(weight);
         }
 
         public void TrailerUpdate()
@@ -247,15 +255,19 @@ namespace Caravans.Play
                 case "03_market_ledger_max_buy":
                 case "05_sell_profit":
                 case "09_manifest_spoilage":
-                case "13_living_lumber":
                 case "14_rank_up_toast":
                 case "19_city_market":
                     page = Page.Market;
+                    return true;
+                case "13_living_lumber":
+                    page = Page.Market;
+                    SelectShop(GoodId.LivingLumber);
                     return true;
                 case "06_tavern_hire":
                 case "17_tavern_map_piece":
                     page = Page.Plaza;
                     plazaSpot = PlazaSpot.Tavern;
+                    session.NoteTavernEntry();
                     return true;
                 case "07_gates_scout_report":
                     page = Page.Plaza;
@@ -452,6 +464,14 @@ namespace Caravans.Play
                 case "17_tavern_map_piece":
                     if (frame == TrailerAt(2.0d))
                         TrailerBuyPiece();
+                    break;
+                case "15_house":
+                    if (frame == TrailerAt(1.0d))
+                    {
+                        session.SetKharunPoints(7f * EconomyRates.StandingPointsPerRank);
+                        BeginHouseCrossfade(7);
+                        NoteTrailer("rank-7");
+                    }
                     break;
                 case "18_sarn_road_embark":
                     if (frame == TrailerAt(2.0d))

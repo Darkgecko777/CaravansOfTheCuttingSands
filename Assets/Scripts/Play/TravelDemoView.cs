@@ -362,7 +362,100 @@ namespace Caravans.Play
                 Destroy(unlit);
             if (edge != null)
                 Destroy(edge);
+#if UNITY_EDITOR
+            if (stormHazeTexture != null)
+                Destroy(stormHazeTexture);
+#endif
         }
+
+#if UNITY_EDITOR
+        const int StormOrder = 200;
+        const int StormStreakCount = 7;
+        Transform stormRoot;
+        SpriteRenderer stormHaze;
+        SpriteRenderer[] stormStreaks;
+        Texture2D stormHazeTexture;
+        float stormShift;
+
+        // Trailer remake, editor-only. Sand haze and streaks for the sandstorm clip.
+        public void ShowCaptureStorm(float weight)
+        {
+            float storm = Mathf.Clamp01(weight);
+            if (storm <= 0.001f)
+            {
+                if (stormRoot != null)
+                    stormRoot.gameObject.SetActive(false);
+                return;
+            }
+
+            EnsureCaptureStorm();
+            stormRoot.gameObject.SetActive(true);
+            float width;
+            float height;
+            float cx;
+            float cy;
+            VisibleSpan(out width, out height, out cx, out cy);
+            Vector2 hazeSize = stormHaze.sprite != null ? stormHaze.sprite.bounds.size : Vector2.one;
+            stormHaze.transform.localScale = new Vector3(
+                width * 1.04f / Mathf.Max(0.01f, hazeSize.x),
+                height * 1.04f / Mathf.Max(0.01f, hazeSize.y),
+                1f);
+            stormHaze.transform.position = new Vector3(cx, cy, 0f);
+            Color haze = WeatherLook.HazeColour(new WeatherLook.Weights { Sandstorm = storm });
+            stormHaze.color = haze;
+            stormShift += 0.12f * Mathf.Max(storm, 0.15f);
+            float span = width + 8f;
+            for (int i = 0; i < stormStreaks.Length; i++)
+            {
+                SpriteRenderer streak = stormStreaks[i];
+                float band = (i + 0.5f) / stormStreaks.Length;
+                float y = cy + height * (0.42f + 0.50f * band) - height * 0.5f;
+                float speed = 1.1f + i * 0.16f;
+                float x = cx - span * 0.5f + Mathf.Repeat(stormShift * speed + i * 2.4f, span);
+                streak.transform.position = new Vector3(x, y, 0f);
+                float alpha = haze.a * (0.28f + 0.12f * (i % 3));
+                streak.color = new Color(haze.r, haze.g, haze.b, alpha);
+            }
+        }
+
+        void EnsureCaptureStorm()
+        {
+            if (stormRoot != null)
+                return;
+            var host = new GameObject("CaptureStorm");
+            host.transform.SetParent(transform, false);
+            stormRoot = host.transform;
+            stormHazeTexture = WeatherLook.BuildHazeTexture(4765690);
+            Sprite hazeSprite = Sprite.Create(
+                stormHazeTexture,
+                new Rect(0f, 0f, stormHazeTexture.width, stormHazeTexture.height),
+                new Vector2(0.5f, 0.5f),
+                100f);
+            hazeSprite.hideFlags = HideFlags.HideAndDontSave;
+            var hazeObject = new GameObject("Haze");
+            hazeObject.transform.SetParent(stormRoot, false);
+            stormHaze = hazeObject.AddComponent<SpriteRenderer>();
+            stormHaze.sprite = hazeSprite;
+            stormHaze.sortingOrder = StormOrder;
+            UseSprite(stormHaze);
+            Sprite solid = TravelDemoSprites.Solid();
+            stormStreaks = new SpriteRenderer[StormStreakCount];
+            for (int i = 0; i < StormStreakCount; i++)
+            {
+                var streakObject = new GameObject("Streak");
+                streakObject.transform.SetParent(stormRoot, false);
+                var streak = streakObject.AddComponent<SpriteRenderer>();
+                streak.sprite = solid;
+                streak.sortingOrder = StormOrder + 1;
+                float length = 2.8f + (i % 3) * 0.7f;
+                streakObject.transform.localScale = new Vector3(length, 0.035f + (i % 2) * 0.012f, 1f);
+                UseSprite(streak);
+                stormStreaks[i] = streak;
+            }
+
+            stormRoot.gameObject.SetActive(false);
+        }
+#endif
 
         public void Show(TravelDemoChart chart, float distance, float hour, float scroll)
         {
@@ -693,6 +786,8 @@ namespace Caravans.Play
             if (skyBack == null)
                 return;
             WarnMissingSky();
+            if (TravelRoad.BarePicture && CoverBareBand(sky, skyBack, skyFront, skySprites, hour))
+                return;
             float height = SkyHeightPx / SkyPpu;
             float top = WorldFromTop(0f);
             PlaceBand(sky, skyBack, skyFront, skySprites, SkyBlendAt(hour), ViewWidth(), height, top - height * 0.5f);
@@ -704,7 +799,92 @@ namespace Caravans.Play
                 return;
             float height = HazeHeightPx / SkyPpu;
             float top = WorldFromTop(HazeTopPx);
-            PlaceBand(hazeRoot, hazeBack, hazeFront, hazeSprites, SkyBlendAt(hour), ViewWidth(), height, top - height * 0.5f);
+            float width = TravelRoad.BarePicture ? BareSpanWidth() : ViewWidth();
+            PlaceBand(hazeRoot, hazeBack, hazeFront, hazeSprites, SkyBlendAt(hour), width, height, top - height * 0.5f);
+        }
+
+        bool CoverBareBand(Transform root, SpriteRenderer back, SpriteRenderer front, Sprite[] art, float hour)
+        {
+            float width;
+            float height;
+            float cx;
+            float cy;
+            if (!VisibleSpan(out width, out height, out cx, out cy))
+                return false;
+            width *= 1.04f;
+            height *= 1.04f;
+            SkyBlend blend = SkyBlendAt(hour);
+            root.localScale = Vector3.one;
+            root.position = new Vector3(cx, cy, 0f);
+            Sprite backSprite = BandSprite(art, blend.back);
+            bool have = backSprite != null;
+            back.gameObject.SetActive(have);
+            if (have)
+                PaintCover(back, backSprite, width, height, 1f);
+            Sprite frontSprite = blend.front == blend.back ? null : BandSprite(art, blend.front);
+            bool over = have && frontSprite != null && blend.frontWeight > 0.001f;
+            front.gameObject.SetActive(over);
+            if (over)
+                PaintCover(front, frontSprite, width, height, blend.frontWeight);
+            return true;
+        }
+
+        static void PaintCover(SpriteRenderer renderer, Sprite sprite, float width, float height, float alpha)
+        {
+            if (renderer.sprite != sprite)
+                renderer.sprite = sprite;
+            renderer.drawMode = SpriteDrawMode.Simple;
+            Vector2 size = sprite.bounds.size;
+            renderer.transform.localScale = new Vector3(
+                width / Mathf.Max(0.01f, size.x),
+                height / Mathf.Max(0.01f, size.y),
+                1f);
+            renderer.color = new Color(1f, 1f, 1f, alpha);
+        }
+
+        bool VisibleSpan(out float width, out float height, out float cx, out float cy)
+        {
+            width = ViewWidth();
+            height = cam != null ? cam.orthographicSize * 2f : 10.8f;
+            cx = cam != null ? cam.transform.position.x : 0f;
+            cy = cam != null ? cam.transform.position.y : CameraY;
+            if (cam == null)
+                return false;
+            Matrix4x4 projection = cam.projectionMatrix;
+            if (Mathf.Abs(projection.m00) < 0.00001f || Mathf.Abs(projection.m11) < 0.00001f)
+                return true;
+            width = 2f / Mathf.Abs(projection.m00);
+            height = 2f / Mathf.Abs(projection.m11);
+            cx = cam.transform.position.x - projection.m03 / projection.m00;
+            cy = cam.transform.position.y - projection.m13 / projection.m11;
+            return true;
+        }
+
+        float BareSpanWidth()
+        {
+            float width;
+            float height;
+            float cx;
+            float cy;
+            if (!VisibleSpan(out width, out height, out cx, out cy))
+                return ViewWidth() + 4f;
+            return width + 1f;
+        }
+
+        void BareFillSpan(ref float width, ref float bottom)
+        {
+            if (!TravelRoad.BarePicture)
+                return;
+            float spanW;
+            float spanH;
+            float cx;
+            float cy;
+            if (!VisibleSpan(out spanW, out spanH, out cx, out cy))
+                return;
+            width = spanW + 1f;
+            float visBottom = cy - spanH * 0.5f;
+            if (visBottom < bottom)
+                bottom = visBottom;
         }
 
         void PlaceBand(Transform root, SpriteRenderer back, SpriteRenderer front, Sprite[] art, SkyBlend blend, float width, float height, float centerY)
@@ -736,6 +916,7 @@ namespace Caravans.Play
             if (renderer.sprite != sprite)
                 renderer.sprite = sprite;
             renderer.drawMode = SpriteDrawMode.Tiled;
+            renderer.transform.localScale = Vector3.one;
             renderer.size = new Vector2(Mathf.Max(0.01f, width), height);
             renderer.color = new Color(1f, 1f, 1f, alpha);
         }
@@ -756,7 +937,7 @@ namespace Caravans.Play
                     PlaceGround(chart, nearKeep[i]);
             }
 
-            float viewW = ViewWidth();
+            float viewW = TravelRoad.BarePicture ? BareSpanWidth() : ViewWidth();
             for (int i = 0; i < grounds.Count; i++)
             {
                 GroundStrip strip = grounds[i];
@@ -780,7 +961,7 @@ namespace Caravans.Play
             PlaceBack(chart, mix.a);
             if (mix.b != mix.a)
                 PlaceBack(chart, mix.b);
-            float viewW = ViewWidth();
+            float viewW = TravelRoad.BarePicture ? BareSpanWidth() : ViewWidth();
             for (int i = 0; i < backs.Count; i++)
             {
                 GroundStrip strip = backs[i];
@@ -2099,6 +2280,8 @@ namespace Caravans.Play
             // The far anchor is the sprite base. Colour above it is a straight edge in the sky.
             float top = contact;
             float bottom = FillBottom;
+            float width = ViewWidth() + 4f;
+            BareFillSpan(ref width, ref bottom);
             float height = top - bottom;
             if (height < 0.02f)
             {
@@ -2106,7 +2289,6 @@ namespace Caravans.Play
                 return;
             }
 
-            float width = ViewWidth() + 4f;
             backFillRoot.localScale = new Vector3(width, height, 1f);
             float x = cam != null ? cam.transform.position.x : 0f;
             backFillRoot.position = new Vector3(x, (top + bottom) * 0.5f, 0f);
@@ -2174,10 +2356,12 @@ namespace Caravans.Play
             if (alpha <= 0.01f)
                 return;
             float width = ViewWidth() + 4f;
-            float height = SandTop - FillBottom;
+            float bottom = FillBottom;
+            BareFillSpan(ref width, ref bottom);
+            float height = SandTop - bottom;
             sandRoot.localScale = new Vector3(width, height, 1f);
             float x = cam != null ? cam.transform.position.x : 0f;
-            sandRoot.position = new Vector3(x, (SandTop + FillBottom) * 0.5f, 0f);
+            sandRoot.position = new Vector3(x, (SandTop + bottom) * 0.5f, 0f);
             Color sand = NearSand(day);
             sandFill.color = new Color(sand.r, sand.g, sand.b, alpha);
         }

@@ -388,6 +388,7 @@ namespace Caravans.Play
                     if (!TrailerPlaceIncomingSandstorm())
                         return false;
                     TrailerHoldDeparture(2);
+                    TrailerKeepPicture();
                     return Traveling && Pace == 0 && MerchantMountTier == 1 && WeatherAt(CaravanPoint) == WeatherKind.Clear;
                 case "11_night_road":
                     return TrailerDuzhu() && TrailerHoldRoad(PlaceId.Kaleth, 1, 0.42f, 2, 22f);
@@ -401,8 +402,9 @@ namespace Caravans.Play
                     return TrailerArmRank();
                 case "15_house":
                     ShotDockAt(PlaceId.Kharun);
-                    SetKharunPoints(3f * EconomyRates.StandingPointsPerRank + 40f);
-                    return !Traveling && Dock == PlaceId.Kharun && GetKharunRank() == 3;
+                    SetKharunPoints(6f * EconomyRates.StandingPointsPerRank);
+                    TrailerSetClock(1, EconomyRates.MorningHour);
+                    return !Traveling && Dock == PlaceId.Kharun && GetKharunRank() == 6 && Hour < EconomyRates.NightHour;
                 case "16_stables_mounts":
                     ShotDockAt(PlaceId.Kharun);
                     SetCoin(2000);
@@ -740,7 +742,7 @@ namespace Caravans.Play
                 return false;
             ShotDockAt(PlaceId.Draven);
             stacks.Clear();
-            float[] integrity = { 0.55f, 0.65f, 0.75f, 0.98f, 1f };
+            float[] integrity = { 0.25f, 0.96f, 0.98f, 0.99f, 1f };
             int given = 0;
             for (int i = 0; i < WorldIds.GoodCount && given < integrity.Length; i++)
             {

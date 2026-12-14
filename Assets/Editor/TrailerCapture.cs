@@ -170,13 +170,13 @@ public static class TrailerCapture
         Make("06", "tavern_hire", false, false, 5f, 0f, 0f, "SampleScene", "Kharûn tavern, coin 400, rank 1, no agents.", new[] { "1.6" }, new[] { "HireShownAgent(Guard)" }),
         Make("07", "gates_scout_report", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn Gates, the Draven road already lit, scout points ready. The sand swift slip opens in the clip.", new[] { "1.6" }, new[] { "PressScout()" }),
         Make("08", "encounter_choice_result", false, false, 6f, 0f, 0f, "SampleScene", "On the Draven road, paused in the Badlands. Dagh Counts Packs opens with its choices, then a choice and the result.", new[] { "1.0", "3.0" }, new[] { "ShotEncounter(TE-BL-02)", "ResolveOutcome good" }),
-        Make("09", "manifest_spoilage", false, false, 5f, 0f, 0f, "SampleScene", "Draven market after a leg. Condition bars sit lower on some goods and near full on the others.", null, null),
+        Make("09", "manifest_spoilage", false, false, 5f, 0f, 0f, "SampleScene", "Draven market after a leg. One condition bar is far down and the others sit near full.", null, null),
         Make("10", "sandstorm_in", false, false, 7f, 0f, 0f, "SampleScene", "Kharûn to Draven, Steady, 2×, Day 2 at 11:00, leg at 0.20, quiet road, the thrask. The sandstorm closes on the caravan.", null, null),
         Make("11", "night_road", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn to Kaleth at 22:00, Steady, the duzhu, inside the Dune Sea.", null, null),
         Make("12", "cargo_loss_result", false, false, 6f, 0f, 0f, "SampleScene", "Rush, no guard, four pack units, paused on the Draven road. The cargo-loss card opens, then the result.", new[] { "1.0", "3.2" }, new[] { "ShotEncounter(CA-04)", "ResolveOutcome bad" }),
-        Make("13", "living_lumber", false, false, 5f, 0f, 0f, "SampleScene", "Zamath market. Living Lumber sits in the ledger with its eyes visible. The row is not selected.", null, null),
+        Make("13", "living_lumber", false, false, 5f, 0f, 0f, "SampleScene", "Zamath market. Living Lumber is selected in the ledger and its eyes stay clear.", null, null),
         Make("14", "rank_up_toast", false, false, 5f, 0f, 0f, "SampleScene", "Kharûn market, points just under rank 5, one pack unit whose sale crosses it.", new[] { "1.2", "2.4" }, new[] { "SelectWagon(0)", "PressSell()" }),
-        Make("15", "house", false, false, 4f, 0f, 0f, "SampleScene", "House Kharûn at Kharûn, standing stocked at rank 3.", null, null),
+        Make("15", "house", false, false, 4f, 0f, 0f, "SampleScene", "House Kharûn at Kharûn in the morning. The apartment is rank 6, then it rises to rank 7 and the room crossfades.", new[] { "1.0" }, new[] { "SetKharunPoints rank 7" }),
         Make("16", "stables_mounts", false, false, 5f, 0f, 0f, "SampleScene", "Kharûn stables, the mounts listed, coin enough for the duzhu.", new[] { "1.6" }, new[] { "TryBuyMount(duzhu)" }),
         Make("17", "tavern_map_piece", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn tavern, rank 1, coin 2000, one lead.", new[] { "2.0" }, new[] { "BuyShownPiece(1)" }),
         Make("18", "sarn_road_embark", false, false, 5f, 0f, 0f, "SampleScene", "Westmark Gates with the Sarn road already lit, six pieces owned, full kit.", new[] { "2.0" }, new[] { "EmbarkSarnRoad()" }),
@@ -284,6 +284,29 @@ public static class TrailerCapture
         Begin();
     }
 
+    [MenuItem("Caravans/Trailer/Recapture Remake Fixes")]
+    static void CaptureRemakeFixes()
+    {
+        Hook();
+        string key = SessionState.GetString(RunKey, "");
+        if (key == "enter" || key == "walk" || key == "exit")
+        {
+            UnityEngine.Debug.LogError("Trailer capture is already running.");
+            return;
+        }
+
+        SessionState.SetString(SetKey, "remake-fixes");
+        SessionState.SetString(FolderRelKey, "Recordings/Trailer_Dec14");
+        if (EditorApplication.isPlaying)
+        {
+            SessionState.SetString(RunKey, "exit");
+            EditorApplication.isPlaying = false;
+            return;
+        }
+
+        Begin();
+    }
+
     static bool StoreRun
     {
         get { return SessionState.GetString(SetKey, "") == "store"; }
@@ -294,8 +317,60 @@ public static class TrailerCapture
         get { return SessionState.GetString(SetKey, "") == "remake"; }
     }
 
+    static bool FixesRun
+    {
+        get { return SessionState.GetString(SetKey, "") == "remake-fixes"; }
+    }
+
+    static bool RemakeSettle
+    {
+        get { return RemakeRun || FixesRun; }
+    }
+
+    static bool IsFixShot(string id)
+    {
+        switch (id)
+        {
+            case "01_dawn_crossing":
+            case "06_tavern_hire":
+            case "09_manifest_spoilage":
+            case "10_sandstorm_in":
+            case "13_living_lumber":
+            case "14_rank_up_toast":
+            case "15_house":
+            case "17_tavern_map_piece":
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    static Shot[] FixShots()
+    {
+        int count = 0;
+        for (int i = 0; i < RemakeShots.Length; i++)
+        {
+            if (IsFixShot(RemakeShots[i].Id))
+                count++;
+        }
+
+        var found = new Shot[count];
+        int at = 0;
+        for (int i = 0; i < RemakeShots.Length; i++)
+        {
+            if (!IsFixShot(RemakeShots[i].Id))
+                continue;
+            found[at] = RemakeShots[i];
+            at++;
+        }
+
+        return found;
+    }
+
     static Shot[] ActiveShots()
     {
+        if (FixesRun)
+            return FixShots();
         if (RemakeRun)
             return RemakeShots;
         return StoreRun ? StoreShots : Shots;
@@ -320,23 +395,32 @@ public static class TrailerCapture
         try
         {
             failed = false;
-            PrepareFolder();
+            if (FixesRun)
+            {
+                if (!LoadFixManifest())
+                    return;
+            }
+            else
+            {
+                PrepareFolder();
+                manifest = new ManifestFile();
+                manifest.unityVersion = Application.unityVersion;
+                manifest.recorderVersion = "5.1.8";
+                manifest.gitHead = GitHead();
+                manifest.runSeed = 4817;
+                manifest.steamSuppressed = true;
+                manifest.capturedAtUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+                manifest.fps = 60;
+                manifest.width = Width;
+                manifest.height = Height;
+                manifest.shots = new ManifestShot[0];
+            }
+
             BeginSaveSandbox();
             step = 0;
             phase = Phase.Wait;
             confirmed = false;
             havePreviousPlay = false;
-            manifest = new ManifestFile();
-            manifest.unityVersion = Application.unityVersion;
-            manifest.recorderVersion = "5.1.8";
-            manifest.gitHead = GitHead();
-            manifest.runSeed = 4817;
-            manifest.steamSuppressed = true;
-            manifest.capturedAtUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
-            manifest.fps = 60;
-            manifest.width = Width;
-            manifest.height = Height;
-            manifest.shots = new ManifestShot[0];
             SessionState.SetString(RunKey, "enter");
             SessionState.SetBool(PrevOk, false);
             ForceGameView();
@@ -589,7 +673,7 @@ public static class TrailerCapture
                     return;
                 }
             }
-            else if (RemakeRun)
+            else if (RemakeSettle)
             {
                 // Trailer remake, editor-only. The screen is already up. Do not wait three frames past the open.
                 PlayPresenter ready = FindPlay();
@@ -768,11 +852,36 @@ public static class TrailerCapture
             entry.events[i].t = play.TrailerEventFrame(i) / 60f;
         }
 
-        var list = new ManifestShot[manifest.shots.Length + 1];
-        for (int i = 0; i < manifest.shots.Length; i++)
-            list[i] = manifest.shots[i];
-        list[list.Length - 1] = entry;
-        manifest.shots = list;
+        if (FixesRun)
+        {
+            int found = -1;
+            for (int i = 0; i < manifest.shots.Length; i++)
+            {
+                ManifestShot prior = manifest.shots[i];
+                if (prior != null && (prior.nn == shot.Nn || prior.file == entry.file))
+                {
+                    found = i;
+                    break;
+                }
+            }
+
+            if (found < 0)
+            {
+                Abort("shots.json has no entry for " + shot.Id + ".");
+                return;
+            }
+
+            manifest.shots[found] = entry;
+        }
+        else
+        {
+            var list = new ManifestShot[manifest.shots.Length + 1];
+            for (int i = 0; i < manifest.shots.Length; i++)
+                list[i] = manifest.shots[i];
+            list[list.Length - 1] = entry;
+            manifest.shots = list;
+        }
+
         WriteManifest();
         phase = Phase.WaitFile;
         fileStart = EditorApplication.timeSinceStartup;
@@ -812,7 +921,7 @@ public static class TrailerCapture
         bool store = StoreRun;
         if (store)
             JoinStoreTrailer();
-        string written = RemakeRun ? "Recordings/Trailer_Dec14/." : store ? "Recordings/Store_Dec10/." : "Recordings/Trailer/.";
+        string written = RemakeRun || FixesRun ? "Recordings/Trailer_Dec14/." : store ? "Recordings/Store_Dec10/." : "Recordings/Trailer/.";
         UnityEngine.Debug.Log("Trailer capture wrote " + ActiveShots().Length + " clips to " + written);
         SessionState.SetString(RunKey, "done");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
@@ -988,6 +1097,27 @@ public static class TrailerCapture
         }
 
         return pendingStable >= 2;
+    }
+
+    static bool LoadFixManifest()
+    {
+        string index = Path.Combine(Folder(), "shots.json");
+        if (!File.Exists(index))
+        {
+            Abort("shots.json is missing from Recordings/Trailer_Dec14.");
+            return false;
+        }
+
+        manifest = JsonUtility.FromJson<ManifestFile>(File.ReadAllText(index));
+        if (manifest == null || manifest.shots == null || manifest.shots.Length != 21)
+        {
+            Abort("shots.json does not list 21 shots.");
+            return false;
+        }
+
+        manifest.capturedAtUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+        manifest.gitHead = GitHead();
+        return true;
     }
 
     static void PrepareFolder()

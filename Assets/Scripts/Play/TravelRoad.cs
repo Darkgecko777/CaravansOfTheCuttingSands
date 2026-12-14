@@ -45,6 +45,9 @@ namespace Caravans.Play
             BarePicture = false;
         }
 
+        Color savedClear;
+        bool haveSavedClear;
+
         TravelDemoChart chart;
         TravelDemoView view;
         Camera cam;
@@ -125,6 +128,15 @@ namespace Caravans.Play
         {
             get { return live && view != null && !string.IsNullOrEmpty(view.ShownTerrain); }
         }
+
+#if UNITY_EDITOR
+        // Trailer remake, editor-only. Sand haze on the travel view for the sandstorm clip.
+        public void ShowCaptureStorm(float weight)
+        {
+            if (view != null)
+                view.ShowCaptureStorm(weight);
+        }
+#endif
 
         // The road picture is up, and the biome fade is not covering it.
         public bool PictureShown
@@ -255,6 +267,13 @@ namespace Caravans.Play
             if (BarePicture)
             {
                 // Trailer remake, editor-only. Same horizontal span, more sky and ground, the caravan stays in frame.
+                if (!haveSavedClear)
+                {
+                    savedClear = cam.backgroundColor;
+                    haveSavedClear = true;
+                }
+
+                cam.backgroundColor = new Color(0.72f, 0.66f, 0.55f, 1f);
                 DisplayFrame.SetFrame(cam, new Rect(0f, 0f, 1f, 1f));
                 cam.aspect = 1920f / 1080f;
                 float fullHalf = half * (1080f / picture);
@@ -263,6 +282,12 @@ namespace Caravans.Play
                     -halfWidth, halfWidth, center - fullHalf, center + fullHalf, cam.nearClipPlane, cam.farClipPlane);
                 ApplyBareChrome();
                 return;
+            }
+
+            if (haveSavedClear)
+            {
+                cam.backgroundColor = savedClear;
+                haveSavedClear = false;
             }
 
             DisplayFrame.SetFrame(cam, new Rect(0f, CameraBand / 1080f, 1f, (1080f - CameraBand - TopInset) / 1080f));
