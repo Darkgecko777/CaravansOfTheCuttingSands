@@ -230,6 +230,9 @@ namespace Caravans.Play
         Vector2 clockRestMax;
         Vector2 clusterRestMin;
         Vector2 clusterRestMax;
+        float barFitWidth = -1f;
+        float barFitHeight = -1f;
+        float barFitScale = -1f;
         TextMeshProUGUI tavernBadge;
         Sprite actionPipFull;
         Sprite actionPipSpent;
@@ -398,6 +401,7 @@ namespace Caravans.Play
 #endif
             ConsiderHints();
             UpdateLive();
+            FitTopBar();
             FlushAutosave();
 #if UNITY_EDITOR
             TrailerSample();
@@ -1236,15 +1240,17 @@ namespace Caravans.Play
             cluster.offsetMin = new Vector2(8f, 6f);
             cluster.offsetMax = new Vector2(-UiType.Gap, -6f);
             var row = cluster.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.spacing = 6f;
+            row.spacing = 2f;
             row.childAlignment = TextAnchor.MiddleRight;
             row.childControlWidth = true;
             row.childControlHeight = true;
+            row.childScaleWidth = true;
+            row.childScaleHeight = true;
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
             ApprovedArt art = ApprovedArt.Load();
             BuildActionPips(cluster);
-            HudIcon(cluster, art != null ? art.iconScrubstone : null);
+            HudIcon(cluster, art != null ? art.iconScrubstone : null, 40f);
             coinText = HudText(cluster, 80f, TextAlignmentOptions.MidlineLeft);
             coinText.color = Ink;
             coinText.fontSize = UiType.Hud;
@@ -1270,11 +1276,11 @@ namespace Caravans.Play
             rationText = KitReadout(kitColumn, "Rations", Resources.Load<Sprite>("Goods/Rations"), false);
             var cargoGap = Child(cluster, "CargoGap");
             var cargoGapFit = cargoGap.gameObject.AddComponent<LayoutElement>();
-            cargoGapFit.preferredWidth = 18f;
-            cargoGapFit.minWidth = 18f;
+            cargoGapFit.preferredWidth = 8f;
+            cargoGapFit.minWidth = 8f;
             cargoGapFit.preferredHeight = 40f;
             cargoGapFit.flexibleWidth = 0f;
-            HudIcon(cluster, art != null ? art.iconCapacity : null);
+            HudIcon(cluster, art != null ? art.iconCapacity : null, 40f);
             cargoText = HudText(cluster, 70f, TextAlignmentOptions.MidlineLeft);
             cargoText.color = Ink;
             cargoText.fontSize = UiType.Hud;
@@ -1283,16 +1289,16 @@ namespace Caravans.Play
             var cargoFit = cargoText.GetComponent<LayoutElement>();
             cargoFit.minWidth = 70f;
             cargoFit.flexibleWidth = 0f;
-            logbookButton = BarSeal(cluster, "Logbook", ToggleLogbook);
-            ResizePlate(logbookButton, 128f, 40f);
+            logbookButton = BarSeal(cluster, "Logbook", ToggleLogbook, UiType.Small);
+            ResizePlate(logbookButton, 120f, 40f);
             PadHit(logbookButton);
-            loreButton = BarSeal(cluster, "Lore Book", ToggleLore);
-            ResizePlate(loreButton, 148f, 40f);
+            loreButton = BarSeal(cluster, "Lore Book", ToggleLore, UiType.Small);
+            ResizePlate(loreButton, 147f, 40f);
             PadHit(loreButton);
             var optionsGap = Child(cluster, "OptionsGap");
             var gapFit = optionsGap.gameObject.AddComponent<LayoutElement>();
-            gapFit.preferredWidth = 8f;
-            gapFit.minWidth = 8f;
+            gapFit.preferredWidth = 4f;
+            gapFit.minWidth = 4f;
             gapFit.preferredHeight = 40f;
             gapFit.flexibleWidth = 0f;
             var optionsRule = Child(cluster, "OptionsRule");
@@ -1306,14 +1312,14 @@ namespace Caravans.Play
             ruleFit.flexibleWidth = 0f;
             var optionsGroup = Child(cluster, "OptionsGroup");
             var optionsLayout = optionsGroup.gameObject.AddComponent<HorizontalLayoutGroup>();
-            optionsLayout.padding = new RectOffset(12, 0, 0, 0);
+            optionsLayout.padding = new RectOffset(8, 0, 0, 0);
             optionsLayout.childAlignment = TextAnchor.MiddleRight;
             optionsLayout.childControlWidth = true;
             optionsLayout.childControlHeight = true;
             optionsLayout.childForceExpandWidth = false;
             optionsLayout.childForceExpandHeight = false;
-            gearButton = BarSeal(optionsGroup, "Options", TogglePause);
-            ResizePlate(gearButton, 147f, 40f);
+            gearButton = BarSeal(optionsGroup, "Options", TogglePause, UiType.Small);
+            ResizePlate(gearButton, 120f, 40f);
             PadHit(gearButton);
             resourceCluster = cluster;
             placeRestMin = placeText.rectTransform.offsetMin;
@@ -1684,10 +1690,11 @@ namespace Caravans.Play
             backdropButton.onClick.AddListener(ClosePause);
 
             pauseList = Child(optionsRoot, "PauseList");
-            Center(pauseList, new Vector2(560f, 520f));
+            Center(pauseList, new Vector2(600f, 520f));
             FrontUi.WoodSheet(pauseList);
             var listLayout = pauseList.gameObject.AddComponent<VerticalLayoutGroup>();
-            listLayout.padding = new RectOffset(48, 48, 48, 48);
+            int wood = (int)UiType.WoodEdge;
+            listLayout.padding = new RectOffset(wood, wood, wood, wood);
             listLayout.spacing = 12f;
             listLayout.childAlignment = TextAnchor.MiddleCenter;
             listLayout.childControlWidth = true;
@@ -1700,7 +1707,7 @@ namespace Caravans.Play
             FrontUi.MenuItem(pauseList, "QUIT", true, QuitGame, 440f, 64f);
 
             pauseOptionsFrame = Child(optionsRoot, "Options");
-            Center(pauseOptionsFrame, new Vector2(680f, 760f));
+            Center(pauseOptionsFrame, new Vector2(680f, 800f));
             FrontUi.WoodSheet(pauseOptionsFrame);
             optionsControls = new OptionsSheet();
             optionsControls.Build(pauseOptionsFrame, ClosePauseOptions);
@@ -1722,7 +1729,8 @@ namespace Caravans.Play
             panel.sizeDelta = new Vector2(860f, 480f);
             FrontUi.WoodSheet(panel);
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(72, 72, 72, 72);
+            int wood = (int)UiType.WoodEdge;
+            layout.padding = new RectOffset(wood, wood, wood, wood);
             layout.spacing = 20f;
             layout.childAlignment = TextAnchor.UpperCenter;
             layout.childControlWidth = true;
@@ -1733,7 +1741,7 @@ namespace Caravans.Play
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            const float lineW = 716f;
+            const float lineW = 700f;
             IntroLine(panel, IntroCardCopy.Header, UiType.Header, FrontArt.Display(), FontStyles.Normal, lineW);
             IntroLine(panel, IntroCardCopy.Body, UiType.Body, FrontArt.Regular(), FontStyles.Normal, lineW);
             IntroLine(panel, IntroCardCopy.Tagline, UiType.Small, FrontArt.Regular(), FontStyles.Italic, lineW);
@@ -1817,7 +1825,8 @@ namespace Caravans.Play
             tavernEntryPanel.sizeDelta = new Vector2(980f, 480f);
             FrontUi.WoodSheet(tavernEntryPanel);
             var layout = tavernEntryPanel.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(48, 48, 36, 36);
+            int wood = (int)UiType.WoodEdge;
+            layout.padding = new RectOffset(wood, wood, wood, wood);
             layout.spacing = 16f;
             layout.childAlignment = TextAnchor.UpperCenter;
             layout.childControlWidth = true;
@@ -1828,7 +1837,7 @@ namespace Caravans.Play
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            const float lineW = 884f;
+            const float lineW = 820f;
             EntryLine(tavernEntryPanel, out tavernEntryTitle, out tavernEntryTitleShade, out tavernEntryTitleFit, "Tavern", UiType.Header, FrontArt.Display(), lineW);
             EntryLine(tavernEntryPanel, out tavernEntryLine, out tavernEntryLineShade, out tavernEntryLineFit, " ", UiType.Body, FrontArt.Regular(), lineW);
             EntryLine(tavernEntryPanel, out tavernEntryBody, out tavernEntryBodyShade, out tavernEntryBodyFit, " ", UiType.Body, FrontArt.Regular(), lineW);
@@ -1871,7 +1880,7 @@ namespace Caravans.Play
         {
             if (session == null)
                 return;
-            const float lineW = 884f;
+            const float lineW = 820f;
             SetEntryLine(tavernEntryTitle, tavernEntryTitleShade, tavernEntryTitleFit, session.TavernEntryTitle, UiType.Header, lineW);
             string placeLine = GameConfig.PlaceLine(session.Dock);
             bool hasLine = !string.IsNullOrEmpty(placeLine);
@@ -4073,21 +4082,25 @@ namespace Caravans.Play
             element.minHeight = height;
             element.flexibleWidth = 0f;
             var rect = button.GetComponent<RectTransform>();
-            rect.sizeDelta = new Vector2(width, height);
-            if (height <= 44f)
-            {
-                var row = button.GetComponent<HorizontalLayoutGroup>();
-                if (row != null)
-                    row.padding = new RectOffset(12, 12, 0, 0);
-            }
-
+            var row = button.GetComponent<HorizontalLayoutGroup>();
+            if (height <= 44f && row != null)
+                row.padding = new RectOffset(12, 12, 0, 0);
             TextMeshProUGUI text = button.GetComponentInChildren<TextMeshProUGUI>();
             if (text != null)
             {
                 var textFit = text.GetComponent<LayoutElement>();
                 if (textFit != null)
+                {
+                    float pad = row != null ? row.padding.horizontal : 0f;
+                    if (textFit.preferredWidth + pad > width)
+                        width = textFit.preferredWidth + pad;
                     textFit.preferredHeight = Mathf.Max(22f, height - 8f);
+                }
             }
+
+            element.preferredWidth = width;
+            element.minWidth = width;
+            rect.sizeDelta = new Vector2(width, height);
 
             ButtonSkin.Fit(button);
         }
@@ -4332,12 +4345,12 @@ namespace Caravans.Play
 
             var pips = Child(cluster, "ActionPoints");
             var pipFit = pips.gameObject.AddComponent<LayoutElement>();
-            pipFit.preferredWidth = count * 30f + Mathf.Max(0, count - 1) * 4f;
+            pipFit.preferredWidth = count * 22f + Mathf.Max(0, count - 1) * 2f;
             pipFit.minWidth = pipFit.preferredWidth;
             pipFit.preferredHeight = 32f;
             pipFit.flexibleWidth = 0f;
             var row = pips.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.spacing = 4f;
+            row.spacing = 2f;
             row.childAlignment = TextAnchor.MiddleCenter;
             row.childControlWidth = true;
             row.childControlHeight = true;
@@ -4352,8 +4365,8 @@ namespace Caravans.Play
                 image.preserveAspect = true;
                 image.raycastTarget = false;
                 var fit = pip.gameObject.AddComponent<LayoutElement>();
-                fit.preferredWidth = 30f;
-                fit.preferredHeight = 30f;
+                fit.preferredWidth = 22f;
+                fit.preferredHeight = 22f;
                 actionPips[i] = image;
             }
         }
@@ -4410,15 +4423,94 @@ namespace Caravans.Play
                 clockText.rectTransform.offsetMax = new Vector2(clockRestMax.x, -8f);
                 resourceCluster.offsetMin = new Vector2(clusterRestMin.x, 44f);
                 resourceCluster.offsetMax = new Vector2(clusterRestMax.x, -8f);
-                return;
+            }
+            else
+            {
+                placeText.rectTransform.offsetMin = placeRestMin;
+                placeText.rectTransform.offsetMax = placeRestMax;
+                clockText.rectTransform.offsetMin = clockRestMin;
+                clockText.rectTransform.offsetMax = clockRestMax;
+                resourceCluster.offsetMin = clusterRestMin;
+                resourceCluster.offsetMax = clusterRestMax;
             }
 
-            placeText.rectTransform.offsetMin = placeRestMin;
-            placeText.rectTransform.offsetMax = placeRestMax;
-            clockText.rectTransform.offsetMin = clockRestMin;
-            clockText.rectTransform.offsetMax = clockRestMax;
-            resourceCluster.offsetMin = clusterRestMin;
-            resourceCluster.offsetMax = clusterRestMax;
+            barFitWidth = -1f;
+            FitTopBar();
+        }
+
+        // The bone caps stay a fixed fraction of the bar. The row is right-aligned, so a row wider than the hide spills past the right cap.
+        void FitTopBar()
+        {
+            if (topBar == null || resourceCluster == null || placeText == null)
+                return;
+            float width = topBar.rect.width;
+            float height = topBar.rect.height;
+            if (width < 8f || height < 8f)
+                return;
+            float cap = FrontUi.HideBarCap(height);
+            float inset = cap + 8f;
+            float placeInset = Mathf.Max(placeRestMin.x, inset);
+            var place = placeText.rectTransform;
+            if (!Mathf.Approximately(place.offsetMin.x, placeInset))
+            {
+                var min = place.offsetMin;
+                min.x = placeInset;
+                place.offsetMin = min;
+            }
+
+            if (!Mathf.Approximately(resourceCluster.offsetMax.x, -inset))
+            {
+                var max = resourceCluster.offsetMax;
+                max.x = -inset;
+                resourceCluster.offsetMax = max;
+            }
+
+            var row = resourceCluster.GetComponent<HorizontalLayoutGroup>();
+            float items = 0f;
+            int count = 0;
+            for (int i = 0; i < resourceCluster.childCount; i++)
+            {
+                var child = resourceCluster.GetChild(i) as RectTransform;
+                if (child == null || !child.gameObject.activeInHierarchy)
+                    continue;
+                items += LayoutUtility.GetPreferredWidth(child);
+                count++;
+            }
+
+            float chrome = 0f;
+            if (row != null)
+                chrome = row.padding.horizontal + row.spacing * Mathf.Max(0, count - 1);
+            float available = width * (resourceCluster.anchorMax.x - resourceCluster.anchorMin.x)
+                - inset
+                - resourceCluster.offsetMin.x;
+            float room = available - chrome - 2f;
+            float scale = 1f;
+            if (items > 1f && room < items)
+                scale = Mathf.Clamp(room / items, 0.72f, 1f);
+            bool changed = Mathf.Abs(barFitWidth - width) > 0.5f
+                || Mathf.Abs(barFitHeight - height) > 0.5f
+                || Mathf.Abs(barFitScale - scale) > 0.002f;
+            if (!changed)
+                return;
+            barFitWidth = width;
+            barFitHeight = height;
+            barFitScale = scale;
+            var fitted = new Vector3(scale, scale, 1f);
+            for (int i = 0; i < resourceCluster.childCount; i++)
+            {
+                var child = resourceCluster.GetChild(i) as RectTransform;
+                if (child == null || !child.gameObject.activeInHierarchy)
+                    continue;
+                child.localScale = fitted;
+            }
+
+            if (row != null)
+            {
+                row.childScaleWidth = true;
+                row.childScaleHeight = true;
+            }
+
+            LayoutRebuilder.MarkLayoutForRebuild(resourceCluster);
         }
 
         static Sprite actionDisc;
@@ -4687,7 +4779,7 @@ namespace Caravans.Play
             rect.sizeDelta = new Vector2(height * aspect, height);
         }
 
-        void HudIcon(RectTransform parent, Sprite sprite)
+        void HudIcon(RectTransform parent, Sprite sprite, float size)
         {
             var go = new GameObject("Icon", typeof(RectTransform));
             go.transform.SetParent(parent, false);
@@ -4696,9 +4788,9 @@ namespace Caravans.Play
             image.preserveAspect = true;
             image.raycastTarget = false;
             var element = go.AddComponent<LayoutElement>();
-            element.preferredWidth = 52f;
-            element.minWidth = 52f;
-            element.preferredHeight = 52f;
+            element.preferredWidth = size;
+            element.minWidth = size;
+            element.preferredHeight = size;
             element.flexibleWidth = 0f;
         }
 

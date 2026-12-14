@@ -24,7 +24,7 @@ namespace Caravans.FrontDoor
         public const float Gap = 24f;
         public const float SpaceLarge = 32f;
         public const float BoneEdge = 38f;
-        public const float WoodEdge = 40f;
+        public const float WoodEdge = 80f;
         public const float CardMinW = 520f;
         public const float CardMinH = 260f;
         public static readonly Color Cream = new Color(0.918f, 0.863f, 0.753f, 1f);
@@ -177,6 +177,18 @@ namespace Caravans.FrontDoor
             float unit = Mathf.Max(bar.pixelsPerUnit, 0.01f);
             float native = bar.rect.height * (100f / unit);
             image.pixelsPerUnitMultiplier = native / height;
+        }
+
+        // Bone cap in reference pixels. HideBar maps the sprite height onto the bar, so the cap is that same fraction of the bar height.
+        public static float HideBarCap(float height)
+        {
+            if (height <= 1f)
+                return UiType.BoneEdge;
+            ApprovedArt art = ApprovedArt.Load();
+            Sprite bar = art != null ? art.hideBar : null;
+            if (bar == null || bar.rect.height <= 1f || bar.border.x <= 0f)
+                return UiType.BoneEdge;
+            return bar.border.x / bar.rect.height * height;
         }
 
         public static MenuRow MenuItem(
@@ -410,7 +422,8 @@ namespace Caravans.FrontDoor
         public void Build(RectTransform frame, UnityAction close)
         {
             var layout = frame.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(48, 48, 48, 48);
+            int edge = (int)UiType.WoodEdge;
+            layout.padding = new RectOffset(edge, edge, edge, edge);
             layout.spacing = 8f;
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childControlWidth = true;

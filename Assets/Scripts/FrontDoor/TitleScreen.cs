@@ -91,7 +91,7 @@ namespace Caravans.FrontDoor
             continueRow = null;
             const float itemWidth = 440f;
             const float itemHeight = 64f;
-            const float pad = 48f;
+            const float pad = UiType.WoodEdge;
             const float gap = 12f;
             int rows = hasSave ? 4 : 3;
             float frameWidth = itemWidth + pad * 2f;
@@ -178,7 +178,7 @@ namespace Caravans.FrontDoor
             backdropButton.navigation = backdropNav;
             backdropButton.onClick.AddListener(CloseOptions);
 
-            var frame = FrontUi.Box(root, "MenuFrame", new Vector2(680f, 760f));
+            var frame = FrontUi.Box(root, "MenuFrame", new Vector2(680f, 800f));
             frame.anchorMin = frame.anchorMax = new Vector2(0.5f, 0.5f);
             frame.pivot = new Vector2(0.5f, 0.5f);
             frame.anchoredPosition = Vector2.zero;
@@ -202,7 +202,7 @@ namespace Caravans.FrontDoor
             backdrop.raycastTarget = true;
 
             const float contentWidth = 520f;
-            const float pad = 48f;
+            const float pad = UiType.WoodEdge;
             const float gap = 12f;
             const float itemHeight = 64f;
             float frameWidth = contentWidth + pad * 2f;

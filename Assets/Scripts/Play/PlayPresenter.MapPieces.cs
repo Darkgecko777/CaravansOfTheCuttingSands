@@ -109,7 +109,8 @@ namespace Caravans.Play
             FrontUi.WoodSheet(endRoot);
             var layout = endRoot.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = 8f;
-            layout.padding = new RectOffset(72, 72, 28, 24);
+            int wood = (int)UiType.WoodEdge;
+            layout.padding = new RectOffset(wood, wood, wood, wood);
             layout.childAlignment = TextAnchor.UpperCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
