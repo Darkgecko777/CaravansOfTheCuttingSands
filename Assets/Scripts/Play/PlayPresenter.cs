@@ -240,6 +240,11 @@ namespace Caravans.Play
         Sprite actionPipFull;
         Sprite actionPipSpent;
         bool actionPipArt;
+        Sprite weightPipFull;
+        Sprite weightPipEmpty;
+        Sprite packPipFull;
+        Sprite packPipEmpty;
+        bool cargoPipsLoaded;
         Button waterButton;
         Button foodButton;
         Button embarkButton;
@@ -2998,11 +3003,28 @@ namespace Caravans.Play
         {
             if (session == null)
                 return;
-            SyncPipRow(packPipHost, ref packPips, ref packPipsBuilt, session.CargoSpaceCap, int.MaxValue, null);
-            SyncPipRow(weightPipHost, ref weightPips, ref weightPipsBuilt, session.CargoWeightCap, WeightPipsPerRow, weightLine);
+            EnsureCargoPipSprites();
+            SyncPipRow(packPipHost, ref packPips, ref packPipsBuilt, session.CargoSpaceCap, int.MaxValue, null, CargoPipSprite(packPipFull, actionPipFull));
+            SyncPipRow(weightPipHost, ref weightPips, ref weightPipsBuilt, session.CargoWeightCap, WeightPipsPerRow, weightLine, CargoPipSprite(weightPipFull, actionPipFull));
         }
 
-        void SyncPipRow(RectTransform host, ref Image[] pips, ref int built, int cap, int perRow, RectTransform line)
+        void EnsureCargoPipSprites()
+        {
+            if (cargoPipsLoaded)
+                return;
+            cargoPipsLoaded = true;
+            weightPipFull = Resources.Load<Sprite>("Ui/ui_pip_weight");
+            weightPipEmpty = Resources.Load<Sprite>("Ui/ui_pip_weight_empty");
+            packPipFull = Resources.Load<Sprite>("Ui/ui_pip_pack");
+            packPipEmpty = Resources.Load<Sprite>("Ui/ui_pip_pack_empty");
+        }
+
+        static Sprite CargoPipSprite(Sprite custom, Sprite fallback)
+        {
+            return custom != null ? custom : fallback;
+        }
+
+        void SyncPipRow(RectTransform host, ref Image[] pips, ref int built, int cap, int perRow, RectTransform line, Sprite full)
         {
             if (host == null)
                 return;
@@ -3013,10 +3035,10 @@ namespace Caravans.Play
             if (line != null)
                 PinHeight(line, cap > perRow ? CargoWeightTwoRowHeight : CargoLineHeight, 0f);
             built = cap;
-            pips = FillCargoPips(host, cap, perRow);
+            pips = FillCargoPips(host, cap, perRow, full);
         }
 
-        Image[] FillCargoPips(RectTransform host, int count, int perRow)
+        Image[] FillCargoPips(RectTransform host, int count, int perRow, Sprite full)
         {
             ClearChildren(host);
             if (count < 1)
@@ -3043,17 +3065,17 @@ namespace Caravans.Play
                 rowFit.minHeight = CargoPip;
                 rowFit.flexibleHeight = 0f;
                 for (int i = 0; i < n; i++)
-                    images[index++] = MakeCargoPip(row);
+                    images[index++] = MakeCargoPip(row, full);
             }
 
             return images;
         }
 
-        Image MakeCargoPip(RectTransform row)
+        Image MakeCargoPip(RectTransform row, Sprite sprite)
         {
             var pip = Child(row, "Pip");
             var image = pip.gameObject.AddComponent<Image>();
-            image.sprite = actionPipFull;
+            image.sprite = sprite;
             image.preserveAspect = true;
             image.raycastTarget = false;
             var fit = pip.gameObject.AddComponent<LayoutElement>();
@@ -3066,18 +3088,22 @@ namespace Caravans.Play
             return image;
         }
 
-        void PaintCargoPips(Image[] pips, int used)
+        void PaintCargoPips(Image[] pips, int used, Sprite full, Sprite empty)
         {
             if (pips == null)
                 return;
+            EnsureCargoPipSprites();
+            Sprite filledSprite = CargoPipSprite(full, actionPipFull);
+            Sprite emptySprite = CargoPipSprite(empty, actionPipSpent);
             for (int i = 0; i < pips.Length; i++)
             {
                 Image pip = pips[i];
                 if (pip == null)
                     continue;
                 bool filled = i < used;
-                pip.sprite = filled || actionPipSpent == null ? actionPipFull : actionPipSpent;
-                if (actionPipArt)
+                bool ownArt = filled ? full != null : empty != null;
+                pip.sprite = filled || emptySprite == null ? filledSprite : emptySprite;
+                if (ownArt || actionPipArt)
                     pip.color = Color.white;
                 else
                     pip.color = filled ? FrontUi.Gold : new Color(0.62f, 0.54f, 0.40f, 0.38f);
@@ -3883,7 +3909,7 @@ namespace Caravans.Play
             int cap = session.CargoSpaceCap;
             cargoText.text = used + "/" + cap;
             SyncCargoPips();
-            PaintCargoPips(packPips, used);
+            PaintCargoPips(packPips, used, packPipFull, packPipEmpty);
             if (packsValue != null)
                 packsValue.text = used + " / " + cap;
             if (packsFreeText != null)
@@ -3896,7 +3922,7 @@ namespace Caravans.Play
 
             int weight = session.CargoWeight();
             int weightCap = session.CargoWeightCap;
-            PaintCargoPips(weightPips, weight);
+            PaintCargoPips(weightPips, weight, weightPipFull, weightPipEmpty);
             if (weightValue != null)
                 weightValue.text = weight + " / " + weightCap;
             if (coinStrip != null)

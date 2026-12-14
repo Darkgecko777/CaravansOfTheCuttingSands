@@ -114,7 +114,9 @@ public class UiTextureImporter : AssetPostprocessor
     static bool ActionPip(string path)
     {
         string name = Path.GetFileName(path);
-        return name == "ui_action_point.png" || name == "ui_action_point_spent.png";
+        return name == "ui_action_point.png" || name == "ui_action_point_spent.png"
+            || name == "ui_pip_weight.png" || name == "ui_pip_weight_empty.png"
+            || name == "ui_pip_pack.png" || name == "ui_pip_pack_empty.png";
     }
 
     static bool DockSealFace(string path)
