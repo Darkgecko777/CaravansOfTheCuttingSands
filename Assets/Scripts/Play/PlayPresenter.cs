@@ -18,16 +18,7 @@ namespace Caravans.Play
         const float DockHeight = 128f;
         // Canvas y where sub-location sheets stop. The speaker band occupies 129–370, and the gap above it is the settlement ground.
         const float ContentBottom = 382f;
-        const float WagonPanelWidth = 440f;
-        const float DetailWidth = 300f;
         const float FrameGap = UiType.Gap;
-        const float FrameHeader = 72f;
-        const float WeightLine = 40f;
-        const float MeterHeight = 52f;
-        const float ShopCellW = 158f;
-        const float ShopCellH = 120f;
-        const float WagonCellW = 236f;
-        const float WagonCellH = 140f;
         const float RoadPanelWidth = 540f;
         const float GatesPanelRight = UiType.Gap + RoadPanelWidth;
         const float LogGoodW = 520f;
@@ -35,8 +26,7 @@ namespace Caravans.Play
 
         // Off hides the stables and the house room. The tavern, with the kit actions, is on at every dock. Options stays on the top bar.
         public static bool ShowUnfinishedFeatures;
-        const int ShopColumns = 8;
-        const int WagonColumns = 2;
+        const int LedgerRows = 20;
 
         static readonly Color Ink = UiType.Cream;
         static readonly Color Quiet = new Color(0.78f, 0.7f, 0.58f, 1f);
@@ -148,9 +138,9 @@ namespace Caravans.Play
         float standingToastLeft;
         bool standingToastHold;
         RectTransform shopHost;
+        RectTransform shopLeft;
+        RectTransform shopRight;
         RectTransform wagonHost;
-        GridLayoutGroup shopGrid;
-        GridLayoutGroup wagonGrid;
         RectTransform sortMenu;
         RectTransform hoverChip;
         RectTransform hoverSource;
@@ -166,18 +156,22 @@ namespace Caravans.Play
         HoverTooltip haggleTip;
         HoverTooltip scoutTip;
         TextMeshProUGUI haggleNote;
-        TextMeshProUGUI detailBuy;
-        TextMeshProUGUI detailSell;
-        TextMeshProUGUI detailLocal;
-        TextMeshProUGUI detailHold;
-        TextMeshProUGUI detailSeen;
-        TextMeshProUGUI detailSeenBody;
-        LayoutElement detailSeenFit;
         TextMeshProUGUI detailName;
-        TextMeshProUGUI weightText;
-        Image detailCell;
-        RawImage detailIcon;
+        TextMeshProUGUI tradeBuyText;
+        TextMeshProUGUI tradeSellText;
+        TextMeshProUGUI tradeQtyText;
+        TextMeshProUGUI lastTradeLine;
+        TextMeshProUGUI weightValue;
+        TextMeshProUGUI packsValue;
+        TextMeshProUGUI packsFreeText;
+        TextMeshProUGUI coinStrip;
+        RawImage tradeIcon;
         Image meterFill;
+        Image weightFill;
+        LayoutElement tradeStripFit;
+        int tradeQty = 1;
+        int tradeForId = -1;
+        bool tradeFromShop;
         RawImage groundImage;
         AspectRatioFitter groundFit;
         bool cityGroundsLoaded;
@@ -208,6 +202,10 @@ namespace Caravans.Play
         Button buyButton;
         Button sellButton;
         Button sortButton;
+        Button qtyMinus;
+        Button qtyPlus;
+        Button maxBuyButton;
+        Button sellAllButton;
         Button gatesTab;
         Button tavernTab;
         Button stablesTab;
@@ -652,11 +650,11 @@ namespace Caravans.Play
 
             var columns = Child(panel.rectTransform, "Columns");
             Stretch(columns);
-            columns.offsetMin = new Vector2(28f, 0f);
-            columns.offsetMax = new Vector2(-28f, -36f);
+            columns.offsetMin = new Vector2(16f, 4f);
+            columns.offsetMax = new Vector2(-16f, -34f);
             var row = columns.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.spacing = 0f;
-            row.padding = new RectOffset(8, 8, 8, 8);
+            row.padding = new RectOffset(4, 4, 2, 2);
             row.childAlignment = TextAnchor.UpperCenter;
             row.childControlWidth = true;
             row.childControlHeight = true;
@@ -669,8 +667,8 @@ namespace Caravans.Play
             shopFit.preferredWidth = 0f;
             shopFit.flexibleWidth = 1f;
             var shopCol = shop.gameObject.AddComponent<VerticalLayoutGroup>();
-            shopCol.spacing = 6f;
-            shopCol.padding = new RectOffset(8, 8, 0, 0);
+            shopCol.spacing = 2f;
+            shopCol.padding = new RectOffset(4, 8, 0, 0);
             shopCol.childAlignment = TextAnchor.UpperLeft;
             shopCol.childControlWidth = true;
             shopCol.childControlHeight = true;
@@ -678,181 +676,101 @@ namespace Caravans.Play
             shopCol.childForceExpandHeight = false;
 
             var shopHead = Child(shop, "Head");
-            shopHead.gameObject.AddComponent<LayoutElement>().preferredHeight = FrameHeader;
+            var headFit = shopHead.gameObject.AddComponent<LayoutElement>();
+            headFit.preferredHeight = 32f;
+            headFit.minHeight = 32f;
+            headFit.flexibleHeight = 0f;
             var shopRow = shopHead.gameObject.AddComponent<HorizontalLayoutGroup>();
-            shopRow.spacing = UiType.Space;
-            shopRow.padding = new RectOffset(4, 4, 4, 4);
+            shopRow.spacing = 8f;
+            shopRow.padding = new RectOffset(2, 0, 0, 0);
             shopRow.childAlignment = TextAnchor.MiddleLeft;
             shopRow.childControlWidth = true;
             shopRow.childControlHeight = true;
             shopRow.childForceExpandWidth = false;
-            shopRow.childForceExpandHeight = false;
-            var shopTitle = Body(shopHead, UiType.Header, TextAlignmentOptions.MidlineLeft);
+            shopRow.childForceExpandHeight = true;
+            var shopTitle = Body(shopHead, UiType.Hud, TextAlignmentOptions.MidlineLeft);
             shopTitle.color = FrontUi.Gold;
             shopTitle.text = "Settlement Sells";
-            shopTitle.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            shopTitle.textWrappingMode = TextWrappingModes.NoWrap;
+            shopTitle.overflowMode = TextOverflowModes.Overflow;
+            var titleFit = shopTitle.gameObject.AddComponent<LayoutElement>();
+            titleFit.preferredWidth = 270f;
+            titleFit.minWidth = 200f;
+            titleFit.flexibleWidth = 0f;
+            RoleLegend(shopHead);
             sortButton = Tab(shopHead, "Sort", ToggleSortMenu, true);
-            ResizePlate(sortButton, 110f, 64f);
+            ResizePlate(sortButton, 96f, 32f);
             var sortLabel = sortButton.GetComponentInChildren<TextMeshProUGUI>();
             if (sortLabel != null)
             {
-                // A 64 px plate with the shared 16 px inset wraps "Sort".
+                sortLabel.fontSize = UiType.Small;
                 sortLabel.textWrappingMode = TextWrappingModes.NoWrap;
                 sortLabel.overflowMode = TextOverflowModes.Overflow;
-                sortLabel.rectTransform.offsetMin = new Vector2(4f, 2f);
-                sortLabel.rectTransform.offsetMax = new Vector2(-4f, -2f);
+                sortLabel.rectTransform.offsetMin = new Vector2(4f, 0f);
+                sortLabel.rectTransform.offsetMax = new Vector2(-4f, 0f);
             }
 
             shopHost = Child(shop, "Cells");
             var shopHostFit = shopHost.gameObject.AddComponent<LayoutElement>();
             shopHostFit.minWidth = 0f;
             shopHostFit.preferredWidth = 0f;
+            shopHostFit.minHeight = 0f;
             shopHostFit.flexibleHeight = 1f;
             shopHostFit.flexibleWidth = 1f;
-            shopHost.gameObject.AddComponent<RectMask2D>();
-            shopGrid = shopHost.gameObject.AddComponent<GridLayoutGroup>();
-            shopGrid.cellSize = new Vector2(ShopCellW, ShopCellH);
-            shopGrid.spacing = new Vector2(8f, 4f);
-            shopGrid.padding = new RectOffset(4, 4, 4, 4);
-            shopGrid.startCorner = GridLayoutGroup.Corner.UpperLeft;
-            shopGrid.startAxis = GridLayoutGroup.Axis.Horizontal;
-            shopGrid.childAlignment = TextAnchor.UpperCenter;
-            shopGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            shopGrid.constraintCount = ShopColumns;
+            var split = shopHost.gameObject.AddComponent<HorizontalLayoutGroup>();
+            split.spacing = 12f;
+            split.childAlignment = TextAnchor.UpperLeft;
+            split.childControlWidth = true;
+            split.childControlHeight = true;
+            split.childForceExpandWidth = true;
+            split.childForceExpandHeight = true;
+            shopLeft = LedgerColumn(shopHost, "Left");
+            shopRight = LedgerColumn(shopHost, "Right");
 
             ColumnRule(columns);
 
-            var detail = Child(columns, "Detail");
-            var detailFit = detail.gameObject.AddComponent<LayoutElement>();
-            detailFit.minWidth = DetailWidth;
-            detailFit.preferredWidth = DetailWidth;
-            detailFit.flexibleWidth = 0f;
-            var detailColumn = detail.gameObject.AddComponent<VerticalLayoutGroup>();
-            detailColumn.spacing = 2f;
-            detailColumn.padding = new RectOffset(8, 8, 2, 2);
-            detailColumn.childAlignment = TextAnchor.UpperCenter;
-            detailColumn.childControlWidth = true;
-            detailColumn.childControlHeight = true;
-            detailColumn.childForceExpandWidth = false;
-            detailColumn.childForceExpandHeight = false;
-            detailCell = CellFace(Child(detail, "Preview"), false);
-            var previewFit = detailCell.gameObject.AddComponent<LayoutElement>();
-            previewFit.preferredHeight = 80f;
-            previewFit.minHeight = 64f;
-            previewFit.preferredWidth = 80f;
-            detailIcon = GoodsPicture(detailCell.rectTransform, null);
-            detailName = Body(detail, UiType.DetailName, TextAlignmentOptions.Center);
-            detailName.color = Quiet;
-            detailName.text = "Select a good";
-            detailName.overflowMode = TextOverflowModes.Ellipsis;
-            detailName.raycastTarget = true;
-            detailTip = detailName.gameObject.AddComponent<HoverTooltip>();
-            var nameFit = detailName.gameObject.AddComponent<LayoutElement>();
-            nameFit.preferredHeight = 36f;
-            nameFit.minHeight = 36f;
-            nameFit.preferredWidth = 268f;
-            var prices = Child(detail, "Prices");
-            var pricesFit = prices.gameObject.AddComponent<LayoutElement>();
-            pricesFit.preferredWidth = 268f;
-            pricesFit.flexibleWidth = 0f;
-            var pricesCol = prices.gameObject.AddComponent<VerticalLayoutGroup>();
-            pricesCol.spacing = 0f;
-            pricesCol.childAlignment = TextAnchor.UpperCenter;
-            pricesCol.childControlWidth = true;
-            pricesCol.childControlHeight = true;
-            pricesCol.childForceExpandWidth = true;
-            pricesCol.childForceExpandHeight = false;
-            detailBuy = DetailRow(prices);
-            detailSell = DetailRow(prices);
-            detailLocal = DetailRow(prices);
-            detailHold = DetailRow(prices);
-            detailSeen = DetailRow(prices);
-            detailSeen.color = FrontUi.Gold;
-            detailSeen.alignment = TextAlignmentOptions.Center;
-            detailSeenBody = Body(prices, UiType.Small, TextAlignmentOptions.Center);
-            detailSeenBody.color = Ink;
-            detailSeenBody.textWrappingMode = TextWrappingModes.Normal;
-            detailSeenBody.overflowMode = TextOverflowModes.Overflow;
-            detailSeenFit = detailSeenBody.gameObject.AddComponent<LayoutElement>();
-            detailSeenFit.minHeight = 48f;
-            detailSeenFit.preferredHeight = 72f;
-            detailSeenFit.preferredWidth = 268f;
-            var trades = Child(detail, "Trades");
-            var tradesFit = trades.gameObject.AddComponent<LayoutElement>();
-            tradesFit.preferredHeight = 64f;
-            tradesFit.minHeight = 64f;
-            var tradeRow = trades.gameObject.AddComponent<HorizontalLayoutGroup>();
-            tradeRow.spacing = UiType.Gap;
-            tradeRow.childAlignment = TextAnchor.MiddleCenter;
-            tradeRow.childControlWidth = true;
-            tradeRow.childControlHeight = true;
-            tradeRow.childForceExpandWidth = true;
-            tradeRow.childForceExpandHeight = true;
-            buyButton = TradeSeal(trades, "Buy", PressBuy);
-            sellButton = TradeSeal(trades, "Sell", PressSell);
-            haggleButton = StackButton(detail, "Haggle", PressHaggle);
-            haggleTip = haggleButton.gameObject.AddComponent<HoverTooltip>();
-            haggleTip.SetText("Haggle: 1 action point. Your next trade here pays a smaller spread: 10% instead of 15% each way, or 5% with a haggler travelling with you. One trade only.");
-            haggleNote = Body(detail, UiType.Small, TextAlignmentOptions.Center);
-            haggleNote.color = Ink;
-            haggleNote.textWrappingMode = TextWrappingModes.Normal;
-            haggleNote.overflowMode = TextOverflowModes.Overflow;
-            var haggleFit = haggleNote.gameObject.AddComponent<LayoutElement>();
-            haggleFit.preferredWidth = 268f;
-            haggleFit.preferredHeight = 36f;
-            haggleFit.minHeight = 36f;
-            haggleNote.gameObject.SetActive(false);
-            var detailSpacer = Child(detail, "Spacer");
-            detailSpacer.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
-            var meter = Child(detail, "Meter");
-            var meterFit = meter.gameObject.AddComponent<LayoutElement>();
-            meterFit.preferredHeight = MeterHeight;
-            meterFit.minHeight = MeterHeight;
-            BuildMeter(meter);
-
-            ColumnRule(columns);
-
-            var wagon = Child(columns, "Wagon");
+            var wagon = Child(columns, "Caravan");
             var wagonFit = wagon.gameObject.AddComponent<LayoutElement>();
-            wagonFit.minWidth = WagonPanelWidth;
-            wagonFit.preferredWidth = WagonPanelWidth;
+            wagonFit.minWidth = 520f;
+            wagonFit.preferredWidth = 560f;
             wagonFit.flexibleWidth = 0f;
             var wagonCol = wagon.gameObject.AddComponent<VerticalLayoutGroup>();
-            wagonCol.spacing = 6f;
-            wagonCol.padding = new RectOffset(8, 8, 0, 0);
-            wagonCol.childAlignment = TextAnchor.UpperCenter;
+            wagonCol.spacing = 4f;
+            wagonCol.padding = new RectOffset(8, 4, 0, 0);
+            wagonCol.childAlignment = TextAnchor.UpperLeft;
             wagonCol.childControlWidth = true;
             wagonCol.childControlHeight = true;
             wagonCol.childForceExpandWidth = true;
             wagonCol.childForceExpandHeight = false;
-            var wagonTitle = Body(wagon, UiType.Header, TextAlignmentOptions.Center);
+            var wagonTitle = Body(wagon, UiType.Hud, TextAlignmentOptions.MidlineRight);
             wagonTitle.color = FrontUi.Gold;
             wagonTitle.text = "Your Caravan";
             wagonTitle.textWrappingMode = TextWrappingModes.NoWrap;
             var wagonTitleFit = wagonTitle.gameObject.AddComponent<LayoutElement>();
-            wagonTitleFit.preferredHeight = FrameHeader;
+            wagonTitleFit.preferredHeight = 32f;
+            wagonTitleFit.minHeight = 32f;
             wagonTitleFit.flexibleWidth = 1f;
+            ManifestHeader(wagon);
 
-            wagonHost = Child(wagon, "Slots");
+            wagonHost = Child(wagon, "Rows");
             var wagonHostFit = wagonHost.gameObject.AddComponent<LayoutElement>();
             wagonHostFit.minWidth = 0f;
             wagonHostFit.preferredWidth = 0f;
-            wagonHostFit.flexibleHeight = 1f;
+            wagonHostFit.preferredHeight = 0f;
+            wagonHostFit.flexibleHeight = 0f;
             wagonHostFit.flexibleWidth = 1f;
-            wagonHost.gameObject.AddComponent<RectMask2D>();
-            wagonGrid = wagonHost.gameObject.AddComponent<GridLayoutGroup>();
-            wagonGrid.cellSize = new Vector2(WagonCellW, WagonCellH);
-            wagonGrid.spacing = new Vector2(8f, 4f);
-            wagonGrid.padding = new RectOffset(4, 4, 4, 4);
-            wagonGrid.startCorner = GridLayoutGroup.Corner.UpperLeft;
-            wagonGrid.startAxis = GridLayoutGroup.Axis.Horizontal;
-            wagonGrid.childAlignment = TextAnchor.UpperCenter;
-            wagonGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            wagonGrid.constraintCount = WagonColumns;
+            var wagonRows = wagonHost.gameObject.AddComponent<VerticalLayoutGroup>();
+            wagonRows.spacing = 0f;
+            wagonRows.childAlignment = TextAnchor.UpperLeft;
+            wagonRows.childControlWidth = true;
+            wagonRows.childControlHeight = true;
+            wagonRows.childForceExpandWidth = true;
+            wagonRows.childForceExpandHeight = false;
 
-            weightText = Body(wagon, UiType.Body, TextAlignmentOptions.Center);
-            weightText.color = Ink;
-            weightText.gameObject.AddComponent<LayoutElement>().preferredHeight = WeightLine;
+            BuildCargoTotals(wagon);
+            BuildTradeStrip(wagon);
+            var manifestSpacer = Child(wagon, "Spacer");
+            manifestSpacer.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
 
             sortMenu = Child(shopHead, "SortMenu");
             sortMenu.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -953,7 +871,7 @@ namespace Caravans.Play
             campFit.minHeight = 66f;
             scoutMarketButton = StackButton(gatesColumn, "Send a sand swift", PressScout);
             scoutTip = scoutMarketButton.gameObject.AddComponent<HoverTooltip>();
-            scoutTip.SetText("Send a sand swift: 2 action points. It comes back with this town's highest demand and highest supply. The report goes in your logbook and under Seen elsewhere at the Market.");
+            scoutTip.SetText("Send a sand swift: 2 action points. It comes back with this town's highest demand and highest supply. The report goes in your logbook.");
             waterButton = StackButton(gatesColumn, "Fill water", () => session.TryFillWater());
             foodButton = StackButton(gatesColumn, "Fill food", () => session.TryFillFood());
             embarkButton = StackButton(gatesColumn, "Embark", Embark);
@@ -2589,7 +2507,9 @@ namespace Caravans.Play
         {
             if (wagonPick >= session.CargoCount)
                 wagonPick = -1;
-            ClearChildren(shopHost);
+            // Preferred heights are fixed up front, so the first visible frame is the final layout.
+            ClearChildren(shopLeft);
+            ClearChildren(shopRight);
             ClearChildren(wagonHost);
             HideHover();
             buttons.RemoveAll(button => button == null);
@@ -2599,30 +2519,36 @@ namespace Caravans.Play
                 sortMenuOpen = false;
 
             List<GoodId> goods = OrderShop();
-            int slots = session.CargoSpaceCap;
-            FitGrids(goods.Count, slots);
+            LedgerHeader(shopLeft);
+            LedgerHeader(shopRight);
+            int rows = LedgerRows;
             for (int i = 0; i < goods.Count; i++)
             {
-                GoodId captured = goods[i];
-                int stock = session.StockOf(session.Dock, captured);
-                MakeSquare(shopHost, captured.ToString(), CaravanSession.GoodName(captured), stock.ToString(),
-                    shopSelected && pickedGood == captured, () => SelectShop(captured), captured);
+                RectTransform host = i < rows ? shopLeft : shopRight;
+                LedgerGood(host, goods[i]);
             }
 
-            for (int i = 0; i < session.CargoCount && i < slots; i++)
+            int groups = 0;
+            var seen = new bool[WorldIds.GoodCount];
+            for (int i = 0; i < session.CargoCount; i++)
             {
-                int captured = i;
                 GoodId good = session.CargoGoodAt(i);
-                MakeSquare(wagonHost, "Slot" + i, CaravanSession.GoodName(good), null,
-                    wagonPick == i, () => SelectWagon(captured), good);
+                int id = (int)good;
+                if (id < 0 || id >= seen.Length || seen[id])
+                    continue;
+                seen[id] = true;
+                ManifestRow(good, i);
+                groups++;
             }
 
-            for (int i = session.CargoCount; i < slots; i++)
-                MakeSquare(wagonHost, "Empty" + i, null, null, false, null);
+            var hostFit = wagonHost != null ? wagonHost.GetComponent<LayoutElement>() : null;
+            if (hostFit != null)
+            {
+                hostFit.preferredHeight = groups * 24f;
+                hostFit.minHeight = hostFit.preferredHeight;
+            }
 
-            weightText.text = "Weight " + session.CargoWeight() + "/" + session.CargoWeightCap;
-            PaintDetail();
-            ShowDetail();
+            PaintTradeStrip();
             sortMenu.gameObject.SetActive(sortMenuOpen);
             for (int i = 0; i < sortChoices.Count; i++)
             {
@@ -2691,40 +2617,6 @@ namespace Caravans.Play
             drawn = -1;
         }
 
-        void FitGrids(int shopCount, int slots)
-        {
-            // Hidden hosts stay at their unlaid-out rects. A canvas update in the same call that
-            // shows the page can also miss the column rules, so rebuild the columns before measuring.
-            if (marketPage == null || !marketPage.activeInHierarchy)
-                return;
-            RectTransform columns = shopHost.parent.parent as RectTransform;
-            if (columns != null)
-                LayoutRebuilder.ForceRebuildLayoutImmediate(columns);
-            Canvas.ForceUpdateCanvases();
-            FitGrid(shopGrid, shopHost, ShopColumns, RowsOf(shopCount, ShopColumns));
-            FitGrid(wagonGrid, wagonHost, WagonColumns, RowsOf(slots, WagonColumns));
-        }
-
-        static int RowsOf(int count, int columns)
-        {
-            if (count <= 0 || columns <= 0)
-                return 1;
-            return (count + columns - 1) / columns;
-        }
-
-        static void FitGrid(GridLayoutGroup grid, RectTransform host, int columns, int rows)
-        {
-            float width = host.rect.width;
-            float height = host.rect.height;
-            if (width < 10f || height < 10f || columns <= 0 || rows <= 0)
-                return;
-            float cellW = (width - grid.padding.horizontal - (columns - 1) * grid.spacing.x) / columns;
-            float cellH = (height - grid.padding.vertical - (rows - 1) * grid.spacing.y) / rows;
-            if (cellW < 8f || cellH < 8f)
-                return;
-            grid.cellSize = new Vector2(cellW, cellH);
-        }
-
         void SelectShop(GoodId good)
         {
             shopSelected = true;
@@ -2750,24 +2642,102 @@ namespace Caravans.Play
             if (!SelectionLive())
                 return;
             GoodId good = SelectedGood();
-            if (session.TryBuy(good))
+            int taken;
+            session.QuoteBuyRun(good, tradeQty, out taken);
+            if (taken < 1)
+                return;
+            bool moved = false;
+            for (int i = 0; i < taken; i++)
+            {
+                if (!session.TryBuy(good))
+                    break;
+                moved = true;
+            }
+
+            if (moved)
                 MarketSounds.PlayBuy(good);
         }
 
         void PressSell()
         {
-            if (wagonPick >= 0 && wagonPick < session.CargoCount)
+            if (!SelectionLive())
+                return;
+            GoodId good = SelectedGood();
+            int taken;
+            session.QuoteSellRun(good, tradeQty, out taken);
+            SellUnits(good, taken);
+        }
+
+        void PressSellAll()
+        {
+            if (!SelectionLive())
+                return;
+            SellUnits(SelectedGood(), session.CargoOf(SelectedGood()));
+        }
+
+        void PressMaxBuy()
+        {
+            if (!SelectionLive())
+                return;
+            int taken;
+            session.QuoteBuyRun(SelectedGood(), 9999, out taken);
+            if (taken < 1)
+                return;
+            tradeQty = taken;
+            drawn = -1;
+        }
+
+        void NudgeQty(int delta)
+        {
+            if (!SelectionLive())
+                return;
+            GoodId good = SelectedGood();
+            int cap = QtyCap(good);
+            int next = tradeQty + delta;
+            if (next < 1)
+                next = 1;
+            if (next > cap)
+                next = cap;
+            if (next == tradeQty)
+                return;
+            tradeQty = next;
+            drawn = -1;
+        }
+
+        void SellUnits(GoodId good, int count)
+        {
+            if (count < 1)
+                return;
+            bool moved = false;
+            for (int i = 0; i < count; i++)
             {
-                if (session.TrySellStack(wagonPick))
-                {
-                    wagonPick = -1;
-                    MarketSounds.PlaySale();
-                }
+                if (!session.TrySell(good))
+                    break;
+                moved = true;
+            }
+
+            if (!moved)
+                return;
+            MarketSounds.PlaySale();
+            pickedGood = good;
+            if (session.CargoOf(good) <= 0 || wagonPick < 0)
+            {
+                shopSelected = true;
+                wagonPick = -1;
                 return;
             }
 
-            if (shopSelected && session.TrySell(pickedGood))
-                MarketSounds.PlaySale();
+            for (int i = 0; i < session.CargoCount; i++)
+            {
+                if (session.CargoGoodAt(i) != good)
+                    continue;
+                wagonPick = i;
+                shopSelected = false;
+                return;
+            }
+
+            shopSelected = true;
+            wagonPick = -1;
         }
 
         bool SelectionLive()
@@ -2775,15 +2745,6 @@ namespace Caravans.Play
             if (wagonPick >= 0)
                 return wagonPick < session.CargoCount;
             return shopSelected;
-        }
-
-        bool CanPressSell()
-        {
-            if (wagonPick >= 0 && wagonPick < session.CargoCount)
-                return session.CanSellStack(wagonPick);
-            if (shopSelected)
-                return session.CanSell(pickedGood);
-            return false;
         }
 
         GoodId SelectedGood()
@@ -2807,217 +2768,684 @@ namespace Caravans.Play
                 session.NoteShownBuy(pickedGood);
         }
 
-        TextMeshProUGUI DetailRow(RectTransform parent)
+        RectTransform LedgerColumn(RectTransform parent, string name)
         {
-            TextMeshProUGUI text = Body(parent, UiType.Price, TextAlignmentOptions.Center);
+            var column = Child(parent, name);
+            var fit = column.gameObject.AddComponent<LayoutElement>();
+            fit.flexibleWidth = 1f;
+            fit.flexibleHeight = 1f;
+            fit.minWidth = 0f;
+            var layout = column.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 0f;
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            return column;
+        }
+
+        void RoleLegend(RectTransform parent)
+        {
+            var row = Child(parent, "Legend");
+            var fit = row.gameObject.AddComponent<LayoutElement>();
+            fit.flexibleWidth = 1f;
+            fit.minWidth = 0f;
+            fit.preferredWidth = 0f;
+            RowLayout(row, 14f);
+            LegendItem(row, LocalRoleKind.MadeHere, "Made here");
+            LegendItem(row, LocalRoleKind.NeededHere, "Needed here");
+            LegendItem(row, LocalRoleKind.Contraband, "Contraband");
+        }
+
+        void LegendItem(RectTransform parent, LocalRoleKind role, string label)
+        {
+            var item = Child(parent, label);
+            RowLayout(item, 4f);
+            RoleMark(item, role);
+            TextMeshProUGUI text = Body(item, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            text.text = label;
             text.color = Ink;
             text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.overflowMode = TextOverflowModes.Ellipsis;
+            text.overflowMode = TextOverflowModes.Overflow;
+        }
+
+        void LedgerHeader(RectTransform host)
+        {
+            var row = Child(host, "Head");
+            PinHeight(row, 22f, 0f);
+            RowLayout(row, 4f);
+            RoleMark(row, LocalRoleKind.None);
+            LedgerIcon(row, null);
+            LedgerName(row, "Good", Quiet);
+            LedgerLine(row, "Stock", 78f, TextAlignmentOptions.MidlineRight, Quiet);
+            LedgerLine(row, "Buy", 72f, TextAlignmentOptions.MidlineRight, Quiet);
+            LedgerLine(row, "Demand", 112f, TextAlignmentOptions.MidlineRight, Quiet);
+        }
+
+        void LedgerGood(RectTransform host, GoodId good)
+        {
+            var row = Child(host, good.ToString());
+            var fit = row.gameObject.AddComponent<LayoutElement>();
+            fit.flexibleHeight = 1f;
+            fit.minHeight = 22f;
+            fit.preferredHeight = 22f;
+            fit.flexibleWidth = 1f;
+            var hit = row.gameObject.AddComponent<Image>();
+            hit.sprite = quad;
+            hit.color = new Color(1f, 1f, 1f, 0.001f);
+            hit.raycastTarget = true;
+            var button = row.gameObject.AddComponent<Button>();
+            button.targetGraphic = hit;
+            button.transition = Selectable.Transition.None;
+            Navigation nav = button.navigation;
+            nav.mode = Navigation.Mode.None;
+            button.navigation = nav;
+            GoodId captured = good;
+            button.onClick.AddListener(() => SelectShop(captured));
+            buttons.Add(button);
+            RowLayout(row, 4f);
+
+            LocalRoleKind role = EconomyCatalog.LocalRole(session.Dock, good);
+            RoleMark(row, role);
+            LedgerIcon(row, good);
+            LedgerName(row, CaravanSession.GoodName(good), Ink);
+            int stock = session.StockOf(session.Dock, good);
+            LedgerLine(row, stock.ToString(), 78f, TextAlignmentOptions.MidlineRight, Ink);
+            LedgerLine(row, session.BuyCost(session.Dock, good).ToString(), 72f, TextAlignmentOptions.MidlineRight, RoleInk(role));
+            DemandBand band = EconomyCatalog.DemandOf(session.Dock, good, stock);
+            LedgerLine(row, DemandWord(band), 112f, TextAlignmentOptions.MidlineRight, DemandInk(band));
+            var tip = row.gameObject.AddComponent<HoverTooltip>();
+            tip.SetText(EconomyCatalog.GoodsTip(session.Dock, good));
+            if (shopSelected && pickedGood == good)
+                SelectEdges(row);
+        }
+
+        void ManifestHeader(RectTransform parent)
+        {
+            var row = Child(parent, "Head");
+            PinHeight(row, 22f, 0f);
+            RowLayout(row, 4f);
+            LedgerIcon(row, null);
+            LedgerName(row, "Good", Quiet);
+            LedgerLine(row, "Qty", 44f, TextAlignmentOptions.MidlineRight, Quiet);
+            LedgerLine(row, "Wt", 44f, TextAlignmentOptions.MidlineRight, Quiet);
+            LedgerLine(row, "Sell", 56f, TextAlignmentOptions.MidlineRight, Quiet);
+            var bar = Child(row, "Condition");
+            var fit = bar.gameObject.AddComponent<LayoutElement>();
+            fit.preferredWidth = 72f;
+            fit.minWidth = 72f;
+            fit.flexibleWidth = 0f;
+        }
+
+        void ManifestRow(GoodId good, int firstIndex)
+        {
+            var row = Child(wagonHost, "Slot" + firstIndex);
+            PinHeight(row, 24f, 0f);
+            var hit = row.gameObject.AddComponent<Image>();
+            hit.sprite = quad;
+            hit.color = new Color(1f, 1f, 1f, 0.001f);
+            hit.raycastTarget = true;
+            var button = row.gameObject.AddComponent<Button>();
+            button.targetGraphic = hit;
+            button.transition = Selectable.Transition.None;
+            Navigation nav = button.navigation;
+            nav.mode = Navigation.Mode.None;
+            button.navigation = nav;
+            int captured = firstIndex;
+            button.onClick.AddListener(() => SelectWagon(captured));
+            buttons.Add(button);
+            RowLayout(row, 4f);
+
+            LedgerIcon(row, good);
+            LedgerName(row, CaravanSession.GoodName(good), Ink);
+            int qty = session.CargoOf(good);
+            LedgerLine(row, qty.ToString(), 44f, TextAlignmentOptions.MidlineRight, Ink);
+            LedgerLine(row, (qty * EconomyCatalog.Weight(good)).ToString(), 44f, TextAlignmentOptions.MidlineRight, Ink);
+            int worst = WorstHeld(good);
+            bool buys = EconomyCatalog.Buys(session.Dock, good);
+            string sell = buys && worst >= 0 ? session.SellValueAt(worst).ToString() : "\u2014";
+            LedgerLine(row, sell, 56f, TextAlignmentOptions.MidlineRight, Ink);
+            float integrity = worst >= 0 ? session.CargoIntegrityAt(worst) : 1f;
+            ConditionBar(row, good, integrity);
+            var tip = row.gameObject.AddComponent<HoverTooltip>();
+            tip.SetText(EconomyCatalog.GoodsTip(session.Dock, good));
+            if (wagonPick >= 0 && session.CargoGoodAt(wagonPick) == good)
+                SelectEdges(row);
+        }
+
+        void BuildCargoTotals(RectTransform parent)
+        {
+            packsFreeText = Body(parent, UiType.Small, TextAlignmentOptions.Center);
+            packsFreeText.color = Quiet;
+            packsFreeText.textWrappingMode = TextWrappingModes.NoWrap;
+            packsFreeText.overflowMode = TextOverflowModes.Overflow;
+            PinHeight(packsFreeText.rectTransform, 22f, 0f);
+            MeterLine(parent, "Weight", out weightFill, out weightValue);
+            MeterLine(parent, "Packs", out meterFill, out packsValue);
+            var coinRow = Child(parent, "Coin");
+            PinHeight(coinRow, 24f, 0f);
+            RowLayout(coinRow, 8f);
+            TextMeshProUGUI caption = Body(coinRow, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            caption.text = "Coin";
+            caption.color = Quiet;
+            caption.textWrappingMode = TextWrappingModes.NoWrap;
+            var captionFit = caption.gameObject.AddComponent<LayoutElement>();
+            captionFit.preferredWidth = 84f;
+            captionFit.flexibleWidth = 0f;
+            coinStrip = Body(coinRow, UiType.Small, TextAlignmentOptions.MidlineRight);
+            coinStrip.color = Ink;
+            coinStrip.textWrappingMode = TextWrappingModes.NoWrap;
+            var coinFit = coinStrip.gameObject.AddComponent<LayoutElement>();
+            coinFit.flexibleWidth = 1f;
+            coinFit.minWidth = 0f;
+        }
+
+        void MeterLine(RectTransform parent, string label, out Image fill, out TextMeshProUGUI value)
+        {
+            var row = Child(parent, label);
+            PinHeight(row, 28f, 0f);
+            RowLayout(row, 8f);
+            TextMeshProUGUI caption = Body(row, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            caption.text = label;
+            caption.color = Quiet;
+            caption.textWrappingMode = TextWrappingModes.NoWrap;
+            var captionFit = caption.gameObject.AddComponent<LayoutElement>();
+            captionFit.preferredWidth = 84f;
+            captionFit.minWidth = 84f;
+            captionFit.flexibleWidth = 0f;
+            var meter = Child(row, "Meter");
+            var meterFit = meter.gameObject.AddComponent<LayoutElement>();
+            meterFit.flexibleWidth = 1f;
+            meterFit.minWidth = 40f;
+            meterFit.preferredHeight = 18f;
+            meterFit.minHeight = 16f;
+            fill = BuildMeter(meter);
+            value = Body(row, UiType.Small, TextAlignmentOptions.MidlineRight);
+            value.color = Ink;
+            value.textWrappingMode = TextWrappingModes.NoWrap;
+            var valueFit = value.gameObject.AddComponent<LayoutElement>();
+            valueFit.preferredWidth = 96f;
+            valueFit.minWidth = 96f;
+            valueFit.flexibleWidth = 0f;
+        }
+
+        void BuildTradeStrip(RectTransform parent)
+        {
+            var strip = Child(parent, "Trade");
+            tradeStripFit = strip.gameObject.AddComponent<LayoutElement>();
+            tradeStripFit.preferredHeight = 112f;
+            tradeStripFit.minHeight = 112f;
+            tradeStripFit.flexibleHeight = 0f;
+            var column = strip.gameObject.AddComponent<VerticalLayoutGroup>();
+            column.spacing = 4f;
+            column.childAlignment = TextAnchor.UpperLeft;
+            column.childControlWidth = true;
+            column.childControlHeight = true;
+            column.childForceExpandWidth = true;
+            column.childForceExpandHeight = false;
+
+            var head = Child(strip, "Head");
+            PinHeight(head, 32f, 0f);
+            RowLayout(head, 8f);
+            var iconBox = Child(head, "Icon");
+            var iconFit = iconBox.gameObject.AddComponent<LayoutElement>();
+            iconFit.preferredWidth = 28f;
+            iconFit.minWidth = 28f;
+            iconFit.preferredHeight = 28f;
+            iconFit.flexibleWidth = 0f;
+            tradeIcon = iconBox.gameObject.AddComponent<RawImage>();
+            tradeIcon.color = Color.clear;
+            tradeIcon.raycastTarget = false;
+            var nameBox = Child(head, "Name");
+            var nameFit = nameBox.gameObject.AddComponent<LayoutElement>();
+            nameFit.flexibleWidth = 1f;
+            nameFit.minWidth = 0f;
+            nameFit.preferredWidth = 0f;
+            nameBox.gameObject.AddComponent<RectMask2D>();
+            var nameHit = nameBox.gameObject.AddComponent<Image>();
+            nameHit.sprite = quad;
+            nameHit.color = new Color(1f, 1f, 1f, 0.001f);
+            nameHit.raycastTarget = true;
+            detailName = Body(nameBox, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            Stretch(detailName.rectTransform);
+            detailName.color = FrontUi.Gold;
+            detailName.textWrappingMode = TextWrappingModes.NoWrap;
+            detailName.overflowMode = TextOverflowModes.Overflow;
+            detailTip = nameBox.gameObject.AddComponent<HoverTooltip>();
+            tradeBuyText = Body(head, UiType.Small, TextAlignmentOptions.MidlineRight);
+            tradeBuyText.color = Ink;
+            tradeBuyText.textWrappingMode = TextWrappingModes.NoWrap;
+            var buyFit = tradeBuyText.gameObject.AddComponent<LayoutElement>();
+            buyFit.preferredWidth = 120f;
+            buyFit.minWidth = 90f;
+            buyFit.flexibleWidth = 0f;
+            tradeSellText = Body(head, UiType.Small, TextAlignmentOptions.MidlineRight);
+            tradeSellText.color = Ink;
+            tradeSellText.textWrappingMode = TextWrappingModes.NoWrap;
+            var sellFit = tradeSellText.gameObject.AddComponent<LayoutElement>();
+            sellFit.preferredWidth = 120f;
+            sellFit.minWidth = 90f;
+            sellFit.flexibleWidth = 0f;
+
+            var step = Child(strip, "Step");
+            PinHeight(step, 36f, 0f);
+            RowLayout(step, 6f);
+            qtyMinus = TradePlate(step, "\u2212", () => NudgeQty(-1), 44f);
+            var qtyBox = Child(step, "Qty");
+            var qtyFit = qtyBox.gameObject.AddComponent<LayoutElement>();
+            qtyFit.preferredWidth = 52f;
+            qtyFit.minWidth = 52f;
+            qtyFit.preferredHeight = 36f;
+            qtyFit.flexibleWidth = 0f;
+            var qtyFace = qtyBox.gameObject.AddComponent<Image>();
+            qtyFace.sprite = quad;
+            qtyFace.color = Field;
+            qtyFace.raycastTarget = false;
+            tradeQtyText = Body(qtyBox, UiType.Small, TextAlignmentOptions.Center);
+            Stretch(tradeQtyText.rectTransform);
+            tradeQtyText.textWrappingMode = TextWrappingModes.NoWrap;
+            qtyPlus = TradePlate(step, "+", () => NudgeQty(1), 44f);
+            maxBuyButton = TradePlate(step, "Max buy", PressMaxBuy, 168f);
+            sellAllButton = TradePlate(step, "Sell all", PressSellAll, 128f);
+
+            var actions = Child(strip, "Actions");
+            PinHeight(actions, 36f, 0f);
+            RowLayout(actions, 6f);
+            buyButton = TradePlate(actions, "Buy", PressBuy, 0f);
+            sellButton = TradePlate(actions, "Sell", PressSell, 0f);
+            haggleButton = TradePlate(actions, "Haggle", PressHaggle, 128f);
+            haggleTip = haggleButton.gameObject.AddComponent<HoverTooltip>();
+            haggleTip.SetText("Haggle: 1 action point. Your next trade here pays a smaller spread: 10% instead of 15% each way, or 5% with a haggler travelling with you. One trade only.");
+
+            lastTradeLine = Body(strip, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            lastTradeLine.color = Ink;
+            lastTradeLine.textWrappingMode = TextWrappingModes.NoWrap;
+            lastTradeLine.overflowMode = TextOverflowModes.Overflow;
+            PinHeight(lastTradeLine.rectTransform, 22f, 0f);
+            lastTradeLine.gameObject.SetActive(false);
+
+            haggleNote = Body(strip, UiType.Small, TextAlignmentOptions.Center);
+            haggleNote.color = Ink;
+            haggleNote.textWrappingMode = TextWrappingModes.Normal;
+            haggleNote.overflowMode = TextOverflowModes.Overflow;
+            PinHeight(haggleNote.rectTransform, 28f, 0f);
+            haggleNote.gameObject.SetActive(false);
+        }
+
+        Button TradePlate(RectTransform parent, string label, UnityEngine.Events.UnityAction action, float width)
+        {
+            Button button = Tab(parent, label, action, true);
+            TextMeshProUGUI text = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (text != null)
+            {
+                text.fontSize = UiType.Small;
+                text.textWrappingMode = TextWrappingModes.NoWrap;
+                text.overflowMode = TextOverflowModes.Overflow;
+                text.rectTransform.offsetMin = new Vector2(4f, 0f);
+                text.rectTransform.offsetMax = new Vector2(-4f, 0f);
+            }
+
+            LayoutElement element = button.GetComponent<LayoutElement>();
+            element.preferredHeight = 36f;
+            element.minHeight = 36f;
+            if (width > 0f)
+            {
+                element.preferredWidth = width;
+                element.minWidth = width;
+                element.flexibleWidth = 0f;
+            }
+            else
+            {
+                element.preferredWidth = 0f;
+                element.minWidth = 80f;
+                element.flexibleWidth = 1f;
+            }
+
+            ButtonSkin.Fit(button);
+            return button;
+        }
+
+        static void PlateText(Button button, string label)
+        {
+            if (button == null)
+                return;
+            TextMeshProUGUI text = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (text != null)
+                text.text = label;
+        }
+
+        void PaintTradeStrip()
+        {
+            if (detailName == null)
+                return;
+            NoteTradeQty();
+            bool live = SelectionLive();
+            GoodId good = SelectedGood();
+            detailName.text = live ? CaravanSession.GoodName(good) : "Select a good";
+            detailName.color = live ? FrontUi.Gold : Quiet;
+            if (detailTip != null)
+            {
+                detailTip.SetText(live ? EconomyCatalog.GoodsTip(session.Dock, good) : "");
+                detailTip.ShowPinned(!shotStore && shotGoodTip && live);
+            }
+
+            if (tradeIcon != null)
+            {
+                Texture2D texture = live ? Resources.Load<Texture2D>("Goods/" + good) : null;
+                tradeIcon.texture = texture;
+                tradeIcon.color = texture != null ? Color.white : Color.clear;
+            }
+
+            int buyTaken = 0;
+            int buyCoin = 0;
+            int sellTaken = 0;
+            int sellCoin = 0;
+            int maxBuy = 0;
+            int oneTaken = 0;
+            int oneCoin = 0;
+            if (live)
+            {
+                buyCoin = session.QuoteBuyRun(good, tradeQty, out buyTaken);
+                sellCoin = session.QuoteSellRun(good, tradeQty, out sellTaken);
+                session.QuoteBuyRun(good, 9999, out maxBuy);
+                oneCoin = session.QuoteSellRun(good, 1, out oneTaken);
+            }
+
+            if (tradeBuyText != null)
+                tradeBuyText.text = live ? "Buy " + session.DealBuy(good) : "Buy \u2014";
+            if (tradeSellText != null)
+                tradeSellText.text = live && oneTaken > 0 ? "Sell " + oneCoin : "Sell \u2014";
+            if (tradeQtyText != null)
+                tradeQtyText.text = tradeQty.ToString();
+            PlateText(maxBuyButton, "Max buy " + maxBuy);
+            PlateText(buyButton, buyTaken > 0 ? "Buy " + buyTaken + " \u00b7 " + buyCoin : "Buy");
+            PlateText(sellButton, sellTaken > 0 ? "Sell " + sellTaken + " \u00b7 " + sellCoin : "Sell");
+            PaintLastTrade(good, live);
+            FitTradeStrip();
+        }
+
+        void NoteTradeQty()
+        {
+            if (!SelectionLive())
+            {
+                tradeQty = 1;
+                tradeForId = -1;
+                return;
+            }
+
+            GoodId good = SelectedGood();
+            bool fromShop = wagonPick < 0;
+            int id = (int)good;
+            if (id != tradeForId || fromShop != tradeFromShop)
+            {
+                tradeQty = 1;
+                tradeForId = id;
+                tradeFromShop = fromShop;
+            }
+
+            int cap = QtyCap(good);
+            if (tradeQty > cap)
+                tradeQty = cap;
+            if (tradeQty < 1)
+                tradeQty = 1;
+        }
+
+        int QtyCap(GoodId good)
+        {
+            int taken;
+            session.QuoteBuyRun(good, 9999, out taken);
+            int held = session.CargoOf(good);
+            int cap = taken > held ? taken : held;
+            return cap < 1 ? 1 : cap;
+        }
+
+        void PaintLastTrade(GoodId good, bool live)
+        {
+            if (lastTradeLine == null)
+                return;
+            bool buy;
+            int count;
+            int coin;
+            if (!live || !session.CopyLastRun(good, out buy, out count, out coin))
+            {
+                lastTradeLine.gameObject.SetActive(false);
+                return;
+            }
+
+            int now = session.CurrentSidePrice(good, buy);
+            lastTradeLine.text = "Last: " + (buy ? "bought" : "sold") + " " + count + " at " + coin + ", now " + now;
+            lastTradeLine.gameObject.SetActive(true);
+        }
+
+        void FitTradeStrip()
+        {
+            if (tradeStripFit == null)
+                return;
+            float height = 112f;
+            if (lastTradeLine != null && lastTradeLine.gameObject.activeSelf)
+                height += 26f;
+            if (haggleNote != null && haggleNote.gameObject.activeSelf)
+                height += 32f;
+            tradeStripFit.preferredHeight = height;
+            tradeStripFit.minHeight = height;
+        }
+
+        static void RowLayout(RectTransform row, float spacing)
+        {
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.padding = new RectOffset(2, 2, 0, 0);
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+        }
+
+        static void PinHeight(RectTransform rect, float height, float flexible)
+        {
+            LayoutElement fit = rect.gameObject.GetComponent<LayoutElement>();
+            if (fit == null)
+                fit = rect.gameObject.AddComponent<LayoutElement>();
+            fit.preferredHeight = height;
+            fit.minHeight = height;
+            fit.flexibleHeight = flexible;
+        }
+
+        void RoleMark(RectTransform parent, LocalRoleKind role)
+        {
+            var slot = Child(parent, "Role");
+            var fit = slot.gameObject.AddComponent<LayoutElement>();
+            fit.preferredWidth = 16f;
+            fit.minWidth = 16f;
+            fit.preferredHeight = 0f;
+            fit.flexibleWidth = 0f;
+            if (role == LocalRoleKind.None)
+                return;
+            var diamond = Child(slot, "Diamond");
+            diamond.anchorMin = new Vector2(0.5f, 0.5f);
+            diamond.anchorMax = new Vector2(0.5f, 0.5f);
+            diamond.pivot = new Vector2(0.5f, 0.5f);
+            diamond.sizeDelta = new Vector2(8f, 8f);
+            diamond.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            var image = diamond.gameObject.AddComponent<Image>();
+            image.sprite = quad;
+            image.color = RoleTint(role);
+            image.raycastTarget = false;
+        }
+
+        void LedgerIcon(RectTransform row, GoodId? good)
+        {
+            var slot = Child(row, "Icon");
+            var fit = slot.gameObject.AddComponent<LayoutElement>();
+            fit.preferredWidth = 28f;
+            fit.minWidth = 28f;
+            fit.preferredHeight = 0f;
+            fit.flexibleWidth = 0f;
+            if (!good.HasValue)
+                return;
+            Texture2D texture = Resources.Load<Texture2D>("Goods/" + good.Value);
+            if (texture == null)
+                return;
+            var picture = Child(slot, "Picture");
+            Stretch(picture);
+            var raw = picture.gameObject.AddComponent<RawImage>();
+            raw.texture = texture;
+            raw.raycastTarget = false;
+            var aspect = picture.gameObject.AddComponent<AspectRatioFitter>();
+            aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            aspect.aspectRatio = texture.width / (float)Mathf.Max(texture.height, 1);
+        }
+
+        void LedgerName(RectTransform row, string value, Color color)
+        {
+            var box = Child(row, "Name");
+            var fit = box.gameObject.AddComponent<LayoutElement>();
+            fit.minWidth = 0f;
+            fit.preferredWidth = 0f;
+            fit.flexibleWidth = 1f;
+            box.gameObject.AddComponent<RectMask2D>();
+            TextMeshProUGUI text = Body(box, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            Stretch(text.rectTransform);
+            text.text = value;
+            text.color = color;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
+        }
+
+        TextMeshProUGUI LedgerLine(RectTransform row, string value, float width, TextAlignmentOptions align, Color color)
+        {
+            TextMeshProUGUI text = Body(row, UiType.Small, align);
+            text.text = value;
+            text.color = color;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
             var fit = text.gameObject.AddComponent<LayoutElement>();
-            // Bona Nova's line is 1.2em (28.8px at this size). Ellipsis draws nothing in a shorter row.
-            fit.minHeight = 36f;
-            fit.preferredHeight = 36f;
-            fit.preferredWidth = 268f;
-            fit.flexibleHeight = 0f;
+            fit.preferredWidth = width;
+            fit.minWidth = width;
+            fit.preferredHeight = 0f;
+            fit.minHeight = 0f;
+            fit.flexibleWidth = 0f;
             return text;
         }
 
-        void PaintDetail()
+        void ConditionBar(RectTransform row, GoodId good, float integrity)
         {
-            if (detailBuy == null)
-                return;
-            if (!SelectionLive())
+            var slot = Child(row, "Condition");
+            var fit = slot.gameObject.AddComponent<LayoutElement>();
+            fit.preferredWidth = 72f;
+            fit.minWidth = 72f;
+            fit.preferredHeight = 0f;
+            fit.flexibleWidth = 0f;
+            var hit = slot.gameObject.AddComponent<Image>();
+            hit.sprite = quad;
+            hit.color = new Color(1f, 1f, 1f, 0.001f);
+            hit.raycastTarget = true;
+            var bar = Child(slot, "Bar");
+            bar.anchorMin = new Vector2(0f, 0.5f);
+            bar.anchorMax = new Vector2(1f, 0.5f);
+            bar.pivot = new Vector2(0.5f, 0.5f);
+            bar.sizeDelta = new Vector2(-8f, 6f);
+            var track = bar.gameObject.AddComponent<Image>();
+            track.sprite = quad;
+            track.color = new Color(0.15f, 0.12f, 0.1f, 0.9f);
+            track.raycastTarget = false;
+            var fill = Child(bar, "Fill");
+            fill.anchorMin = Vector2.zero;
+            fill.anchorMax = new Vector2(Mathf.Clamp01(integrity), 1f);
+            fill.offsetMin = Vector2.zero;
+            fill.offsetMax = Vector2.zero;
+            var fillImage = fill.gameObject.AddComponent<Image>();
+            fillImage.sprite = quad;
+            fillImage.color = FrontUi.Gold;
+            fillImage.raycastTarget = false;
+            int percent = Mathf.RoundToInt(Mathf.Clamp01(integrity) * 100f);
+            var tip = slot.gameObject.AddComponent<HoverTooltip>();
+            tip.SetText(EconomyCatalog.DecayTip(good) + "\nCondition " + percent + "%");
+        }
+
+        int WorstHeld(GoodId good)
+        {
+            int index = -1;
+            float worst = 2f;
+            for (int i = 0; i < session.CargoCount; i++)
             {
-                detailBuy.text = string.Empty;
-                detailSell.text = string.Empty;
-                detailLocal.text = string.Empty;
-                detailHold.text = string.Empty;
-                detailBuy.gameObject.SetActive(false);
-                detailSell.gameObject.SetActive(false);
-                detailLocal.gameObject.SetActive(false);
-                detailHold.gameObject.SetActive(false);
-                PaintMemory(false, default(GoodId));
-                return;
+                if (session.CargoGoodAt(i) != good)
+                    continue;
+                float integrity = session.CargoIntegrityAt(i);
+                if (integrity >= worst)
+                    continue;
+                worst = integrity;
+                index = i;
             }
 
-            detailBuy.gameObject.SetActive(true);
-            detailSell.gameObject.SetActive(true);
-            detailLocal.gameObject.SetActive(true);
+            return index;
+        }
 
-            GoodId good = SelectedGood();
-            bool cargo = wagonPick >= 0 && wagonPick < session.CargoCount;
-            if (cargo)
+        void SelectEdges(RectTransform row)
+        {
+            SelectEdge(row, true, true);
+            SelectEdge(row, true, false);
+            SelectEdge(row, false, false);
+            SelectEdge(row, false, true);
+        }
+
+        void SelectEdge(RectTransform row, bool horizontal, bool end)
+        {
+            var go = new GameObject(horizontal ? "GoldH" : "GoldV", typeof(RectTransform));
+            go.transform.SetParent(row, false);
+            go.AddComponent<LayoutElement>().ignoreLayout = true;
+            RectTransform bar = go.GetComponent<RectTransform>();
+            if (horizontal)
             {
-                detailBuy.text = "Buy —";
-                detailSell.text = EconomyCatalog.Buys(session.Dock, good)
-                    ? "Sell " + session.DealSell(wagonPick) + " coin"
-                    : "Sell —";
+                bar.anchorMin = new Vector2(0f, end ? 1f : 0f);
+                bar.anchorMax = new Vector2(1f, end ? 1f : 0f);
+                bar.pivot = new Vector2(0.5f, end ? 1f : 0f);
+                bar.sizeDelta = new Vector2(0f, 2f);
             }
             else
             {
-                detailBuy.text = "Buy " + session.DealBuy(good) + " coin";
-                detailSell.text = "Sell —";
+                bar.anchorMin = new Vector2(end ? 1f : 0f, 0f);
+                bar.anchorMax = new Vector2(end ? 1f : 0f, 1f);
+                bar.pivot = new Vector2(end ? 1f : 0f, 0.5f);
+                bar.sizeDelta = new Vector2(2f, 0f);
             }
 
-            DemandBand band = EconomyCatalog.DemandOf(session.Dock, good, session.StockOf(session.Dock, good));
+            bar.anchoredPosition = Vector2.zero;
+            var image = go.AddComponent<Image>();
+            image.sprite = quad;
+            image.color = FrontUi.Gold;
+            image.raycastTarget = false;
+        }
+
+        static Color RoleInk(LocalRoleKind role)
+        {
+            if (role == LocalRoleKind.None)
+                return Ink;
+            Color tint = RoleTint(role);
+            tint.a = 1f;
+            return tint;
+        }
+
+        static string DemandWord(DemandBand band)
+        {
             if (band == DemandBand.High)
-                detailLocal.text = "Local high";
-            else if (band == DemandBand.Low)
-                detailLocal.text = "Local low";
-            else
-                detailLocal.text = "Local mid";
-            bool held = EconomyCatalog.IsContraband(session.Dock, good);
-            detailHold.gameObject.SetActive(held);
-            detailHold.text = held ? "Contraband" : string.Empty;
-            PaintMemory(true, good);
+                return "High";
+            if (band == DemandBand.Mid)
+                return "Mid";
+            if (band == DemandBand.Low)
+                return "Low";
+            return "\u2014";
         }
 
-        void PaintMemory(bool selected, GoodId good)
+        static Color DemandInk(DemandBand band)
         {
-            if (detailSeen == null || detailSeenBody == null || session == null)
-                return;
-            if (!selected)
-            {
-                detailSeen.gameObject.SetActive(false);
-                int count = session.RecentTradeCount();
-                if (count == 0)
-                {
-                    detailSeenBody.text = "No trades yet.";
-                    FitSeenBody();
-                    return;
-                }
-
-                var lines = new System.Text.StringBuilder();
-                for (int i = 0; i < count; i++)
-                {
-                    if (i > 0)
-                        lines.Append('\n');
-                    lines.Append(session.RecentTradeLine(i));
-                }
-
-                detailSeenBody.text = lines.ToString();
-                FitSeenBody();
-                return;
-            }
-
-            detailSeen.gameObject.SetActive(true);
-            detailSeen.text = "Seen elsewhere";
-            var found = new CaravanSession.ElsewherePrice[4];
-            int known = session.CopyElsewhere(good, found);
-            if (known == 0)
-            {
-                detailSeenBody.text = "No other prices known.";
-                FitSeenBody();
-                return;
-            }
-
-            var body = new System.Text.StringBuilder();
-            for (int i = 0; i < known; i++)
-            {
-                if (i > 0)
-                    body.Append('\n');
-                int ago = found[i].DaysAgo;
-                string when = ago <= 0 ? "today" : ago == 1 ? "1 day ago" : ago + " days ago";
-                body.Append(found[i].Town);
-                body.Append("  ");
-                body.Append(found[i].Coin);
-                body.Append("  ");
-                body.Append(when);
-            }
-
-            detailSeenBody.text = body.ToString();
-            FitSeenBody();
-        }
-
-        void FitSeenBody()
-        {
-            if (detailSeenBody == null || detailSeenFit == null)
-                return;
-            const float width = 268f;
-            Vector2 size = detailSeenBody.GetPreferredValues(detailSeenBody.text, width, 0f);
-            float height = size.y + 4f;
-            if (height < 48f)
-                height = 48f;
-            detailSeenFit.minHeight = height;
-            detailSeenFit.preferredHeight = height;
-        }
-
-        void MakeSquare(RectTransform host, string name, string label, string count, bool selected, UnityEngine.Events.UnityAction action, GoodId? icon = null)
-        {
-            var rect = Child(host, name);
-            bool empty = string.IsNullOrEmpty(label);
-            Image face = CellFace(rect, selected && !empty, empty ? (GoodId?)null : icon);
-            face.raycastTarget = action != null;
-            if (empty)
-                face.color = new Color(1f, 1f, 1f, 0.5f);
-            if (action != null)
-            {
-                var button = rect.gameObject.AddComponent<Button>();
-                button.targetGraphic = face;
-                button.transition = Selectable.Transition.None;
-                var nav = button.navigation;
-                nav.mode = Navigation.Mode.None;
-                button.navigation = nav;
-                button.onClick.AddListener(action);
-                buttons.Add(button);
-            }
-
-            if (empty)
-                return;
-
-            if (icon.HasValue)
-                GoodsIcon(rect, icon.Value);
-
-            float cellWidth = rect.parent == shopHost && shopGrid != null
-                ? shopGrid.cellSize.x
-                : wagonGrid != null ? wagonGrid.cellSize.x : ShopCellW;
-            bool showName = NameFits(label, cellWidth);
-            if (showName)
-            {
-                var text = Body(rect, UiType.Small, TextAlignmentOptions.Center);
-                text.text = label;
-                text.color = Ink;
-                text.textWrappingMode = TextWrappingModes.NoWrap;
-                text.overflowMode = TextOverflowModes.Ellipsis;
-                Shade(text);
-                var textRt = text.rectTransform;
-                textRt.anchorMin = Vector2.zero;
-                textRt.anchorMax = new Vector2(1f, 0.28f);
-                textRt.offsetMin = new Vector2(6f, string.IsNullOrEmpty(count) ? 4f : 28f);
-                textRt.offsetMax = new Vector2(-6f, 0f);
-            }
-            if (icon.HasValue)
-            {
-                var tip = rect.gameObject.AddComponent<HoverTooltip>();
-                tip.SetText(EconomyCatalog.GoodsTip(session.Dock, icon.Value));
-            }
-            else if (!showName && action != null)
-            {
-                var hover = rect.gameObject.AddComponent<CellHover>();
-                hover.Bind(this, label);
-            }
-
-            if (string.IsNullOrEmpty(count))
-                return;
-
-            var countText = Body(rect, UiType.Small, TextAlignmentOptions.BottomRight);
-            countText.text = count;
-            countText.color = Ink;
-            countText.textWrappingMode = TextWrappingModes.NoWrap;
-            Shade(countText);
-            var countRt = countText.rectTransform;
-            countRt.anchorMin = new Vector2(1f, 0f);
-            countRt.anchorMax = new Vector2(1f, 0f);
-            countRt.pivot = new Vector2(1f, 0f);
-            countRt.sizeDelta = new Vector2(72f, 28f);
-            countRt.anchoredPosition = new Vector2(-6f, 4f);
-        }
-
-        static bool NameFits(string label, float cellWidth)
-        {
-            if (string.IsNullOrEmpty(label) || cellWidth < 16f)
-                return false;
-            return label.Length * UiType.Small * 0.7f <= cellWidth - 16f;
+            if (band == DemandBand.High)
+                return RoleInk(LocalRoleKind.NeededHere);
+            if (band == DemandBand.Low)
+                return RoleInk(LocalRoleKind.Contraband);
+            return Ink;
         }
 
         public void ShowCellName(string name, RectTransform cell)
@@ -3237,8 +3665,30 @@ namespace Caravans.Play
                 TintPace(sarnRoadButton, sarnRoadLit);
             }
             embarkButton.interactable = (roadLit || sarnRoadLit) && session.CanTakeRoad();
-            buyButton.interactable = SelectionLive() && session.CanBuy(SelectedGood());
-            sellButton.interactable = CanPressSell();
+            bool trading = SelectionLive();
+            GoodId tradeGood = SelectedGood();
+            int buyTaken = 0;
+            int sellTaken = 0;
+            int maxBuy = 0;
+            if (trading)
+            {
+                session.QuoteBuyRun(tradeGood, tradeQty, out buyTaken);
+                session.QuoteSellRun(tradeGood, tradeQty, out sellTaken);
+                session.QuoteBuyRun(tradeGood, 9999, out maxBuy);
+            }
+
+            buyButton.interactable = buyTaken > 0;
+            sellButton.interactable = sellTaken > 0;
+            if (qtyMinus != null)
+                qtyMinus.interactable = trading && tradeQty > 1;
+            if (qtyPlus != null)
+                qtyPlus.interactable = trading && tradeQty < QtyCap(tradeGood);
+            if (maxBuyButton != null)
+                maxBuyButton.interactable = trading && maxBuy > 0;
+            if (sellAllButton != null)
+                sellAllButton.interactable = trading
+                    && session.CargoOf(tradeGood) > 0
+                    && EconomyCatalog.Buys(session.Dock, tradeGood);
             sortButton.interactable = true;
             for (int i = 0; i < sortChoices.Count; i++)
                 sortChoices[i].interactable = true;
@@ -3320,6 +3770,24 @@ namespace Caravans.Play
             cargoText.text = used + "/" + cap;
             if (meterFill != null)
                 meterFill.fillAmount = cap <= 0 ? 0f : Mathf.Clamp01(used / (float)cap);
+            if (packsValue != null)
+                packsValue.text = used + " / " + cap;
+            if (packsFreeText != null)
+            {
+                int free = cap - used;
+                if (free < 0)
+                    free = 0;
+                packsFreeText.text = free + (free == 1 ? " PACK FREE" : " PACKS FREE");
+            }
+
+            int weight = session.CargoWeight();
+            int weightCap = session.CargoWeightCap;
+            if (weightFill != null)
+                weightFill.fillAmount = weightCap <= 0 ? 0f : Mathf.Clamp01(weight / (float)weightCap);
+            if (weightValue != null)
+                weightValue.text = weight + " / " + weightCap;
+            if (coinStrip != null)
+                coinStrip.text = session.Coin.ToString();
             if (waterText != null)
             {
                 waterText.text = BarSupply(session.WaterLitres, "L", session.WaterDays());
@@ -4909,40 +5377,7 @@ namespace Caravans.Play
             return raw;
         }
 
-        void ShowDetail()
-        {
-            if (detailName == null)
-                return;
-            bool live = SelectionLive();
-            detailName.text = live ? CaravanSession.GoodName(SelectedGood()) : "Recent trades";
-            detailName.color = live ? FrontUi.Gold : Quiet;
-            if (detailTip != null)
-            {
-                detailTip.SetText(live ? EconomyCatalog.GoodsTip(session.Dock, SelectedGood()) : "");
-                detailTip.ShowPinned(!shotStore && shotGoodTip && live);
-            }
-            if (detailCell != null)
-            {
-                ApprovedArt art = ApprovedArt.Load();
-                Sprite cell = null;
-                if (art != null)
-                    cell = live && art.goodsCellSelected != null ? art.goodsCellSelected : art.goodsCell;
-                if (cell != null)
-                    detailCell.sprite = cell;
-                detailCell.color = live ? Color.white : new Color(1f, 1f, 1f, 0.5f);
-            }
-
-            if (detailIcon == null)
-                return;
-            Texture2D texture = live ? Resources.Load<Texture2D>("Goods/" + SelectedGood()) : null;
-            detailIcon.texture = texture;
-            detailIcon.color = texture != null ? Color.white : Color.clear;
-            var fit = detailIcon.GetComponent<AspectRatioFitter>();
-            if (fit != null && texture != null)
-                fit.aspectRatio = texture.width / (float)Mathf.Max(texture.height, 1);
-        }
-
-        void BuildMeter(RectTransform meter)
+        Image BuildMeter(RectTransform meter)
         {
             ApprovedArt art = ApprovedArt.Load();
             Sprite frameSprite = art != null ? art.meterFrame : null;
@@ -4961,14 +5396,15 @@ namespace Caravans.Play
                 inset = frameSprite.border.x / frameSprite.pixelsPerUnit;
             fill.offsetMin = new Vector2(inset, 0f);
             fill.offsetMax = new Vector2(-inset, 0f);
-            meterFill = fill.gameObject.AddComponent<Image>();
-            meterFill.sprite = art != null && art.meterFill != null ? art.meterFill : quad;
-            meterFill.type = Image.Type.Filled;
-            meterFill.fillMethod = Image.FillMethod.Horizontal;
-            meterFill.fillOrigin = (int)Image.OriginHorizontal.Left;
-            meterFill.fillAmount = 0f;
-            meterFill.preserveAspect = false;
-            meterFill.raycastTarget = false;
+            var image = fill.gameObject.AddComponent<Image>();
+            image.sprite = art != null && art.meterFill != null ? art.meterFill : quad;
+            image.type = Image.Type.Filled;
+            image.fillMethod = Image.FillMethod.Horizontal;
+            image.fillOrigin = (int)Image.OriginHorizontal.Left;
+            image.fillAmount = 0f;
+            image.preserveAspect = false;
+            image.raycastTarget = false;
+            return image;
         }
 
         Texture2D BackdropFor(PlaceId place)
@@ -5761,6 +6197,7 @@ namespace Caravans.Play
                 haggleNote.text = line;
             if (haggleTip != null)
                 haggleTip.ShowPinned(!shotStore && shotHaggleTip && page == Page.Market);
+            FitTradeStrip();
         }
 
         void PollRankToast()

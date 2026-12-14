@@ -454,8 +454,7 @@ namespace Caravans.Play
         {
             if (!HasPriceMemory(place))
                 return string.Empty;
-            return PlaceName(place) + " prices as of " + WorldClock.Date(townQuotes[(int)place].Day)
-                + ". See Seen elsewhere at the Market.";
+            return PlaceName(place) + " prices as of " + WorldClock.Date(townQuotes[(int)place].Day) + ".";
         }
 
         public int ShownBuy(PlaceId place, GoodId good)
@@ -534,6 +533,49 @@ namespace Caravans.Play
             if (note.Saved > 0)
                 line += "\nHaggle saved " + note.Saved + " coin";
             return line;
+        }
+
+        // The newest note for this good, plus the run of consecutive same-good, same-side notes that ends on it.
+        public bool CopyLastRun(GoodId good, out bool buy, out int count, out int coin)
+        {
+            buy = false;
+            count = 0;
+            coin = 0;
+            int id = (int)good;
+            int end = -1;
+            for (int i = trades.Count - 1; i >= 0; i--)
+            {
+                if (trades[i].Good != id)
+                    continue;
+                end = i;
+                break;
+            }
+
+            if (end < 0)
+                return false;
+            buy = trades[end].Buy;
+            coin = trades[end].Coin;
+            count = 1;
+            for (int i = end - 1; i >= 0; i--)
+            {
+                TradeNote note = trades[i];
+                if (note.Good != id || note.Buy != buy)
+                    break;
+                count++;
+            }
+
+            return true;
+        }
+
+        public int CurrentSidePrice(GoodId good, bool buy)
+        {
+            if (buy)
+                return DealBuy(good);
+            int index = WorstStack(good);
+            if (index >= 0)
+                return DealSell(index);
+            float spread = HaggleLive() ? DealSpread() : MerchantSpread();
+            return NetFromStock(Dock, good, StockOf(Dock, ShelfGood(good)), 1f, TariffPercent(Dock), spread);
         }
 
         public int CopyElsewhere(GoodId good, ElsewherePrice[] into)
@@ -3169,8 +3211,14 @@ namespace Caravans.Play
         int AskAt(PlaceId place, GoodId good, float spread)
         {
             GoodId shelf = ShelfGood(good);
-            int stock = shelves[(int)place, (int)shelf].Stock - 1;
-            int ask = Mathf.RoundToInt(ShelfQuote(place, shelf, stock) * (1f + spread));
+            return AskFromStock(place, good, shelves[(int)place, (int)shelf].Stock, spread);
+        }
+
+        int AskFromStock(PlaceId place, GoodId good, int stock, float spread)
+        {
+            GoodId shelf = ShelfGood(good);
+            int after = stock - 1;
+            int ask = Mathf.RoundToInt(ShelfQuote(place, shelf, after) * (1f + spread));
             if (ask < 1)
                 ask = 1;
             return ask;
@@ -3183,8 +3231,110 @@ namespace Caravans.Play
 
         int BuyPaidAt(PlaceId place, GoodId good, int percent, float spread)
         {
-            int ask = AskAt(place, good, spread);
+            GoodId shelf = ShelfGood(good);
+            return BuyPaidFromStock(place, good, shelves[(int)place, (int)shelf].Stock, percent, spread);
+        }
+
+        int BuyPaidFromStock(PlaceId place, GoodId good, int stock, int percent, float spread)
+        {
+            int ask = AskFromStock(place, good, stock, spread);
             return ask + CutCoin(ask, percent);
+        }
+
+        // Coin for up to `units` one-at-a-time buys. The pending haggle prices the first unit only.
+        public int QuoteBuyRun(GoodId good, int units, out int taken)
+        {
+            taken = 0;
+            if (units < 1 || Traveling || good == GoodId.Rations)
+                return 0;
+            int left = StockOf(Dock, good);
+            GoodId shelf = ShelfGood(good);
+            int priceStock = StockOf(Dock, shelf);
+            int coin = Coin;
+            int space = CargoSpace();
+            int weight = CargoWeight();
+            int spaceOne = EconomyCatalog.Space(good);
+            int weightOne = EconomyCatalog.Weight(good);
+            bool deal = HaggleLive();
+            int percent = TariffPercent(Dock);
+            int total = 0;
+            while (taken < units && left > 0)
+            {
+                float spread = deal ? DealSpread() : MerchantSpread();
+                int price = BuyPaidFromStock(Dock, good, priceStock, percent, spread);
+                if (coin < price)
+                    break;
+                if (space + spaceOne > CargoSpaceCap)
+                    break;
+                if (weight + weightOne > CargoWeightCap)
+                    break;
+                coin -= price;
+                left--;
+                if (shelf == good)
+                    priceStock--;
+                space += spaceOne;
+                weight += weightOne;
+                total += price;
+                taken++;
+                deal = false;
+            }
+
+            return total;
+        }
+
+        // Coin for up to `units` sales of this good, worst integrity first. The pending haggle prices the first unit only.
+        public int QuoteSellRun(GoodId good, int units, out int taken)
+        {
+            taken = 0;
+            if (units < 1 || Traveling || good == GoodId.Rations || !EconomyCatalog.Buys(Dock, good))
+                return 0;
+            int held = 0;
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                if (stacks[i].Good == good)
+                    held++;
+            }
+
+            if (held < 1)
+                return 0;
+            var integrity = new float[held];
+            int n = 0;
+            for (int i = 0; i < stacks.Count; i++)
+            {
+                if (stacks[i].Good != good)
+                    continue;
+                integrity[n++] = stacks[i].Integrity;
+            }
+
+            var used = new bool[n];
+            int stock = StockOf(Dock, ShelfGood(good));
+            bool deal = HaggleLive();
+            int percent = TariffPercent(Dock);
+            int total = 0;
+            int limit = units < n ? units : n;
+            while (taken < limit)
+            {
+                int worst = -1;
+                float worstIntegrity = 2f;
+                for (int i = 0; i < n; i++)
+                {
+                    if (used[i] || integrity[i] >= worstIntegrity)
+                        continue;
+                    worstIntegrity = integrity[i];
+                    worst = i;
+                }
+
+                if (worst < 0)
+                    break;
+                used[worst] = true;
+                float spread = deal ? DealSpread() : MerchantSpread();
+                total += NetFromStock(Dock, good, stock, integrity[worst], percent, spread);
+                stock++;
+                taken++;
+                deal = false;
+            }
+
+            return total;
         }
 
         int Gross(PlaceId place, GoodId good, float integrity)
@@ -3195,9 +3345,21 @@ namespace Caravans.Play
         int GrossAt(PlaceId place, GoodId good, float integrity, float spread)
         {
             GoodId shelf = ShelfGood(good);
-            int stock = shelves[(int)place, (int)shelf].Stock + 1;
+            return GrossFromStock(place, good, shelves[(int)place, (int)shelf].Stock, integrity, spread);
+        }
+
+        int GrossFromStock(PlaceId place, GoodId good, int stock, float integrity, float spread)
+        {
+            GoodId shelf = ShelfGood(good);
+            int after = stock + 1;
             float factor = Mathf.Clamp01(integrity) * (1f - spread);
-            return Mathf.Max(0, Mathf.RoundToInt(ShelfQuote(place, shelf, stock) * factor));
+            return Mathf.Max(0, Mathf.RoundToInt(ShelfQuote(place, shelf, after) * factor));
+        }
+
+        int NetFromStock(PlaceId place, GoodId good, int stock, float integrity, int percent, float spread)
+        {
+            int gross = GrossFromStock(place, good, stock, integrity, spread);
+            return Mathf.Max(0, gross - CutCoin(gross, percent));
         }
 
         int Net(PlaceId place, GoodId good, float integrity, int percent)
