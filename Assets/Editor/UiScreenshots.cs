@@ -334,6 +334,9 @@ public static class UiScreenshots
         if (change != PlayModeStateChange.EnteredEditMode)
             return;
 
+        // Capture sets this and leaves Play mode. Domain reload may be off.
+        HoverTooltip.SuppressPointer = false;
+
         string key = SessionState.GetString(RunKey, "");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         if (key == "exit")

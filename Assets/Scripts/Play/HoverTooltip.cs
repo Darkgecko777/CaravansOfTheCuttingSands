@@ -13,6 +13,13 @@ namespace Caravans.Play
         // Screenshot capture leaves the pinned line up and ignores the pointer.
         public static bool SuppressPointer;
 
+        // Enter Play Mode keeps statics when domain reload is off. Capture must not leave this set.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPointerSuppression()
+        {
+            SuppressPointer = false;
+        }
+
         string body = "";
         bool pinned;
         bool over;

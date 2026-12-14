@@ -1,6 +1,6 @@
 # Upload the Windows player to Steam
 
-In the Unity Editor, run **Caravans/Build Windows**. That writes `Builds/Windows/Caravans of the Cutting Sands.exe` and copies the play data beside it. The build menu removes `steam_appid.txt` on purpose. Steam supplies the app ID when the game is launched from the library.
+In the Unity Editor, run **Caravans/Build Windows**. That writes `Builds/Windows/Caravans of the Cutting Sands.exe` and copies the play data beside it. The local build keeps one `Builds/Windows/steam_appid.txt`, exactly 4765690, so a double-click starts while Steam is running. The upload excludes that file. Steam supplies the app ID when the game is launched from the library.
 
 You can put your Steam username on the first line of `tools/steam/steam_username.txt`. That file is gitignored. Do not commit it. The script never reads a password from a file or an environment variable.
 

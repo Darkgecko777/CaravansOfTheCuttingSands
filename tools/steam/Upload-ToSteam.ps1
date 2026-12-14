@@ -43,7 +43,8 @@ function New-DepotVdf {
         '*_BackUpThisFolder_ButDontShipItWithYourGame/*',
         '*_ButDontShipItWithYourGame*',
         '*_DoNotShip*',
-        'steam_appid.txt'
+        'steam_appid.txt',
+        '*/steam_appid.txt'
     )
     $lines = @(
         '"DepotBuildConfig"',
@@ -185,6 +186,18 @@ Write-Host "Content root: $buildFolder"
 if ($DryRun) {
     Write-Host "Dry run only. SteamCMD was not downloaded or started, and no password was requested."
     exit 0
+}
+
+foreach ($app in $apps) {
+    $depotId = "$($app.depotId)"
+    $depotVdf = Join-Path $generated "depot_$depotId.vdf"
+    if (-not (Test-Path -LiteralPath $depotVdf -PathType Leaf)) {
+        Stop-Upload "Depot VDF is missing: $depotVdf"
+    }
+    $depotText = [System.IO.File]::ReadAllText($depotVdf)
+    if ($depotText -notmatch '"FileExclusion" "steam_appid\.txt"') {
+        Stop-Upload "Depot VDF does not exclude steam_appid.txt: $depotVdf"
+    }
 }
 
 $steamcmd = Join-Path $PSScriptRoot 'steamcmd\steamcmd.exe'

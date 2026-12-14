@@ -4,11 +4,14 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.WindowsStandalone;
 using UnityEngine;
 
-// Caravans/Build Windows writes the upload player. It does not copy steam_appid.txt.
+// Caravans/Build Windows writes the upload player and a root steam_appid.txt of 4765690
+// so a double-click starts while Steam is running. Copies in subfolders are removed.
+// The Steam upload excludes the file.
 public static class WindowsPlayerBuild
 {
     const string Company = "Uncanny Mercantile";
     const string Product = "Caravans of the Cutting Sands";
+    const string AppIdText = "4765690";
 
     [MenuItem("Caravans/Build Windows")]
     public static void Build()
@@ -61,7 +64,7 @@ public static class WindowsPlayerBuild
         finally
         {
             UserBuildSettings.copyPDBFiles = previousPdb;
-            RemoveAppId(folder);
+            RemoveNestedAppIds(folder);
         }
 
         if (report == null || report.summary.result != BuildResult.Succeeded)
@@ -71,9 +74,11 @@ public static class WindowsPlayerBuild
             return;
         }
 
-        if (File.Exists(Path.Combine(folder, "steam_appid.txt")))
+        WriteLocalAppId(folder);
+        string problem = LocalAppIdProblem(folder);
+        if (problem != null)
         {
-            Fail("steam_appid.txt is still in the player folder.");
+            Fail(problem);
             return;
         }
 
@@ -93,14 +98,41 @@ public static class WindowsPlayerBuild
         return scenes.ToArray();
     }
 
-    static void RemoveAppId(string folder)
+    static void WriteLocalAppId(string folder)
     {
-        if (!Directory.Exists(folder))
-            return;
+        string path = Path.Combine(folder, "steam_appid.txt");
+        File.WriteAllBytes(path, System.Text.Encoding.ASCII.GetBytes(AppIdText));
+    }
+
+    static string LocalAppIdProblem(string folder)
+    {
+        string root = Path.Combine(folder, "steam_appid.txt");
+        string written = File.Exists(root) ? File.ReadAllText(root) : "";
+        if (written != AppIdText)
+            return "steam_appid.txt in the player folder must be exactly 4765690.";
+
+        string rootFull = Path.GetFullPath(root);
         string[] found = Directory.GetFiles(folder, "steam_appid.txt", SearchOption.AllDirectories);
         for (int i = 0; i < found.Length; i++)
         {
-            Debug.LogWarning("Removing steam_appid.txt from the player folder: " + found[i]);
+            if (!string.Equals(Path.GetFullPath(found[i]), rootFull, System.StringComparison.OrdinalIgnoreCase))
+                return "steam_appid.txt is still in a player subfolder.";
+        }
+
+        return null;
+    }
+
+    static void RemoveNestedAppIds(string folder)
+    {
+        if (!Directory.Exists(folder))
+            return;
+        string root = Path.GetFullPath(Path.Combine(folder, "steam_appid.txt"));
+        string[] found = Directory.GetFiles(folder, "steam_appid.txt", SearchOption.AllDirectories);
+        for (int i = 0; i < found.Length; i++)
+        {
+            if (string.Equals(Path.GetFullPath(found[i]), root, System.StringComparison.OrdinalIgnoreCase))
+                continue;
+            Debug.LogWarning("Removing steam_appid.txt from a player subfolder: " + found[i]);
             File.Delete(found[i]);
         }
     }
