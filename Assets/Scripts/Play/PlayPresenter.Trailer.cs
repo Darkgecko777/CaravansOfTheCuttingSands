@@ -250,6 +250,9 @@ namespace Caravans.Play
                     return true;
                 // Trailer remake, editor-only.
                 case "01_dawn_crossing":
+                case "m1_mount_thrask_dawn":
+                case "m2_mount_duzhu_midday":
+                case "m3_mount_pincer_dusk":
                     page = Page.Plaza;
                     plazaSpot = PlazaSpot.Gates;
                     return true;
@@ -1015,6 +1018,9 @@ namespace Caravans.Play
             switch (shotId)
             {
                 case "01_dawn_crossing":
+                case "m1_mount_thrask_dawn":
+                case "m2_mount_duzhu_midday":
+                case "m3_mount_pincer_dusk":
                 case "02_leave_kharun_gates":
                 case "03_market_ledger_max_buy":
                 case "04_road_day_2x":
@@ -1125,6 +1131,10 @@ namespace Caravans.Play
                 case "01_dawn_crossing":
                 case "20_dusk_road":
                     return 390;
+                case "m1_mount_thrask_dawn":
+                case "m2_mount_duzhu_midday":
+                case "m3_mount_pincer_dusk":
+                    return 300;
                 case "02_leave_kharun_gates":
                 case "03_market_ledger_max_buy":
                 case "04_road_day_2x":

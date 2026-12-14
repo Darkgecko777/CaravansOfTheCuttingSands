@@ -426,6 +426,13 @@ namespace Caravans.Play
                     return TrailerDuzhu() && TrailerHoldRoad(PlaceId.Brineford, 2, 0.10f, 3, 17.5f);
                 case "21_westmark_gates":
                     return TrailerArmWestmark();
+                // Trailer mount montage, editor-only.
+                case "m1_mount_thrask_dawn":
+                    return TrailerThrask() && TrailerHoldRoad(PlaceId.Kaleth, 1, 0.41f, 1, 5.5f, 1);
+                case "m2_mount_duzhu_midday":
+                    return TrailerDuzhu() && TrailerHoldRoad(PlaceId.Kaleth, 1, 0.41f, 1, 12f);
+                case "m3_mount_pincer_dusk":
+                    return TrailerPincer() && TrailerHoldRoad(PlaceId.Kaleth, 1, 0.41f, 1, 17.5f, 3);
                 default:
                     return false;
             }
@@ -720,12 +727,26 @@ namespace Caravans.Play
             return MerchantMountTier == 2;
         }
 
-        bool TrailerHoldRoad(PlaceId dest, int pace, float fraction, int day, float hour)
+        bool TrailerThrask()
+        {
+            RememberStable("standard");
+            SetCaravan(1, 0);
+            return MerchantMountTier == 1 && MountOwned("standard");
+        }
+
+        bool TrailerPincer()
+        {
+            RememberStable("pincer");
+            SetCaravan(3, 0);
+            return MerchantMountTier == 3 && MountOwned("pincer");
+        }
+
+        bool TrailerHoldRoad(PlaceId dest, int pace, float fraction, int day, float hour, int tier = 2)
         {
             if (!TrailerOpenLeg(dest, pace, fraction, day, hour))
                 return false;
             TrailerHoldDeparture(pace);
-            return Traveling && Pace == 0 && LegDestination == dest && MerchantMountTier == 2;
+            return Traveling && Pace == 0 && LegDestination == dest && MerchantMountTier == tier;
         }
 
         bool TrailerPauseOnRoad(PlaceId dest, float fraction, float hour)

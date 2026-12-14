@@ -185,6 +185,14 @@ public static class TrailerCapture
         Make("21", "westmark_gates", false, true, 5f, 0f, 0f, "SampleScene", "Westmark Gates, six pieces owned, full kit. The Sarn road lights in the clip.", new[] { "1.6" }, new[] { "AskSarnRoad()" })
     };
 
+    // Trailer mount montage, editor-only. The 21 remake clips stay where they are.
+    static readonly Shot[] MontageShots =
+    {
+        Make("m1", "mount_thrask_dawn", false, false, 5f, 0f, 0f, "SampleScene", "Dawn on the Kharûn to Kaleth road, Steady, the thrask, inside the Dune Sea. The normal travel UI is shown.", null, null),
+        Make("m2", "mount_duzhu_midday", false, false, 5f, 0f, 0f, "SampleScene", "Midday on the Kharûn to Kaleth road, Steady, the duzhu, inside the Dune Sea. The normal travel UI is shown.", null, null),
+        Make("m3", "mount_pincer_dusk", false, false, 5f, 0f, 0f, "SampleScene", "Dusk on the Kharûn to Kaleth road, Steady, the pincer beast, inside the Dune Sea. The normal travel UI is shown.", null, null)
+    };
+
     static bool updateHooked;
     static bool modeHooked;
     static bool failed;
@@ -307,6 +315,29 @@ public static class TrailerCapture
         Begin();
     }
 
+    [MenuItem("Caravans/Trailer/Capture Mount Montage")]
+    static void CaptureMountMontage()
+    {
+        Hook();
+        string key = SessionState.GetString(RunKey, "");
+        if (key == "enter" || key == "walk" || key == "exit")
+        {
+            UnityEngine.Debug.LogError("Trailer capture is already running.");
+            return;
+        }
+
+        SessionState.SetString(SetKey, "montage");
+        SessionState.SetString(FolderRelKey, "Recordings/Trailer_Dec14");
+        if (EditorApplication.isPlaying)
+        {
+            SessionState.SetString(RunKey, "exit");
+            EditorApplication.isPlaying = false;
+            return;
+        }
+
+        Begin();
+    }
+
     static bool StoreRun
     {
         get { return SessionState.GetString(SetKey, "") == "store"; }
@@ -322,9 +353,14 @@ public static class TrailerCapture
         get { return SessionState.GetString(SetKey, "") == "remake-fixes"; }
     }
 
+    static bool MontageRun
+    {
+        get { return SessionState.GetString(SetKey, "") == "montage"; }
+    }
+
     static bool RemakeSettle
     {
-        get { return RemakeRun || FixesRun; }
+        get { return RemakeRun || FixesRun || MontageRun; }
     }
 
     static bool IsFixShot(string id)
@@ -364,6 +400,8 @@ public static class TrailerCapture
 
     static Shot[] ActiveShots()
     {
+        if (MontageRun)
+            return MontageShots;
         if (FixesRun)
             return FixShots();
         if (RemakeRun)
@@ -397,7 +435,9 @@ public static class TrailerCapture
             }
             else
             {
-                PrepareFolder();
+                // The mount montage writes its own manifest and must not wipe the remake clips.
+                if (!MontageRun)
+                    PrepareFolder();
                 manifest = new ManifestFile();
                 manifest.unityVersion = Application.unityVersion;
                 manifest.recorderVersion = "5.1.8";
@@ -917,7 +957,7 @@ public static class TrailerCapture
         bool store = StoreRun;
         if (store)
             JoinStoreTrailer();
-        string written = RemakeRun || FixesRun ? "Recordings/Trailer_Dec14/." : store ? "Recordings/Store_Dec10/." : "Recordings/Trailer/.";
+        string written = RemakeRun || FixesRun || MontageRun ? "Recordings/Trailer_Dec14/." : store ? "Recordings/Store_Dec10/." : "Recordings/Trailer/.";
         UnityEngine.Debug.Log("Trailer capture wrote " + ActiveShots().Length + " clips to " + written);
         SessionState.SetString(RunKey, "done");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
@@ -1132,7 +1172,8 @@ public static class TrailerCapture
     {
         if (manifest == null)
             return;
-        File.WriteAllText(Path.Combine(Folder(), "shots.json"), JsonUtility.ToJson(manifest, true));
+        string name = MontageRun ? "montage_shots.json" : "shots.json";
+        File.WriteAllText(Path.Combine(Folder(), name), JsonUtility.ToJson(manifest, true));
     }
 
     static string GitHead()
