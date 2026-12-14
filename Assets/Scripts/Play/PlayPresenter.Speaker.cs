@@ -128,6 +128,14 @@ namespace Caravans.Play
         {
             if (speakerRoot == null || session == null)
                 return;
+#if UNITY_EDITOR
+            // Trailer remake, editor-only. A speaker band would cover the caravan or the ledger.
+            if (TravelRoad.BarePicture || remakeQuietSpeaker)
+            {
+                speakerRoot.gameObject.SetActive(false);
+                return;
+            }
+#endif
             string screen = SpeakerScreen();
             string key = string.IsNullOrEmpty(screen) ? "" : session.Dock + ":" + screen;
             if (key != speakerVisit)

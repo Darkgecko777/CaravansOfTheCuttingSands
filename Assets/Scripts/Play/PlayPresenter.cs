@@ -2059,6 +2059,10 @@ namespace Caravans.Play
             TintPace(houseTab, page == Page.House);
             bool side = travelDemo != null || WantSideScroller();
             ApplyRoadChrome(side);
+#if UNITY_EDITOR
+            if (topBar != null)
+                topBar.gameObject.SetActive(!TravelRoad.BarePicture);
+#endif
             if (groundRoot != null)
                 groundRoot.SetActive(!side);
             if (mapFrame != null)
@@ -2559,6 +2563,9 @@ namespace Caravans.Play
             }
 
             PaintTradeStrip();
+#if UNITY_EDITOR
+            ApplyRemakeRowTip();
+#endif
             sortMenu.gameObject.SetActive(sortMenuOpen);
             for (int i = 0; i < sortChoices.Count; i++)
             {
@@ -5574,6 +5581,19 @@ namespace Caravans.Play
 
         public bool ShotMapReady => mapImage != null && mapImage.texture != null;
 
+        // Trailer remake, editor-only. The road picture has to be up before the recorder starts.
+        public bool TrailerPictureReady
+        {
+            get
+            {
+                if (!ShotMapReady)
+                    return false;
+                if (session != null && session.Traveling && WantSideScroller())
+                    return travelDemo != null && travelDemo.PictureShown;
+                return true;
+            }
+        }
+
         public void ShotSkipIntro()
         {
             introOpen = false;
@@ -6267,6 +6287,7 @@ namespace Caravans.Play
             Canvas.ForceUpdateCanvases();
             Redraw();
             Canvas.ForceUpdateCanvases();
+            ApplyRemakeRowTip();
             if (shotStore)
                 HideHover();
         }

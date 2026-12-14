@@ -36,11 +36,21 @@ namespace Caravans.Play
         const float PanelHeight = 180f;
         const float TopInset = TravelBar;
 
+        // Trailer remake, editor-only. Dawn fills the frame and hides this panel.
+        public static bool BarePicture;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetBarePicture()
+        {
+            BarePicture = false;
+        }
+
         TravelDemoChart chart;
         TravelDemoView view;
         Camera cam;
         RectTransform canvas;
         RectTransform panel;
+        RectTransform weatherBadge;
         Image foodFill;
         Image waterFill;
         TextMeshProUGUI foodValue;
@@ -239,14 +249,35 @@ namespace Caravans.Play
             float picture = 1080f - CameraBand - TownBar;
             if (picture < 1f)
                 picture = 1f;
-            DisplayFrame.SetFrame(cam, new Rect(0f, CameraBand / 1080f, 1f, (1080f - CameraBand - TopInset) / 1080f));
             float half = cam.orthographicSize > 0.01f ? cam.orthographicSize : 5.4f;
-            float aspect = 1920f / picture;
-            cam.aspect = aspect;
-            float halfWidth = half * aspect;
+            float halfWidth = half * (1920f / picture);
             float crop = (TopInset - TownBar) / picture * (half * 2f);
+            if (BarePicture)
+            {
+                // Trailer remake, editor-only. Same horizontal span, more sky and ground, the caravan stays in frame.
+                DisplayFrame.SetFrame(cam, new Rect(0f, 0f, 1f, 1f));
+                cam.aspect = 1920f / 1080f;
+                float fullHalf = half * (1080f / picture);
+                float center = -crop * 0.5f;
+                cam.projectionMatrix = Matrix4x4.Ortho(
+                    -halfWidth, halfWidth, center - fullHalf, center + fullHalf, cam.nearClipPlane, cam.farClipPlane);
+                ApplyBareChrome();
+                return;
+            }
+
+            DisplayFrame.SetFrame(cam, new Rect(0f, CameraBand / 1080f, 1f, (1080f - CameraBand - TopInset) / 1080f));
+            cam.aspect = 1920f / picture;
             cam.projectionMatrix = Matrix4x4.Ortho(
                 -halfWidth, halfWidth, -half, half - crop, cam.nearClipPlane, cam.farClipPlane);
+            ApplyBareChrome();
+        }
+
+        void ApplyBareChrome()
+        {
+            if (panel != null)
+                panel.gameObject.SetActive(!BarePicture);
+            if (weatherBadge != null)
+                weatherBadge.gameObject.SetActive(!BarePicture);
         }
 
         void RefreshHud()
@@ -1295,7 +1326,8 @@ namespace Caravans.Play
             nextPlace.rectTransform.offsetMin = Vector2.zero;
             nextPlace.rectTransform.offsetMax = new Vector2(-8f, 0f);
 
-            RectTransform badge = FrontUi.Box(canvas, "Weather", new Vector2(WeatherBadgeWidth, 30f));
+            weatherBadge = FrontUi.Box(canvas, "Weather", new Vector2(WeatherBadgeWidth, 30f));
+            RectTransform badge = weatherBadge;
             badge.anchorMin = new Vector2(1f, 1f);
             badge.anchorMax = new Vector2(1f, 1f);
             badge.pivot = new Vector2(1f, 1f);

@@ -26,6 +26,10 @@ namespace Caravans.Play
         string body = "";
         bool pinned;
         bool over;
+#if UNITY_EDITOR
+        // Trailer remake, editor-only. Capture hides pointer tips. This one stays under the row.
+        bool forceUnder;
+#endif
         RectTransform tip;
         TextMeshProUGUI label;
 
@@ -42,6 +46,15 @@ namespace Caravans.Play
             Apply();
         }
 
+#if UNITY_EDITOR
+        // Trailer remake, editor-only. Shows this row's tip under the row while pointer tips stay hidden.
+        public void ShowUnderHost()
+        {
+            forceUnder = true;
+            Apply();
+        }
+#endif
+
         public void OnPointerEnter(PointerEventData eventData)
         {
             over = true;
@@ -57,6 +70,9 @@ namespace Caravans.Play
         void OnDisable()
         {
             over = false;
+#if UNITY_EDITOR
+            forceUnder = false;
+#endif
             if (tip != null)
                 tip.gameObject.SetActive(false);
         }
@@ -71,7 +87,11 @@ namespace Caravans.Play
         {
             if (tip == null || !tip.gameObject.activeSelf)
                 return;
-            if (SuppressPointer && !pinned)
+            bool held = pinned;
+#if UNITY_EDITOR
+            held = held || forceUnder;
+#endif
+            if (SuppressPointer && !held)
             {
                 tip.gameObject.SetActive(false);
                 return;
@@ -82,7 +102,11 @@ namespace Caravans.Play
 
         void Apply()
         {
-            bool show = isActiveAndEnabled && (pinned || (over && !SuppressPointer)) && !string.IsNullOrEmpty(body);
+            bool held = pinned;
+#if UNITY_EDITOR
+            held = held || forceUnder;
+#endif
+            bool show = isActiveAndEnabled && (held || (over && !SuppressPointer)) && !string.IsNullOrEmpty(body);
             if (!show)
             {
                 if (tip != null)
@@ -154,6 +178,10 @@ namespace Caravans.Play
             var panel = root != null ? (RectTransform)root.transform : tip.parent as RectTransform;
             if (pinned)
                 PlaceOnItem(panel, root, height);
+#if UNITY_EDITOR
+            else if (forceUnder)
+                PlaceUnderScreen(panel, root, height, HostCenterScreen(root));
+#endif
             else
                 PlaceUnderPointer(panel, root, height);
             tip.SetAsLastSibling();
@@ -194,10 +222,14 @@ namespace Caravans.Play
 
         void PlaceUnderPointer(RectTransform panel, Canvas root, float height)
         {
+            PlaceUnderScreen(panel, root, height, PointerScreen());
+        }
+
+        void PlaceUnderScreen(RectTransform panel, Canvas root, float height, Vector2 screen)
+        {
             if (panel == null)
                 return;
             Camera camera = EventCamera(root);
-            Vector2 screen = PointerScreen();
             Vector2 local;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(panel, screen, camera, out local))
                 return;
@@ -222,6 +254,15 @@ namespace Caravans.Play
                 x = max;
             tip.anchoredPosition = new Vector2(x, bottom);
         }
+
+#if UNITY_EDITOR
+        Vector2 HostCenterScreen(Canvas root)
+        {
+            var host = (RectTransform)transform;
+            Vector3 world = host.TransformPoint(new Vector3(host.rect.center.x, host.rect.center.y, 0f));
+            return RectTransformUtility.WorldToScreenPoint(EventCamera(root), world);
+        }
+#endif
 
         static Vector2 PointerScreen()
         {

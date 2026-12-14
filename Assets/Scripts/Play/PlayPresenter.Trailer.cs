@@ -15,6 +15,9 @@ namespace Caravans.Play
         }
 
         bool trailerLive;
+        bool remakeQuietSpeaker;
+        bool remakeTipOn;
+        GoodId remakeTipGood;
         int trailerFrame;
         int trailerLength;
         string trailerShot = string.Empty;
@@ -84,6 +87,9 @@ namespace Caravans.Play
 
         public bool TrailerBegin(string shotId)
         {
+            TravelRoad.BarePicture = false;
+            remakeQuietSpeaker = RemakeTrailerShot(shotId);
+            remakeTipOn = false;
             trailerLive = false;
             trailerFrame = 0;
             trailerLength = 0;
@@ -136,6 +142,7 @@ namespace Caravans.Play
             Caravans.FrontDoor.TrailerClock.ResetFrames();
             trailerFrame = 0;
             trailerLive = true;
+            session.TrailerReleaseHold();
             if (trailerShot == "03_road_day" || trailerShot == "04_road_dusk_to_night" || trailerShot == "06_rival_pass")
                 session.TrailerKeepPicture();
             trailerSawNight = false;
@@ -231,6 +238,43 @@ namespace Caravans.Play
                     lorePick = (int)GoodId.ShimmersteelJars;
                     loreRowsFor = -1;
                     return true;
+                // Trailer remake, editor-only.
+                case "01_dawn_crossing":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Gates;
+                    TravelRoad.BarePicture = true;
+                    return true;
+                case "03_market_ledger_max_buy":
+                case "05_sell_profit":
+                case "09_manifest_spoilage":
+                case "13_living_lumber":
+                case "14_rank_up_toast":
+                case "19_city_market":
+                    page = Page.Market;
+                    return true;
+                case "06_tavern_hire":
+                case "17_tavern_map_piece":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Tavern;
+                    return true;
+                case "07_gates_scout_report":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Gates;
+                    AskRoad(PlaceId.Draven);
+                    return roadLit && pendingDest == PlaceId.Draven && session.CanScoutMarket(PlaceId.Draven);
+                case "15_house":
+                    page = Page.House;
+                    return session.Dock == PlaceId.Kharun;
+                case "16_stables_mounts":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Stables;
+                    return EconomyCatalog.IsCity(session.Dock);
+                case "18_sarn_road_embark":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Gates;
+                    Redraw();
+                    AskSarnRoad();
+                    return sarnRoadLit;
                 default:
                     page = Page.Plaza;
                     plazaSpot = PlazaSpot.Gates;
@@ -346,6 +390,77 @@ namespace Caravans.Play
                     else
                         session.ClearPasses();
                     break;
+                // Trailer remake, editor-only.
+                case "02_leave_kharun_gates":
+                    if (frame == TrailerAt(1.6d))
+                        TrailerAskDraven();
+                    else if (frame == TrailerAt(3.2d))
+                        TrailerEmbark();
+                    break;
+                case "03_market_ledger_max_buy":
+                    if (frame == TrailerAt(1.2d))
+                        TrailerLedgerSelect();
+                    else if (frame == TrailerAt(2.4d))
+                        TrailerMaxBuy();
+                    else if (frame == TrailerAt(3.8d))
+                        TrailerBuy();
+                    break;
+                case "05_sell_profit":
+                    if (frame == TrailerAt(1.2d))
+                    {
+                        TrailerSelectUnit();
+                        if (string.IsNullOrEmpty(trailerFault))
+                            NoteTrailer("select");
+                    }
+                    else if (frame == TrailerAt(2.6d))
+                        TrailerSell("sell");
+                    break;
+                case "06_tavern_hire":
+                    if (frame == TrailerAt(1.6d))
+                        TrailerHire("Guard", "hire-guard");
+                    break;
+                case "07_gates_scout_report":
+                    if (frame == TrailerAt(1.6d))
+                        TrailerScout();
+                    break;
+                case "08_encounter_choice_result":
+                    if (frame == TrailerAt(1.0d))
+                        TrailerOpenDagh();
+                    else if (frame == TrailerAt(3.0d))
+                        TrailerResolve(true);
+                    break;
+                case "12_cargo_loss_result":
+                    if (frame == TrailerAt(1.0d))
+                        TrailerOpenLoss();
+                    else if (frame == TrailerAt(3.2d))
+                        TrailerResolve(false);
+                    break;
+                case "14_rank_up_toast":
+                    if (frame == TrailerAt(1.2d))
+                    {
+                        TrailerSelectUnit();
+                        if (string.IsNullOrEmpty(trailerFault))
+                            NoteTrailer("select");
+                    }
+                    else if (frame == TrailerAt(2.4d))
+                        TrailerSell("toast");
+                    break;
+                case "16_stables_mounts":
+                    if (frame == TrailerAt(1.6d))
+                        TrailerBuyDuzhu();
+                    break;
+                case "17_tavern_map_piece":
+                    if (frame == TrailerAt(2.0d))
+                        TrailerBuyPiece();
+                    break;
+                case "18_sarn_road_embark":
+                    if (frame == TrailerAt(2.0d))
+                        TrailerEmbarkSarn();
+                    break;
+                case "21_westmark_gates":
+                    if (frame == TrailerAt(1.6d))
+                        TrailerAskSarn();
+                    break;
             }
         }
 
@@ -420,7 +535,7 @@ namespace Caravans.Play
                 NoteTrailer("night");
             }
 
-            if (trailerShot != "14_sandstorm_in")
+            if (trailerShot != "14_sandstorm_in" && trailerShot != "10_sandstorm_in")
                 return;
             WeatherKind here = session.WeatherAt(session.CaravanPoint);
             if (trailerFrame == 0)
@@ -428,7 +543,7 @@ namespace Caravans.Play
                 if (here != WeatherKind.Clear || SandstormLookWeight > 0.001f)
                     FailTrailer("Frame 0 is not a clear sky with the sandstorm look at rest.");
                 if (!TrailerStormOverlapsVision())
-                    Debug.Log("Trailer sandstorm patch is outside the vision circle at frame 0 of 14_sandstorm_in.");
+                    Debug.Log("Trailer sandstorm patch is outside the vision circle at frame 0 of " + trailerShot + ".");
             }
 
             if (!trailerSawVision
@@ -645,6 +760,9 @@ namespace Caravans.Play
 
         void TrailerResolve(bool good)
         {
+            // Trailer remake, editor-only. Binding the road picture turns a rush with no push hours left back into Steady.
+            if (trailerShot == "12_cargo_loss_result")
+                session.ChooseRoadPace(RoadPace.Rush);
             int before = session.CargoCount;
             string result = session.TrailerResolveTone(0, good);
             FinishShot();
@@ -665,7 +783,7 @@ namespace Caravans.Play
                 }
             }
 
-            if (trailerShot == "15_rush_cargo_loss")
+            if (trailerShot == "15_rush_cargo_loss" || trailerShot == "12_cargo_loss_result")
             {
                 if (result.IndexOf("The rush cost you one", System.StringComparison.Ordinal) < 0 || session.CargoCount != before - 1)
                 {
@@ -731,6 +849,170 @@ namespace Caravans.Play
             }
 
             NoteTrailer("embark");
+        }
+
+        // Trailer remake, editor-only.
+        void TrailerLedgerSelect()
+        {
+            GoodId pick = GoodId.ShimmersteelJars;
+            bool found = false;
+            for (int i = 0; i < WorldIds.GoodCount; i++)
+            {
+                GoodId good = (GoodId)i;
+                if (good == GoodId.Rations || good == GoodId.Water || good == GoodId.SeaWater)
+                    continue;
+                if (session.StockOf(session.Dock, good) < 2)
+                    continue;
+                if (session.BuyCost(session.Dock, good) < 20)
+                    continue;
+                pick = good;
+                found = true;
+                break;
+            }
+
+            if (!found)
+            {
+                FailTrailer("No stocked good costs 20 or more.");
+                return;
+            }
+
+            remakeTipGood = pick;
+            remakeTipOn = true;
+            SelectShop(pick);
+            FinishShot();
+            if (!shopSelected)
+            {
+                FailTrailer("The ledger row did not select.");
+                return;
+            }
+
+            NoteTrailer("select");
+        }
+
+        void TrailerMaxBuy()
+        {
+            PressMaxBuy();
+            FinishShot();
+            if (tradeQty < 2)
+            {
+                FailTrailer("Max buy did not raise the quantity.");
+                return;
+            }
+
+            NoteTrailer("max-buy");
+        }
+
+        void TrailerScout()
+        {
+            PressScout();
+            FinishShot();
+            if (!swiftOpen)
+            {
+                FailTrailer("The sand swift slip did not open.");
+                return;
+            }
+
+            NoteTrailer("swift-slip");
+        }
+
+        void TrailerOpenDagh()
+        {
+            session.ShotEncounter("TE-BL-02");
+            FinishShot();
+            if (session.EncounterPending && session.EncounterId == "TE-BL-02" && session.EncounterTitle == "Dagh Counts Packs" && session.EncounterChoiceCount >= 3)
+            {
+                NoteTrailer("card");
+                return;
+            }
+
+            session.ShotEncounter("CA-11");
+            FinishShot();
+            if (!session.EncounterPending || session.EncounterId != "CA-11")
+            {
+                FailTrailer("The encounter card did not open.");
+                return;
+            }
+
+            NoteTrailer("card");
+            NoteTrailer("card-fallback-ca11");
+        }
+
+        void TrailerOpenLoss()
+        {
+            session.ShotEncounter("CA-04");
+            FinishShot();
+            if (!session.EncounterPending || session.EncounterId != "CA-04")
+            {
+                FailTrailer("The cargo-loss card did not open.");
+                return;
+            }
+
+            NoteTrailer("card");
+        }
+
+        void TrailerBuyDuzhu()
+        {
+            if (!session.TryBuyMount("duzhu"))
+            {
+                FailTrailer("The duzhu was not bought.");
+                return;
+            }
+
+            FinishShot();
+            if (!session.MountOwned("duzhu") || session.MerchantMountTier != 2)
+            {
+                FailTrailer("The duzhu is not the caravan.");
+                return;
+            }
+
+            NoteTrailer("mount-bought");
+        }
+
+        internal void ApplyRemakeRowTip()
+        {
+            if (!remakeTipOn)
+                return;
+            string rowName = remakeTipGood.ToString();
+            Transform row = shopLeft != null ? shopLeft.Find(rowName) : null;
+            if (row == null && shopRight != null)
+                row = shopRight.Find(rowName);
+            if (row == null)
+                return;
+            HoverTooltip tip = row.GetComponent<HoverTooltip>();
+            if (tip == null)
+                return;
+            tip.ShowUnderHost();
+        }
+
+        static bool RemakeTrailerShot(string shotId)
+        {
+            switch (shotId)
+            {
+                case "01_dawn_crossing":
+                case "02_leave_kharun_gates":
+                case "03_market_ledger_max_buy":
+                case "04_road_day_2x":
+                case "05_sell_profit":
+                case "06_tavern_hire":
+                case "07_gates_scout_report":
+                case "08_encounter_choice_result":
+                case "09_manifest_spoilage":
+                case "10_sandstorm_in":
+                case "11_night_road":
+                case "12_cargo_loss_result":
+                case "13_living_lumber":
+                case "14_rank_up_toast":
+                case "15_house":
+                case "16_stables_mounts":
+                case "17_tavern_map_piece":
+                case "18_sarn_road_embark":
+                case "19_city_market":
+                case "20_dusk_road":
+                case "21_westmark_gates":
+                    return true;
+                default:
+                    return false;
+            }
         }
 
         void TrailerPaceQuiet()
@@ -813,6 +1095,33 @@ namespace Caravans.Play
                     return 420;
                 case "08_lore_book":
                     return 300;
+                // Trailer remake, editor-only.
+                case "01_dawn_crossing":
+                case "20_dusk_road":
+                    return 390;
+                case "02_leave_kharun_gates":
+                case "03_market_ledger_max_buy":
+                case "04_road_day_2x":
+                case "07_gates_scout_report":
+                case "08_encounter_choice_result":
+                case "11_night_road":
+                case "12_cargo_loss_result":
+                case "17_tavern_map_piece":
+                    return 360;
+                case "05_sell_profit":
+                case "06_tavern_hire":
+                case "09_manifest_spoilage":
+                case "13_living_lumber":
+                case "14_rank_up_toast":
+                case "16_stables_mounts":
+                case "18_sarn_road_embark":
+                case "19_city_market":
+                case "21_westmark_gates":
+                    return 300;
+                case "10_sandstorm_in":
+                    return 420;
+                case "15_house":
+                    return 240;
                 default:
                     return 0;
             }
