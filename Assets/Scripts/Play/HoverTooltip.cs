@@ -2,13 +2,16 @@ using Caravans.FrontDoor;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 namespace Caravans.Play
 {
-    // Shows wrapped copy above the item. A mask on the item does not clip it.
+    // Hover copy sits below the pointer. A pinned tip stays on the item. A mask on the item does not clip it.
     public sealed class HoverTooltip : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         const float Width = 280f;
+        const float PointerGap = 24f;
+        const float PanelMargin = 12f;
 
         // Screenshot capture leaves the pinned line up and ignores the pointer.
         public static bool SuppressPointer;
@@ -149,6 +152,15 @@ namespace Caravans.Play
             if (root != null)
                 root = root.rootCanvas;
             var panel = root != null ? (RectTransform)root.transform : tip.parent as RectTransform;
+            if (pinned)
+                PlaceOnItem(panel, root, height);
+            else
+                PlaceUnderPointer(panel, root, height);
+            tip.SetAsLastSibling();
+        }
+
+        void PlaceOnItem(RectTransform panel, Canvas root, float height)
+        {
             var host = (RectTransform)transform;
             Vector3 top = host.TransformPoint(new Vector3(host.rect.center.x, host.rect.yMax, 0f));
             Camera camera = EventCamera(root);
@@ -178,7 +190,44 @@ namespace Caravans.Play
                     local.y = floor;
                 tip.anchoredPosition = local;
             }
-            tip.SetAsLastSibling();
+        }
+
+        void PlaceUnderPointer(RectTransform panel, Canvas root, float height)
+        {
+            if (panel == null)
+                return;
+            Camera camera = EventCamera(root);
+            Vector2 screen = PointerScreen();
+            Vector2 local;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(panel, screen, camera, out local))
+                return;
+
+            float bottom = local.y - PointerGap - height;
+            float floor = panel.rect.yMin + PanelMargin;
+            if (bottom < floor)
+                bottom = local.y + PointerGap;
+            float ceil = panel.rect.yMax - PanelMargin - height;
+            if (bottom > ceil)
+                bottom = ceil;
+            if (bottom < floor)
+                bottom = floor;
+
+            float half = tip.sizeDelta.x * 0.5f;
+            float min = panel.rect.xMin + half + PanelMargin;
+            float max = panel.rect.xMax - half - PanelMargin;
+            float x = local.x;
+            if (x < min)
+                x = min;
+            if (x > max)
+                x = max;
+            tip.anchoredPosition = new Vector2(x, bottom);
+        }
+
+        static Vector2 PointerScreen()
+        {
+            if (Mouse.current != null)
+                return Mouse.current.position.ReadValue();
+            return Input.mousePosition;
         }
 
         static Camera EventCamera(Canvas canvas)

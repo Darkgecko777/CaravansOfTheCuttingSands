@@ -166,8 +166,13 @@ namespace Caravans.Play
         TextMeshProUGUI packsFreeText;
         TextMeshProUGUI coinStrip;
         RawImage tradeIcon;
-        Image meterFill;
-        Image weightFill;
+        Image[] packPips;
+        Image[] weightPips;
+        int packPipsBuilt = -1;
+        int weightPipsBuilt = -1;
+        RectTransform packPipHost;
+        RectTransform weightPipHost;
+        RectTransform weightLine;
         LayoutElement tradeStripFit;
         int tradeQty = 1;
         int tradeForId = -1;
@@ -2921,8 +2926,8 @@ namespace Caravans.Play
             packsFreeText.textWrappingMode = TextWrappingModes.NoWrap;
             packsFreeText.overflowMode = TextOverflowModes.Overflow;
             PinHeight(packsFreeText.rectTransform, 22f, 0f);
-            MeterLine(parent, "Weight", out weightFill, out weightValue);
-            MeterLine(parent, "Packs", out meterFill, out packsValue);
+            weightLine = PipLine(parent, "Weight", out weightPipHost, out weightValue);
+            PipLine(parent, "Packs", out packPipHost, out packsValue);
             var coinRow = Child(parent, "Coin");
             PinHeight(coinRow, 24f, 0f);
             RowLayout(coinRow, 8f);
@@ -2941,11 +2946,25 @@ namespace Caravans.Play
             coinFit.minWidth = 0f;
         }
 
-        void MeterLine(RectTransform parent, string label, out Image fill, out TextMeshProUGUI value)
+        // 20 pips of 16 with a 2 px gap need about 358 px. Spacing 4 leaves that inside the 560 column.
+        const float CargoPip = 16f;
+        const float CargoPipGap = 2f;
+        const int WeightPipsPerRow = 20;
+        const float CargoLineHeight = 28f;
+        const float CargoWeightTwoRowHeight = 36f;
+
+        RectTransform PipLine(RectTransform parent, string label, out RectTransform host, out TextMeshProUGUI value)
         {
             var row = Child(parent, label);
-            PinHeight(row, 28f, 0f);
-            RowLayout(row, 8f);
+            PinHeight(row, CargoLineHeight, 0f);
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 4f;
+            layout.padding = new RectOffset(0, 0, 0, 0);
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
             TextMeshProUGUI caption = Body(row, UiType.Small, TextAlignmentOptions.MidlineLeft);
             caption.text = label;
             caption.color = Quiet;
@@ -2954,13 +2973,17 @@ namespace Caravans.Play
             captionFit.preferredWidth = 84f;
             captionFit.minWidth = 84f;
             captionFit.flexibleWidth = 0f;
-            var meter = Child(row, "Meter");
-            var meterFit = meter.gameObject.AddComponent<LayoutElement>();
-            meterFit.flexibleWidth = 1f;
-            meterFit.minWidth = 40f;
-            meterFit.preferredHeight = 18f;
-            meterFit.minHeight = 16f;
-            fill = BuildMeter(meter);
+            host = Child(row, "Pips");
+            var hostFit = host.gameObject.AddComponent<LayoutElement>();
+            hostFit.flexibleWidth = 1f;
+            hostFit.minWidth = 40f;
+            var column = host.gameObject.AddComponent<VerticalLayoutGroup>();
+            column.spacing = CargoPipGap;
+            column.childAlignment = TextAnchor.MiddleLeft;
+            column.childControlWidth = true;
+            column.childControlHeight = true;
+            column.childForceExpandWidth = false;
+            column.childForceExpandHeight = false;
             value = Body(row, UiType.Small, TextAlignmentOptions.MidlineRight);
             value.color = Ink;
             value.textWrappingMode = TextWrappingModes.NoWrap;
@@ -2968,6 +2991,97 @@ namespace Caravans.Play
             valueFit.preferredWidth = 96f;
             valueFit.minWidth = 96f;
             valueFit.flexibleWidth = 0f;
+            return row;
+        }
+
+        void SyncCargoPips()
+        {
+            if (session == null)
+                return;
+            SyncPipRow(packPipHost, ref packPips, ref packPipsBuilt, session.CargoSpaceCap, int.MaxValue, null);
+            SyncPipRow(weightPipHost, ref weightPips, ref weightPipsBuilt, session.CargoWeightCap, WeightPipsPerRow, weightLine);
+        }
+
+        void SyncPipRow(RectTransform host, ref Image[] pips, ref int built, int cap, int perRow, RectTransform line)
+        {
+            if (host == null)
+                return;
+            if (cap < 0)
+                cap = 0;
+            if (built == cap && pips != null)
+                return;
+            if (line != null)
+                PinHeight(line, cap > perRow ? CargoWeightTwoRowHeight : CargoLineHeight, 0f);
+            built = cap;
+            pips = FillCargoPips(host, cap, perRow);
+        }
+
+        Image[] FillCargoPips(RectTransform host, int count, int perRow)
+        {
+            ClearChildren(host);
+            if (count < 1)
+                return System.Array.Empty<Image>();
+            int across = perRow > 0 && perRow < count ? perRow : count;
+            int rows = (count + across - 1) / across;
+            var images = new Image[count];
+            int index = 0;
+            for (int r = 0; r < rows; r++)
+            {
+                int n = across;
+                if (index + n > count)
+                    n = count - index;
+                var row = Child(host, "Row");
+                var rowLayout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+                rowLayout.spacing = CargoPipGap;
+                rowLayout.childAlignment = TextAnchor.MiddleLeft;
+                rowLayout.childControlWidth = true;
+                rowLayout.childControlHeight = true;
+                rowLayout.childForceExpandWidth = false;
+                rowLayout.childForceExpandHeight = false;
+                var rowFit = row.gameObject.AddComponent<LayoutElement>();
+                rowFit.preferredHeight = CargoPip;
+                rowFit.minHeight = CargoPip;
+                rowFit.flexibleHeight = 0f;
+                for (int i = 0; i < n; i++)
+                    images[index++] = MakeCargoPip(row);
+            }
+
+            return images;
+        }
+
+        Image MakeCargoPip(RectTransform row)
+        {
+            var pip = Child(row, "Pip");
+            var image = pip.gameObject.AddComponent<Image>();
+            image.sprite = actionPipFull;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            var fit = pip.gameObject.AddComponent<LayoutElement>();
+            fit.preferredWidth = CargoPip;
+            fit.preferredHeight = CargoPip;
+            fit.minWidth = CargoPip;
+            fit.minHeight = CargoPip;
+            fit.flexibleWidth = 0f;
+            fit.flexibleHeight = 0f;
+            return image;
+        }
+
+        void PaintCargoPips(Image[] pips, int used)
+        {
+            if (pips == null)
+                return;
+            for (int i = 0; i < pips.Length; i++)
+            {
+                Image pip = pips[i];
+                if (pip == null)
+                    continue;
+                bool filled = i < used;
+                pip.sprite = filled || actionPipSpent == null ? actionPipFull : actionPipSpent;
+                if (actionPipArt)
+                    pip.color = Color.white;
+                else
+                    pip.color = filled ? FrontUi.Gold : new Color(0.62f, 0.54f, 0.40f, 0.38f);
+            }
         }
 
         void BuildTradeStrip(RectTransform parent)
@@ -3768,8 +3882,8 @@ namespace Caravans.Play
             int used = session.CargoSpace();
             int cap = session.CargoSpaceCap;
             cargoText.text = used + "/" + cap;
-            if (meterFill != null)
-                meterFill.fillAmount = cap <= 0 ? 0f : Mathf.Clamp01(used / (float)cap);
+            SyncCargoPips();
+            PaintCargoPips(packPips, used);
             if (packsValue != null)
                 packsValue.text = used + " / " + cap;
             if (packsFreeText != null)
@@ -3782,8 +3896,7 @@ namespace Caravans.Play
 
             int weight = session.CargoWeight();
             int weightCap = session.CargoWeightCap;
-            if (weightFill != null)
-                weightFill.fillAmount = weightCap <= 0 ? 0f : Mathf.Clamp01(weight / (float)weightCap);
+            PaintCargoPips(weightPips, weight);
             if (weightValue != null)
                 weightValue.text = weight + " / " + weightCap;
             if (coinStrip != null)
@@ -5375,36 +5488,6 @@ namespace Caravans.Play
             fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fit.aspectRatio = texture != null ? texture.width / (float)Mathf.Max(texture.height, 1) : 1f;
             return raw;
-        }
-
-        Image BuildMeter(RectTransform meter)
-        {
-            ApprovedArt art = ApprovedArt.Load();
-            Sprite frameSprite = art != null ? art.meterFrame : null;
-            var frame = Child(meter, "Frame");
-            Stretch(frame);
-            var frameImage = frame.gameObject.AddComponent<Image>();
-            frameImage.sprite = frameSprite != null ? frameSprite : quad;
-            frameImage.type = frameSprite != null ? Image.Type.Sliced : Image.Type.Simple;
-            frameImage.fillCenter = true;
-            frameImage.raycastTarget = false;
-            var fill = Child(meter, "Fill");
-            fill.anchorMin = new Vector2(0f, 0.32f);
-            fill.anchorMax = new Vector2(1f, 0.67f);
-            float inset = 0f;
-            if (frameSprite != null && frameSprite.pixelsPerUnit > 0f)
-                inset = frameSprite.border.x / frameSprite.pixelsPerUnit;
-            fill.offsetMin = new Vector2(inset, 0f);
-            fill.offsetMax = new Vector2(-inset, 0f);
-            var image = fill.gameObject.AddComponent<Image>();
-            image.sprite = art != null && art.meterFill != null ? art.meterFill : quad;
-            image.type = Image.Type.Filled;
-            image.fillMethod = Image.FillMethod.Horizontal;
-            image.fillOrigin = (int)Image.OriginHorizontal.Left;
-            image.fillAmount = 0f;
-            image.preserveAspect = false;
-            image.raycastTarget = false;
-            return image;
         }
 
         Texture2D BackdropFor(PlaceId place)
