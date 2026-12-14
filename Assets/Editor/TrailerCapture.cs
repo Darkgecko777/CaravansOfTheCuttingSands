@@ -162,7 +162,7 @@ public static class TrailerCapture
     // Trailer remake, editor-only. The 28 review clips and the 8 store clips stay on their own menus.
     static readonly Shot[] RemakeShots =
     {
-        Make("01", "dawn_crossing", false, false, 6.5f, 0f, 0f, "SampleScene", "Dawn on the Kharûn to Kaleth road, Steady, the duzhu, inside the Dune Sea. The top bar and the travel panel are hidden. The clip is 6.5 s so the caravan stays in the Dune Sea.", null, null),
+        Make("01", "dawn_crossing", false, false, 6.5f, 0f, 0f, "SampleScene", "Dawn on the Kharûn to Kaleth road, Steady, the duzhu, inside the Dune Sea. The normal travel UI is shown. The clip is 6.5 s so the caravan stays in the Dune Sea.", null, null),
         Make("02", "leave_kharun_gates", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn Gates, two pack units bought at Kharûn, full kit, Day 1 at 08:00. The Draven road is dark until the clip lights it.", new[] { "1.6", "3.2" }, new[] { "AskRoad(Draven)", "Embark()" }),
         Make("03", "market_ledger_max_buy", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn market ledger, coin 600, packs empty. A row is selected, Max Buy sets the quantity, then Buy. The row tip sits under where the pointer would be.", new[] { "1.2", "2.4", "3.8" }, new[] { "SelectShop", "PressMaxBuy()", "PressBuy()" }),
         Make("04", "road_day_2x", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn to Draven by day, Steady, 2×, quiet road, the duzhu, inside the Highlands.", null, null),
@@ -332,13 +332,8 @@ public static class TrailerCapture
         switch (id)
         {
             case "01_dawn_crossing":
-            case "06_tavern_hire":
-            case "09_manifest_spoilage":
             case "10_sandstorm_in":
-            case "13_living_lumber":
             case "14_rank_up_toast":
-            case "15_house":
-            case "17_tavern_map_piece":
                 return true;
             default:
                 return false;
@@ -515,6 +510,7 @@ public static class TrailerCapture
         // Capture sets this and leaves Play mode. Domain reload may be off.
         HoverTooltip.SuppressPointer = false;
         TravelRoad.BarePicture = false;
+        TravelRoad.CaptureFrontCaravan = false;
 
         string key = SessionState.GetString(RunKey, "");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);

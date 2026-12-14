@@ -99,6 +99,8 @@ namespace Caravans.Play
         // Behind the player and the near strip, so a pass never draws over the player's face.
         const int PasserOrder = 46;
         const int MountOrder = 48;
+        // Trailer remake, editor-only. Above the front props and the capture storm, under the sky haze.
+        const int CaptureFrontOrder = 297;
         // Edge to edge. TravelRoad keeps the slip up for this same span.
         public const float PasserSeconds = 7f;
         const int GroundOrder = 50;
@@ -2506,7 +2508,7 @@ namespace Caravans.Play
             mountY = mountFeetY - minY;
             mountReady = false;
             caravan.position = new Vector3(CaravanX, mountY, 0f);
-            mountRenderer.sortingOrder = MountOrder;
+            mountRenderer.sortingOrder = TravelRoad.CaptureFrontCaravan ? CaptureFrontOrder : MountOrder;
             mountRenderer.color = Color.white;
         }
 
@@ -2526,7 +2528,7 @@ namespace Caravans.Play
             if (mountRenderer == null)
                 return;
             mountRenderer.color = Color.white;
-            mountRenderer.sortingOrder = MountOrder;
+            mountRenderer.sortingOrder = TravelRoad.CaptureFrontCaravan ? CaptureFrontOrder : MountOrder;
         }
 
         void FollowCrest()

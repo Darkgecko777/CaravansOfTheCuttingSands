@@ -26,6 +26,7 @@ namespace Caravans.Play
         bool trailerSawVision;
         bool trailerSawHaze;
         int trailerBuys;
+        int rankToastSibling = -1;
         readonly List<TrailerEvent> trailerEvents = new List<TrailerEvent>();
 
         public bool TrailerShotDone
@@ -88,6 +89,7 @@ namespace Caravans.Play
         public bool TrailerBegin(string shotId)
         {
             TravelRoad.BarePicture = false;
+            TravelRoad.CaptureFrontCaravan = false;
             remakeQuietSpeaker = RemakeTrailerShot(shotId);
             remakeTipOn = false;
             trailerLive = false;
@@ -250,7 +252,6 @@ namespace Caravans.Play
                 case "01_dawn_crossing":
                     page = Page.Plaza;
                     plazaSpot = PlazaSpot.Gates;
-                    TravelRoad.BarePicture = true;
                     return true;
                 case "03_market_ledger_max_buy":
                 case "05_sell_profit":
@@ -287,6 +288,11 @@ namespace Caravans.Play
                     Redraw();
                     AskSarnRoad();
                     return sarnRoadLit;
+                case "10_sandstorm_in":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Gates;
+                    TravelRoad.CaptureFrontCaravan = true;
+                    return true;
                 default:
                     page = Page.Plaza;
                     plazaSpot = PlazaSpot.Gates;

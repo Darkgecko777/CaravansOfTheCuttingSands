@@ -36,13 +36,17 @@ namespace Caravans.Play
         const float PanelHeight = 180f;
         const float TopInset = TravelBar;
 
-        // Trailer remake, editor-only. Dawn fills the frame and hides this panel.
+        // Trailer remake, editor-only. A full-frame picture hides this panel. No shot sets it.
         public static bool BarePicture;
+
+        // Trailer remake, editor-only. Draws the caravan in front of the capture storm.
+        public static bool CaptureFrontCaravan;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetBarePicture()
         {
             BarePicture = false;
+            CaptureFrontCaravan = false;
         }
 
         Color savedClear;

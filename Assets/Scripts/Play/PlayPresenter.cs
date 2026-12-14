@@ -6501,6 +6501,17 @@ namespace Caravans.Play
             RectTransform bar = standingToast.transform.parent as RectTransform;
             if (bar != null)
                 bar.sizeDelta = large ? new Vector2(1568f, 70f) : new Vector2(980f, 44f);
+#if UNITY_EDITOR
+            if (bar != null)
+            {
+                if (rankToastSibling < 0)
+                    rankToastSibling = bar.GetSiblingIndex();
+                if (large)
+                    bar.SetAsLastSibling();
+                else
+                    bar.SetSiblingIndex(rankToastSibling);
+            }
+#endif
             standingToast.fontSize = large ? 35f : UiType.Small;
         }
 
