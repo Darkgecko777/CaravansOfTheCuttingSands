@@ -41,6 +41,7 @@ namespace Caravans.FrontDoor
             if (sessionRouted)
                 return;
             sessionRouted = true;
+            StudioSplash.TryBegin();
             if (RunConfirmed)
                 return;
             if (Object.FindAnyObjectByType<TitleScreen>() != null)
