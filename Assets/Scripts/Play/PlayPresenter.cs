@@ -2600,7 +2600,6 @@ namespace Caravans.Play
 
             List<GoodId> goods = OrderShop();
             int slots = session.CargoSpaceCap;
-            Canvas.ForceUpdateCanvases();
             FitGrids(goods.Count, slots);
             for (int i = 0; i < goods.Count; i++)
             {
@@ -2694,6 +2693,13 @@ namespace Caravans.Play
 
         void FitGrids(int shopCount, int slots)
         {
+            // Hidden hosts stay at their unlaid-out rects. A canvas update in the same call that
+            // shows the page can also miss the column rules, so rebuild the columns before measuring.
+            if (marketPage == null || !marketPage.activeInHierarchy)
+                return;
+            RectTransform columns = shopHost.parent.parent as RectTransform;
+            if (columns != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(columns);
             Canvas.ForceUpdateCanvases();
             FitGrid(shopGrid, shopHost, ShopColumns, RowsOf(shopCount, ShopColumns));
             FitGrid(wagonGrid, wagonHost, WagonColumns, RowsOf(slots, WagonColumns));
