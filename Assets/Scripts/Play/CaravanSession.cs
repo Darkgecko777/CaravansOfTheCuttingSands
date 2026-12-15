@@ -1445,6 +1445,10 @@ namespace Caravans.Play
             if (real < 0.00001f)
                 real = 0.00001f;
             float left = Pace * realSeconds / real * TravelScale.BaseLegHours;
+#if UNITY_EDITOR
+            if (TrailerMarchScale > 0.001f)
+                left *= TrailerMarchScale;
+#endif
             float room = edgeLength - TravelDistance;
             if (room < 0f)
                 room = 0f;

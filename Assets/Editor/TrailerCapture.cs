@@ -162,7 +162,7 @@ public static class TrailerCapture
     // Trailer remake, editor-only. The 28 review clips and the 8 store clips stay on their own menus.
     static readonly Shot[] RemakeShots =
     {
-        Make("01", "dawn_crossing", false, false, 6.5f, 0f, 0f, "SampleScene", "Dawn on the Kharûn to Kaleth road, Steady, the duzhu, inside the Dune Sea. The normal travel UI is shown. The clip is 6.5 s so the caravan stays in the Dune Sea.", null, null),
+        Make("01", "dawn_crossing", false, false, 13f, 0f, 0f, "SampleScene", "Dawn on the Kharûn to Kaleth road, Steady, the thrask, dawn held, inside the Dune Sea. The normal travel UI is shown. The clip is about 13 s, and the walk is slowed so the caravan stays in the Dune Sea.", null, null),
         Make("02", "leave_kharun_gates", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn Gates, two pack units bought at Kharûn, full kit, Day 1 at 08:00. The Draven road is dark until the clip lights it.", new[] { "1.6", "3.2" }, new[] { "AskRoad(Draven)", "Embark()" }),
         Make("03", "market_ledger_max_buy", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn market ledger, coin 600, packs empty. A row is selected, Max Buy sets the quantity, then Buy. The row tip sits under where the pointer would be.", new[] { "1.2", "2.4", "3.8" }, new[] { "SelectShop", "PressMaxBuy()", "PressBuy()" }),
         Make("04", "road_day_2x", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn to Draven by day, Steady, 2×, quiet road, the duzhu, inside the Highlands.", null, null),
@@ -361,6 +361,29 @@ public static class TrailerCapture
         Begin();
     }
 
+    [MenuItem("Caravans/Trailer/Recapture Dawn Open")]
+    static void CaptureDawnOpen()
+    {
+        Hook();
+        string key = SessionState.GetString(RunKey, "");
+        if (key == "enter" || key == "walk" || key == "exit")
+        {
+            UnityEngine.Debug.LogError("Trailer capture is already running.");
+            return;
+        }
+
+        SessionState.SetString(SetKey, "dawn-open");
+        SessionState.SetString(FolderRelKey, "Recordings/Trailer_Dec14");
+        if (EditorApplication.isPlaying)
+        {
+            SessionState.SetString(RunKey, "exit");
+            EditorApplication.isPlaying = false;
+            return;
+        }
+
+        Begin();
+    }
+
     static bool StoreRun
     {
         get { return SessionState.GetString(SetKey, "") == "store"; }
@@ -386,9 +409,14 @@ public static class TrailerCapture
         get { return SessionState.GetString(SetKey, "") == "montage-m3"; }
     }
 
+    static bool DawnOpenRun
+    {
+        get { return SessionState.GetString(SetKey, "") == "dawn-open"; }
+    }
+
     static bool RemakeSettle
     {
-        get { return RemakeRun || FixesRun || MontageRun || MontageM3Run; }
+        get { return RemakeRun || FixesRun || MontageRun || MontageM3Run || DawnOpenRun; }
     }
 
     static bool IsFixShot(string id)
@@ -453,8 +481,37 @@ public static class TrailerCapture
         return found;
     }
 
+    static bool IsDawnOpen(string id)
+    {
+        return id == "01_dawn_crossing";
+    }
+
+    static Shot[] DawnOpenShots()
+    {
+        int count = 0;
+        for (int i = 0; i < RemakeShots.Length; i++)
+        {
+            if (IsDawnOpen(RemakeShots[i].Id))
+                count++;
+        }
+
+        var found = new Shot[count];
+        int at = 0;
+        for (int i = 0; i < RemakeShots.Length; i++)
+        {
+            if (!IsDawnOpen(RemakeShots[i].Id))
+                continue;
+            found[at] = RemakeShots[i];
+            at++;
+        }
+
+        return found;
+    }
+
     static Shot[] ActiveShots()
     {
+        if (DawnOpenRun)
+            return DawnOpenShots();
         if (MontageM3Run)
             return MontageM3Shots();
         if (MontageRun)
@@ -485,7 +542,7 @@ public static class TrailerCapture
         try
         {
             failed = false;
-            if (FixesRun)
+            if (FixesRun || DawnOpenRun)
             {
                 if (!LoadFixManifest())
                     return;
@@ -950,7 +1007,7 @@ public static class TrailerCapture
             entry.events[i].t = play.TrailerEventFrame(i) / 60f;
         }
 
-        if (FixesRun || MontageM3Run)
+        if (FixesRun || MontageM3Run || DawnOpenRun)
         {
             int found = -1;
             for (int i = 0; i < manifest.shots.Length; i++)
@@ -1019,7 +1076,7 @@ public static class TrailerCapture
         bool store = StoreRun;
         if (store)
             JoinStoreTrailer();
-        string written = RemakeRun || FixesRun || MontageRun || MontageM3Run ? "Recordings/Trailer_Dec14/." : store ? "Recordings/Store_Dec10/." : "Recordings/Trailer/.";
+        string written = RemakeRun || FixesRun || MontageRun || MontageM3Run || DawnOpenRun ? "Recordings/Trailer_Dec14/." : store ? "Recordings/Store_Dec10/." : "Recordings/Trailer/.";
         UnityEngine.Debug.Log("Trailer capture wrote " + ActiveShots().Length + " clips to " + written);
         SessionState.SetString(RunKey, "done");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);

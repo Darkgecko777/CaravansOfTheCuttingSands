@@ -12,6 +12,9 @@ namespace Caravans.Play
         // Five seconds of road time runs past the dusk hour, so this capture keeps the clock where the shot set it.
         internal bool TrailerHoldClock { get; private set; }
 
+        // Zero leaves the road at the session pace. The dawn clip sets a fraction so the walk stays in the Dune Sea.
+        internal float TrailerMarchScale { get; private set; }
+
         int trailerResumePace;
 
         internal int TrailerRushIndex
@@ -26,12 +29,22 @@ namespace Caravans.Play
             TrailerQuietHeld = false;
             TrailerHoldPicture = false;
             TrailerHoldClock = false;
+            TrailerMarchScale = 0f;
             trailerResumePace = 0;
         }
 
         internal void TrailerPinClock()
         {
             TrailerHoldClock = true;
+        }
+
+        internal void TrailerPinMarch(float scale)
+        {
+            if (scale < 0.05f)
+                scale = 0.05f;
+            if (scale > 1f)
+                scale = 1f;
+            TrailerMarchScale = scale;
         }
 
         // Trailer remake, editor-only. Holds the caravan still until the recorder starts, then restores the pace.
@@ -361,7 +374,15 @@ namespace Caravans.Play
                     return TrailerStoreLore();
                 // Trailer remake, editor-only.
                 case "01_dawn_crossing":
-                    return TrailerDuzhu() && TrailerHoldRoad(PlaceId.Kaleth, 1, 0.41f, 1, 5.5f);
+                    SuppressEncounters = true;
+                    if (!TrailerThrask() || !TrailerHoldRoad(PlaceId.Kaleth, 1, 0.41f, 1, 5.5f, 1))
+                        return false;
+                    // The Dune Sea lasts about eight seconds at Steady on the thrask. This capture walks it more slowly so thirteen seconds stay inside it.
+                    TrailerPinMarch(0.42f);
+                    TrailerPinClock();
+                    TrailerKeepPicture();
+                    ClearPasses();
+                    return Traveling && Pace == 0 && LegDestination == PlaceId.Kaleth && MerchantMountTier == 1 && RoadBiome(LegProgress) == "Dune Sea";
                 case "02_leave_kharun_gates":
                     TrailerSetClock(1, 8f);
                     FillKit();

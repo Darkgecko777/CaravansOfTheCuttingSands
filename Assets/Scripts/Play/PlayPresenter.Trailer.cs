@@ -145,7 +145,7 @@ namespace Caravans.Play
             trailerFrame = 0;
             trailerLive = true;
             session.TrailerReleaseHold();
-            if (trailerShot == "03_road_day" || trailerShot == "04_road_dusk_to_night" || trailerShot == "06_rival_pass" || trailerShot == "10_sandstorm_in")
+            if (trailerShot == "01_dawn_crossing" || trailerShot == "03_road_day" || trailerShot == "04_road_dusk_to_night" || trailerShot == "06_rival_pass" || trailerShot == "10_sandstorm_in")
                 session.TrailerKeepPicture();
             trailerSawNight = false;
             trailerSawVision = false;
@@ -1129,6 +1129,7 @@ namespace Caravans.Play
                     return 300;
                 // Trailer remake, editor-only.
                 case "01_dawn_crossing":
+                    return 780;
                 case "20_dusk_road":
                     return 390;
                 case "m1_mount_thrask_dawn":
