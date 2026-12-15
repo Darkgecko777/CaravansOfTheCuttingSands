@@ -460,7 +460,7 @@ namespace Caravans.Play
         {
             RescueFile file = GameConfig.Rescue;
             rescueTitle = file != null && !string.IsNullOrEmpty(file.title) ? file.title : "Dry";
-            rescueLead = file != null && !string.IsNullOrEmpty(file.lead) ? file.lead : "The skins are empty. The sand is not.";
+            rescueLead = file != null && !string.IsNullOrEmpty(file.lead) ? file.lead : "Your skins are empty, and out here there's no water to fill them.";
             RescueRegion region = MatchRegion(file);
             pendingRescueDays = region != null && region.rescueDays > 0 ? region.rescueDays : 2;
             rescueBody = PickText(region);
@@ -876,7 +876,7 @@ namespace Caravans.Play
             if (!Traveling)
                 ShotDepartPaused(PlaceId.Draven);
             rescueTitle = "Dry";
-            rescueLead = "The skins are empty. The sand is not.";
+            rescueLead = "Your skins are empty, and out here there's no water to fill them.";
             rescueBody = HighlandsText();
             lastRescueText = rescueBody;
             pendingRescueDays = 2;

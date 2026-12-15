@@ -683,7 +683,7 @@
    "portrait": "Portraits/zamath_market_zeva",
    "canonLocal": true,
    "introId": "zamath.market.zeva.intro",
-   "intro": "What do you want? Name after. Lumber, rods and pomegranates are on the shelf, and the price includes the argument.",
+   "intro": "What do you want? Name comes after. Lumber, rods and pomegranates are on the shelf, and the price includes the argument.",
    "pools": [
     "market.city",
     "market.state"
@@ -1852,7 +1852,7 @@
    "portrait": "Portraits/neth_tavern_khera",
    "canonLocal": false,
    "introId": "neth.tavern.khera.intro",
-   "intro": "Stone and hide, nets on the wall. Rest or wait out the hour. The boats don't leave at dusk, so wait for dawn.",
+   "intro": "Stone and hide room, with nets on the wall. Rest or wait out the hour. The boats don't leave at dusk, so wait for dawn.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -2048,7 +2048,7 @@
    "portrait": "Portraits/westmark_tavern_mazul",
    "canonLocal": false,
    "introId": "westmark.tavern.mazul.intro",
-   "intro": "Hide canopy hall, benches along the wall. The wranglers drink at the far end, if you want to ask about the ranges.",
+   "intro": "Hide canopy hall, with benches along the wall. The wranglers drink at the far end, if you want to ask about the ranges.",
    "pools": [
     "tavern.post",
     "tavern.state"

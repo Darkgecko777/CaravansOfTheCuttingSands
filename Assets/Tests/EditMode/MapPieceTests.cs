@@ -127,7 +127,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.RestPending);
             Assert.AreEqual("Sarn's Rest", session.RestTitle);
             Assert.AreEqual("Sarn's Rest", session.BoundLabel());
-            Assert.IsTrue(session.RestScene.Contains("Plain lilies at the water"));
+            Assert.IsTrue(session.RestScene.Contains("Plain lilies grow at the water's edge"));
             Assert.AreEqual("Embark", session.RestEmbarkLabel);
             Assert.AreEqual("Return later", session.RestReturnLabel);
             Assert.IsTrue(session.RestResult(0).Contains("ride out along the line"));

@@ -3,8 +3,8 @@
   "status": "proposal",
   "title": "Embarked",
   "lines": [
-    "Six pieces, one map. Its line leads out from the oasis, past the end of every road, and your caravan goes with it.",
-    "What waits at the end of that line is not written here."
+    "The six pieces make one map. Its line leads out from the oasis, past the end of every road, and your caravan goes with it.",
+    "What waits at the end of that line isn't written here."
   ],
   "footer": "Every road has a price.",
   "statsHeading": "The ledger",
@@ -71,7 +71,7 @@
     },
     {
       "key": "mapDays",
-      "label": "Pieces, by the day bought",
+      "label": "Pieces, by date bought",
       "format": "date list",
       "source": "WorldClock date of each map-piece purchase (all six are bought at Kharûn's Tavern)"
     },

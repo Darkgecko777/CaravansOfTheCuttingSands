@@ -295,7 +295,7 @@ namespace Caravans.Play
                 who = builder.ToString();
             }
 
-            return "Your " + who + " left. You could not pay the day's wage.";
+            return "Your " + who + " left. You couldn't pay the day's wage.";
         }
 
         void CommitOutcome(EncounterOutcome outcome)

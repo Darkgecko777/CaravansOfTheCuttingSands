@@ -118,7 +118,7 @@ namespace Caravans.Play
             else if (critical)
             {
                 cardTitle.text = "The Skins Run Low";
-                cardBody.text = "One more watch of water, perhaps two. Then nothing.";
+                cardBody.text = "There's enough water for one more watch, maybe two. After that there's none.";
             }
             else if (shotDeparture)
             {
@@ -127,7 +127,7 @@ namespace Caravans.Play
             }
             else if (departureForecast.Red)
             {
-                cardTitle.text = "You will run dry";
+                cardTitle.text = "You'll run dry";
                 cardBody.text = DepartureCopy(departureForecast);
             }
             else
@@ -145,8 +145,8 @@ namespace Caravans.Play
             string place = LandmarkDeparturePlace(dest);
             if (forecast.Red)
             {
-                return "You will run dry before " + place + ". Haul " + forecast.HaulWater
-                    + " water and " + forecast.HaulRations + " rations more.";
+                return "You'll run dry before " + place + ". Take " + forecast.HaulWater
+                    + " more skins of water and " + forecast.HaulRations + " more ration bundles.";
             }
 
             return "This road needs about " + Amount(forecast.WaterNeed) + " L and " + Amount(forecast.RationNeed)

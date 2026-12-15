@@ -56,7 +56,7 @@
               "weight": 40,
               "tone": "good",
               "milder": true,
-              "result": "Deep in the heap, a forgotten molt-skin purse: fifteen in scrubstone, grit-aged, tied with a drover's knot.",
+              "result": "Deep in the heap you find a forgotten molt-skin purse: fifteen in scrubstone, grit-aged, tied with a drover's knot.",
               "effects": {
                 "coin": 15
               }
@@ -90,7 +90,7 @@
               "weight": 30,
               "tone": "bad",
               "milder": false,
-              "result": "The {mount} noses the stones and will not be led off. An hour of coaxing before it comes away.",
+              "result": "The {mount} noses the stones and won't be led off. It takes an hour of coaxing before it comes away.",
               "effects": {
                 "delayHours": 1
               }
@@ -109,7 +109,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "Eyes at Night",
-      "scene": "Green eyes at the edge of the lamplight, low to the sand, dozens of pairs. They pace the caravan and do not blink together. You can hear them now: a dry clicking, closer each time you look.",
+      "scene": "There are green eyes at the edge of the lamplight, low to the sand, dozens of pairs. They pace the caravan and don't blink together. You can hear them now: a dry clicking, closer each time you look.",
       "choices": [
         {
           "label": "Shade the lamp, creep on",
@@ -128,7 +128,7 @@
               "weight": 50,
               "tone": "bad",
               "milder": false,
-              "result": "Blind going. The track slides out from under you, and the stars take two hours to give it back.",
+              "result": "It's blind going. The track slides out from under you, and the stars take two hours to give it back.",
               "effects": {
                 "delayHours": 2
               }
@@ -197,7 +197,7 @@
               "weight": 40,
               "tone": "good",
               "milder": true,
-              "result": "Firmer than it looked. One hour and one torn nail, and you are moving.",
+              "result": "It's firmer than it looked. After one hour and one torn nail, you're moving.",
               "effects": {
                 "delayHours": 1
               }
@@ -225,7 +225,7 @@
               "weight": 40,
               "tone": "good",
               "milder": true,
-              "result": "Hard shelf a stone's throw off. You lose nothing but the skin of one knuckle."
+              "result": "There's a hard shelf a stone's throw off. You lose nothing but the skin of one knuckle."
             }
           ]
         }
@@ -241,7 +241,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "Splinterthorn",
-      "scene": "Grey splinterthorn across the track, every stem set with thorns as clear as palestone. They snap at a touch, and the slivers ride the wind into eyes, seams and load. They squeak against a blade.",
+      "scene": "Grey splinterthorn lies across the track, every stem set with thorns as clear as palestone. They snap at a touch, and the slivers ride the wind into eyes, seams and load. They squeak against a blade.",
       "choices": [
         {
           "label": "Cut a path through",
@@ -490,7 +490,7 @@
               "weight": 50,
               "tone": "bad",
               "milder": false,
-              "result": "It does not cool. Two hours sitting in an oven with no fire under it, sweating.",
+              "result": "It doesn't cool. You spend two hours sitting in an oven with no fire under it, sweating.",
               "effects": {
                 "delayHours": 2
               }
@@ -519,7 +519,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "Dust-moth Rise",
-      "scene": "The ground shivers, then lifts: dust moths off the sand in a grey cloud, into eyes and mouths and every seam of the load. They taste of ash. They are after the food.",
+      "scene": "The ground shivers, then lifts: dust moths off the sand in a grey cloud, into eyes and mouths and every seam of the load. They taste of ash. They're after the food.",
       "choices": [
         {
           "label": "Cover the food and wait",
@@ -589,7 +589,7 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "Salt-bell Rattle",
-      "scene": "A dry rattle from the ground ahead, like small bells cut from salt. There is no wind to ring them. The {mount} stops chewing and stares toward the sound, and will not look away.",
+      "scene": "A dry rattle comes from the ground ahead, like small bells cut from salt. There's no wind to ring them. The {mount} stops chewing and stares toward the sound, and won't look away.",
       "choices": [
         {
           "label": "Go toward the sound",
@@ -656,7 +656,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "The Bond Goes Quiet",
-      "scene": "The {mount} stops dead. Through the bond comes nothing but a flat, stubborn quiet, like a door shut on you. It will not take another step, and it will not tell you why.",
+      "scene": "The {mount} stops dead. Through the bond comes nothing but a flat, stubborn quiet, like a door shut on you. It won't take another step, and it won't tell you why.",
       "choices": [
         {
           "label": "Wait it out",
@@ -726,7 +726,7 @@
       "skillTag": "Guard",
       "traitTag": "FriendOfBandits",
       "title": "Sova's Riders",
-      "scene": "Three riders keep pace along the crest, then drop toward the only seep for a day. Sova's crew waits at water, and that is where you meet them: blades sheathed, skins already full, squatting in the wet clay.",
+      "scene": "Three riders keep pace along the crest, then drop toward the only seep for a day. Sova's crew waits at water, and that's where you meet them: blades sheathed, skins already full, squatting in the wet clay.",
       "choices": [
         {
           "label": "Open the packs",
@@ -751,7 +751,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "They unlash every pack and sniff every jar. An hour later your best piece rides off on a thrask that is not yours.",
+              "result": "They unlash every pack and sniff every jar. An hour later your best piece rides off on a thrask that isn't yours.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [
@@ -768,7 +768,7 @@
               "weight": 40,
               "tone": "bad",
               "milder": true,
-              "result": "A boy with Sova's chin points at one pack. Only that one. They are back over the crest, unhurried.",
+              "result": "A boy with Sova's chin points at one pack, and only that one. They're back over the crest, unhurried.",
               "effects": {
                 "cargo": [
                   {
@@ -792,7 +792,7 @@
               "weight": 45,
               "tone": "good",
               "milder": true,
-              "result": "Three riders will not chase a caravan that means it. You leave them at the seep, drinking."
+              "result": "Three riders won't chase a caravan that means it. You leave them at the seep, drinking."
             },
             {
               "key": "b2",
@@ -951,7 +951,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "He asks for the best you carry, then opens every pack to be sure which that is. An hour of broken seals.",
+              "result": "He asks for the best you carry, then opens every pack to be sure which that is. It takes an hour, and every seal gets broken.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [
@@ -1039,7 +1039,7 @@
               "weight": 55,
               "tone": "good",
               "milder": true,
-              "result": "He eats, then draws a line in the sand with one finger: a way two hours shorter. It is.",
+              "result": "He eats, then draws a line in the sand with one finger: a way two hours shorter. And it is.",
               "effects": {
                 "rationKg": -3,
                 "shortcutHours": 2
@@ -1095,7 +1095,7 @@
       "traitTag": "",
       "blockFlag": "prophet_ignored",
       "title": "Kulva's Warning",
-      "scene": "A gaunt woman blocks the road, arms open, skin blotched pale as salt. Kulva, once of Neth. The god under the water watches the roads, she says, and Neth cast her out for saying so. Then she asks for food.",
+      "scene": "A gaunt woman blocks the road, arms open, skin blotched pale as salt. It's Kulva, once of Neth. The god under the water watches the roads, she says, and Neth cast her out for saying so. Then she asks for food.",
       "choices": [
         {
           "label": "Feed her and listen",
@@ -1121,7 +1121,7 @@
               "weight": 45,
               "tone": "bad",
               "milder": false,
-              "result": "Gone into the dunes before you finish packing, with half your ration bag.",
+              "result": "She's gone into the dunes before you finish packing, with half your ration bag.",
               "effects": {
                 "rationKg": -6,
                 "setFlags": [
@@ -1153,7 +1153,7 @@
               "weight": 40,
               "tone": "bad",
               "milder": false,
-              "result": "An hour going round her, because she will not step aside. Behind you she shouts the warning once more.",
+              "result": "It takes an hour to go round her, because she won't step aside. Behind you she shouts the warning once more.",
               "effects": {
                 "delayHours": 1,
                 "setFlags": [
@@ -1241,7 +1241,7 @@
               "weight": 50,
               "tone": "bad",
               "milder": true,
-              "result": "You cut the heaviest piece free and run. The rest is soaked, but you are out.",
+              "result": "You cut the heaviest piece free and run. The rest is soaked, but you're out.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [

@@ -224,7 +224,7 @@ namespace Caravans.Play
             WaterLitres += water;
             RationKg += food;
             string line = water <= 0.0001f && food <= 0.0001f
-                ? "The forage found nothing."
+                ? "Foraging turns up nothing."
                 : "Forage added " + Amount(water) + " L of water and " + Amount(food) + " kg of food.";
             lastNotice = line;
             Touch();

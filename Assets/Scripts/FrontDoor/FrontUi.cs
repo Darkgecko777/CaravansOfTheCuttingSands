@@ -583,7 +583,7 @@ namespace Caravans.FrontDoor
     public static class IntroCardCopy
     {
         public const string Header = "Kharûn, at the edge of the Cutting Sands.";
-        public const string Body = "Your House has given you one caravan and a purse of scrubstone. Buy where goods are cheap, cross the sands, and sell where they're dear. Watch your water and rations, because the desert takes payment from anyone who forgets them. Prices change as towns run short or grow full, and your logbook remembers what you've seen.";
+        public const string Body = "Your House has given you one caravan and a purse of scrubstone. Buy where goods are cheap, cross the sands, and sell where they're dear. Watch your water and rations, because the desert takes payment from anyone who forgets them. Prices change as towns run short or fill up, and your logbook keeps what you've seen.";
         public const string Tagline = "Every road has a price.";
         public const string Begin = "BEGIN";
     }
@@ -612,15 +612,15 @@ namespace Caravans.FrontDoor
         };
 
         public const string BuyGatesBody = "Your packs are empty. Start at the Market: click its seal below.";
-        public const string BuyMarketBody = "Buy where the shelf is full and the coin is low. The packs hold four units, ten weight. Selling back to this same shelf will not turn a profit.";
-        public const string RouteBody = "Light a road. The hours are counted at Steady. Kaleth is the short hop from here, a little under half a day.";
+        public const string BuyMarketBody = "Buy where the shelf is full and prices are low. The packs hold four units, up to ten weight. Selling back to the same shelf won't make you a profit.";
+        public const string RouteBody = "Pick a road on the map to light it up. The hours shown are for Steady pace. Kaleth is the short hop from here, a little under half a day.";
         public const string DepartBody = "Fill the skins and the ration bag here if they run short. Embark leaves at once.";
-        public const string PaceBody = "Steady is the honest pace. Push covers the miles faster, but a bad stretch can cost a pack.";
-        public const string SuppliesBody = "The bar above counts the days left in the skins and the bag. The kit is what the caravan drinks and eats.";
-        public const string CampBody = "Make camp when the hours run down. Six hours of rest, and the store fills again. Let it fall to three and the caravan is Spent, but the leg does not stop.";
+        public const string PaceBody = "Steady is the honest pace. Push covers the ground faster, but a bad stretch can cost a pack.";
+        public const string SuppliesBody = "The bar above counts the days left in the skins and the bag. Kit is the water and food the caravan uses each day.";
+        public const string CampBody = "Make camp when the hours run down. Six hours of rest fill the travel hours again. Let them fall to three and the caravan is Spent, but the leg goes on anyway.";
         public const string EncounterBody = "The road has a price. Read the card and choose.";
-        public const string ArriveBody = "You're in. Sell at the Market what you carried. Profit is the gap between a full shelf and a thin one.";
-        public const string StandingBody = "Each profitable sale raises your standing with House Kharûn. The mark is on the market panel. Rank one takes time; the House will toast you when it comes.";
+        public const string ArriveBody = "You're in. Sell what you carried at the Market. Your profit is the gap between a full shelf and a thin one.";
+        public const string StandingBody = "Each profitable sale raises your standing with House Kharûn. Your rank shows on the market panel. Rank one takes time, and the House will tell you when it comes.";
 
         public static string BodyFor(string id)
         {

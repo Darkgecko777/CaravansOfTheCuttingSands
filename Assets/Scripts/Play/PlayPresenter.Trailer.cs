@@ -222,7 +222,7 @@ namespace Caravans.Play
                     if (!roadLit)
                         return false;
                     Embark();
-                    return departureOpen && cardTitle != null && cardTitle.text == "You will run dry";
+                    return departureOpen && cardTitle != null && cardTitle.text == "You'll run dry";
                 // Store capture, editor-only.
                 case "01_market":
                     page = Page.Market;

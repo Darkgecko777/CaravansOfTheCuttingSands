@@ -116,7 +116,7 @@ namespace Caravans.Play.Tests
             broke.TickMorning();
             Assert.IsFalse(broke.HagglerHired);
             Assert.AreEqual(5, broke.Coin);
-            Assert.AreEqual("Your haggler left. You could not pay the day's wage.", broke.AgentNotice);
+            Assert.AreEqual("Your haggler left. You couldn't pay the day's wage.", broke.AgentNotice);
 
             var inert = new CaravanSession();
             inert.KeepScout();
@@ -141,7 +141,7 @@ namespace Caravans.Play.Tests
             Assert.IsFalse(pair.HagglerHired);
             Assert.IsFalse(pair.GuardHired);
             Assert.AreEqual(5, pair.Coin);
-            Assert.AreEqual("Your haggler and guard left. You could not pay the day's wage.", pair.AgentNotice);
+            Assert.AreEqual("Your haggler and guard left. You couldn't pay the day's wage.", pair.AgentNotice);
 
             var ordered = new CaravanSession();
             ordered.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
@@ -154,7 +154,7 @@ namespace Caravans.Play.Tests
             Assert.IsFalse(ordered.GuardHired);
             Assert.IsTrue(ordered.ScoutHired);
             Assert.AreEqual(0, ordered.Coin);
-            Assert.AreEqual("Your guard left. You could not pay the day's wage.", ordered.AgentNotice);
+            Assert.AreEqual("Your guard left. You couldn't pay the day's wage.", ordered.AgentNotice);
 
             var parked = new CaravanSession();
             parked.SetKharunPoints(EconomyRates.StandingPointsPerRank);
@@ -164,7 +164,7 @@ namespace Caravans.Play.Tests
             parked.TickMorning();
             Assert.IsFalse(parked.GuardHired);
             Assert.IsFalse(parked.AgentParked("Guard"));
-            Assert.AreEqual("Your guard left. You could not pay the day's wage.", parked.AgentNotice);
+            Assert.AreEqual("Your guard left. You couldn't pay the day's wage.", parked.AgentNotice);
         }
 
         [Test]

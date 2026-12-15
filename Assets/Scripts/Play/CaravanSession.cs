@@ -458,13 +458,6 @@ namespace Caravans.Play
             return townQuotes[(int)place].Day;
         }
 
-        public string PriceMemoryLine(PlaceId place)
-        {
-            if (!HasPriceMemory(place))
-                return string.Empty;
-            return PlaceName(place) + " prices as of " + WorldClock.Date(townQuotes[(int)place].Day) + ".";
-        }
-
         public int ShownBuy(PlaceId place, GoodId good)
         {
             if (PricesLiveAt(place))
@@ -778,15 +771,6 @@ namespace Caravans.Play
         public float InfluenceOf(PlaceId place, HouseId house)
         {
             return influence[(int)place, (int)house];
-        }
-
-        public string PatronLine()
-        {
-            HouseId? holder = PatronOf(Dock);
-            int percent = TariffPercent(Dock);
-            if (holder == null)
-                return "No patron · " + percent + "%";
-            return HouseName(holder.Value) + " · " + percent + "%";
         }
 
         public string PatronCaption()
@@ -1884,12 +1868,12 @@ namespace Caravans.Play
 
         public string OutlookLine()
         {
-            return Describe(WeatherAlongRoad(), "The road ahead is ");
+            return Describe(WeatherAlongRoad(), "Ahead: ", "The leg takes longer.");
         }
 
         public string LegWeatherLine()
         {
-            return Describe(LegWeather, "On this leg: ");
+            return Describe(LegWeather, "On this leg: ", "It takes longer.");
         }
 
         public float VisionRadius()
@@ -3704,18 +3688,18 @@ namespace Caravans.Play
             });
         }
 
-        static string Describe(WeatherKind kind, string lead)
+        static string Describe(WeatherKind kind, string lead, string longer)
         {
             switch (kind)
             {
                 case WeatherKind.Heat:
-                    return lead + "Heat. The leg takes longer.";
+                    return lead + "heat. " + longer;
                 case WeatherKind.Wind:
-                    return lead + "Wind. The leg takes longer.";
+                    return lead + "wind. " + longer;
                 case WeatherKind.Sandstorm:
-                    return lead + "Sandstorm. The leg takes longer.";
+                    return lead + "sandstorm. " + longer;
                 default:
-                    return lead + "Clear.";
+                    return lead + "clear.";
             }
         }
 

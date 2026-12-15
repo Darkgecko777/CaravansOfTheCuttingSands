@@ -4,7 +4,7 @@
   "regionRule": "Death on a road leg -> the region whose 'roads' list holds that leg (unordered). Death on the Westmark-Sarn's Rest travel or the final run -> the region holding gatePlace (today 'westmark'). Sea openings never kill (they spend no hours).",
   "pick": "random text from the region; never the same text twice in a row",
   "title": "Dry",
-  "lead": "The skins are empty. The sand is not.",
+  "lead": "Your skins are empty, and out here there's no water to fill them.",
   "regions": [
     {
       "id": "westmark",
@@ -25,8 +25,8 @@
       "rescueDays": 2,
       "texts": [
         "Kethrans dragging molt down the scree found you face-down by your beasts. They kept the load for their trouble, took half your purse, and hauled you to Kharûn on a shed.",
-        "A Westmark wrangler saw the beasts standing with no one leading them. Half your scrubstone paid for the ride to Kharûn. The packs did not come with you.",
-        "A Kharûn caravan bound home turned you over with a boot, then threw you across a pack frame. Salvage is salvage. Half your purse went to the drover."
+        "A Westmark wrangler saw the beasts standing with no one leading them. Half your scrubstone paid for the ride to Kharûn. The packs didn't come with you.",
+        "A Kharûn caravan bound home turned you over with a boot, then threw you across a pack frame. They kept what they found, since salvage is salvage. Half your purse went to the drover."
       ]
     },
     {

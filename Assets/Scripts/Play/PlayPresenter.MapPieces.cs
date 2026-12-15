@@ -528,7 +528,7 @@ namespace Caravans.Play
             if (session != null && !session.Traveling)
             {
                 rows += AppendAgentRow(awayAgents, copy, "Haggler", "Cuts the spread from 15% to 10% each way while travelling.", false);
-                rows += AppendAgentRow(awayAgents, copy, "Guard", "While travelling, a bad Push keeps the packs, and bandit odds shift.", false);
+                rows += AppendAgentRow(awayAgents, copy, "Guard", "While travelling, bandit odds shift your way.", false);
             }
 
             var fit = awayAgents.GetComponent<LayoutElement>();
@@ -555,7 +555,7 @@ namespace Caravans.Play
             {
                 TextMeshProUGUI empty = Body(tavernRows, UiType.Small, TextAlignmentOptions.MidlineLeft);
                 empty.color = Ink;
-                empty.text = "No rumours. Socialize to hear one.";
+                empty.text = "No rumours. Socialise to hear one.";
                 empty.textWrappingMode = TextWrappingModes.NoWrap;
                 empty.overflowMode = TextOverflowModes.Ellipsis;
                 empty.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
@@ -599,7 +599,7 @@ namespace Caravans.Play
             header.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
             copy.Append(header.text);
             AppendAgentRow(tavernRows, copy, "Haggler", "Cuts the spread from 15% to 10% each way while travelling.", true);
-            AppendAgentRow(tavernRows, copy, "Guard", "While travelling, a bad Push keeps the packs, and bandit odds shift.", true);
+            AppendAgentRow(tavernRows, copy, "Guard", "While travelling, bandit odds shift your way.", true);
         }
 
         int AppendAgentRow(RectTransform parent, StringBuilder copy, string role, string effect, bool kharun)
@@ -696,8 +696,8 @@ namespace Caravans.Play
             if (leads <= 0)
                 return price + " coin";
             if (leads == 1)
-                return "1 lead: " + price + " coin";
-            return leads + " leads: " + price + " coin";
+                return price + " coin with 1 lead";
+            return price + " coin with " + leads + " leads";
         }
 
         void BuyShownPiece(int oneBased)
@@ -1231,7 +1231,7 @@ namespace Caravans.Play
                 && cardTitle != null
                 && cardTitle.text == "Sarn's Rest"
                 && cardBody != null
-                && cardBody.text.Contains("Plain lilies at the water")
+                && cardBody.text.Contains("Plain lilies grow at the water's edge")
                 && encounterChoiceA != null
                 && encounterChoiceA.gameObject.activeSelf
                 && encounterChoiceB != null
@@ -1367,7 +1367,7 @@ namespace Caravans.Play
                 && tavernEntryLine != null
                 && tavernEntryLine.text.Contains("The mint city")
                 && tavernEntryBody != null
-                && tavernEntryBody.text.Contains("Noon sets every grain")
+                && tavernEntryBody.text.Contains("At noon every grain")
                 && WorldClock.TavernTime(session.Hour) == "midday";
         }
 
@@ -1388,7 +1388,7 @@ namespace Caravans.Play
                 && cardTitle != null
                 && cardTitle.text == "Sarn's Rest"
                 && cardBody != null
-                && cardBody.text.Contains("Plain lilies at the water")
+                && cardBody.text.Contains("Plain lilies grow at the water's edge")
                 && cardBody.text.Contains("Embark is locked until you hold all six pieces of Sarn's map. You hold 2 of 6.")
                 && encounterChoiceA != null
                 && !encounterChoiceA.interactable

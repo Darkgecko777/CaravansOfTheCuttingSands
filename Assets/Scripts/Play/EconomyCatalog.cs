@@ -458,7 +458,7 @@ namespace Caravans.Play
                 case DecayKind.Damp:
                     return "Damp. Takes on wet and rust. Worse on the coast and in sea fog.";
                 case DecayKind.Hardy:
-                    return "Hardy. Weather does not touch it. Safe load, thin margin.";
+                    return "Hardy. Weather doesn't touch it. Safe load, thin margin.";
                 default:
                     return "Spoils. Rots on the road. Worse in heat and on the coast. Slower at night and in the highlands.";
             }

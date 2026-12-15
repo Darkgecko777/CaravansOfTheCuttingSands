@@ -369,11 +369,11 @@ namespace Caravans.Play
         string SupplyLine()
         {
             if (food <= 0f && water <= 0f)
-                return "The food and the water are gone.";
+                return "You're out of food and water.";
             if (food <= 0f)
-                return "The food is gone.";
+                return "You're out of food.";
             if (water <= 0f)
-                return "The water is gone.";
+                return "You're out of water.";
             return notice ?? "";
         }
 
@@ -1705,7 +1705,7 @@ namespace Caravans.Play
             if (terrain == "Highlands")
                 return "The road climbs into cooler air.";
             if (terrain == "Coast")
-                return "Salt spray on the wind.";
+                return "There's salt spray on the wind.";
             return "Wind combs the dunes into new ridges.";
         }
 
@@ -1761,7 +1761,7 @@ namespace Caravans.Play
             blackAlpha = 0f;
             textAlpha = 0f;
             if (fadeTitle != null)
-                fadeTitle.text = "Changing Biomes";
+                fadeTitle.text = "New ground";
             if (fadeName != null)
                 fadeName.text = terrain;
             PaintFade();
@@ -1875,7 +1875,7 @@ namespace Caravans.Play
             fadeImage = fadeRoot.gameObject.AddComponent<Image>();
             fadeImage.color = new Color(0f, 0f, 0f, 0f);
             fadeImage.raycastTarget = false;
-            fadeTitle = Plain(fadeRoot, "ChangingBiomes", "Changing Biomes", UiType.Header, UiType.Cream, TextAlignmentOptions.Center);
+            fadeTitle = Plain(fadeRoot, "ChangingBiomes", "New ground", UiType.Header, UiType.Cream, TextAlignmentOptions.Center);
             CentreLine(fadeTitle.rectTransform, 34f, 980f, 56f);
             fadeName = Plain(fadeRoot, "BiomeName", "", UiType.Hud, UiType.Cream, TextAlignmentOptions.Center);
             CentreLine(fadeName.rectTransform, -22f, 980f, 44f);

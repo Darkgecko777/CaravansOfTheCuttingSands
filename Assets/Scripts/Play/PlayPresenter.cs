@@ -709,7 +709,7 @@ namespace Caravans.Play
             shopRow.childForceExpandHeight = true;
             var shopTitle = Body(shopHead, UiType.Hud, TextAlignmentOptions.MidlineLeft);
             shopTitle.color = FrontUi.Gold;
-            shopTitle.text = "Settlement Sells";
+            shopTitle.text = "For sale here";
             shopTitle.textWrappingMode = TextWrappingModes.NoWrap;
             shopTitle.overflowMode = TextOverflowModes.Overflow;
             var titleFit = shopTitle.gameObject.AddComponent<LayoutElement>();
@@ -918,7 +918,7 @@ namespace Caravans.Play
             restLayout.childForceExpandHeight = false;
             restRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 56f;
             restButton = StackButton(restRow, "Rest", () => session.TryRest());
-            socializeButton = StackButton(restRow, "Socialize", PressSocialize);
+            socializeButton = StackButton(restRow, "Socialise", PressSocialize);
             restButton.GetComponent<LayoutElement>().flexibleWidth = 1f;
             socializeButton.GetComponent<LayoutElement>().flexibleWidth = 1f;
             innWaitButton = StackButton(tavernKit, "Wait an hour", () => session.WaitOneHour());
@@ -1651,7 +1651,7 @@ namespace Caravans.Play
             FrontUi.MenuItem(pauseList, "RESUME", true, ClosePause, 440f, 64f);
             FrontUi.MenuItem(pauseList, "OPTIONS", true, OpenPauseOptions, 440f, 64f);
             FrontUi.MenuItem(pauseList, "MAIN MENU", true, MainMenu, 440f, 64f);
-            FrontUi.MenuItem(pauseList, "QUIT", true, QuitGame, 440f, 64f);
+            FrontUi.MenuItem(pauseList, "EXIT", true, QuitGame, 440f, 64f);
 
             pauseOptionsFrame = Child(optionsRoot, "Options");
             Center(pauseOptionsFrame, new Vector2(680f, 800f));
@@ -3321,9 +3321,9 @@ namespace Caravans.Play
             }
 
             if (tradeBuyText != null)
-                tradeBuyText.text = live ? "Buy " + session.DealBuy(good) : "Buy \u2014";
+                tradeBuyText.text = live ? "Buy " + session.DealBuy(good) : "Buy: none";
             if (tradeSellText != null)
-                tradeSellText.text = live && oneTaken > 0 ? "Sell " + oneCoin : "Sell \u2014";
+                tradeSellText.text = live && oneTaken > 0 ? "Sell " + oneCoin : "Sell: none held";
             if (tradeQtyText != null)
                 tradeQtyText.text = tradeQty.ToString();
             PlateText(maxBuyButton, "Max buy " + maxBuy);
@@ -5931,8 +5931,8 @@ namespace Caravans.Play
                     }
 
                     shotDeparture = true;
-                    shotDepartureTitle = "You will run dry";
-                    shotDepartureBody = "You will run dry before Brineford. Haul 1 water and 1 rations more.";
+                    shotDepartureTitle = "You'll run dry";
+                    shotDepartureBody = "You'll run dry before Brineford. Take 1 more skins of water and 1 more ration bundles.";
                     departureFromCamp = false;
                     departureOpen = true;
                     page = Page.Plaza;

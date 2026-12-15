@@ -857,7 +857,7 @@ namespace Caravans.Play
             }
 
             if (names.Count == 0)
-                return "\u2014";
+                return "none";
             return string.Join(", ", names);
         }
 
@@ -872,13 +872,12 @@ namespace Caravans.Play
                 if (!used)
                     continue;
                 parts.Add(CaravanSession.PlaceName(recipe.Place)
-                    + " (worked into "
-                    + CaravanSession.GoodName(recipe.Output)
-                    + ")");
+                    + ", worked into "
+                    + CaravanSession.GoodName(recipe.Output));
             }
 
             if (parts.Count == 0)
-                return "\u2014";
+                return "none";
             return string.Join("; ", parts);
         }
 
@@ -901,10 +900,10 @@ namespace Caravans.Play
         {
             string tip = EconomyCatalog.DecayTip(good);
             if (string.IsNullOrEmpty(tip))
-                return "\u2014";
+                return "none";
             int split = tip.IndexOf('\n');
             if (split < 0 || split >= tip.Length - 1)
-                return "\u2014";
+                return "none";
             return tip.Substring(split + 1);
         }
 

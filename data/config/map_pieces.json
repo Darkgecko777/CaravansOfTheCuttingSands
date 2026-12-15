@@ -22,16 +22,16 @@
   "finalSteadyHours": 18,
   "arrivalId": "SR-01",
   "arrivalTitle": "Sarn's Rest",
-  "arrivalScene": "Sarn's Rest is a small oasis off every road. A hide lean-to with poles weathered to grey leans on a cairn of trade trinkets, left by travellers who took nothing away, and a horned skull watches the water. Plain lilies at the water. There are no stalls and no hall, and nobody here to sell you anything.",
+  "arrivalScene": "Sarn's Rest is a small oasis off every road. A hide lean-to with poles weathered to grey leans on a cairn of trade trinkets, left by travellers who took nothing away, and a horned skull watches the water. Plain lilies grow at the water's edge. There are no stalls and no hall, and nobody here to sell you anything.",
   "arrivalLockedLine": "Marks are scratched into the lean-to poles and the cairn stones, hooked lines and bars that mean nothing alone. They look like the edges of the fragments sold at Kharûn. Whatever Sarn laid by here, the whole map is the key to reading it.",
-  "arrivalReadyLine": "Laid edge to edge, the six pieces make one map, and its line runs away from every road. The marks on the poles match it. It was never a road. It is a cipher for the materials Sarn left here, and now you can read it.",
+  "arrivalReadyLine": "Laid edge to edge, the six pieces make one map, and its line runs away from every road. The marks on the poles match it. The line was never a route: it's a cipher for the materials Sarn left here, and now you can read it.",
   "embarkLabel": "Embark",
   "embarkResult": "You water the beasts, check every lashing, and ride out along the line.",
   "returnLabel": "Return later",
   "returnResult": "Not yet. The oasis will keep. You turn back for Westmark.",
   "finalCards": [
     { "id": "SR-02", "title": "Open sand", "line": "The hours pass with nothing in them.", "fraction": 0.25 },
-    { "id": "SR-03", "title": "The same sand", "line": "The line under the pieces does not change.", "fraction": 0.55 },
-    { "id": "SR-04", "title": "Still moving", "line": "Nothing on this stretch asks for a name.", "fraction": 0.85 }
+    { "id": "SR-03", "title": "The same sand", "line": "The line under the pieces doesn't change.", "fraction": 0.55 },
+    { "id": "SR-04", "title": "Still moving", "line": "Nothing happens on this stretch of the line.", "fraction": 0.85 }
   ]
 }

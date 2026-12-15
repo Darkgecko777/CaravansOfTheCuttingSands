@@ -1393,7 +1393,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(TravelScale.StartingCoin, session.Coin);
             Assert.AreEqual(1, session.CargoOf(GoodId.MorRoot));
             Assert.AreEqual("Dry", session.RescueTitle);
-            Assert.AreEqual("The skins are empty. The sand is not.", session.RescueLead);
+            Assert.AreEqual("Your skins are empty, and out here there's no water to fill them.", session.RescueLead);
             Assert.IsFalse(string.IsNullOrEmpty(session.RescueBody));
             Assert.AreEqual(1, session.Day);
             Assert.AreEqual(7f, session.Hour, 0.02f);
