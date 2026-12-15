@@ -81,7 +81,7 @@ Work refines the same metal. The jars are the low grade: thick, sand-bronze, gri
 
 ### Living Lumber
 
-One thick rough-carved plank. The picture is `Assets/Resources/Goods/LivingLumber.png`. It is the file on the Living Lumber cell. The long faces are chopped into irregular facets, with wood grain running the length and scraps of bark and moss along one edge. One cut end holds a grain-eye, and dark sap drips from that cut.
+One beam of living wood. The picture is `Assets/Resources/Goods/LivingLumber.png`. It is the file on the Living Lumber cell. The beam lies on its side. One cut end holds a narrow eye, and dark sap drips from that cut. A row of rounded knots runs along the top, with moss on the upper edge and along the lower side. The grain runs the length of the beam.
 
 ### Zar'Kun Sinew
 

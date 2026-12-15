@@ -417,6 +417,7 @@ namespace Caravans.Play
             ConsiderHints();
             UpdateLive();
             FitTopBar();
+            FitLoreColumn();
             FlushAutosave();
 #if UNITY_EDITOR
             TrailerSample();

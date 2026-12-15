@@ -163,7 +163,7 @@ namespace Caravans.Play
             if (!ShotLoreBook(false))
                 return false;
             QuietStoreTips();
-            return StoreStocked() && loreTitle != null && loreTitle.text == "Shimmersteel Jars";
+            return StoreStocked() && loreTitle != null && loreTitle.text == "Living Lumber";
         }
 
         bool ShotStoreThalor()
