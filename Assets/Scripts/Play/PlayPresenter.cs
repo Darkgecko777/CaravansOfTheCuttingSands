@@ -16,6 +16,8 @@ namespace Caravans.Play
     {
         const float TopBarHeight = UiType.Bar;
         const float DockHeight = 128f;
+        const float HouseStripHeight = 634f;
+        const float GroundOverscan = 8f;
         // Canvas y where sub-location sheets stop. The speaker band occupies 129–370, and the gap above it is the settlement ground.
         const float ContentBottom = 382f;
         const float FrameGap = UiType.Gap;
@@ -131,6 +133,7 @@ namespace Caravans.Play
         LayoutElement outlookFit;
         TextMeshProUGUI legText;
         TextMeshProUGUI housePageText;
+        GameObject houseStanding;
         RawImage housePlate;
         RawImage houseRoom;
         RawImage houseRoomNext;
@@ -184,7 +187,6 @@ namespace Caravans.Play
         int tradeForId = -1;
         bool tradeFromShop;
         RawImage groundImage;
-        AspectRatioFitter groundFit;
         bool cityGroundsLoaded;
         Texture2D zamathGround;
         Texture2D thalorGround;
@@ -314,7 +316,7 @@ namespace Caravans.Play
             if (camera != null)
             {
                 camera.clearFlags = CameraClearFlags.SolidColor;
-                camera.backgroundColor = new Color(0.62f, 0.48f, 0.32f, 1f);
+                camera.backgroundColor = LoreEdgeInk;
             }
             GameMusic.Ensure().Bind(session);
             MarketSounds.Bind(gameObject);
@@ -333,6 +335,7 @@ namespace Caravans.Play
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             PlayDebugPanel.Spawn(this, session);
 #endif
+            session.EnableLoreNotices();
             Redraw();
         }
 
@@ -528,12 +531,9 @@ namespace Caravans.Play
             groundRoot = ground.gameObject;
             Stretch(ground);
             var plate = Child(ground, "Plate");
-            Stretch(plate);
             groundImage = plate.gameObject.AddComponent<RawImage>();
             groundImage.raycastTarget = false;
-            groundFit = plate.gameObject.AddComponent<AspectRatioFitter>();
-            groundFit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-            groundFit.aspectRatio = 16f / 9f;
+            FitGroundCover(plate);
             ApplyGround(session.Dock);
 
             dock = Child(root, "Dock");
@@ -546,6 +546,7 @@ namespace Caravans.Play
             BuildTopBar(root);
             BuildLogbook(root);
             BuildLore(root);
+            BuildLoreNotice(root);
             dimmer = ImageOn(Child(root, "Dimmer"), new Color(0.05f, 0.04f, 0.03f, 0.72f), true);
             Stretch(dimmer.rectTransform);
             RaiseCanvas(dimmer.gameObject, 12);
@@ -998,36 +999,20 @@ namespace Caravans.Play
             var page = Child(body, "House");
             Stretch(page);
             var plate = Child(page, "City");
-            plate.anchorMin = new Vector2(-170f / 1920f, 60f / 1080f);
-            plate.anchorMax = new Vector2(1750f / 1920f, 1140f / 1080f);
-            plate.offsetMin = Vector2.zero;
-            plate.offsetMax = Vector2.zero;
+            PlaceHouseStrip(plate);
             housePlate = plate.gameObject.AddComponent<RawImage>();
             housePlate.raycastTarget = false;
             housePlate.uvRect = new Rect(0f, 0f, 1f, 1f);
             var room = Child(page, "Room");
-            Stretch(room);
+            PlaceHouseStrip(room);
             houseRoom = room.gameObject.AddComponent<RawImage>();
             houseRoom.raycastTarget = false;
             var next = Child(page, "RoomNext");
-            Stretch(next);
+            PlaceHouseStrip(next);
             houseRoomNext = next.gameObject.AddComponent<RawImage>();
             houseRoomNext.raycastTarget = false;
             houseRoomNext.color = new Color(1f, 1f, 1f, 0f);
             houseRoomNext.enabled = false;
-            var card = Child(page, "Standing");
-            card.anchorMin = new Vector2(1f, 0f);
-            card.anchorMax = new Vector2(1f, 0f);
-            card.pivot = new Vector2(1f, 0f);
-            card.anchoredPosition = new Vector2(-18f, 16f);
-            card.sizeDelta = new Vector2(480f, 96f);
-            FrameSheet(card, false);
-            housePageText = Body(card, UiType.Small, TextAlignmentOptions.Center);
-            housePageText.color = Ink;
-            Stretch(housePageText.rectTransform);
-            housePageText.rectTransform.offsetMin = new Vector2(16f, 8f);
-            housePageText.rectTransform.offsetMax = new Vector2(-16f, -8f);
-            housePageText.textWrappingMode = TextWrappingModes.Normal;
             PaintHouseRoom();
             return page.gameObject;
         }
@@ -2212,6 +2197,7 @@ namespace Caravans.Play
             ApplyHintChrome();
             ApplySwiftChrome();
             SyncSpeaker();
+            SyncHouseStanding();
         }
 
         void HideUnfinished()
@@ -4005,6 +3991,7 @@ namespace Caravans.Play
             PaintStanding();
             PollRankToast();
             PollAgentToast();
+            ConsiderLoreNotice();
             if (!RankToastStays() && standingToastLeft > 0f)
             {
 #if UNITY_EDITOR
@@ -4339,9 +4326,10 @@ namespace Caravans.Play
 
         void PaintHouseRoom()
         {
-            if (housePageText == null || session == null)
+            if (session == null)
                 return;
-            housePageText.text = session.StandingLine() + "\nThe hall of House Kharûn.";
+            if (housePageText != null)
+                housePageText.text = session.StandingLine() + "\nThe hall of House Kharûn.";
             if (houseFadeLeft > 0f)
                 return;
             ApplyHouseArt(HouseArtRank(), HouseArtNight());
@@ -4352,8 +4340,8 @@ namespace Caravans.Play
             int rank = session.GetKharunRank();
             if (rank < 1)
                 rank = 1;
-            if (rank > 7)
-                rank = 7;
+            if (rank > 10)
+                rank = 10;
             return rank;
         }
 
@@ -4364,7 +4352,7 @@ namespace Caravans.Play
 
         static string HouseArtPath(int rank, bool night)
         {
-            return "Ui/Locations/House/apartment_rank0" + rank + "_room" + (night ? "_dusk" : "");
+            return "Ui/Locations/House/apartment_rank" + rank.ToString("00") + "_room_strip" + (night ? "_dusk" : "");
         }
 
         void ApplyHouseArt(int rank, bool night)
@@ -4376,8 +4364,8 @@ namespace Caravans.Play
             houseArtRank = rank;
             houseArtNight = night;
             housePlate.texture = Resources.Load<Texture2D>(night
-                ? "Ui/Locations/House/kharun_city_plate_dusk"
-                : "Ui/Locations/House/kharun_city_plate_day");
+                ? "Ui/Locations/House/kharun_city_plate_dusk_strip"
+                : "Ui/Locations/House/kharun_city_plate_day_strip");
             housePlate.color = housePlate.texture != null ? Color.white : new Color(0.45f, 0.32f, 0.18f, 1f);
             houseRoom.texture = Resources.Load<Texture2D>(HouseArtPath(rank, night));
             houseRoom.color = Color.white;
@@ -4394,8 +4382,8 @@ namespace Caravans.Play
                 return;
             if (rank < 1)
                 rank = 1;
-            if (rank > 7)
-                rank = 7;
+            if (rank > 10)
+                rank = 10;
             bool night = HouseArtNight();
             Texture2D next = Resources.Load<Texture2D>(HouseArtPath(rank, night));
             if (next == null)
@@ -5364,6 +5352,24 @@ namespace Caravans.Play
             rect.offsetMax = new Vector2(-inset, -inset);
         }
 
+        static void PlaceHouseStrip(RectTransform rect)
+        {
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(0f, HouseStripHeight);
+        }
+
+        static void FitGroundCover(RectTransform plate)
+        {
+            plate.anchorMin = new Vector2(0f, 1f);
+            plate.anchorMax = new Vector2(1f, 1f);
+            plate.pivot = new Vector2(0.5f, 1f);
+            plate.anchoredPosition = Vector2.zero;
+            plate.sizeDelta = new Vector2(0f, 1080f + GroundOverscan);
+        }
+
         static void FillBelowBar(RectTransform rect)
         {
             rect.anchorMin = Vector2.zero;
@@ -5701,9 +5707,7 @@ namespace Caravans.Play
             bool settlement = session == null || !session.Traveling;
             Texture2D plate = settlement ? BackdropFor(place) : null;
             groundImage.texture = plate;
-            groundImage.color = plate != null ? Color.white : new Color(0.62f, 0.48f, 0.32f, 1f);
-            if (groundFit != null && plate != null && plate.height > 0)
-                groundFit.aspectRatio = plate.width / (float)plate.height;
+            groundImage.color = plate != null ? Color.white : LoreEdgeInk;
         }
 
 #if UNITY_EDITOR
@@ -5826,6 +5830,17 @@ namespace Caravans.Play
                         && session.Hour < EconomyRates.NightHour
                         && housePageText != null
                         && housePageText.text.Contains("The hall of House Kharûn.");
+                case "lore-notice":
+                    ShotClearOverlays();
+                    if (session.Dock != PlaceId.Kharun || session.Traveling)
+                        session.ShotDockAt(PlaceId.Kharun);
+                    page = Page.Market;
+                    ShowLoreNotice(false, (int)GoodId.LivingLumber, true);
+                    FinishShot();
+                    return loreNoticeRoot != null
+                        && loreNoticeRoot.activeSelf
+                        && loreNoticeName != null
+                        && loreNoticeName.text == "Living Lumber";
                 case "logbook":
                     ShotClearOverlays();
                     session.ShotOwnPieces(1, false);
@@ -6382,6 +6397,7 @@ namespace Caravans.Play
             departureOpen = false;
             shotDeparture = false;
             standingToastHold = false;
+            HideLoreNotice();
             leafOpen = false;
             tavernFocusMap = false;
             if (session != null)
@@ -6390,6 +6406,7 @@ namespace Caravans.Play
                 SnapWeatherLook();
                 session.ShotClearSupply();
                 session.ClearRankUpNotice();
+                session.ClearLoreAdded();
                 session.ShotClearMapState();
                 session.ShotClearAgents();
                 session.ShotClearNpcTokens();

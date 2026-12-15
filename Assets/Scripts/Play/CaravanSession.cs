@@ -91,6 +91,14 @@ namespace Caravans.Play
         readonly int[] boughtHere = new int[WorldIds.GoodCount];
         readonly bool[] loreGoods = new bool[WorldIds.GoodCount];
         readonly int[] tavernVisits = new int[WorldIds.PlaceCount];
+        readonly List<LoreAddedNote> loreAdded = new List<LoreAddedNote>();
+        bool loreNoticesLive;
+
+        struct LoreAddedNote
+        {
+            public bool Place;
+            public int Id;
+        }
         bool tavernEntrySeen;
         readonly List<NpcCaravan> npcs = new List<NpcCaravan>();
         readonly List<WeatherMass> masses = new List<WeatherMass>();
@@ -3407,6 +3415,7 @@ namespace Caravans.Play
             if (index < 0 || index >= loreGoods.Length || loreGoods[index])
                 return;
             loreGoods[index] = true;
+            NoteLoreAdded(false, index);
         }
 
         void ClearLore()
@@ -3415,6 +3424,40 @@ namespace Caravans.Play
                 loreGoods[i] = false;
             for (int i = 0; i < tavernVisits.Length; i++)
                 tavernVisits[i] = 0;
+            loreAdded.Clear();
+        }
+
+        internal void EnableLoreNotices()
+        {
+            loreNoticesLive = true;
+        }
+
+        internal void ClearLoreAdded()
+        {
+            loreAdded.Clear();
+        }
+
+        internal bool TryTakeLoreAdded(out bool place, out int id)
+        {
+            if (loreAdded.Count == 0)
+            {
+                place = false;
+                id = 0;
+                return false;
+            }
+
+            LoreAddedNote note = loreAdded[0];
+            loreAdded.RemoveAt(0);
+            place = note.Place;
+            id = note.Id;
+            return true;
+        }
+
+        void NoteLoreAdded(bool place, int id)
+        {
+            if (!loreNoticesLive)
+                return;
+            loreAdded.Add(new LoreAddedNote { Place = place, Id = id });
         }
 
         bool TakeVisitBuy(GoodId good)
@@ -3454,7 +3497,14 @@ namespace Caravans.Play
             tavernEntrySeen = true;
             int index = (int)Dock;
             if (index >= 0 && index < tavernVisits.Length)
+            {
+                int before = GameConfig.LoreTier(tavernVisits[index]);
                 tavernVisits[index] += 1;
+                int after = GameConfig.LoreTier(tavernVisits[index]);
+                if (after > before)
+                    NoteLoreAdded(true, index);
+            }
+
             Touch();
         }
 
@@ -3741,6 +3791,8 @@ namespace Caravans.Play
 
         public void ShotSeed()
         {
+            bool live = loreNoticesLive;
+            loreNoticesLive = false;
             int bought = 0;
             for (int i = 0; i < WorldIds.GoodCount; i++)
             {
@@ -3756,6 +3808,8 @@ namespace Caravans.Play
             for (int i = 0; i < CargoCount; i++)
                 NoteShownSale(i);
             ShotDressStore();
+            loreNoticesLive = live;
+            loreAdded.Clear();
         }
 
         bool storeDressed;
@@ -4018,6 +4072,8 @@ namespace Caravans.Play
 
         internal void ShotDressLore()
         {
+            bool live = loreNoticesLive;
+            loreNoticesLive = false;
             UnlockLoreGood(GoodId.ShimmersteelJars);
             UnlockLoreGood(GoodId.FingerFungus);
             UnlockLoreGood(GoodId.Water);
@@ -4027,6 +4083,8 @@ namespace Caravans.Play
             UnlockLoreGood(GoodId.FireSalt);
             tavernVisits[(int)PlaceId.Kharun] = 3;
             tavernVisits[(int)PlaceId.Draven] = 1;
+            loreNoticesLive = live;
+            loreAdded.Clear();
             Touch();
         }
 #endif

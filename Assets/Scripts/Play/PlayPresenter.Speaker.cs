@@ -121,7 +121,31 @@ namespace Caravans.Play
             talk.offsetMin = new Vector2(TalkLeft, -48f);
             talk.offsetMax = new Vector2(-TalkRight, 48f);
 
+            var standing = Child(speakerRoot, "Standing");
+            standing.anchorMin = new Vector2(0f, 1f);
+            standing.anchorMax = new Vector2(1f, 1f);
+            standing.pivot = new Vector2(0.5f, 1f);
+            standing.offsetMin = new Vector2(TalkLeft, -68f);
+            standing.offsetMax = new Vector2(-TalkRight, -12f);
+            housePageText = Body(standing, UiType.Small, TextAlignmentOptions.TopLeft);
+            housePageText.color = Ink;
+            housePageText.textWrappingMode = TextWrappingModes.Normal;
+            housePageText.overflowMode = TextOverflowModes.Overflow;
+            Stretch(housePageText.rectTransform);
+            houseStanding = standing.gameObject;
+            houseStanding.SetActive(false);
+
             speakerRoot.gameObject.SetActive(false);
+        }
+
+        void SyncHouseStanding()
+        {
+            if (houseStanding == null)
+                return;
+            bool show = page == Page.House
+                && speakerRoot != null
+                && speakerRoot.gameObject.activeSelf;
+            houseStanding.SetActive(show);
         }
 
         void SyncSpeaker()

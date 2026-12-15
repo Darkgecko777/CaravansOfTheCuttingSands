@@ -63,6 +63,13 @@ namespace Caravans.Play
         readonly List<Button> loreRowButtons = new List<Button>();
         readonly List<TextMeshProUGUI> loreRowLabels = new List<TextMeshProUGUI>();
         readonly List<Image> loreRowMarks = new List<Image>();
+        GameObject loreNoticeRoot;
+        CanvasGroup loreNoticeGroup;
+        TextMeshProUGUI loreNoticeName;
+        bool loreNoticePlace;
+        int loreNoticeId;
+        float loreNoticeLeft;
+        bool loreNoticeHold;
 
         void BuildLore(RectTransform root)
         {
@@ -247,6 +254,164 @@ namespace Caravans.Play
             loreFacts.gameObject.SetActive(false);
 
             loreRoot.gameObject.SetActive(false);
+        }
+
+        void BuildLoreNotice(RectTransform root)
+        {
+            var card = Child(root, "LoreNotice");
+            card.anchorMin = new Vector2(1f, 1f);
+            card.anchorMax = new Vector2(1f, 1f);
+            card.pivot = new Vector2(1f, 1f);
+            card.anchoredPosition = new Vector2(-24f, -(TopBarHeight + 16f));
+            card.sizeDelta = new Vector2(520f, 96f);
+            var rim = card.gameObject.AddComponent<Image>();
+            rim.sprite = quad;
+            rim.color = LoreEdgeInk;
+            rim.raycastTarget = true;
+            var button = card.gameObject.AddComponent<Button>();
+            button.targetGraphic = rim;
+            var colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = Color.white;
+            colors.pressedColor = new Color(0.86f, 0.86f, 0.86f, 1f);
+            colors.selectedColor = Color.white;
+            colors.disabledColor = Color.white;
+            colors.fadeDuration = 0.05f;
+            button.colors = colors;
+            button.onClick.AddListener(OpenLoreFromNotice);
+
+            var face = Child(card, "Face");
+            Stretch(face);
+            face.offsetMin = new Vector2(LoreEdge, LoreEdge);
+            face.offsetMax = new Vector2(-LoreEdge, -LoreEdge);
+            var raw = face.gameObject.AddComponent<RawImage>();
+            raw.raycastTarget = false;
+            Sprite slate = Resources.Load<Sprite>("Ui/Locked/ui_palestone_slate");
+            if (slate != null && slate.texture != null)
+            {
+                raw.texture = slate.texture;
+                raw.uvRect = PalestoneFace(slate);
+                raw.color = Color.white;
+            }
+            else
+                raw.color = LorePage;
+
+            var mark = Child(face, "Mark");
+            mark.anchorMin = Vector2.zero;
+            mark.anchorMax = new Vector2(0f, 1f);
+            mark.pivot = new Vector2(0f, 0.5f);
+            mark.sizeDelta = new Vector2(5f, 0f);
+            mark.anchoredPosition = Vector2.zero;
+            var markImage = mark.gameObject.AddComponent<Image>();
+            markImage.sprite = quad;
+            markImage.color = UiType.Umber;
+            markImage.raycastTarget = false;
+
+            var title = Body(card, UiType.Small, TextAlignmentOptions.BottomLeft);
+            title.color = LoreMadeInk;
+            title.text = "New Lore Added";
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            title.overflowMode = TextOverflowModes.Ellipsis;
+            var titleRt = title.rectTransform;
+            titleRt.anchorMin = new Vector2(0f, 0.5f);
+            titleRt.anchorMax = new Vector2(1f, 1f);
+            titleRt.offsetMin = new Vector2(LoreEdge + 16f, 0f);
+            titleRt.offsetMax = new Vector2(-16f, -8f);
+
+            loreNoticeName = Body(card, UiType.Small, TextAlignmentOptions.TopLeft);
+            loreNoticeName.color = FrontUi.LogHeader;
+            loreNoticeName.textWrappingMode = TextWrappingModes.NoWrap;
+            loreNoticeName.overflowMode = TextOverflowModes.Ellipsis;
+            var nameRt = loreNoticeName.rectTransform;
+            nameRt.anchorMin = Vector2.zero;
+            nameRt.anchorMax = new Vector2(1f, 0.5f);
+            nameRt.offsetMin = new Vector2(LoreEdge + 16f, 8f);
+            nameRt.offsetMax = new Vector2(-16f, 0f);
+
+            loreNoticeGroup = card.gameObject.AddComponent<CanvasGroup>();
+            loreNoticeGroup.alpha = 1f;
+            loreNoticeRoot = card.gameObject;
+            RaiseCanvas(loreNoticeRoot, 24);
+            loreNoticeRoot.SetActive(false);
+        }
+
+        void ConsiderLoreNotice()
+        {
+            if (loreNoticeRoot == null)
+                return;
+            if (loreOpen)
+            {
+                HideLoreNotice();
+                return;
+            }
+
+            if (loreNoticeHold)
+                return;
+            if (loreNoticeLeft > 0f)
+            {
+                float step = Time.unscaledDeltaTime;
+#if UNITY_EDITOR
+                step = Caravans.FrontDoor.TrailerClock.Delta(step);
+#endif
+                loreNoticeLeft -= step;
+                if (loreNoticeGroup != null)
+                {
+                    float fade = loreNoticeLeft < 0.8f ? Mathf.Clamp01(loreNoticeLeft / 0.8f) : 1f;
+                    loreNoticeGroup.alpha = fade;
+                }
+
+                if (loreNoticeLeft <= 0f)
+                    HideLoreNotice();
+                return;
+            }
+
+#if UNITY_EDITOR
+            if (shotHidesHover)
+                return;
+#endif
+            if (session == null || !session.TryTakeLoreAdded(out bool place, out int id))
+                return;
+            ShowLoreNotice(place, id, false);
+        }
+
+        void ShowLoreNotice(bool place, int id, bool hold)
+        {
+            if (loreNoticeRoot == null || loreNoticeName == null)
+                return;
+            loreNoticePlace = place;
+            loreNoticeId = id;
+            loreNoticeName.text = place
+                ? PlaceLoreTitle((PlaceId)id)
+                : GoodLoreTitle((GoodId)id);
+            loreNoticeHold = hold;
+            loreNoticeLeft = 4.5f;
+            if (loreNoticeGroup != null)
+                loreNoticeGroup.alpha = 1f;
+            loreNoticeRoot.SetActive(true);
+        }
+
+        void HideLoreNotice()
+        {
+            loreNoticeHold = false;
+            loreNoticeLeft = 0f;
+            if (loreNoticeGroup != null)
+                loreNoticeGroup.alpha = 1f;
+            if (loreNoticeRoot != null)
+                loreNoticeRoot.SetActive(false);
+        }
+
+        void OpenLoreFromNotice()
+        {
+            if (session == null)
+                return;
+            logbookOpen = false;
+            loreOpen = true;
+            lorePlaces = loreNoticePlace;
+            lorePick = loreNoticeId;
+            loreRowsFor = -1;
+            loreBodyWidth = -1f;
+            HideLoreNotice();
+            Redraw();
         }
 
         void LorePageOn(RectTransform root)
