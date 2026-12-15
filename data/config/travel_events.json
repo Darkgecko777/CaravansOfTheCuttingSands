@@ -123,7 +123,7 @@
               "key": "a1",
               "weight": 45,
               "tone": "good",
-              "result": "Two hours digging, and you lift out Kharûn shimmersteel jars, scoured but whole. Gesh will want the frame mark for his book.",
+              "result": "Two hours digging, and you lift out Kharûn shimmersteel jars, scoured but whole. Gesh will want to know about the frame mark.",
               "effects": {
                 "delayHours": 2,
                 "cargo": [
@@ -2751,8 +2751,8 @@
       "severity": 2,
       "skillTag": "",
       "traitTag": "",
-      "title": "The Factor's Tip",
-      "scene": "One of Gesh's riders shares your shade, the House mark burned into her saddle hide. \"{place} pays any price for {good} this week,\" she says. \"The Factor wants it carried. He writes down who carries.\"",
+      "title": "Word from Gesh",
+      "scene": "One of Gesh's riders shares your shade, the House mark burned into her saddle hide. \"{place} pays any price for {good} this week,\" she says. \"Gesh sent me to find you. He'd want this carried.\"",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -2800,7 +2800,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "good",
-              "result": "An hour in the shade while she takes down every price you know with a resin stylus. Gesh will read them back aloud tonight.",
+              "result": "An hour in the shade while she takes down every price you know with a resin stylus, to carry back to Gesh in Kharûn.",
               "effects": {
                 "delayHours": 1,
                 "kharunPoints": 3
@@ -4760,8 +4760,8 @@
       "severity": 2,
       "skillTag": "Gossip",
       "traitTag": "",
-      "title": "The Factor's Questions",
-      "scene": "Riders come up the road from Kharûn under the House mark, a factor at their head. He reins in at your {mount} and asks where you've been, and what things cost there.",
+      "title": "The House Clerk's Questions",
+      "scene": "Riders come up the road from Kharûn under the House mark, a clerk at their head. He reins in at your {mount} and asks where you've been, and what things cost there.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -4834,7 +4834,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch2.json. {mount} = merchant's mount by tier. Fixes: standing Kharun +5 -> kharunPoints 10 (approved 2026-11-26); standing Kharun -8 removed (no rival standing; Kharûn points never fall); replacement effect delayHours 1 (approved 2026-11-26); standing Kharun -2 removed (no rival standing; Kharûn points never fall). HELD: batch 2 is on hold; folded for review, not drawn.",
       "scope": "post",
       "see": "coming",
-      "tell": "A House factor waits in the road with a tablet and a civil smile.",
+      "tell": "A House Kharûn clerk waits in the road with a tablet and a civil smile.",
       "tellVisual": "TBD: factor silhouette"
     },
     {

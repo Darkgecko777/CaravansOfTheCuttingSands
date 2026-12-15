@@ -24,12 +24,33 @@ namespace Caravans.Play
         bool encounterHintLatched;
         float hintPoints;
         string hintId = "";
+        bool hintShownIntro;
+        bool geshDecay;
+        bool geshTown;
+        bool geshNight;
+        bool geshWeather;
+        bool geshStables;
+        bool geshTariff;
+        bool geshRank;
+        bool geshTavern;
+        bool geshContraband;
+        bool geshHaggle;
+        bool geshActions;
+        bool geshSwift;
+        bool geshPush;
+        bool geshForage;
+        bool geshSteady;
+        bool geshHire;
         RectTransform hintRoot;
         RectTransform hintMarksRoot;
         RectTransform hintPanel;
+        Image hintFace;
+        TextMeshProUGUI hintHeaderLabel;
         TextMeshProUGUI hintBodyLabel;
         MenuRow hintSkip;
         TextMeshProUGUI encounterHint;
+        Sprite geshPortrait;
+        Sprite geshLetter;
 
         void PrepareHints(bool continued)
         {
@@ -76,7 +97,20 @@ namespace Caravans.Play
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            IntroLine(hintPanel, FactorHintCopy.Header, UiType.Header, FrontArt.Display(), FontStyles.Normal, HintLineWidth);
+            geshPortrait = Resources.Load<Sprite>("Portraits/kharun_house_gesh");
+            geshLetter = Resources.Load<Sprite>("Ui/Gesh/gesh_letter");
+            var faceHost = Child(hintPanel, "Face");
+            var faceFit = faceHost.gameObject.AddComponent<LayoutElement>();
+            faceFit.preferredWidth = 168f;
+            faceFit.preferredHeight = 168f;
+            faceFit.minWidth = 168f;
+            faceFit.minHeight = 168f;
+            hintFace = faceHost.gameObject.AddComponent<Image>();
+            hintFace.preserveAspect = true;
+            hintFace.raycastTarget = false;
+            hintFace.color = Color.white;
+
+            hintHeaderLabel = IntroLine(hintPanel, FactorHintCopy.HeaderSpoken, UiType.Header, FrontArt.Display(), FontStyles.Normal, HintLineWidth);
             hintBodyLabel = IntroLine(hintPanel, FactorHintCopy.BuyGatesBody, UiType.Body, FrontArt.Regular(), FontStyles.Normal, HintLineWidth);
             FrontUi.MenuItem(hintPanel, FactorHintCopy.Continue, true, ContinueHint, HintLineWidth, 52f);
             hintSkip = FrontUi.MenuItem(hintPanel, FactorHintCopy.Skip, true, SkipHintsPressed, HintLineWidth, 52f);
@@ -127,6 +161,8 @@ namespace Caravans.Play
                 return;
             }
 
+            if (hintShownIntro)
+                SessionSettings.MarkHintSeen(FactorHintCopy.Intro);
             SessionSettings.MarkHintSeen(hintId);
             CloseHint();
         }
@@ -159,7 +195,18 @@ namespace Caravans.Play
         {
             hintId = id;
             hintOpen = true;
-            SetHintBody(FactorHintCopy.BodyFor(id));
+            bool present = GeshPresent();
+            hintShownIntro = id != FactorHintCopy.Intro && !SessionSettings.HintMarked(FactorHintCopy.Intro);
+            string body = FactorHintCopy.BodyFor(id, present);
+            if (hintShownIntro)
+            {
+                string intro = FactorHintCopy.BodyFor(FactorHintCopy.Intro, present);
+                body = string.IsNullOrEmpty(body) ? intro : intro + "\n\n" + body;
+            }
+
+            SetLineText(hintHeaderLabel, FactorHintCopy.HeaderFor(present));
+            SetHintFace(present);
+            SetHintBody(body);
             if (hintSkip != null)
                 hintSkip.gameObject.SetActive(id == FactorHintCopy.BuyGates);
             FitHintPanel();
@@ -168,16 +215,52 @@ namespace Caravans.Play
             Redraw();
         }
 
+        void SetLineText(TextMeshProUGUI label, string copy)
+        {
+            if (label == null)
+                return;
+            var host = label.transform.parent as RectTransform;
+            if (host == null)
+            {
+                label.text = copy;
+                return;
+            }
+
+            TextMeshProUGUI[] texts = host.GetComponentsInChildren<TextMeshProUGUI>(true);
+            for (int i = 0; i < texts.Length; i++)
+                texts[i].text = copy;
+        }
+
+        void SetHintFace(bool present)
+        {
+            if (hintFace == null)
+                return;
+            Sprite face = present ? geshPortrait : geshLetter;
+            hintFace.sprite = face;
+            hintFace.enabled = face != null;
+            var element = hintFace.GetComponent<LayoutElement>();
+            if (element == null)
+                return;
+            float size = face != null ? 168f : 0f;
+            element.preferredWidth = size;
+            element.preferredHeight = size;
+            element.minWidth = size;
+            element.minHeight = size;
+        }
+
+        bool GeshPresent()
+        {
+            return session != null && !session.Traveling && session.Dock == PlaceId.Kharun;
+        }
+
         void SetHintBody(string copy)
         {
             if (hintBodyLabel == null)
                 return;
+            SetLineText(hintBodyLabel, copy);
             var host = hintBodyLabel.transform.parent as RectTransform;
             if (host == null)
                 return;
-            TextMeshProUGUI[] texts = host.GetComponentsInChildren<TextMeshProUGUI>(true);
-            for (int i = 0; i < texts.Length; i++)
-                texts[i].text = copy;
             float height = hintBodyLabel.GetPreferredValues(copy, HintLineWidth, 0f).y;
             float line = UiType.Body * 1.35f;
             float guess = Mathf.Max(line, Mathf.Ceil(Mathf.Max(copy.Length, 1) / 46f) * line);
@@ -216,6 +299,8 @@ namespace Caravans.Play
             if (shown > 1)
                 height += 16f * (shown - 1);
             hintPanel.sizeDelta = new Vector2(820f, height);
+            float lift = height > 560f ? 40f : 160f;
+            hintPanel.anchoredPosition = new Vector2(0f, lift);
         }
 
         void NoteArrivalForHints(bool arrived)
@@ -233,14 +318,24 @@ namespace Caravans.Play
                 return;
             if (!HintsHeld())
                 UpdateEncounterLine();
+            LatchGeshContacts();
             if (hintOpen || introOpen || swiftOpen || HintsHeld())
                 return;
             if (!SessionSettings.ShouldShowHints())
                 return;
             if (optionsOpen || logbookOpen || loreOpen || departureOpen || swiftOpen || session.EndScreenUp || WantTavernEntry() || ShowMapLeaf())
                 return;
-            if (session.EncounterPending || session.DeathPending || session.RestPending || session.CriticalPending)
+            if (session.DeathPending || session.RestPending || session.CriticalPending)
                 return;
+            if (!string.IsNullOrEmpty(session.RankUpNotice) || StandingToastVisible())
+                return;
+            if (session.EncounterPending)
+            {
+                if (session.EncounterWritten && !session.EncounterResolved && HintDue(FactorHintCopy.Steady) && geshSteady)
+                    ShowHint(FactorHintCopy.Steady);
+                return;
+            }
+
             string id = PickHint();
             if (string.IsNullOrEmpty(id))
                 return;
@@ -305,6 +400,130 @@ namespace Caravans.Play
                 return FactorHintCopy.Arrive;
             if (HintDue(FactorHintCopy.Standing) && StandingMoment())
                 return FactorHintCopy.Standing;
+            string latched = LatchedGeshHint();
+            if (!string.IsNullOrEmpty(latched))
+                return latched;
+            if (HintDue(FactorHintCopy.Intro) && page == Page.House && GeshPresent())
+                return FactorHintCopy.Intro;
+            return null;
+        }
+
+        void LatchGeshContacts()
+        {
+            if (session.GeshSawPerishableBuy)
+                geshDecay = true;
+            if (session.GeshSawTownGoods)
+                geshTown = true;
+            if (!session.Traveling && session.CargoCount > 0 && page == Page.Market)
+                geshTown = true;
+            if (session.Traveling)
+            {
+                if (!TravelScale.IsDayHour(session.Hour))
+                    geshNight = true;
+                WeatherKind sky = session.WeatherAt(session.CaravanPoint);
+                if (sky == WeatherKind.Heat || sky == WeatherKind.Wind || sky == WeatherKind.Sandstorm)
+                    geshWeather = true;
+            }
+
+            if (page == Page.Plaza && plazaSpot == PlazaSpot.Stables && GeshPresent())
+                geshStables = true;
+            if (session.GeshSawTariff)
+                geshTariff = true;
+            if (session.GetKharunRank() >= 1)
+                geshRank = true;
+            if (session.GeshSawTavern)
+                geshTavern = true;
+            if (!session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Tavern)
+                geshTavern = true;
+            if (page == Page.Market && !session.Traveling && BoardShowsContraband())
+                geshContraband = true;
+            if (page == Page.Market && (shopSelected || wagonPick >= 0) && haggleButton != null && haggleButton.gameObject.activeInHierarchy)
+                geshHaggle = true;
+            if (!introOpen)
+                geshActions = true;
+            if (!session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Gates
+                && scoutMarketButton != null && scoutMarketButton.gameObject.activeInHierarchy)
+                geshSwift = true;
+            if (session.GeshSawPush)
+                geshPush = true;
+            if (session.CanForage())
+                geshForage = true;
+            if (SteadyOnCard())
+                geshSteady = true;
+            if (HireBoardOpen())
+                geshHire = true;
+        }
+
+        bool BoardShowsContraband()
+        {
+            for (int i = 0; i < WorldIds.GoodCount; i++)
+            {
+                var good = (GoodId)i;
+                if (EconomyCatalog.LocalRole(session.Dock, good) == LocalRoleKind.Contraband)
+                    return true;
+            }
+
+            return false;
+        }
+
+        bool SteadyOnCard()
+        {
+            if (!session.EncounterPending || session.EncounterResolved || !session.EncounterWritten)
+                return false;
+            int count = session.EncounterChoiceCount;
+            for (int i = 0; i < count; i++)
+            {
+                if (session.SteadyVisible(i))
+                    return true;
+            }
+
+            return false;
+        }
+
+        bool HireBoardOpen()
+        {
+            if (session.Traveling || session.Dock != PlaceId.Kharun || page != Page.Plaza || plazaSpot != PlazaSpot.Tavern)
+                return false;
+            if (WantTavernEntry())
+                return false;
+            return session.CanHireAgent("Haggler") || session.CanHireAgent("Guard")
+                || session.AgentHired("Haggler") || session.AgentHired("Guard");
+        }
+
+        string LatchedGeshHint()
+        {
+            if (HintDue(FactorHintCopy.Decay) && geshDecay)
+                return FactorHintCopy.Decay;
+            if (HintDue(FactorHintCopy.TownGoods) && geshTown)
+                return FactorHintCopy.TownGoods;
+            if (HintDue(FactorHintCopy.Night) && geshNight)
+                return FactorHintCopy.Night;
+            if (HintDue(FactorHintCopy.Weather) && geshWeather)
+                return FactorHintCopy.Weather;
+            if (HintDue(FactorHintCopy.Stables) && geshStables)
+                return FactorHintCopy.Stables;
+            if (HintDue(FactorHintCopy.Tariff) && geshTariff)
+                return FactorHintCopy.Tariff;
+            if (HintDue(FactorHintCopy.Rank) && geshRank)
+                return FactorHintCopy.Rank;
+            if (HintDue(FactorHintCopy.Tavern) && geshTavern)
+                return FactorHintCopy.Tavern;
+            if (HintDue(FactorHintCopy.Contraband) && geshContraband)
+                return FactorHintCopy.Contraband;
+            if (HintDue(FactorHintCopy.Haggle) && geshHaggle)
+                return FactorHintCopy.Haggle;
+            if (HintDue(FactorHintCopy.Actions) && geshActions)
+                return FactorHintCopy.Actions;
+            if (HintDue(FactorHintCopy.Swift) && geshSwift)
+                return FactorHintCopy.Swift;
+            if (HintDue(FactorHintCopy.Push) && geshPush)
+                return FactorHintCopy.Push;
+            if (HintDue(FactorHintCopy.Forage) && geshForage)
+                return FactorHintCopy.Forage;
+            if (HintDue(FactorHintCopy.Steady) && geshSteady)
+                return FactorHintCopy.Steady;
+            if (HintDue(FactorHintCopy.Hire) && geshHire)
+                return FactorHintCopy.Hire;
             return null;
         }
 
@@ -566,8 +785,13 @@ namespace Caravans.Play
                 && hintRoot.gameObject.activeSelf
                 && hintSkip != null
                 && hintSkip.gameObject.activeSelf
+                && hintFace != null
+                && hintFace.enabled
+                && hintFace.sprite == geshPortrait
+                && hintHeaderLabel != null
+                && hintHeaderLabel.text == FactorHintCopy.HeaderSpoken
                 && hintBodyLabel != null
-                && hintBodyLabel.text == FactorHintCopy.BuyGatesBody;
+                && hintBodyLabel.text.Contains(FactorHintCopy.BuyGatesBody);
         }
 #endif
     }

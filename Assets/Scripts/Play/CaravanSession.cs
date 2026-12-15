@@ -660,6 +660,8 @@ namespace Caravans.Play
             });
             while (trades.Count > TradeKeep)
                 trades.RemoveAt(0);
+            if (TariffPercent(Dock) > 0)
+                GeshSawTariff = true;
         }
 
         void ClearTrades()
@@ -2716,6 +2718,8 @@ namespace Caravans.Play
 
         void DecayStillHours(float hours, bool town)
         {
+            if (town && stacks.Count > 0)
+                GeshSawTownGoods = true;
             if (hours <= 0.00001f)
                 return;
             float left = hours;
@@ -3377,6 +3381,8 @@ namespace Caravans.Play
         {
             boughtHere[(int)ShelfGood(good)] += 1;
             UnlockLoreGood(good);
+            if (EconomyCatalog.DecayTypeOf(good) != DecayKind.Hardy)
+                GeshSawPerishableBuy = true;
         }
 
         public bool LoreGoodOpen(GoodId good)
@@ -3476,6 +3482,7 @@ namespace Caravans.Play
 
         public void NoteTavernEntry()
         {
+            GeshSawTavern = true;
             if (tavernEntrySeen)
                 return;
             tavernEntrySeen = true;

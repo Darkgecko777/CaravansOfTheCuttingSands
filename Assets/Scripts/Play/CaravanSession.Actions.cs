@@ -8,6 +8,11 @@ namespace Caravans.Play
     public sealed partial class CaravanSession
     {
         int actionPoints;
+        public bool GeshSawPerishableBuy { get; private set; }
+        public bool GeshSawTownGoods { get; private set; }
+        public bool GeshSawTariff { get; private set; }
+        public bool GeshSawPush { get; private set; }
+        public bool GeshSawTavern { get; private set; }
         bool rumourActive;
         int rumourGood;
         int rumourTown;
@@ -248,6 +253,7 @@ namespace Caravans.Play
             if (!TrySpend(PushCost()))
                 return false;
             pushHours = GameConfig.Travel.pushHours;
+            GeshSawPush = true;
             if (pushHours < 0f)
                 pushHours = 0f;
             ChosenPace = RoadPace.Steady;

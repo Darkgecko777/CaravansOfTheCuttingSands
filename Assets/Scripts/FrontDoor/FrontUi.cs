@@ -588,13 +588,15 @@ namespace Caravans.FrontDoor
         public const string Begin = "BEGIN";
     }
 
-    // Player-facing factor hints. One slip at a time. A new game opens on the first slip.
+    // Gesh's slips. In Kharûn he speaks them. Anywhere else the same slip is a letter.
     public static class FactorHintCopy
     {
-        public const string Header = "Gesh, House Factor";
+        public const string HeaderSpoken = "Gesh, your servant";
+        public const string HeaderWritten = "A letter from Gesh";
         public const string Continue = "Continue";
         public const string Skip = "Skip the hints";
 
+        public const string Intro = "gesh-intro";
         public const string BuyGates = "buy-gates";
         public const string BuyMarket = "buy-market";
         public const string Route = "route";
@@ -605,46 +607,244 @@ namespace Caravans.FrontDoor
         public const string Encounter = "encounter";
         public const string Arrive = "arrive";
         public const string Standing = "standing";
+        public const string Decay = "gesh-decay";
+        public const string TownGoods = "gesh-town-goods";
+        public const string Night = "gesh-night";
+        public const string Weather = "gesh-weather";
+        public const string Stables = "gesh-stables";
+        public const string Tariff = "gesh-tariff";
+        public const string Rank = "gesh-rank";
+        public const string Tavern = "gesh-tavern";
+        public const string Contraband = "gesh-contraband";
+        public const string Haggle = "gesh-haggle";
+        public const string Actions = "gesh-actions";
+        public const string Swift = "gesh-swift";
+        public const string Push = "gesh-push";
+        public const string Forage = "gesh-forage";
+        public const string Steady = "gesh-steady";
+        public const string Hire = "gesh-hire";
 
         public static readonly string[] Ids =
         {
-            BuyGates, BuyMarket, Route, Depart, Pace, Supplies, Camp, Encounter, Arrive, Standing
+            Intro, BuyGates, BuyMarket, Route, Depart, Pace, Supplies, Camp, Encounter, Arrive, Standing,
+            Decay, TownGoods, Night, Weather, Stables, Tariff, Rank, Tavern, Contraband, Haggle, Actions,
+            Swift, Push, Forage, Steady, Hire
         };
 
-        public const string BuyGatesBody = "Your packs are empty. Start at the Market: click its seal below.";
-        public const string BuyMarketBody = "Buy where the shelf is full and prices are low. The packs hold four units, up to ten weight. Selling back to the same shelf won't make you a profit.";
+        public const string IntroSpoken = "I'm Gesh, Master. House Kharûn has assigned me to you. I'll look after your affairs while you're on the road, and when you're away from Kharûn I'll send word ahead.";
+        public const string IntroWritten = "Master, I'm Gesh. House Kharûn has assigned me to you. I'll look after your affairs, and I'll send word ahead wherever you travel.\nGesh";
+        public const string BuyGatesBody = "Master, your packs are empty. Start at the Market: click its seal below.";
+        public const string BuyGatesLetter = "Master, your packs are empty when you start out. Start at the Market: click its seal below.\nGesh";
+        public const string BuyMarketBody = "Buy where the shelf is full and prices are low. Your packs hold four units, up to ten weight. Selling back to the same shelf won't make you a profit.";
+        public const string BuyMarketLetter = "Buy where the shelf is full and prices are low. Your packs hold four units, up to ten weight. Selling back to the same shelf won't make you a profit.\nGesh";
         public const string RouteBody = "Pick a road on the map to light it up. The hours shown are for Steady pace. Kaleth is the short hop from here, a little under half a day.";
+        public const string RouteLetter = "Pick a road on the map to light it up. The hours shown are for Steady pace. The Kaleth road out of Kharûn is the short hop, a little under half a day.\nGesh";
         public const string DepartBody = "Fill the skins and the ration bag here if they run short. Embark leaves at once.";
+        public const string DepartLetter = "Fill the skins and the ration bag at the Gates if they run short. Embark leaves at once.\nGesh";
         public const string PaceBody = "Steady is the honest pace. Push covers the ground faster, but a bad stretch can cost a pack.";
+        public const string PaceLetter = "Steady is the honest pace. Push covers the ground faster, but a bad stretch can cost a pack.\nGesh";
         public const string SuppliesBody = "The bar above counts the days left in the skins and the bag. Kit is the water and food the caravan uses each day.";
+        public const string SuppliesLetter = "The bar on the road screen counts the days left in the skins and the bag. Kit is the water and food the caravan uses each day.\nGesh";
         public const string CampBody = "Make camp when the hours run down. Six hours of rest fill the travel hours again. Let them fall to three and the caravan is Spent, but the leg goes on anyway.";
+        public const string CampLetter = "Master, make camp when the hours run down. Six hours of rest fill the travel hours again. Let them fall to three and the caravan is Spent, but the leg goes on anyway.\nGesh";
         public const string EncounterBody = "The road has a price. Read the card and choose.";
+        public const string EncounterLetter = "The road has a price. Read the card and choose.\nGesh";
         public const string ArriveBody = "You're in. Sell what you carried at the Market. Your profit is the gap between a full shelf and a thin one.";
+        public const string ArriveLetter = "You've arrived. Sell what you carried at the Market. Your profit is the gap between a full shelf and a thin one.\nGesh";
         public const string StandingBody = "Each profitable sale raises your standing with House Kharûn. Your rank shows on the market panel. Rank one takes time, and the House will tell you when it comes.";
+        public const string StandingLetter = "Each profitable sale raises your standing with House Kharûn. Your rank shows on the market panel. Rank one takes time, and the House will tell you when it comes.\nGesh";
+        public const string DecayBody = "Most goods lose condition on the road, and the worse the condition, the less a sale brings. Each kind spoils in its own weather, so look at the good before you buy.";
+        public const string DecayLetter = "Most goods lose condition on the road, and the worse the condition, the less a sale brings. Each kind spoils in its own weather, so look at the good before you buy.\nGesh";
+        public const string TownGoodsBody = "Goods in your packs lose condition slower while you're in a town than on the road.";
+        public const string TownGoodsLetter = "Goods in your packs lose condition slower while you're in a town than on the road.\nGesh";
+        public const string NightBody = "At night the weather bites half as hard and your cargo ages slower, but bandits are half again as likely.";
+        public const string NightLetter = "At night the weather bites half as hard and your cargo ages slower, but bandits are half again as likely.\nGesh";
+        public const string WeatherBody = "Weather works on your cargo and your water. Heat goes through the skins faster, and wind and sandstorms get into some goods.";
+        public const string WeatherLetter = "Weather works on your cargo and your water. Heat goes through the skins faster, and wind and sandstorms get into some goods.\nGesh";
+        public const string StablesBody = "A bigger mount carries more, but it drinks and eats more every day, so fill the skins and the ration bag to match.";
+        public const string StablesLetter = "A bigger mount carries more, but it drinks and eats more every day, so fill the skins and the ration bag to match.\nGesh";
+        public const string TariffBody = "Where a rival house is patron, it takes a cut of your trades. On a House Kharûn board, or one with no patron, there's no cut.";
+        public const string TariffLetter = "Where a rival house is patron, it takes a cut of your trades. On a House Kharûn board, or one with no patron, there's no cut.\nGesh";
+        public const string RankBody = "Rank one lets you hire an agent in Kharûn, and the first piece of Sarn's map is on the rack for you now.";
+        public const string RankLetter = "Rank one lets you hire an agent in Kharûn, and the first piece of Sarn's map is on the rack for you now.\nGesh";
+        public const string TavernBody = "Spend time in a town's tavern and you'll learn more about the place. It goes into your Lore Book.";
+        public const string TavernLetter = "Spend time in a town's tavern and you'll learn more about the place. It goes into your Lore Book.\nGesh";
+        public const string ContrabandBody = "Some goods are marked Contraband here. Dream lotus nectar is contraband in every town.";
+        public const string ContrabandLetter = "Some goods are marked Contraband in some towns. Dream lotus nectar is contraband in every town.\nGesh";
+        public const string HaggleBody = "Haggle costs an action point and gets you a better price on your next trade here.";
+        public const string HaggleLetter = "Haggle costs an action point and gets you a better price on your next trade in that town.\nGesh";
+        public const string ActionsBody = "Action points pay for things like haggle, a sand swift and Push. Rest in a tavern or camp on the road fills them back up.";
+        public const string ActionsLetter = "Action points pay for things like haggle, a sand swift and Push. Rest in a tavern or camp on the road fills them back up.\nGesh";
+        public const string SwiftBody = "A sand swift costs two action points and comes back with a neighbouring town's highest demand and highest supply.";
+        public const string SwiftLetter = "A sand swift costs two action points and comes back with a neighbouring town's highest demand and highest supply.\nGesh";
+        public const string PushBody = "Push costs an action point and moves you faster for a few hours.";
+        public const string PushLetter = "Push costs an action point and moves you faster for a few hours.\nGesh";
+        public const string ForageBody = "While you're camped, you can forage for a little water and food for an action point. It won't fill you up like the Gates do.";
+        public const string ForageLetter = "While you're camped, you can forage for a little water and food for an action point. It won't fill you up like the Gates do.\nGesh";
+        public const string SteadyBody = "On the road, you can spend an action point to make sure a choice on the card goes the milder way.";
+        public const string SteadyLetter = "On the road, you can spend an action point to make sure a choice on the card goes the milder way.\nGesh";
+        public const string HireBody = "Agents are hired in Kharûn, and they take a wage every day. If you can't pay it, they leave.";
+        public const string HireLetter = "Agents are hired in Kharûn, and they take a wage every day. If you can't pay it, they leave.\nGesh";
 
-        public static string BodyFor(string id)
+        public static string HeaderFor(bool inKharun)
         {
-            if (id == BuyGates)
-                return BuyGatesBody;
-            if (id == BuyMarket)
-                return BuyMarketBody;
-            if (id == Route)
-                return RouteBody;
-            if (id == Depart)
-                return DepartBody;
-            if (id == Pace)
-                return PaceBody;
-            if (id == Supplies)
-                return SuppliesBody;
-            if (id == Camp)
-                return CampBody;
+            return inKharun ? HeaderSpoken : HeaderWritten;
+        }
+
+        // The encounter card uses the spoken line and has no portrait. Every other slip follows the place.
+        public static string BodyFor(string id, bool inKharun)
+        {
+            string spoken;
+            string written;
+            if (!TryCopy(id, out spoken, out written))
+                return "";
             if (id == Encounter)
-                return EncounterBody;
-            if (id == Arrive)
-                return ArriveBody;
-            if (id == Standing)
-                return StandingBody;
-            return "";
+                return spoken;
+            return inKharun ? spoken : written;
+        }
+
+        static bool TryCopy(string id, out string spoken, out string written)
+        {
+            spoken = "";
+            written = "";
+            if (id == Intro)
+            {
+                spoken = IntroSpoken;
+                written = IntroWritten;
+            }
+            else if (id == BuyGates)
+            {
+                spoken = BuyGatesBody;
+                written = BuyGatesLetter;
+            }
+            else if (id == BuyMarket)
+            {
+                spoken = BuyMarketBody;
+                written = BuyMarketLetter;
+            }
+            else if (id == Route)
+            {
+                spoken = RouteBody;
+                written = RouteLetter;
+            }
+            else if (id == Depart)
+            {
+                spoken = DepartBody;
+                written = DepartLetter;
+            }
+            else if (id == Pace)
+            {
+                spoken = PaceBody;
+                written = PaceLetter;
+            }
+            else if (id == Supplies)
+            {
+                spoken = SuppliesBody;
+                written = SuppliesLetter;
+            }
+            else if (id == Camp)
+            {
+                spoken = CampBody;
+                written = CampLetter;
+            }
+            else if (id == Encounter)
+            {
+                spoken = EncounterBody;
+                written = EncounterLetter;
+            }
+            else if (id == Arrive)
+            {
+                spoken = ArriveBody;
+                written = ArriveLetter;
+            }
+            else if (id == Standing)
+            {
+                spoken = StandingBody;
+                written = StandingLetter;
+            }
+            else if (id == Decay)
+            {
+                spoken = DecayBody;
+                written = DecayLetter;
+            }
+            else if (id == TownGoods)
+            {
+                spoken = TownGoodsBody;
+                written = TownGoodsLetter;
+            }
+            else if (id == Night)
+            {
+                spoken = NightBody;
+                written = NightLetter;
+            }
+            else if (id == Weather)
+            {
+                spoken = WeatherBody;
+                written = WeatherLetter;
+            }
+            else if (id == Stables)
+            {
+                spoken = StablesBody;
+                written = StablesLetter;
+            }
+            else if (id == Tariff)
+            {
+                spoken = TariffBody;
+                written = TariffLetter;
+            }
+            else if (id == Rank)
+            {
+                spoken = RankBody;
+                written = RankLetter;
+            }
+            else if (id == Tavern)
+            {
+                spoken = TavernBody;
+                written = TavernLetter;
+            }
+            else if (id == Contraband)
+            {
+                spoken = ContrabandBody;
+                written = ContrabandLetter;
+            }
+            else if (id == Haggle)
+            {
+                spoken = HaggleBody;
+                written = HaggleLetter;
+            }
+            else if (id == Actions)
+            {
+                spoken = ActionsBody;
+                written = ActionsLetter;
+            }
+            else if (id == Swift)
+            {
+                spoken = SwiftBody;
+                written = SwiftLetter;
+            }
+            else if (id == Push)
+            {
+                spoken = PushBody;
+                written = PushLetter;
+            }
+            else if (id == Forage)
+            {
+                spoken = ForageBody;
+                written = ForageLetter;
+            }
+            else if (id == Steady)
+            {
+                spoken = SteadyBody;
+                written = SteadyLetter;
+            }
+            else if (id == Hire)
+            {
+                spoken = HireBody;
+                written = HireLetter;
+            }
+            else
+                return false;
+            return true;
         }
     }
 
@@ -739,15 +939,17 @@ namespace Caravans.FrontDoor
             return false;
         }
 
-        // Seen-all off, and either some beats are still open, none have been marked, or the player asked to see them again.
+        // An unmarked slip still shows, including slips added after an older set was finished.
         // Show hints again is enough on its own, so a later New Game can replay the set.
         public static bool ShouldShowHints()
         {
             if (ShowHintsAgain)
                 return true;
+            if (UnseenHintsRemain())
+                return true;
             if (HintsSeenAll)
                 return false;
-            return UnseenHintsRemain() || !AnyHintMarked();
+            return !AnyHintMarked();
         }
 
         public static void MarkHintSeen(string id)
