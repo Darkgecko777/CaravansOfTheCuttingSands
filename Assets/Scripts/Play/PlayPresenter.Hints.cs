@@ -319,11 +319,11 @@ namespace Caravans.Play
             if (!HintsHeld())
                 UpdateEncounterLine();
             LatchGeshContacts();
-            if (hintOpen || introOpen || swiftOpen || HintsHeld())
+            if (hintOpen || introOpen || swiftOpen || GateNoticeUp() || HintsHeld())
                 return;
             if (!SessionSettings.ShouldShowHints())
                 return;
-            if (optionsOpen || logbookOpen || loreOpen || departureOpen || swiftOpen || session.EndScreenUp || WantTavernEntry() || ShowMapLeaf())
+            if (optionsOpen || logbookOpen || loreOpen || departureOpen || swiftOpen || GateNoticeUp() || session.EndScreenUp || WantTavernEntry() || ShowMapLeaf())
                 return;
             if (session.DeathPending || session.RestPending || session.CriticalPending)
                 return;
@@ -435,7 +435,7 @@ namespace Caravans.Play
                 geshTavern = true;
             if (!session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Tavern)
                 geshTavern = true;
-            if (page == Page.Market && !session.Traveling && BoardShowsContraband())
+            if (!session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Tavern && TavernListsContraband())
                 geshContraband = true;
             if (page == Page.Market && (shopSelected || wagonPick >= 0) && haggleButton != null && haggleButton.gameObject.activeInHierarchy)
                 geshHaggle = true;
@@ -452,18 +452,6 @@ namespace Caravans.Play
                 geshSteady = true;
             if (HireBoardOpen())
                 geshHire = true;
-        }
-
-        bool BoardShowsContraband()
-        {
-            for (int i = 0; i < WorldIds.GoodCount; i++)
-            {
-                var good = (GoodId)i;
-                if (EconomyCatalog.LocalRole(session.Dock, good) == LocalRoleKind.Contraband)
-                    return true;
-            }
-
-            return false;
         }
 
         bool SteadyOnCard()

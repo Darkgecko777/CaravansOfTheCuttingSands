@@ -1193,7 +1193,7 @@
    "portrait": "Portraits/ghorath_market_thevra",
    "canonLocal": false,
    "introId": "ghorath.market.thevra.intro",
-   "intro": "Keep your voice down, people are doing sums in here. Melon Juice, Mor Root and Numbspindle are on the board.",
+   "intro": "Keep your voice down, people are doing sums in here. Nectar, Melon Juice, Mor Root and Numbspindle are on the board.",
    "pools": [
     "market.city",
     "market.state"

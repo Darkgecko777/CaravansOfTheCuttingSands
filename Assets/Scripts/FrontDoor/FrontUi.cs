@@ -635,8 +635,8 @@ namespace Caravans.FrontDoor
         public const string IntroWritten = "Master, I'm Gesh. House Kharûn has assigned me to you. I'll look after your affairs, and I'll send word ahead wherever you travel.\nGesh";
         public const string BuyGatesBody = "Master, your packs are empty. Start at the Market: click its seal below.";
         public const string BuyGatesLetter = "Master, your packs are empty when you start out. Start at the Market: click its seal below.\nGesh";
-        public const string BuyMarketBody = "Buy where the shelf is full and prices are low. Your packs hold four units, up to ten weight. Selling back to the same shelf won't make you a profit.";
-        public const string BuyMarketLetter = "Buy where the shelf is full and prices are low. Your packs hold four units, up to ten weight. Selling back to the same shelf won't make you a profit.\nGesh";
+        public const string BuyMarketBody = "Buy where goods are plentiful and prices are low. Your packs hold four units, up to ten weight. Selling back in the same market won't make you a profit.";
+        public const string BuyMarketLetter = "Buy where goods are plentiful and prices are low. Your packs hold four units, up to ten weight. Selling back in the same market won't make you a profit.\nGesh";
         public const string RouteBody = "Pick a road on the map to light it up. The hours shown are for Steady pace. Kaleth is the short hop from here, a little under half a day.";
         public const string RouteLetter = "Pick a road on the map to light it up. The hours shown are for Steady pace. The Kaleth road out of Kharûn is the short hop, a little under half a day.\nGesh";
         public const string DepartBody = "Fill the skins and the ration bag here if they run short. Embark leaves at once.";
@@ -649,8 +649,8 @@ namespace Caravans.FrontDoor
         public const string CampLetter = "Master, make camp when the hours run down. Six hours of rest fill the travel hours again. Let them fall to three and the caravan is Spent, but the leg goes on anyway.\nGesh";
         public const string EncounterBody = "The road has a price. Read the card and choose.";
         public const string EncounterLetter = "The road has a price. Read the card and choose.\nGesh";
-        public const string ArriveBody = "You're in. Sell what you carried at the Market. Your profit is the gap between a full shelf and a thin one.";
-        public const string ArriveLetter = "You've arrived. Sell what you carried at the Market. Your profit is the gap between a full shelf and a thin one.\nGesh";
+        public const string ArriveBody = "You're in. Sell what you carried at the Market. Goods sell for more where they're scarce than where they're plentiful.";
+        public const string ArriveLetter = "You've arrived. Sell what you carried at the Market. Goods bring more where they're scarce than where they're plentiful.\nGesh";
         public const string StandingBody = "Each profitable sale raises your standing with House Kharûn. Your rank shows on the market panel. Rank one takes time, and the House will tell you when it comes.";
         public const string StandingLetter = "Each profitable sale raises your standing with House Kharûn. Your rank shows on the market panel. Rank one takes time, and the House will tell you when it comes.\nGesh";
         public const string DecayBody = "Most goods lose condition on the road, and the worse the condition, the less a sale brings. Each kind spoils in its own weather, so look at the good before you buy.";
@@ -669,8 +669,8 @@ namespace Caravans.FrontDoor
         public const string RankLetter = "Rank one lets you hire an agent in Kharûn, and the first piece of Sarn's map is on the rack for you now.\nGesh";
         public const string TavernBody = "Spend time in a town's tavern and you'll learn more about the place. It goes into your Lore Book.";
         public const string TavernLetter = "Spend time in a town's tavern and you'll learn more about the place. It goes into your Lore Book.\nGesh";
-        public const string ContrabandBody = "Some goods are marked Contraband here. Dream lotus nectar is contraband in every town.";
-        public const string ContrabandLetter = "Some goods are marked Contraband in some towns. Dream lotus nectar is contraband in every town.\nGesh";
+        public const string ContrabandBody = "This tavern sells banned goods quietly for more. If gate guards find them in your packs, they may take them or fine you.";
+        public const string ContrabandLetter = "Some taverns sell banned goods quietly for more. If gate guards find them in your packs, they may take them or fine you.\nGesh";
         public const string HaggleBody = "Haggle costs an action point and gets you a better price on your next trade here.";
         public const string HaggleLetter = "Haggle costs an action point and gets you a better price on your next trade in that town.\nGesh";
         public const string ActionsBody = "Action points pay for things like haggle, a sand swift and Push. Rest in a tavern or camp on the road fills them back up.";

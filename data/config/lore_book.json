@@ -162,7 +162,7 @@
     {
       "good": "DreamLotusNectar",
       "title": "Dream Lotus Nectar",
-      "text": "Dream lotus nectar is a mind-altering nectar from Ghorath, where pale glowing violet dream lotus grow in a turquoise pool. It's sold as a small vial, very light and precious. It leaves the city only by smuggling and is never on a legal market board. It's contraband wherever it's shown."
+      "text": "Dream lotus nectar is a mind-altering nectar from Ghorath, where pale glowing violet dream lotus grow in a turquoise pool. It's sold as a small vial, very light and precious. In Ghorath it's legal and sold openly on the market. Everywhere else it's banned, so the taverns there sell it quietly and for more."
     },
     {
       "good": "SarnsBaneLiver",
@@ -251,7 +251,7 @@
       "title": "Ghorath",
       "tier1": "Ghorath is an oasis fortress, and fresh water is the ordinary good there. Its exports are its named plants: Dream Lotus Nectar, Crimson Eyed Melon Juice, Numbspindle and Mor Root.",
       "tier2": "A turquoise pool in the city holds pale glowing violet dream lotus, and a dark olive Mor Root bog sits nearby.",
-      "tier3": "The nectar leaves the city only by smuggling. Numbspindle is medicine here, and the hunting tool Ghûl uses on the hulv."
+      "tier3": "Dream lotus nectar is sold openly here, but every other town bans it. Numbspindle is medicine here, and the hunting tool Ghûl uses on the hulv."
     },
     {
       "place": "Ashar",

@@ -16,6 +16,7 @@ public static class UiScreenshots
 {
     const string RunKey = "Caravans.UiShots";
     const string OnlyKey = "Caravans.UiShots.Only";
+    const string SkipPrepareKey = "Caravans.UiShots.SkipPrepare";
     const string ListKey = "Caravans.UiShots.List";
     const string FolderKey = "Caravans.UiShots.Folder";
     const string SandboxKey = "Caravans.UiShots.SaveDir";
@@ -52,12 +53,12 @@ public static class UiScreenshots
         ShotOf("intro", "03_intro_card.png", "SampleScene", "Intro card centred over the Gates at Kharûn, shown when Show intro again is on. Header, body, tagline, and BEGIN as a menu row. The body names the caravan and the purse of scrubstone. Play input is locked.", Kind.Play, Kind.Play),
         ShotOf("factor-hint", "68_factor_hint.png", "SampleScene", "First Gesh slip on the Gates at Kharûn. A hide slip with a shimmer edge shows his portrait, the header Gesh, your servant, and Master, your packs are empty. Start at the Market: click its seal below. His introduction sits above that line when it has not been seen. Continue and Skip the hints are text rows. The Market seal carries a shimmer edge. The packs are empty.", Kind.Play, Kind.Play),
         ShotOf("seed", null, null, null, Kind.Play, Kind.Play),
-        ShotOf("market-empty", "10_market_empty.png", "SampleScene", "Market at Kharûn. No cell is selected. Shop and caravan cells carry a thin role border: amber where Kharûn makes the good, sage where a workshop here uses it, rust red where it is contraband. Water and sea water stay plain. There is no key. The centre column reads Recent trades and the seeded buys. The caravan holds the seeded cargo. The town panel shows House Kharûn, Rank 0, and progress 0 / 100, and beside it Patron: House Kharûn. Haggle holds an open tooltip. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. The rank line is off the top bar.", Kind.Play, Kind.Play),
+        ShotOf("market-empty", "10_market_empty.png", "SampleScene", "Market at Kharûn. No cell is selected. Shop and caravan cells carry a thin role border: amber where Kharûn makes the good, sage where a workshop here uses it. Dream Lotus Nectar, Sweet Bliss Pomegranates, and Eyes of Arkhul are off this board, so the rust border is absent. Made-here amber and needed-here sage still show. Water and sea water stay plain. There is no key. The centre column reads Recent trades and the seeded buys. The caravan holds the seeded cargo. The town panel shows House Kharûn, Rank 0, and progress 0 / 100, and beside it Patron: House Kharûn. Haggle holds an open tooltip. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. The rank line is off the top bar.", Kind.Play, Kind.Play),
         ShotOf("market-buy", "11_market_selected_buy.png", "SampleScene", "Market at Kharûn. A shop cell with stock is selected, and the selected frame still reads over its role border. The centre column shows that good, and its name holds an open tooltip with the decay line and the role line in that role's colour. The town panel shows House Kharûn, Rank 0, and progress 0 / 100, and beside it Patron: House Kharûn. The top bar shows water and rations, and the cargo cap is 8/20.", Kind.Play, Kind.Play),
         ShotOf("market-sort", "12_market_sort_menu.png", "SampleScene", "Market at Kharûn. The sort menu is open. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 8/20.", Kind.Play, Kind.Play),
         ShotOf("market-wagon", "13_market_selected_caravan.png", "SampleScene", "Market at Kharûn. A caravan cell is selected, and the selected frame still reads over its role border. Shop and caravan cells use the same amber, sage, and rust-red borders. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 8/20.", Kind.Play, Kind.Play),
         ShotOf("ridgewatch", "15_market_ridgewatch.png", "SampleScene", "Market parked at Ridgewatch, so the top bar shows that longer name beside the water and rations readout. Dream lotus nectar carries the rust-red contraband border. The town panel shows House Kharûn, Rank 0, and progress 0 / 100, and beside it Patron: none. That patron line holds an open tooltip about a rival patron's cut, and the rank line does not clip the Ridgewatch name. The cargo cap is 8/20. The caravan still holds the seeded cargo.", Kind.Play, Kind.Play),
-        ShotOf("inn", "20_plaza_inn.png", "SampleScene", "Tavern at Kharûn. Rest and Socialize sit side by side, then Wait an hour, Wait until dawn, and Wait until dusk, beside the hire and map board. Fill water and Fill food are on the Gates. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. The entry card is already closed.", Kind.Play, Kind.Play),
+        ShotOf("inn", "20_plaza_inn.png", "SampleScene", "Tavern at Kharûn. Rest and Socialize sit side by side, then Wait an hour, Wait until dawn, and Wait until dusk. A quiet-trade sheet between the kit and the map board lists Dream Lotus Nectar, Sweet Bliss Pomegranates, and Eyes of Arkhul, each with an offer line and a Buy plate. Fill water and Fill food are on the Gates. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. The entry card is already closed.", Kind.Play, Kind.Play),
         ShotOf("gates", "21_plaza_gates.png", "SampleScene", "Plaza, Gates, at Kharûn. No road is lit. Neighbour road buttons sit inside the gates panel. Send a sand swift is grey and holds an open tooltip. Fill water and Fill food sit above Embark. There is no pace row. The House seal is on the dock. The place name is centred in the top bar. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. No empty strip sits under the bar. The three weather masses show as soft static haze patches where a new game places them. The painted map is the whole region, from Rukh and Sarn's Rest at the top down to Sorel, letterboxed above the band. The talk on the band fits on two lines and is not cut short.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("logbook", "40_logbook.png", "SampleScene", "Logbook open over the market at Kharûn, between the bars. A Sarn's map block lists one owned piece and the day it was bought. Messenger reports lists one sand swift from Draven. Rumours heard lists one line for Shimmersteel Jars in Zamath. Both sit above Road notes. Seeded buy and sale figures are on the rows. Good names are fully readable. An unseen price is a dash.", Kind.Play, Kind.Play),
         ShotOf("options", "41_pause_menu.png", "SampleScene", "Pause menu open over the Kharûn market. Compact wood panel, text-only RESUME, OPTIONS, MAIN MENU, and QUIT. A shimmer tick marks the selected row and that label brightens. Options sits at the far right of the top bar, past a steel line.", Kind.Play, Kind.Play),
@@ -174,7 +175,16 @@ public static class UiScreenshots
     static void Capture()
     {
         ClearStoreKeys();
+        SessionState.SetBool(SkipPrepareKey, false);
         BeginCaptureRun("");
+    }
+
+    [MenuItem("Caravans/Capture Contraband Screenshots")]
+    public static void CaptureContraband()
+    {
+        ClearStoreKeys();
+        SessionState.SetBool(SkipPrepareKey, true);
+        BeginCaptureRun("10_market_empty.png,20_plaza_inn.png");
     }
 
     [MenuItem("Caravans/Capture Lore Goods Screenshot")]
@@ -259,7 +269,8 @@ public static class UiScreenshots
     {
         try
         {
-            PrepareFolder();
+            if (!SessionState.GetBool(SkipPrepareKey, false))
+                PrepareFolder();
             BeginSaveSandbox();
             step = 0;
             phase = Phase.Wait;
@@ -555,6 +566,7 @@ public static class UiScreenshots
             WriteIndex();
         UnityEngine.Debug.Log("Captured " + count + " screenshots to " + (StoreList ? "Screenshots/Store_Dec10/." : "Screenshots/."));
         SessionState.SetString(OnlyKey, "");
+        SessionState.SetBool(SkipPrepareKey, false);
         ClearStoreKeys();
         SessionState.SetString(RunKey, "done");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
@@ -568,6 +580,7 @@ public static class UiScreenshots
     {
         UnityEngine.Debug.LogError("UI screenshot capture failed. " + reason);
         SessionState.SetString(OnlyKey, "");
+        SessionState.SetBool(SkipPrepareKey, false);
         ClearStoreKeys();
         SessionState.SetString(RunKey, "");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);

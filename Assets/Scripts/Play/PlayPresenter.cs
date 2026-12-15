@@ -360,10 +360,11 @@ namespace Caravans.Play
             EnsureMap();
             bool tavernEntryOpen = WantTavernEntry();
             bool leafShowing = ShowMapLeaf();
-            bool blockPause = introOpen || hintOpen || swiftOpen || departureOpen || tavernEntryOpen || leafShowing || session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending;
+            bool gateNotice = GateNoticeUp();
+            bool blockPause = introOpen || hintOpen || swiftOpen || gateNotice || departureOpen || tavernEntryOpen || leafShowing || session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending;
             bool readIntro;
             bool readPause;
-            bool closedFrame = introClosedThisFrame || hintClosedThisFrame || swiftClosedThisFrame;
+            bool closedFrame = introClosedThisFrame || hintClosedThisFrame || swiftClosedThisFrame || inspectionClosedThisFrame;
             MenuReads(blockPause, closedFrame, out readIntro, out readPause);
             if (readIntro && introOpen)
                 ReadIntroKeys();
@@ -375,11 +376,14 @@ namespace Caravans.Play
                 ReadHintKeys();
             if (swiftOpen && !introOpen)
                 ReadSwiftKeys();
-            if (readPause && !introClosedThisFrame && !hintClosedThisFrame && !swiftClosedThisFrame)
+            if (gateNotice && !introOpen)
+                ReadInspectionKeys();
+            if (readPause && !introClosedThisFrame && !hintClosedThisFrame && !swiftClosedThisFrame && !inspectionClosedThisFrame)
                 ReadEscape();
             introClosedThisFrame = false;
             hintClosedThisFrame = false;
             swiftClosedThisFrame = false;
+            inspectionClosedThisFrame = false;
             if (!introOpen && !hintOpen && !swiftOpen && !departureOpen && session.Traveling && !session.HoldTravel && !optionsOpen && !lookingAtMap)
             {
                 float step = Time.unscaledDeltaTime;
@@ -555,6 +559,7 @@ namespace Caravans.Play
             BuildIntro(root);
             BuildHint(root);
             BuildSwift(root);
+            BuildInspection(root);
             BuildEndScreen(root);
             BuildMapLeaf(root);
             BuildSpeaker(root);
@@ -937,6 +942,7 @@ namespace Caravans.Play
             awayFit.minHeight = 0f;
             awayAgents.gameObject.SetActive(false);
             BuildTavernBoard(tavern);
+            BuildQuietTrade(tavern);
             BuildTavernEntry(tavern);
 
             var stables = Spot(page, "Stables");
@@ -2091,16 +2097,17 @@ namespace Caravans.Play
             bool campPaceCard = session.Traveling && !WantSideScroller() && (session.CampPending || session.AwaitingPace);
             bool roadChoice = !session.EndScreenUp && (SupplyCardUp() || session.RestPending || session.EncounterPending || campPaceCard);
             cardRoot.gameObject.SetActive(roadChoice && !introOpen);
-            optionsRoot.gameObject.SetActive(optionsOpen && !introOpen && !hintOpen && !swiftOpen);
+            bool gateNotice = GateNoticeUp();
+            optionsRoot.gameObject.SetActive(optionsOpen && !introOpen && !hintOpen && !swiftOpen && !gateNotice);
             if (topBarCanvas != null)
                 topBarCanvas.sortingOrder = optionsOpen && !introOpen ? 60 : 20;
             if (pauseList != null)
                 pauseList.gameObject.SetActive(!optionsPage);
             if (pauseOptionsFrame != null)
                 pauseOptionsFrame.gameObject.SetActive(optionsPage);
-            logbookRoot.gameObject.SetActive(logbookOpen && !introOpen && !hintOpen && !swiftOpen);
+            logbookRoot.gameObject.SetActive(logbookOpen && !introOpen && !hintOpen && !swiftOpen && !gateNotice);
             if (loreRoot != null)
-                loreRoot.gameObject.SetActive(loreOpen && !introOpen && !hintOpen && !swiftOpen);
+                loreRoot.gameObject.SetActive(loreOpen && !introOpen && !hintOpen && !swiftOpen && !gateNotice);
             if (introRoot != null)
                 introRoot.gameObject.SetActive(introOpen);
             bool tavernEntryOpen = WantTavernEntry();
@@ -2196,6 +2203,7 @@ namespace Caravans.Play
             UpdateLive();
             ApplyHintChrome();
             ApplySwiftChrome();
+            ApplyInspectionChrome();
             SyncSpeaker();
             SyncHouseStanding();
         }
@@ -2541,6 +2549,8 @@ namespace Caravans.Play
         {
             if (wagonPick >= session.CargoCount)
                 wagonPick = -1;
+            if (shopSelected && EconomyCatalog.IsContraband(session.Dock, pickedGood))
+                shopSelected = false;
             // Preferred heights are fixed up front, so the first visible frame is the final layout.
             ClearChildren(shopLeft);
             ClearChildren(shopRight);
@@ -2601,7 +2611,7 @@ namespace Caravans.Play
             for (int i = 0; i < WorldIds.GoodCount; i++)
             {
                 GoodId good = (GoodId)i;
-                if (good != GoodId.Rations)
+                if (good != GoodId.Rations && !EconomyCatalog.IsContraband(session.Dock, good))
                     goods.Add(good);
             }
 
@@ -4316,6 +4326,7 @@ namespace Caravans.Play
             TintPace(tavernTab, plaza && plazaSpot == PlazaSpot.Tavern);
             TintPace(stablesTab, plaza && plazaSpot == PlazaSpot.Stables);
             PaintStables();
+            PaintQuietTrade();
         }
 
         void OpenHouse()
@@ -5006,12 +5017,15 @@ namespace Caravans.Play
                     board.anchorMin = Vector2.zero;
                     board.anchorMax = Vector2.one;
                     board.pivot = new Vector2(0.5f, 0.5f);
-                    board.offsetMin = new Vector2(FrameGap + 436f, FrameGap);
+                    board.offsetMin = new Vector2(FrameGap + 436f + QuietWidth + QuietGap, FrameGap);
                     board.offsetMax = new Vector2(-FrameGap, -FrameGap);
                 }
 
+                PlaceQuietTrade(true);
                 return;
             }
+
+            PlaceQuietTrade(false);
 
             tavernKit.anchorMin = new Vector2(0.5f, 0.5f);
             tavernKit.anchorMax = new Vector2(0.5f, 0.5f);
@@ -6387,6 +6401,7 @@ namespace Caravans.Play
             introOpen = false;
             DismissHintForShot();
             DismissSwiftForShot();
+            DismissInspectionForShot();
             logbookOpen = false;
             loreOpen = false;
             choosingRoad = false;

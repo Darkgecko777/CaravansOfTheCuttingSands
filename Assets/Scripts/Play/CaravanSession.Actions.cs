@@ -724,7 +724,7 @@ namespace Caravans.Play
                     }
                 }
 
-                if (stock <= 0)
+                if (stock <= 0 || EconomyCatalog.IsContraband(place, good))
                     continue;
                 int buy = QuoteBuy(place, good);
                 if (buy >= 0 && (!supply || cover > supplyCover + 0.0001f || (SameCover(cover, supplyCover) && buy < pick.Buy)))

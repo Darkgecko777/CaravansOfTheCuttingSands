@@ -183,11 +183,11 @@ namespace Caravans.Play.Tests
         {
             session.SetCoin(8000);
             session.ShotDockAt(PlaceId.Kharun);
-            session.SetShelf(PlaceId.Kharun, GoodId.DreamLotusNectar, 30);
-            Assert.IsTrue(session.TryBuy(GoodId.DreamLotusNectar));
+            session.SetShelf(PlaceId.Kharun, GoodId.ShimmersteelFineware, 30);
+            Assert.IsTrue(session.TryBuy(GoodId.ShimmersteelFineware));
             session.ShotDockAt(place);
-            session.SetShelf(place, GoodId.DreamLotusNectar, 0);
-            Assert.IsTrue(session.TrySell(GoodId.DreamLotusNectar));
+            session.SetShelf(place, GoodId.ShimmersteelFineware, 0);
+            Assert.IsTrue(session.TrySell(GoodId.ShimmersteelFineware));
         }
     }
 }

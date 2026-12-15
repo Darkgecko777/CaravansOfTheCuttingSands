@@ -46,9 +46,9 @@ namespace Caravans.Play.Tests
         {
             var session = new CaravanSession();
             session.SetCoin(80000);
-            session.SetShelf(PlaceId.Kharun, GoodId.DreamLotusNectar, 30);
-            session.NoteShownBuy(GoodId.DreamLotusNectar);
-            Assert.IsTrue(session.TryBuy(GoodId.DreamLotusNectar));
+            session.SetShelf(PlaceId.Kharun, GoodId.ShimmersteelFineware, 30);
+            session.NoteShownBuy(GoodId.ShimmersteelFineware);
+            Assert.IsTrue(session.TryBuy(GoodId.ShimmersteelFineware));
             session.GiveCargo(GoodId.Water, 1f);
             session.GiveCargo(GoodId.Rations, 1f);
             session.GiveCargo(GoodId.FrostIron, 1f);
@@ -66,10 +66,10 @@ namespace Caravans.Play.Tests
             Assert.Greater(session.RoadNoteCount, 0);
             Ride(session);
             Assert.AreEqual(PlaceId.Draven, session.Dock);
-            Assert.Greater(session.CargoOf(GoodId.DreamLotusNectar), 0);
-            session.SetShelf(PlaceId.Draven, GoodId.DreamLotusNectar, 0);
+            Assert.Greater(session.CargoOf(GoodId.ShimmersteelFineware), 0);
+            session.SetShelf(PlaceId.Draven, GoodId.ShimmersteelFineware, 0);
             session.NoteShownSale(0);
-            Assert.IsTrue(session.TrySell(GoodId.DreamLotusNectar));
+            Assert.IsTrue(session.TrySell(GoodId.ShimmersteelFineware));
             Assert.IsTrue(session.KharunFlipSeen(PlaceId.Draven));
             Assert.AreEqual(HouseId.Kharun, session.PatronOf(PlaceId.Draven));
             session.GiveCargo(GoodId.Water, 1f);
@@ -561,10 +561,10 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(7, save.shelfStock[Slot(PlaceId.Kharun, GoodId.FrostIron)]);
             Assert.AreEqual(3, save.shelfStock[Slot(PlaceId.Draven, GoodId.MorRoot)]);
             Assert.AreEqual(9, save.shelfStock[Slot(PlaceId.Westmark, GoodId.BrineScrub)]);
-            Assert.IsTrue(session.HasLoggedBuy(GoodId.DreamLotusNectar));
-            Assert.IsTrue(session.HasLoggedSale(GoodId.DreamLotusNectar));
-            Assert.IsTrue(save.loggedBuy[(int)GoodId.DreamLotusNectar].seen);
-            Assert.IsTrue(save.loggedSale[(int)GoodId.DreamLotusNectar].seen);
+            Assert.IsTrue(session.HasLoggedBuy(GoodId.ShimmersteelFineware));
+            Assert.IsTrue(session.HasLoggedSale(GoodId.ShimmersteelFineware));
+            Assert.IsTrue(save.loggedBuy[(int)GoodId.ShimmersteelFineware].seen);
+            Assert.IsTrue(save.loggedSale[(int)GoodId.ShimmersteelFineware].seen);
             Assert.GreaterOrEqual(save.boughtHere[(int)GoodId.MorRoot], 1);
             Assert.Greater(session.InfluenceOf(PlaceId.Draven, HouseId.Kharun), 100f);
             Assert.AreEqual((int)HouseId.Kharun, save.patron[(int)PlaceId.Draven]);

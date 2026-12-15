@@ -353,6 +353,8 @@ namespace Caravans.Play
                 GoodId good = (GoodId)i;
                 if (good == GoodId.Rations)
                     continue;
+                if (EconomyCatalog.IsContraband(Dock, good))
+                    continue;
                 if (selling)
                 {
                     if (CargoOf(good) <= 0)
@@ -370,7 +372,7 @@ namespace Caravans.Play
 
         public void NoteShownBuy(GoodId good)
         {
-            if (SkipMarketNote() || good == GoodId.Rations)
+            if (SkipMarketNote() || good == GoodId.Rations || EconomyCatalog.IsContraband(Dock, good))
                 return;
             if (StockOf(Dock, good) <= 0)
                 return;
@@ -743,7 +745,7 @@ namespace Caravans.Play
 
         int QuoteBuy(PlaceId place, GoodId good)
         {
-            if (good == GoodId.Rations || EconomyCatalog.Cap(place, good) <= 0)
+            if (good == GoodId.Rations || EconomyCatalog.Cap(place, good) <= 0 || EconomyCatalog.IsContraband(place, good))
                 return -1;
             return BuyCost(place, good);
         }
@@ -869,7 +871,7 @@ namespace Caravans.Play
 
         public bool CanBuy(GoodId good)
         {
-            if (Traveling || good == GoodId.Rations)
+            if (Traveling || good == GoodId.Rations || EconomyCatalog.IsContraband(Dock, good))
                 return false;
             int stock = StockOf(Dock, good);
             if (stock <= 0 || Coin < PricedBuy(Dock, good))
@@ -2345,6 +2347,7 @@ namespace Caravans.Play
             RememberTown(place);
             ClearHaggle();
             ClearPush();
+            InspectOnArrival();
             MarkSaveDue();
             Touch();
         }
@@ -2947,7 +2950,7 @@ namespace Caravans.Play
                     if (shelves[(int)origin, good].Stock - load[good] <= 0)
                         continue;
                     var id = (GoodId)good;
-                    if (!EconomyCatalog.Buys(dest, id))
+                    if (EconomyCatalog.IsContraband(origin, id) || !EconomyCatalog.Buys(dest, id))
                         continue;
                     int unitSpace = EconomyCatalog.Space(id);
                     int unitWeight = EconomyCatalog.Weight(id);

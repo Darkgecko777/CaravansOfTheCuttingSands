@@ -221,7 +221,7 @@ namespace Caravans.Play
 
         public static bool Buys(PlaceId place, GoodId good)
         {
-            if (good == GoodId.Rations)
+            if (good == GoodId.Rations || IsContraband(place, good))
                 return false;
             if ((good == GoodId.Water || good == GoodId.SeaWater)
                 && (place == PlaceId.Ghorath || place == PlaceId.Rukh))
@@ -485,13 +485,13 @@ namespace Caravans.Play
         public static bool IsContraband(PlaceId place, GoodId good)
         {
             if (good == GoodId.DreamLotusNectar)
-                return true;
-            if (good == GoodId.CrimsonEyedMelonJuice && (place == PlaceId.Veythar || place == PlaceId.Thalor))
-                return true;
-            if (good == GoodId.SweetBliss && IsCity(place))
-                return true;
-            if (good == GoodId.EyesOfArkhul && place == PlaceId.Kharun)
-                return true;
+                return place != PlaceId.Ghorath;
+            if (good == GoodId.CrimsonEyedMelonJuice)
+                return place == PlaceId.Veythar || place == PlaceId.Thalor;
+            if (good == GoodId.SweetBliss)
+                return place == PlaceId.Kharun || place == PlaceId.Thalor || place == PlaceId.Veythar || place == PlaceId.Ghorath;
+            if (good == GoodId.EyesOfArkhul)
+                return place == PlaceId.Kharun;
             return false;
         }
 
