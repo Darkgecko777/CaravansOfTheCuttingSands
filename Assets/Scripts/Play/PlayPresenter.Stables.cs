@@ -73,8 +73,8 @@ namespace Caravans.Play
             content.anchoredPosition = Vector2.zero;
             content.sizeDelta = new Vector2(0f, 0f);
             var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = 12f;
-            layout.padding = new RectOffset(16, 16, 12, 12);
+            layout.spacing = 4f;
+            layout.padding = new RectOffset(8, 8, 8, 8);
             layout.childAlignment = TextAnchor.UpperCenter;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
@@ -210,6 +210,7 @@ namespace Caravans.Play
             ForgetButtons(stablesBuys);
             ClearChildren(stablesRows);
             PaintOwned();
+            PaintMountHeader();
             string[] offers = session.CityOfferIds();
             for (int i = 0; i < offers.Length; i++)
             {
@@ -246,59 +247,113 @@ namespace Caravans.Play
             AddFacts(stablesOwned, row, true);
         }
 
+        const float ColIcon = 40f;
+        const float ColName = 196f;
+        const float ColPrice = 58f;
+        const float ColSpeed = 66f;
+        const float ColSpace = 66f;
+        const float ColWeight = 72f;
+        const float ColRation = 90f;
+        const float ColWater = 90f;
+        const float ColDaily = 122f;
+        const float ColTrade = 360f;
+        const float ColBuy = 130f;
+
+        void PaintMountHeader()
+        {
+            RectTransform row = MountLedgerRow(stablesRows, "Head", 64f);
+            MountIconSlot(row, null);
+            MountCell(row, "Name", Quiet, ColName, 0f, TextAlignmentOptions.MidlineLeft, false);
+            MountCell(row, "Price", Quiet, ColPrice, 0f, TextAlignmentOptions.MidlineRight, false);
+            MountCell(row, "Speed", Quiet, ColSpeed, 0f, TextAlignmentOptions.MidlineRight, false);
+            MountCell(row, "Cargo\nspace", Quiet, ColSpace, 0f, TextAlignmentOptions.MidlineRight, true);
+            MountCell(row, "Cargo\nweight", Quiet, ColWeight, 0f, TextAlignmentOptions.MidlineRight, true);
+            MountCell(row, "Ration\ncapacity", Quiet, ColRation, 0f, TextAlignmentOptions.MidlineRight, true);
+            MountCell(row, "Water\ncapacity", Quiet, ColWater, 0f, TextAlignmentOptions.MidlineRight, true);
+            MountCell(row, "Daily water\nand rations", Quiet, ColDaily, 0f, TextAlignmentOptions.MidlineRight, true);
+            MountCell(row, "Trade-in", Quiet, ColTrade, 1f, TextAlignmentOptions.MidlineLeft, false);
+            MountCell(row, "Buy", Quiet, ColBuy, 0f, TextAlignmentOptions.Center, false);
+        }
+
         void PaintOffer(MountCatalog.Row row)
         {
             string id = row.id;
-            var host = Child(stablesRows, id);
-            var layout = host.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = 4f;
-            layout.childAlignment = TextAnchor.UpperLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
-            var top = Child(host, "Top");
-            var topLayout = top.gameObject.AddComponent<HorizontalLayoutGroup>();
-            topLayout.spacing = 12f;
-            topLayout.childAlignment = TextAnchor.UpperLeft;
-            topLayout.childControlWidth = true;
-            topLayout.childControlHeight = true;
-            topLayout.childForceExpandWidth = false;
-            topLayout.childForceExpandHeight = false;
-            MountPicture(top, id);
-            var textCol = Child(top, "Facts");
-            var textLayout = textCol.gameObject.AddComponent<VerticalLayoutGroup>();
-            textLayout.spacing = 0f;
-            textLayout.childAlignment = TextAnchor.UpperLeft;
-            textLayout.childControlWidth = true;
-            textLayout.childControlHeight = true;
-            textLayout.childForceExpandWidth = true;
-            textLayout.childForceExpandHeight = false;
-            textCol.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-            TextMeshProUGUI title = Body(textCol, UiType.Body, TextAlignmentOptions.MidlineLeft);
-            title.color = FrontUi.Gold;
-            title.text = string.IsNullOrEmpty(row.name) ? "" : row.name;
-            title.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
-            AddFacts(textCol, row, false);
-            TextMeshProUGUI trade = Body(host, UiType.Small, TextAlignmentOptions.MidlineLeft);
-            trade.color = Ink;
-            trade.text = TradeLine(session.TradeIn(), session.MountCost(id));
-            trade.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
-            var rowBar = Child(host, "BuyRow");
-            var barLayout = rowBar.gameObject.AddComponent<HorizontalLayoutGroup>();
-            barLayout.childAlignment = TextAnchor.MiddleRight;
-            barLayout.childControlWidth = true;
-            barLayout.childControlHeight = true;
-            barLayout.childForceExpandWidth = false;
-            barLayout.childForceExpandHeight = false;
-            rowBar.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
-            var gap = Child(rowBar, "Gap");
-            gap.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-            Button buy = TradeSeal(rowBar, "Buy", () => BuyStable(id));
-            ResizePlate(buy, 130f, 64f);
+            RectTransform host = MountLedgerRow(stablesRows, id, 64f);
+            MountIconSlot(host, id);
+            string speed = row.speed.ToString("0.00", CultureInfo.InvariantCulture);
+            string rations = row.rationKg.ToString("0.#", CultureInfo.InvariantCulture);
+            string water = row.waterLitres.ToString("0.#", CultureInfo.InvariantCulture);
+            string food = row.dailyRations.ToString("0.#", CultureInfo.InvariantCulture);
+            string drink = row.dailyWater.ToString("0.#", CultureInfo.InvariantCulture);
+            int price = row.price < 0 ? 0 : row.price;
+            MountCell(host, string.IsNullOrEmpty(row.name) ? "" : row.name, Ink, ColName, 0f, TextAlignmentOptions.MidlineLeft, false);
+            MountCell(host, price.ToString(CultureInfo.InvariantCulture), Ink, ColPrice, 0f, TextAlignmentOptions.MidlineRight, false);
+            MountCell(host, speed, Ink, ColSpeed, 0f, TextAlignmentOptions.MidlineRight, false);
+            MountCell(host, row.cargoSpace.ToString(CultureInfo.InvariantCulture), Ink, ColSpace, 0f, TextAlignmentOptions.MidlineRight, false);
+            MountCell(host, row.cargoWeight.ToString(CultureInfo.InvariantCulture), Ink, ColWeight, 0f, TextAlignmentOptions.MidlineRight, false);
+            MountCell(host, rations + " kg", Ink, ColRation, 0f, TextAlignmentOptions.MidlineRight, false);
+            MountCell(host, water + " L", Ink, ColWater, 0f, TextAlignmentOptions.MidlineRight, false);
+            MountCell(host, drink + " L\n" + food + " kg", Ink, ColDaily, 0f, TextAlignmentOptions.MidlineRight, true);
+            MountCell(host, TradeLine(session.TradeIn(), session.MountCost(id)), Ink, ColTrade, 1f, TextAlignmentOptions.MidlineLeft, true);
+            Button buy = TradeSeal(host, "Buy", () => BuyStable(id));
+            ResizePlate(buy, ColBuy, 64f);
             buy.interactable = session.CanPayForMount(id);
             PaintTrade(buy);
             stablesBuys.Add(buy);
+        }
+
+        RectTransform MountLedgerRow(RectTransform parent, string name, float height)
+        {
+            RectTransform row = Child(parent, name);
+            PinHeight(row, height, 0f);
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 4f;
+            layout.padding = new RectOffset(2, 2, 0, 0);
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+            return row;
+        }
+
+        void MountIconSlot(RectTransform row, string id)
+        {
+            RectTransform slot = Child(row, "Picture");
+            var fit = slot.gameObject.AddComponent<LayoutElement>();
+            fit.preferredWidth = ColIcon;
+            fit.minWidth = ColIcon;
+            fit.preferredHeight = 0f;
+            fit.flexibleWidth = 0f;
+            if (string.IsNullOrEmpty(id))
+                return;
+            Sprite sprite = TravelDemoSprites.LoadOrNull(MountCatalog.Picture(id));
+            if (sprite == null)
+                return;
+            RectTransform picture = Child(slot, "Art");
+            Stretch(picture);
+            var image = picture.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+        }
+
+        void MountCell(RectTransform row, string value, Color color, float width, float flex, TextAlignmentOptions align, bool wrap)
+        {
+            RectTransform box = Child(row, "Cell");
+            var fit = box.gameObject.AddComponent<LayoutElement>();
+            fit.preferredWidth = width;
+            fit.minWidth = width;
+            fit.flexibleWidth = flex;
+            fit.preferredHeight = 0f;
+            fit.minHeight = 0f;
+            box.gameObject.AddComponent<RectMask2D>();
+            TextMeshProUGUI text = Body(box, UiType.Small, align);
+            Stretch(text.rectTransform);
+            text.text = value ?? "";
+            text.color = color;
+            text.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
         }
 
         void BuyStable(string id)
