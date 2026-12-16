@@ -393,7 +393,7 @@ namespace Caravans.Play
                 case LocalRoleKind.MadeHere:
                     return "<color=#C8923E>Made here.</color>";
                 case LocalRoleKind.NeededHere:
-                    return "<color=#8A9A6B>Needed here: used in local production.</color>";
+                    return "<color=#8A9A6B>Needed here for local production.</color>";
                 case LocalRoleKind.Contraband:
                     return "<color=#9E4B3A>Contraband here.</color>";
                 default:
@@ -429,22 +429,22 @@ namespace Caravans.Play
             switch (weather)
             {
                 case WeatherKind.Heat:
-                    line = "Heat. Spoils and Cracks go off more than twice as fast. Water use up a quarter. At night the heat bites half as hard.";
+                    line = "Heat. Goods that spoil or crack go bad more than twice as fast, and you use a quarter more water. At night the heat does half as much harm.";
                     break;
                 case WeatherKind.Wind:
-                    line = "Wind. Fouls go off twice as fast. Water use as usual. At night the wind bites half as hard.";
+                    line = "Wind. Goods that foul go bad twice as fast. You use water as normal. At night the wind does half as much harm.";
                     break;
                 case WeatherKind.Sandstorm:
-                    line = "Sandstorm. Fouls go off three times as fast. Cracks a fifth faster. Water use as usual. At night the storm bites half as hard.";
+                    line = "Sandstorm. Goods that foul go bad three times as fast, and goods that crack go bad a fifth faster. You use water as normal. At night the storm does half as much harm.";
                     break;
                 default:
-                    line = "Clear. No extra damage. Water use as usual.";
+                    line = "Clear. No extra harm to cargo, and you use water as normal.";
                     break;
             }
 
             if (!night)
                 return line;
-            return line + "\nNight. Weather bites half as hard, and cargo ages slower. Bandits are half again as likely.";
+            return line + "Night. Weather does half as much harm, and cargo ages more slowly. Bandits are half again as likely.";
         }
 
         static string DecaySentence(DecayKind kind)
@@ -452,15 +452,15 @@ namespace Caravans.Play
             switch (kind)
             {
                 case DecayKind.Cracks:
-                    return "Cracks. Dries and splits. Worse in heat and on the salt flats.";
+                    return "Cracks. It dries out and splits, faster in heat and on the salt flats.";
                 case DecayKind.Fouls:
-                    return "Fouls. Grit gets in. Worse in wind and sandstorm.";
+                    return "Fouls. Grit gets into it, faster in wind and sandstorms.";
                 case DecayKind.Damp:
-                    return "Damp. Takes on wet and rust. Worse on the coast and in sea fog.";
+                    return "Damp. It soaks up moisture and rusts, faster on the coast and in sea fog.";
                 case DecayKind.Hardy:
-                    return "Hardy. Weather doesn't touch it. Safe load, thin margin.";
+                    return "Hardy. Weather doesn't touch it. It's a safe load, but the profit is thin.";
                 default:
-                    return "Spoils. Rots on the road. Worse in heat and on the coast. Slower at night and in the highlands.";
+                    return "Spoils. It rots on the road, faster in heat and on the coast, and slower at night and in the highlands.";
             }
         }
 

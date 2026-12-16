@@ -788,11 +788,11 @@ namespace Caravans.Play
         public string PatronTip()
         {
             if (EconomyCatalog.IsCity(Dock))
-                return "House seat. This city belongs to its own house and cannot change hands.";
-            return "A rival patron takes a " + EconomyRates.TariffBase
-                + "% cut of your trades here. Sell goods from other towns here to raise House "
+                return "This is a house seat. The city belongs to its own house and can't change hands.";
+            return "A rival patron takes " + EconomyRates.TariffBase
+                + "% of your trades here. Sell goods from other towns here to raise House "
                 + HouseName(HouseId.Kharun)
-                + "'s influence. The house with the most influence holds the place. Influence drops to three quarters each morning.";
+                + "'s influence. The house with the most influence holds the place. Influence falls by a quarter every morning.";
         }
 
         public string BoundLabel()
@@ -1318,7 +1318,7 @@ namespace Caravans.Play
                 EncounterCard card = EncounterCards.Find(EncounterId);
                 if (card != null && !string.IsNullOrEmpty(card.scene))
                     return FillTravelText(card.scene);
-                return "Nothing comes of this yet.";
+                return "Nothing happens this time.";
             }
         }
 
@@ -2086,7 +2086,7 @@ namespace Caravans.Play
 
             EncounterResult = outcome == null ? null : FillTravelText(outcome.result);
             if (cargoNoRoom)
-                EncounterResult = string.IsNullOrEmpty(EncounterResult) ? "No room to carry it." : EncounterResult + " No room to carry it.";
+                EncounterResult = string.IsNullOrEmpty(EncounterResult) ? "You don't have room to carry it." : EncounterResult + "You don't have room to carry it.";
             EncounterResolved = true;
             if (camp)
                 OpenCamp();

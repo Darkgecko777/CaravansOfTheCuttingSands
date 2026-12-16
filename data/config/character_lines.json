@@ -10,14 +10,14 @@
    "portrait": "Portraits/kharun_house_gesh",
    "canonLocal": true,
    "introId": "kharun.house.gesh.intro",
-   "intro": "Master, your standing with House Kharûn climbs when you sell at a profit. Tell me what you saw on the road.",
+   "intro": "Master, your standing with House Kharûn goes up when you sell at a profit. Tell me how the road went.",
    "pools": [],
    "lines": [
     {
      "id": "kharun.house.gesh.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "Tell me what you saw on the road and what it cost. I'll keep track of it, and you can correct one price.",
+     "text": "Welcome back. Tell me how the road went, and I'll see to whatever needs doing here.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -42,7 +42,7 @@
      "id": "kharun.house.gesh.s1",
      "kind": "state",
      "weight": 3,
-     "text": "No standing yet, Master. It starts with a profitable sale. Sell something above what you paid, and it'll count.",
+     "text": "No standing yet, Master. It starts with a sale at a profit. Sell something for more than you paid, and it'll count.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -142,7 +142,7 @@
      "id": "kharun.house.gesh.s5",
      "kind": "state",
      "weight": 3,
-     "text": "No sales from you yet. Sell something, and your standing can start to climb.",
+     "text": "You haven't sold anything yet. Make a sale, and your standing can start to climb.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -167,7 +167,7 @@
      "id": "kharun.house.gesh.s6",
      "kind": "state",
      "weight": 3,
-     "text": "I've looked over your last few sales, Master. I'd call them fair.",
+     "text": "I've heard about your last few sales, Master. I'd call them fair.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -192,7 +192,7 @@
      "id": "kharun.house.gesh.s7",
      "kind": "state",
      "weight": 3,
-     "text": "Tamsa says you've bought a leaf. She reprices them as you go, so check the rack before you buy the next.",
+     "text": "I hear you bought an old fragment of Sarn's writing, Master. Nobody I know can say what it's for.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -224,7 +224,7 @@
    "portrait": "Portraits/kharun_market_sadek",
    "canonLocal": false,
    "introId": "kharun.market.sadek.intro",
-   "intro": "Counting hides are open. I say a price once. If you want it lower, put coin on the hide and wait for my answer.",
+   "intro": "Welcome to the Kharûn market. Have a look around, and if you think a price is too high, you can try haggling with me.",
    "pools": [
     "market.city",
     "market.state"
@@ -236,18 +236,18 @@
    "place": "Kharun",
    "placeType": "city",
    "screen": "leafrack",
-   "speakerLine": "Tamsa, Rack-clerk of the mint",
+   "speakerLine": "Tamsa, Kharûn tavern keeper",
    "portrait": "Portraits/kharun_tavern-leaf-rack_tamsa",
    "canonLocal": true,
    "introId": "kharun.tavern-leaf-rack.tamsa.intro",
-   "intro": "Map leaves are on the back wall. Ask before you handle them, they're older than me. Six leaves, sold in order.",
+   "intro": "The map fragment's on the back wall. Ask before you touch it, it's older than I am.",
    "pools": [],
    "lines": [
     {
      "id": "kharun.tavern-leaf-rack.tamsa.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "I read the year on every coin with my thumbnail before I take it. Don't take it personally.",
+     "text": "I check the year on every coin with my thumbnail before I take it. Don't take it personally.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -272,7 +272,7 @@
      "id": "kharun.tavern-leaf-rack.tamsa.s1",
      "kind": "state",
      "weight": 3,
-     "text": "You haven't bought a leaf yet. They sell in order, first to sixth. The first one's the cheapest.",
+     "text": "You haven't bought a fragment yet. Mine's the cheapest, if you want somewhere to start.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -297,7 +297,7 @@
      "id": "kharun.tavern-leaf-rack.tamsa.s2",
      "kind": "state",
      "weight": 3,
-     "text": "You hold {owned} of six. The rest are still on the rack.",
+     "text": "You hold {owned} of five so far. Plenty left to find.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -322,7 +322,7 @@
      "id": "kharun.tavern-leaf-rack.tamsa.s3",
      "kind": "state",
      "weight": 3,
-     "text": "You hold {owned} of six now. The rack's looking empty.",
+     "text": "You hold {owned} of five now. You're getting close.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -347,7 +347,7 @@
      "id": "kharun.tavern-leaf-rack.tamsa.s4",
      "kind": "state",
      "weight": 3,
-     "text": "That's all six, and the rack's empty. Thank you. I can go and see about my pension now.",
+     "text": "That's all five. Whatever they're for, I hope it's worth it.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -372,7 +372,7 @@
      "id": "kharun.tavern-leaf-rack.tamsa.s5",
      "kind": "state",
      "weight": 3,
-     "text": "Leaves aren't cheap. Come back with more coin, they won't go anywhere.",
+     "text": "The fragments aren't cheap. Come back with more coin, they won't go anywhere.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -397,7 +397,7 @@
      "id": "kharun.tavern-leaf-rack.tamsa.s6",
      "kind": "state",
      "weight": 3,
-     "text": "I unbar the rack at dawn. Come back then if you want to look closely.",
+     "text": "I take the fragment down from the wall at dawn. Come back then if you want a close look.",
      "weather": [],
      "dayPart": [
       "night"
@@ -424,7 +424,7 @@
      "id": "kharun.tavern-leaf-rack.tamsa.s7",
      "kind": "state",
      "weight": 3,
-     "text": "The House speaks well of you, I hear. It doesn't change the price of a leaf.",
+     "text": "The House speaks well of you, I hear. That doesn't change the price.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -456,14 +456,14 @@
    "portrait": "Portraits/kharun_tavern-hire-board_tolm",
    "canonLocal": true,
    "introId": "kharun.tavern-hire-board.tolm.intro",
-   "intro": "Guard for hire, eight coin a day, paid at dawn. There's a scout and a haggler too. Two agents at most per caravan.",
+   "intro": "I'm a guard for hire, eight coin a day, paid at dawn. There's a scout and a haggler too. A caravan can take two agents.",
    "pools": [],
    "lines": [
     {
      "id": "kharun.tavern-hire-board.tolm.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "Eight coin a day, paid at dawn. I've walked Dagh's shelves nine times and paid twice. I won't ride to Veythar.",
+     "text": "Eight coin a day, paid at dawn. I've crossed Dagh's rocks nine times and paid him twice. I won't go to Veythar.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -488,7 +488,7 @@
      "id": "kharun.tavern-hire-board.tolm.s1",
      "kind": "state",
      "weight": 3,
-     "text": "Dawn. I get paid at first light, so if you're hiring, now's the best time.",
+     "text": "Morning. I get paid at first light, so if you're hiring, now's the best time.",
      "weather": [],
      "dayPart": [
       "dawn"
@@ -515,7 +515,7 @@
      "id": "kharun.tavern-hire-board.tolm.s2",
      "kind": "state",
      "weight": 3,
-     "text": "If you're leaving at night, take me. Ridge crews work after dark.",
+     "text": "If you're leaving at night, take me. The ridge crews work after dark.",
      "weather": [],
      "dayPart": [
       "night"
@@ -542,7 +542,7 @@
      "id": "kharun.tavern-hire-board.tolm.s3",
      "kind": "state",
      "weight": 3,
-     "text": "You've got a Guard hired already, so I'm out. If they quit, I'm here.",
+     "text": "You've already got a guard, so you don't need me. If they quit, I'm here.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -567,7 +567,7 @@
      "id": "kharun.tavern-hire-board.tolm.s4",
      "kind": "state",
      "weight": 3,
-     "text": "Two agents is the limit for a caravan. Come back if one leaves.",
+     "text": "A caravan can only take two agents. Come back if one of yours leaves.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -592,7 +592,7 @@
      "id": "kharun.tavern-hire-board.tolm.s5",
      "kind": "state",
      "weight": 3,
-     "text": "Storm's up, so nobody's leaving. Might as well decide who you're taking.",
+     "text": "There's a storm, so nobody's leaving. You might as well decide who you're taking.",
      "weather": [
       "sandstorm"
      ],
@@ -619,7 +619,7 @@
      "id": "kharun.tavern-hire-board.tolm.s6",
      "kind": "state",
      "weight": 3,
-     "text": "The board opens to you at rank one with the House. Sell something at a profit, then come back.",
+     "text": "You can hire from the board once you reach rank one with the House. Sell something at a profit, then come back.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -651,7 +651,7 @@
    "portrait": "Portraits/kharun_gates_navi",
    "canonLocal": false,
    "introId": "kharun.gates.navi.intro",
-   "intro": "Fill your skins and ration bag here before you leave. Water's sold at every gate, that's in the Compact.",
+   "intro": "Fill your skins and ration bag here before you leave. Every gate sells water. The houses all agreed to that long ago.",
    "pools": [
     "gates.city",
     "gates.state"
@@ -667,7 +667,7 @@
    "portrait": "Portraits/kharun_stables_mazek",
    "canonLocal": false,
    "introId": "kharun.stables.mazek.intro",
-   "intro": "I do the mucking out, mostly, but I know the prices. Thrask for the plain road, duzhu or pincer beast for more coin.",
+   "intro": "I mostly muck out, but I know the prices. A thrask does fine on a plain road. A duzhu or a pincer beast costs more.",
    "pools": [
     "stables.city",
     "stables.state"
@@ -683,7 +683,7 @@
    "portrait": "Portraits/zamath_market_zeva",
    "canonLocal": true,
    "introId": "zamath.market.zeva.intro",
-   "intro": "What do you want? Name comes after. Lumber, rods and pomegranates are on the shelf, and the price includes the argument.",
+   "intro": "We sell lumber, rods and pomegranates. Lumber costs more, because our speakers bargain with the trees for each beam.",
    "pools": [
     "market.city",
     "market.state"
@@ -693,7 +693,7 @@
      "id": "zamath.market.zeva.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "Lumber on this shelf was argued out of the Stand, one beam at a time. If it looks dear, that's the argument you pay for.",
+     "text": "Every beam here was bargained out of the trees in the Stand, one at a time. That's why the lumber costs what it does.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -718,7 +718,7 @@
      "id": "zamath.market.zeva.s1",
      "kind": "state",
      "weight": 3,
-     "text": "House Kharûn still hasn't answered my letter about a monthly beam. If you see Gesh, mention it.",
+     "text": "House Kharûn still hasn't answered my letter about a beam every month. If you see Gesh, mention it to him.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -743,7 +743,7 @@
      "id": "zamath.market.zeva.s2",
      "kind": "state",
      "weight": 3,
-     "text": "Wind's up. Heavy goods ride it out. Feathers, molt-skin and wick don't, so sell those first.",
+     "text": "It's windy. Heavy goods will be fine, but feathers, molt-skin and wick won't, so sell those first.",
      "weather": [
       "wind"
      ],
@@ -773,11 +773,11 @@
    "place": "Zamath",
    "placeType": "city",
    "screen": "tavern",
-   "speakerLine": "Lothe, Clerk of the Neth embassy",
+   "speakerLine": "Lothe, Zamath tavern keeper",
    "portrait": "Portraits/zamath_tavern_lothe",
    "canonLocal": true,
    "introId": "zamath.tavern.lothe.intro",
-   "intro": "Same corner since the awning went up, but there's a bench free. Rest here, or wait out the hour. I sell Neth goods.",
+   "intro": "I've had this corner since the awning went up, but there's a bench free. Rest, or wait out the hour. I sell Neth goods.",
    "pools": [
     "tavern.city",
     "tavern.state"
@@ -787,7 +787,7 @@
      "id": "zamath.tavern.lothe.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "Eyes of Arkhul, Reth's Blood. That's the embassy's stock. If you want to know what they are, you'd have to ask in Neth.",
+     "text": "Eyes of Arkhul and Reth's Blood. That's what I've got from Neth. If you want to know what they are, ask in Neth.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -812,7 +812,7 @@
      "id": "zamath.tavern.lothe.s1",
      "kind": "state",
      "weight": 3,
-     "text": "Heat's hard on the Eyes and on the Blood. Keep them in the shade or sell them quickly.",
+     "text": "Heat's hard on the Eyes and the Blood. Keep them in the shade, or sell them quickly.",
      "weather": [
       "heat"
      ],
@@ -839,7 +839,7 @@
      "id": "zamath.tavern.lothe.s2",
      "kind": "state",
      "weight": 3,
-     "text": "Midday, so the corner's cool. Sit, there's room.",
+     "text": "It's midday, so this corner's the coolest spot. Sit down, there's room.",
      "weather": [],
      "dayPart": [
       "midday"
@@ -873,7 +873,7 @@
    "portrait": "Portraits/zamath_gates_ruzak",
    "canonLocal": false,
    "introId": "zamath.gates.ruzak.intro",
-   "intro": "Skins and ration bag get filled here, then tell me when to open up. Salt gets onto everything this close to the pans.",
+   "intro": "Fill your skins and ration bag, then tell me when to open the gate. This close to the pans, salt gets on everything.",
    "pools": [
     "gates.city",
     "gates.state"
@@ -905,7 +905,7 @@
    "portrait": "Portraits/thalor_market_sulak",
    "canonLocal": false,
    "introId": "thalor.market.sulak.intro",
-   "intro": "House and load first, name after. Buy and sell at the shelf. Shimmersteel bars, cookware and duzhu hide are here.",
+   "intro": "Welcome to Thalor. We've got shimmersteel bars, cookware and duzhu hide.",
    "pools": [
     "market.city",
     "market.state"
@@ -917,11 +917,11 @@
    "place": "Thalor",
    "placeType": "city",
    "screen": "tavern",
-   "speakerLine": "Tavern keeper",
+   "speakerLine": "Thalor tavern keeper",
    "portrait": "Portraits/thalor_tavern_vekra",
    "canonLocal": false,
    "introId": "thalor.tavern.vekra.intro",
-   "intro": "Tavern's open. Rest here, or wait out the hour. The slip box by the door is for written offers, so leave it alone.",
+   "intro": "Come in. Rest, or wait out the hour. The box by the door is for written offers, so please leave it alone.",
    "pools": [
     "tavern.city",
     "tavern.state"
@@ -937,7 +937,7 @@
    "portrait": "Portraits/thalor_gates_kadmar",
    "canonLocal": true,
    "introId": "thalor.gates.kadmar.intro",
-   "intro": "Everything through the Ishka door is weighed on two beams, and I write the lower figure. Fill your skins and food here.",
+   "intro": "Everything through the Ishka door gets weighed on two beams, and I write down the lower figure. Fill your skins here.",
    "pools": [
     "gates.city",
     "gates.state"
@@ -947,7 +947,7 @@
      "id": "thalor.gates.kadmar.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "I weigh every Ishka bundle on two beams and write down the lower figure. Both sides know the rule before they come in.",
+     "text": "I weigh every Ishka bundle on two beams and write down the lower figure. Both sides know that before they come in.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -972,7 +972,7 @@
      "id": "thalor.gates.kadmar.s1",
      "kind": "state",
      "weight": 3,
-     "text": "It's Kalvorn. Mulk brings the hide to the door this month. Wait a day if you want duzhu hide.",
+     "text": "It's Kalvorn, so Mulk brings the hide to the door this month. If you want duzhu hide, wait a day.",
      "weather": [],
      "dayPart": [],
      "month": [
@@ -999,7 +999,7 @@
      "id": "thalor.gates.kadmar.s2",
      "kind": "state",
      "weight": 3,
-     "text": "That's the Ishka drums at dusk. Three beats and a rest. They're counting their camp.",
+     "text": "That's the Ishka drumming at dusk. Three beats and a rest. They're counting their camp.",
      "weather": [],
      "dayPart": [
       "dusk"
@@ -1045,11 +1045,11 @@
    "place": "Veythar",
    "placeType": "city",
    "screen": "market",
-   "speakerLine": "Holva, Gate-shelf clerk",
+   "speakerLine": "Holva, Gate market clerk",
    "portrait": "Portraits/veythar_market_holva",
    "canonLocal": false,
    "introId": "veythar.market.holva.intro",
-   "intro": "Open hands, please. You trade at the gate shelf and nowhere above it. One offer, one answer. Buy and sell here.",
+   "intro": "Show me your hands, please. Outsiders trade here at the gate market and nowhere higher up. I won't haggle.",
    "pools": [
     "market.city",
     "market.state"
@@ -1061,11 +1061,11 @@
    "place": "Veythar",
    "placeType": "city",
    "screen": "tavern",
-   "speakerLine": "Tavern keeper",
+   "speakerLine": "Veythar tavern keeper",
    "portrait": "Portraits/veythar_tavern_tharn",
    "canonLocal": false,
    "introId": "veythar.tavern.tharn.intro",
-   "intro": "The room's cut out of the rock, so it stays cool. Rest, or wait out the hour. The terraces work at night.",
+   "intro": "The room's cut into the rock, so it stays cool. Rest, or wait out the hour. The terraces are worked at night.",
    "pools": [
     "tavern.city",
     "tavern.state"
@@ -1081,7 +1081,7 @@
    "portrait": "Portraits/veythar_gates_velka",
    "canonLocal": true,
    "introId": "veythar.gates.velka.intro",
-   "intro": "You're on the first terrace, as far up as you go. Fill your skins with cold spring water. I buy bars for the smiths.",
+   "intro": "This is the first terrace, and outsiders can't go any higher. Fill your skins with cold spring water. I buy bars.",
    "pools": [
     "gates.city",
     "gates.state"
@@ -1116,7 +1116,7 @@
      "id": "veythar.gates.velka.s1",
      "kind": "state",
      "weight": 3,
-     "text": "City's asleep at midday. If you want anything but the gate shelf, come back at dusk.",
+     "text": "The city sleeps at midday. If you want anything besides the gate market, come back at dusk.",
      "weather": [],
      "dayPart": [
       "midday"
@@ -1143,7 +1143,7 @@
      "id": "veythar.gates.velka.s2",
      "kind": "state",
      "weight": 3,
-     "text": "Terraces are working. They pull the bulbs at night. Keep your voice down near the pools.",
+     "text": "The terraces are being worked. They pull the bulbs at night. Keep your voice down near the pools.",
      "weather": [],
      "dayPart": [
       "night"
@@ -1177,7 +1177,7 @@
    "portrait": "Portraits/veythar_stables_moluth",
    "canonLocal": false,
    "introId": "veythar.stables.moluth.intro",
-   "intro": "Nothing up here is flat, so a beast needs good feet. Thrask are the safe pick. Duzhu if you're hauling heavy.",
+   "intro": "Nothing up here is flat, so a beast needs good feet. Thrask are the safe pick. Get a duzhu if you're hauling heavy.",
    "pools": [
     "stables.city",
     "stables.state"
@@ -1193,7 +1193,7 @@
    "portrait": "Portraits/ghorath_market_thevra",
    "canonLocal": false,
    "introId": "ghorath.market.thevra.intro",
-   "intro": "Keep your voice down, people are doing sums in here. Nectar, Melon Juice, Mor Root and Numbspindle are on the board.",
+   "intro": "Keep your voice down, people are doing sums in here. We've got nectar, melon juice, Mor Root and Numbspindle.",
    "pools": [
     "market.city",
     "market.state"
@@ -1205,11 +1205,11 @@
    "place": "Ghorath",
    "placeType": "city",
    "screen": "tavern",
-   "speakerLine": "Nashak, Keeper of the wick hall",
+   "speakerLine": "Nashak, Ghorath tavern keeper",
    "portrait": "Portraits/ghorath_tavern_nashak",
    "canonLocal": true,
    "introId": "ghorath.tavern.nashak.intro",
-   "intro": "This is the wick hall. Every debt hangs here as a knot, and the wick gets burned once it's paid. Sit anywhere.",
+   "intro": "This is the wick hall. Every debt hangs here as a knot in a wick, and the wick gets burned when it's paid. Sit anywhere.",
    "pools": [
     "tavern.city",
     "tavern.state"
@@ -1219,7 +1219,7 @@
      "id": "ghorath.tavern.nashak.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "Wicks hang by the door, and each one's somebody's debt. Look all you like, but don't touch.",
+     "text": "The wicks by the door are all somebody's debts. Look all you like, but don't touch.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -1251,7 +1251,7 @@
    "portrait": "Portraits/ghorath_gates_morvi",
    "canonLocal": false,
    "introId": "ghorath.gates.morvi.intro",
-   "intro": "Water and rations are filled here. People here say 'the pool' and leave it at that. Don't name the nectar in here.",
+   "intro": "You can fill your water and rations here. People here call it \"the pool\" and leave it at that. Don't say \"nectar\".",
    "pools": [
     "gates.city",
     "gates.state"
@@ -1283,7 +1283,7 @@
    "portrait": "Portraits/ashar_market_torek",
    "canonLocal": false,
    "introId": "ashar.market.torek.intro",
-   "intro": "Palestone bricks and terrorshriek talons, mostly. Talons are sharp, so I wrap them. Food comes up from Ridgewatch.",
+   "intro": "We mostly sell palestone bricks and terrorshriek talons. Talons are sharp, so I wrap them. Food comes from Ridgewatch.",
    "pools": [
     "market.village",
     "market.state"
@@ -1299,7 +1299,7 @@
    "portrait": "Portraits/ashar_tavern_kesi",
    "canonLocal": true,
    "introId": "ashar.tavern.kesi.intro",
-   "intro": "I lead the climbers. Mind the ropes on the beam. We try every one by feel before anyone trusts it.",
+   "intro": "I lead the climbers. Mind the ropes on the beam. We test every one by hand before anyone trusts it.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1309,7 +1309,7 @@
      "id": "ashar.tavern.kesi.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "Every rope gets tried by hand before a climber puts weight on it. If a rope's bad, it goes in the fire.",
+     "text": "Every rope gets tested by hand before a climber puts weight on it. If a rope's bad, it goes in the fire.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -1334,7 +1334,7 @@
      "id": "ashar.tavern.kesi.s1",
      "kind": "state",
      "weight": 3,
-     "text": "It's Dravun. The young have flown, so my climbers are on the cliffs after talons. Mind the ropes on the way in.",
+     "text": "It's Dravun, and the young have flown, so my climbers are out on the cliffs for talons. Mind the ropes on the way in.",
      "weather": [],
      "dayPart": [],
      "month": [
@@ -1368,7 +1368,7 @@
    "portrait": "Portraits/ashar_gates_sulvek",
    "canonLocal": false,
    "introId": "ashar.gates.sulvek.intro",
-   "intro": "The food's carried up from Ridgewatch, so the ration bag costs more than you're used to. Fill up here.",
+   "intro": "Our food is carried up from Ridgewatch, so rations cost more than you're used to. Fill up here.",
    "pools": [
     "gates.village",
     "gates.state"
@@ -1384,7 +1384,7 @@
    "portrait": "Portraits/moraq_market_vuthra",
    "canonLocal": false,
    "introId": "moraq.market.vuthra.intro",
-   "intro": "The price of water is chalked up by the hour, so don't trust last time's. Pearls and Sunburnt Brew are on the shelf.",
+   "intro": "The water price changes every hour, so don't trust what you paid last time. We sell pearls and Sunburnt Brew.",
    "pools": [
     "market.village",
     "market.state"
@@ -1400,7 +1400,7 @@
    "portrait": "Portraits/moraq_tavern_tavik",
    "canonLocal": true,
    "introId": "moraq.tavern.tavik.intro",
-   "intro": "I speak for the husk-cutters. The brew is sealed in the mollusk's own husk. It keeps best that way, so leave it sealed.",
+   "intro": "I speak for the husk-cutters. The brew's sealed in the mollusk's own husk. It keeps best that way, so leave it sealed.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1410,7 +1410,7 @@
      "id": "moraq.tavern.tavik.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "I speak for the cutters, so the brew's price is mine to talk about. The water price is the boy with the chalk.",
+     "text": "I speak for the cutters, so I set the brew's price. The water price is up to the boy with the chalk.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -1435,7 +1435,7 @@
      "id": "moraq.tavern.tavik.s1",
      "kind": "state",
      "weight": 3,
-     "text": "Three caravans went out on the dune road last Thulor and none came back. Take more water this month.",
+     "text": "Three caravans went out on the dune road last Thulor, and none of them came back. Take more water this month.",
      "weather": [],
      "dayPart": [],
      "month": [
@@ -1469,7 +1469,7 @@
    "portrait": "Portraits/moraq_gates_nekath",
    "canonLocal": false,
    "introId": "moraq.gates.nekath.intro",
-   "intro": "Water here is chalked by the hour, so check the chalk before you fill the skins. The dune road starts just past me.",
+   "intro": "The water price is chalked up every hour, so check it before you fill your skins. The dune road starts just past me.",
    "pools": [
     "gates.village",
     "gates.state"
@@ -1485,7 +1485,7 @@
    "portrait": "Portraits/torvern_market_khora",
    "canonLocal": false,
    "introId": "torvern.market.khora.intro",
-   "intro": "Pincer beast fur and kelkris feathers are what we sell. The pelts come off beasts that died in the pens.",
+   "intro": "We sell pincer beast fur and kelkris feathers. The pelts come off beasts that died in the pens.",
    "pools": [
     "market.village",
     "market.state"
@@ -1501,7 +1501,7 @@
    "portrait": "Portraits/torvern_tavern_gorm",
    "canonLocal": true,
    "introId": "torvern.tavern.gorm.intro",
-   "intro": "Excuse the smell, it's the pens. Every beast that dies there gets a mark on my tally. The fur comes from those.",
+   "intro": "Sorry about the smell, it's the pens. Every beast that dies there gets a mark on my tally. That's where the fur's from.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1511,7 +1511,7 @@
      "id": "torvern.tavern.gorm.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "Pen tally's on the post outside. Every beast that dies in the pens gets a mark, and then it gets skinned.",
+     "text": "The pen tally's on the post outside. Every beast that dies in the pens gets a mark, and then it gets skinned.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -1543,7 +1543,7 @@
    "portrait": "Portraits/torvern_gates_tori",
    "canonLocal": false,
    "introId": "torvern.gates.tori.intro",
-   "intro": "Torvern sends a lot of food up to Thalor, so the ration shelf is full. Fill your skins and bag, then tell me.",
+   "intro": "Torvern sends a lot of food up to Thalor, so we've got plenty of rations. Fill your skins and bag, then tell me.",
    "pools": [
     "gates.village",
     "gates.state"
@@ -1559,7 +1559,7 @@
    "portrait": "Portraits/draven_market_thulak",
    "canonLocal": false,
    "introId": "draven.market.thulak.intro",
-   "intro": "Finger fungus and Frost Iron are what we sell. The cutters count every cluster, so don't cut your own. Twenty coin.",
+   "intro": "We sell finger fungus and Frost Iron. The cutters count every cluster, so don't cut your own, or it's twenty coin.",
    "pools": [
     "market.village",
     "market.state"
@@ -1569,7 +1569,7 @@
      "id": "draven.market.thulak.s1",
      "kind": "state",
      "weight": 3,
-     "text": "It's Morvek, the cave-count month. If the shelf looks short, that's why. We don't sell until the count's done.",
+     "text": "It's Morvek, the month the caves get counted. That's why stock looks short. We don't sell until the count's done.",
      "weather": [],
      "dayPart": [],
      "month": [
@@ -1603,7 +1603,7 @@
    "portrait": "Portraits/draven_tavern_durn",
    "canonLocal": true,
    "introId": "draven.tavern.durn.intro",
-   "intro": "Rest here, or wait out the hour if frost is coming up from the deep caves. Don't touch the fungus, it's been counted.",
+   "intro": "Rest here, or wait out the hour if the cold's coming up from the deep caves. Don't touch the fungus, it's been counted.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1613,7 +1613,7 @@
      "id": "draven.tavern.durn.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "That hooked knife on the wall was my grandmother's. She cut fungus with it for forty years and I'm not selling it.",
+     "text": "That hooked knife on the wall was my grandmother's. She cut fungus with it for forty years, and I'm not selling it.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -1672,7 +1672,7 @@
    "portrait": "Portraits/draven_gates_navi",
    "canonLocal": false,
    "introId": "draven.gates.navi.intro",
-   "intro": "Skins and ration bag get filled here. The Kharûn road is Badlands, so bring more water than you think.",
+   "intro": "Fill your skins and ration bag here. The Kharûn road runs through the Badlands, so bring more water than you think.",
    "pools": [
     "gates.village",
     "gates.state"
@@ -1688,7 +1688,7 @@
    "portrait": "Portraits/sorel_market_danu",
    "canonLocal": true,
    "introId": "sorel.market.danu.intro",
-   "intro": "My pan's nearest the Southmark road, and every cake has its pan's stamp. Fire Salt and Sweetrock are both here.",
+   "intro": "My pan's the one nearest the Southmark road, and every cake has its pan's stamp. We sell Fire Salt and Sweetrock.",
    "pools": [
     "market.village",
     "market.state"
@@ -1726,7 +1726,7 @@
    "place": "Sorel",
    "placeType": "village",
    "screen": "tavern",
-   "speakerLine": "Tavern keeper",
+   "speakerLine": "Sorel tavern keeper",
    "portrait": "Portraits/sorel_tavern_rethak",
    "canonLocal": false,
    "introId": "sorel.tavern.rethak.intro",
@@ -1746,7 +1746,7 @@
    "portrait": "Portraits/sorel_gates_khuli",
    "canonLocal": false,
    "introId": "sorel.gates.khuli.intro",
-   "intro": "If you walk the pans, carry your pole flat across the crust, in case it's hollow underneath. Fill your water first.",
+   "intro": "If you walk out on the pans, carry your pole flat across the crust in case it's hollow. Fill your water first.",
    "pools": [
     "gates.village",
     "gates.state"
@@ -1762,7 +1762,7 @@
    "portrait": "Portraits/kethra_market_zurak",
    "canonLocal": false,
    "introId": "kethra.market.zurak.intro",
-   "intro": "Molt-skin and larvae are what the board holds. The skins come off clack fiends after a molt, so they're light.",
+   "intro": "We sell molt-skin and larvae. The skins come off clack fiends after they molt, so they're light.",
    "pools": [
     "market.village",
     "market.state"
@@ -1778,7 +1778,7 @@
    "portrait": "Portraits/kethra_tavern_gura",
    "canonLocal": true,
    "introId": "kethra.tavern.gura.intro",
-   "intro": "Forty sheds so far. If the hall's empty, everyone's out working. We only drag the three soft days after a fiend molts.",
+   "intro": "Forty sheds so far. If the hall's empty, everyone's out working. We only drag in the three soft days after a molt.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1788,7 +1788,7 @@
      "id": "kethra.tavern.gura.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "A fiend's soft for three days after it molts. I say the count aloud every time I sit down, in case someone forgets.",
+     "text": "A fiend stays soft for three days after it molts. I say the count out loud every time I sit down, so nobody forgets.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -1836,7 +1836,7 @@
    "portrait": "Portraits/neth_market_holv",
    "canonLocal": false,
    "introId": "neth.market.holv.intro",
-   "intro": "Eyes of Arkhul and Reth's Blood, that's what we sell. Prices are set, and we don't argue them. Look, say it, pay.",
+   "intro": "We sell Eyes of Arkhul and Reth's Blood. The prices are fixed and we don't haggle. Tell me what you want, and pay.",
    "pools": [
     "market.village",
     "market.state"
@@ -1848,11 +1848,11 @@
    "place": "Neth",
    "placeType": "village",
    "screen": "tavern",
-   "speakerLine": "Tavern keeper",
+   "speakerLine": "Neth tavern keeper",
    "portrait": "Portraits/neth_tavern_khera",
    "canonLocal": false,
    "introId": "neth.tavern.khera.intro",
-   "intro": "Stone and hide room, with nets on the wall. Rest or wait out the hour. The boats don't leave at dusk, so wait for dawn.",
+   "intro": "Rest, or wait out the hour. The boats don't leave at dusk, so if you're crossing, you'll have to wait for dawn.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1868,7 +1868,7 @@
    "portrait": "Portraits/neth_gates_vuthar",
    "canonLocal": false,
    "introId": "neth.gates.vuthar.intro",
-   "intro": "There's no road, so the boat is how you leave. Fill your skins and food here, then I'll put you on the crossing.",
+   "intro": "There's no road out, so the boat is how you leave. Fill your skins and food here, then I'll put you on the crossing.",
    "pools": [
     "gates.shore",
     "gates.state"
@@ -1884,7 +1884,7 @@
    "portrait": "Portraits/rukh_market_vori",
    "canonLocal": false,
    "introId": "rukh.market.vori.intro",
-   "intro": "We sell Sarn's Bane liver oil and Kel Eel flesh. The oil comes in casks, and Kharûn asks for it.",
+   "intro": "We sell Sarn's Bane liver oil and Kel Eel flesh. The oil comes in casks, and Kharûn buys it.",
    "pools": [
     "market.village",
     "market.state"
@@ -1900,7 +1900,7 @@
    "portrait": "Portraits/rukh_tavern_mazra",
    "canonLocal": true,
    "introId": "rukh.tavern.mazra.intro",
-   "intro": "I keep the rendering vat. Water's free from the cask. The jaw and the liver I'll tell you for nothing. The rest costs.",
+   "intro": "I keep the rendering vat. Water from the cask is free. I'll tell you about the jaw and the liver, but the rest costs.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -1910,7 +1910,7 @@
      "id": "rukh.tavern.mazra.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "The jaw and the liver I'll tell you for nothing. Anything past that, I set the price.",
+     "text": "I'll tell you about the jaw and the liver for nothing. If you want to know more than that, it'll cost you.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -1942,7 +1942,7 @@
    "portrait": "Portraits/rukh_gates_theluk",
    "canonLocal": false,
    "introId": "rukh.gates.theluk.intro",
-   "intro": "The jaw over your head came off a Bane taken in Sarn's lifetime. Walk under it, it's safe. Fill up on the way out.",
+   "intro": "The jaw over your head came off a Bane caught while Sarn was alive. It's safe to walk under. Fill up on the way out.",
    "pools": [
     "gates.shore",
     "gates.state"
@@ -1958,7 +1958,7 @@
    "portrait": "Portraits/ghul_market_molva",
    "canonLocal": false,
    "introId": "ghul.market.molva.intro",
-   "intro": "Sinew and hulv bone are on the shelf. The sinew's soft and strong. Hulv bone comes as a beam, so check you've room.",
+   "intro": "We sell sinew and hulv bone. The sinew's soft and strong. Hulv bone comes as a whole beam, so check you've got room.",
    "pools": [
     "market.village",
     "market.state"
@@ -1974,7 +1974,7 @@
    "portrait": "Portraits/ghul_tavern_nedra",
    "canonLocal": true,
    "introId": "ghul.tavern.nedra.intro",
-   "intro": "Tavern's open. Rest, or wait out the hour. If the hulv are running on the shore road, you'll hear us first.",
+   "intro": "Rest, or wait out the hour. If the hulv are running on the shore road, you'll hear us first.",
    "pools": [
     "tavern.village",
     "tavern.state"
@@ -2016,7 +2016,7 @@
    "portrait": "Portraits/ghul_gates_hurek",
    "canonLocal": false,
    "introId": "ghul.gates.hurek.intro",
-   "intro": "Ghûl to Southmark is an ordinary road. The shore road floods with hulv when they run. Fill your skins and food here.",
+   "intro": "The road to Southmark is ordinary. The shore road fills with hulv when they run. Fill your skins and food here.",
    "pools": [
     "gates.village",
     "gates.state"
@@ -2028,11 +2028,11 @@
    "place": "Westmark",
    "placeType": "post",
    "screen": "market",
-   "speakerLine": "Retha, Post-clerk",
+   "speakerLine": "Retha, Post clerk",
    "portrait": "Portraits/westmark_market_retha",
    "canonLocal": false,
    "introId": "westmark.market.retha.intro",
-   "intro": "I write prices on hide leaves and scrape off the old figure. Last post west, so most of this board came in by caravan.",
+   "intro": "I write prices on a hide list and scrape off the old ones. This is the last post west, so most of it came by caravan.",
    "pools": [
     "market.post",
     "market.state"
@@ -2044,11 +2044,11 @@
    "place": "Westmark",
    "placeType": "post",
    "screen": "tavern",
-   "speakerLine": "Tavern keeper",
+   "speakerLine": "Westmark tavern keeper",
    "portrait": "Portraits/westmark_tavern_mazul",
    "canonLocal": false,
    "introId": "westmark.tavern.mazul.intro",
-   "intro": "Hide canopy hall, with benches along the wall. The wranglers drink at the far end, if you want to ask about the ranges.",
+   "intro": "There are benches along the wall. The wranglers drink at the far end, if you want to ask about the ranges.",
    "pools": [
     "tavern.post",
     "tavern.state"
@@ -2064,7 +2064,7 @@
    "portrait": "Portraits/westmark_gates_gathek",
    "canonLocal": true,
    "introId": "westmark.gates.gathek.intro",
-   "intro": "Thirty years walking people into the ranges. The west gate opens for six leaves of Sarn's map. Until then, go back east.",
+   "intro": "I've guided people into the ranges for thirty years. The paths past here are hard to find, but I know them.",
    "pools": [
     "gates.post",
     "gates.state"
@@ -2074,7 +2074,7 @@
      "id": "westmark.gates.gathek.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "I've walked people into those ranges for thirty years. I know a cut through, and I show it only for six leaves.",
+     "text": "I've walked people into those ranges for thirty years. If you're headed west, I can take you.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2099,7 +2099,7 @@
      "id": "westmark.gates.gathek.s1",
      "kind": "state",
      "weight": 3,
-     "text": "You hold {owned} of the six leaves. The west gate stays shut until it's all six.",
+     "text": "The ranges west of here are rough going. Stay on the path and you'll be fine.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2124,7 +2124,7 @@
      "id": "westmark.gates.gathek.s2",
      "kind": "state",
      "weight": 3,
-     "text": "Six leaves. Good. Come through, and I'll show you the cut.",
+     "text": "The ranges west of here are rough going. Stay on the path and you'll be fine.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2152,11 +2152,11 @@
    "place": "Kaleth",
    "placeType": "post",
    "screen": "market",
-   "speakerLine": "Nekra, Post-clerk",
+   "speakerLine": "Nekra, Post clerk",
    "portrait": "Portraits/kaleth_market_nekra",
    "canonLocal": false,
    "introId": "kaleth.market.nekra.intro",
-   "intro": "Kaleth was a post before the Compact, but the board's plain. Prices are on the leaf. Ask Vasi at the tavern about Sarn.",
+   "intro": "Kaleth's a very old post, but we don't sell much. Prices are on the list. Ask Vasi at the tavern about Sarn.",
    "pools": [
     "market.post",
     "market.state"
@@ -2172,7 +2172,7 @@
    "portrait": "Portraits/kaleth_tavern_vasi",
    "canonLocal": true,
    "introId": "kaleth.tavern.vasi.intro",
-   "intro": "I keep the post, and the post ledger. Kaleth's the only post older than the Compact, and the only one on Sarn's leaves.",
+   "intro": "I keep the post and the post ledger. Kaleth's the oldest post there is, and people say Sarn came from here.",
    "pools": [
     "tavern.post",
     "tavern.state"
@@ -2182,7 +2182,7 @@
      "id": "kaleth.tavern.vasi.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "The ledger's older than the Compact. Most of what's in it is water and rations, same as today.",
+     "text": "The ledger's older than any other post's. Most of what's in it is water and rations, same as today.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2214,7 +2214,7 @@
    "portrait": "Portraits/kaleth_gates_korv",
    "canonLocal": false,
    "introId": "kaleth.gates.korv.intro",
-   "intro": "A dowser named Mezi works the road out of here. Ten coin a dig, and about half the time there's water.",
+   "intro": "A dowser named Mezi works the road out of here. It's ten coin a dig, and she finds water about half the time.",
    "pools": [
     "gates.post",
     "gates.state"
@@ -2226,11 +2226,11 @@
    "place": "Southmark",
    "placeType": "post",
    "screen": "market",
-   "speakerLine": "Zuli, Post-clerk",
+   "speakerLine": "Zuli, Post clerk",
    "portrait": "Portraits/southmark_market_zuli",
    "canonLocal": false,
    "introId": "southmark.market.zuli.intro",
-   "intro": "Water's scarce at Southmark, and the board shows it. Everything else is ordinary. Check your skins first.",
+   "intro": "Water's scarce at Southmark, and the prices show it. Everything else costs the usual. Check your skins first.",
    "pools": [
     "market.post",
     "market.state"
@@ -2242,11 +2242,11 @@
    "place": "Southmark",
    "placeType": "post",
    "screen": "tavern",
-   "speakerLine": "Tavern keeper",
+   "speakerLine": "Southmark tavern keeper",
    "portrait": "Portraits/southmark_tavern_sulak",
    "canonLocal": false,
    "introId": "southmark.tavern.sulak.intro",
-   "intro": "Rest here, or wait out the hour. The room's in the tower's shade, the only shade for hours, so don't hog a bench.",
+   "intro": "Rest, or wait out the hour. This is the only shade for hours around, so please don't take up a whole bench.",
    "pools": [
     "tavern.post",
     "tavern.state"
@@ -2262,7 +2262,7 @@
    "portrait": "Portraits/southmark_gates_tuma",
    "canonLocal": true,
    "introId": "southmark.gates.tuma.intro",
-   "intro": "I sell water at the gate, by the cup before I sell it by the skin. Cup first, then skins, then your ration bag.",
+   "intro": "I sell water at the gate. I sell it by the cup first, then by the skin, and then I'll fill your ration bag.",
    "pools": [
     "gates.post",
     "gates.state"
@@ -2272,7 +2272,7 @@
      "id": "southmark.gates.tuma.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "I tie a knot on my string for every cup I sell. When the well runs low, the cup costs more and the knots come faster.",
+     "text": "I tie a knot on my string for every cup I sell. When the well runs low, a cup costs more and the knots come faster.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2297,7 +2297,7 @@
      "id": "southmark.gates.tuma.s1",
      "kind": "state",
      "weight": 3,
-     "text": "Your skins are low. Cup first, then the skin, same as everyone.",
+     "text": "Your skins are low. You'll get a cup first, then the skin, same as everyone.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2329,7 +2329,7 @@
    "portrait": "Portraits/highmark_market_sadek-of-highmark",
    "canonLocal": true,
    "introId": "highmark.market.sadek-of-highmark.intro",
-   "intro": "I write every figure as a number, so there's no arguing. The Ishka come for dried finger fungus before a hunt.",
+   "intro": "I write every price down as a number, so there's no arguing. The Ishka come for dried finger fungus before a hunt.",
    "pools": [
     "market.post",
     "market.state"
@@ -2339,7 +2339,7 @@
      "id": "highmark.market.sadek-of-highmark.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "If a figure isn't written as a number on the leaf, I didn't say it. That's how I keep it simple.",
+     "text": "If a price isn't written down on my list, I didn't agree to it. It keeps things simple.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2367,11 +2367,11 @@
    "place": "Highmark",
    "placeType": "post",
    "screen": "tavern",
-   "speakerLine": "Tavern keeper",
+   "speakerLine": "Highmark tavern keeper",
    "portrait": "Portraits/highmark_tavern_suli",
    "canonLocal": false,
    "introId": "highmark.tavern.suli.intro",
-   "intro": "Wind off the dunes, so close the flap. The Ishka come in sometimes and pay for talk in water, counted in mouthfuls.",
+   "intro": "The wind's coming off the dunes, so close the flap. Sometimes the Ishka come in and pay for news with water.",
    "pools": [
     "tavern.post",
     "tavern.state"
@@ -2403,7 +2403,7 @@
    "portrait": "Portraits/brineford_market_drok",
    "canonLocal": true,
    "introId": "brineford.market.drok.intro",
-   "intro": "I walk the wrack line at dawn and sell what the sea leaves. Husks, sinew, half a cup if I'm lucky.",
+   "intro": "I walk the wrack line at dawn and sell what the sea washes up. Husks, sinew, and half a cup if I'm lucky.",
    "pools": [
     "market.post",
     "market.state"
@@ -2413,7 +2413,7 @@
      "id": "brineford.market.drok.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "The sea gives things back at dawn, mostly husks. What I find, I sell at the board the same day.",
+     "text": "The sea washes things up at dawn, mostly husks. Whatever I find, I sell at the market the same day.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2438,7 +2438,7 @@
      "id": "brineford.market.drok.s1",
      "kind": "state",
      "weight": 3,
-     "text": "Back from the line. A split husk, a length of sinew, half a cup. Take a look.",
+     "text": "I'm back from the shore. I've got a split husk, a length of sinew and half a cup. Have a look.",
      "weather": [],
      "dayPart": [
       "dawn"
@@ -2468,11 +2468,11 @@
    "place": "Brineford",
    "placeType": "post",
    "screen": "tavern",
-   "speakerLine": "Tavern keeper",
+   "speakerLine": "Brineford tavern keeper",
    "portrait": "Portraits/brineford_tavern_khora",
    "canonLocal": false,
    "introId": "brineford.tavern.khora.intro",
-   "intro": "Wipe your feet, the floor's wet. Three roads meet at Brineford, so there's always someone just come in.",
+   "intro": "Wipe your feet, the floor's wet. Three roads meet at Brineford, so someone's always just come in.",
    "pools": [
     "tavern.post",
     "tavern.state"
@@ -2488,7 +2488,7 @@
    "portrait": "Portraits/brineford_gates_vorek",
    "canonLocal": false,
    "introId": "brineford.gates.vorek.intro",
-   "intro": "Three roads come in, so decide which one you're taking before you fill up. Keep the food bag sealed, everything salts.",
+   "intro": "Three roads lead out of here, so pick yours before you fill up. Keep the food bag sealed, or it'll salt.",
    "pools": [
     "gates.post",
     "gates.state"
@@ -2500,11 +2500,11 @@
    "place": "Ridgewatch",
    "placeType": "post",
    "screen": "market",
-   "speakerLine": "Thavi, Post-clerk",
+   "speakerLine": "Thavi, Post clerk",
    "portrait": "Portraits/ridgewatch_market_thavi",
    "canonLocal": false,
    "introId": "ridgewatch.market.thavi.intro",
-   "intro": "Food's scarce at Ridgewatch and the board shows it. Terrorshrieks take thrask off this road, so keep yours close.",
+   "intro": "Food's scarce at Ridgewatch, and the prices show it. Terrorshrieks take thrask on this road, so keep yours close.",
    "pools": [
     "market.post",
     "market.state"
@@ -2520,7 +2520,7 @@
    "portrait": "Portraits/ridgewatch_tavern_mard",
    "canonLocal": true,
    "introId": "ridgewatch.tavern.mard.intro",
-   "intro": "There's a pole outside with talons nailed to it, one for every thrask the watch has seen taken. I pay four coin a talon.",
+   "intro": "There's a pole outside with a talon nailed to it for every thrask the watch has seen taken. I pay four coin a talon.",
    "pools": [
     "tavern.post",
     "tavern.state"
@@ -2530,7 +2530,7 @@
      "id": "ridgewatch.tavern.mard.p1",
      "kind": "personal",
      "weight": 2,
-     "text": "Four coin a talon, paid at the pole out of the patron's cut. Bring the talon and I'll count it.",
+     "text": "I pay four coin a talon, at the pole, out of the patron's cut. Bring me the talon and I'll count it.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2555,7 +2555,7 @@
      "id": "ridgewatch.tavern.mard.s1",
      "kind": "state",
      "weight": 3,
-     "text": "Fourteen talons on the pole this year. I'll nail another if you bring one.",
+     "text": "There are fourteen talons on the pole this year. I'll nail up another if you bring one.",
      "weather": [],
      "dayPart": [
       "morning",
@@ -2591,7 +2591,7 @@
    "portrait": "Portraits/ridgewatch_gates_morvi",
    "canonLocal": false,
    "introId": "ridgewatch.gates.morvi.intro",
-   "intro": "Gate's open. Fill your skins and food, and keep your thrask close on the ridge road. Terrorshrieks take thrask here.",
+   "intro": "The gate's open. Fill your skins and food, and keep your thrask close on the ridge road. Terrorshrieks take thrask here.",
    "pools": [
     "gates.post",
     "gates.state"
@@ -2609,7 +2609,7 @@
      "id": "market.city.01",
      "kind": "pool",
      "weight": 1,
-     "text": "Look at what's piled up before you sell. A full shelf pays less than a thin one.",
+     "text": "Look at how much of a good is in stock before you sell it. If there's plenty, it pays less than if it's scarce.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2634,7 +2634,7 @@
      "id": "market.city.02",
      "kind": "pool",
      "weight": 1,
-     "text": "Cargo space is the limit, not coin. Check your load before you buy more.",
+     "text": "Cargo space runs out before coin does. Check your load before you buy more.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2659,7 +2659,7 @@
      "id": "market.city.03",
      "kind": "pool",
      "weight": 1,
-     "text": "Whatever you bought at the last board, someone here may be short of it. Look at the thin shelves first.",
+     "text": "Whatever you bought in the last town, people here might be short of it. Look at what's scarce first.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2684,7 +2684,7 @@
      "id": "market.city.04",
      "kind": "pool",
      "weight": 1,
-     "text": "There's always a gap between what the board pays and what it asks. That's how I eat. Haggle if you think it's too wide.",
+     "text": "There's always a gap between what I pay and what I charge. That's how I eat. Haggle if you think it's too wide.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2709,7 +2709,7 @@
      "id": "market.city.05",
      "kind": "pool",
      "weight": 1,
-     "text": "Prices move when a shelf fills or empties. I wouldn't plan on yesterday's figure.",
+     "text": "Prices go up and down as stock comes in and sells out. I wouldn't count on yesterday's price.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2734,7 +2734,7 @@
      "id": "market.city.06",
      "kind": "pool",
      "weight": 1,
-     "text": "City boards are bigger than most, so there's more to compare. Look down the whole row before you decide.",
+     "text": "City markets are bigger than most, so there's more to compare. Look down the whole row before you decide.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2816,7 +2816,7 @@
      "id": "market.village.01",
      "kind": "pool",
      "weight": 1,
-     "text": "Not a big board, but what's here is the local stuff. That's usually what's worth buying.",
+     "text": "It's not a big market, but what's here is local. That's usually what's worth buying.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2841,7 +2841,7 @@
      "id": "market.village.02",
      "kind": "pool",
      "weight": 1,
-     "text": "Village shelves empty fast. If you see something you want, don't wait.",
+     "text": "Village stock runs out fast. If you see something you want, don't wait.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2941,7 +2941,7 @@
      "id": "market.village.06",
      "kind": "pool",
      "weight": 1,
-     "text": "Check your cargo space. People arrive with full packs and then can't take the good goods.",
+     "text": "Check your cargo space. People come in with full packs and then can't take the good stuff.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2966,7 +2966,7 @@
      "id": "market.village.07",
      "kind": "pool",
      "weight": 1,
-     "text": "Prices shift as people trade, same as in the cities, only quicker. The shelf is small.",
+     "text": "Prices change as people trade, same as in the cities, only faster. We don't have much stock.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -2991,7 +2991,7 @@
      "id": "market.village.08",
      "kind": "pool",
      "weight": 1,
-     "text": "Whatever you sell, I'll put straight on the shelf. It'll be gone by evening.",
+     "text": "Whatever you sell me goes straight out for sale. It'll be gone by evening.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3023,7 +3023,7 @@
      "id": "market.post.01",
      "kind": "pool",
      "weight": 1,
-     "text": "Posts don't make much. Most of what's on the shelf came in on a caravan like yours.",
+     "text": "Posts don't make much. Most of what we've got came in on a caravan like yours.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3048,7 +3048,7 @@
      "id": "market.post.02",
      "kind": "pool",
      "weight": 1,
-     "text": "Skins and the ration bag are filled at the gate, not here. The board's for cargo.",
+     "text": "Skins and the ration bag get filled at the gate, not here. This market's for cargo.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3073,7 +3073,7 @@
      "id": "market.post.03",
      "kind": "pool",
      "weight": 1,
-     "text": "Prices are on the leaf by the shelf. If a number looks wrong, tell me before you trade, not after.",
+     "text": "The prices are on the list by the counter. If a number looks wrong, tell me before you trade, not after.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3098,7 +3098,7 @@
      "id": "market.post.04",
      "kind": "pool",
      "weight": 1,
-     "text": "If you brought something we're short of, that's the best thing you can do for a post.",
+     "text": "If you've brought something we're short of, that's the best thing you can do for a post.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3123,7 +3123,7 @@
      "id": "market.post.05",
      "kind": "pool",
      "weight": 1,
-     "text": "Thin board here. Take what you need and keep moving.",
+     "text": "There's not much for sale here. Take what you need and keep moving.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3148,7 +3148,7 @@
      "id": "market.post.06",
      "kind": "pool",
      "weight": 1,
-     "text": "The last caravan through left a while ago, so the shelves are a bit light.",
+     "text": "The last caravan came through a while ago, so we're a bit low on stock.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3173,7 +3173,7 @@
      "id": "market.post.07",
      "kind": "pool",
      "weight": 1,
-     "text": "Haggle if you want. There's a gap between what I pay and what I ask, and a haggler can narrow it.",
+     "text": "Haggle if you want. There's a gap between what I pay and what I charge, and a haggler can narrow it.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3198,7 +3198,7 @@
      "id": "market.post.08",
      "kind": "pool",
      "weight": 1,
-     "text": "When the shelf changes, I scrape the old figure off the leaf and write the new one. Check it again if you come back.",
+     "text": "When stock changes, I scrape the old price off the list and write the new one. Check it again if you come back.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3230,7 +3230,7 @@
      "id": "market.state.01",
      "kind": "poolState",
      "weight": 3,
-     "text": "Heat today. If you're carrying anything that rots or splits, sell it here before it goes.",
+     "text": "It's hot today. If you're carrying anything that rots or splits, sell it here before it goes.",
      "weather": [
       "heat"
      ],
@@ -3257,7 +3257,7 @@
      "id": "market.state.02",
      "kind": "poolState",
      "weight": 3,
-     "text": "Hot out. Fruit, meat and dry hide don't keep in this. Sell soon, or find shade for it.",
+     "text": "It's hot out. Fruit, meat and dry hide don't keep in this. Sell them soon, or find some shade.",
      "weather": [
       "heat"
      ],
@@ -3284,7 +3284,7 @@
      "id": "market.state.03",
      "kind": "poolState",
      "weight": 3,
-     "text": "Wind's up. Feathers, molt-skin and wick fibre go off fast in it. Cover them or sell them.",
+     "text": "It's windy. Feathers, molt-skin and wick fibre spoil fast in wind. Cover them or sell them.",
      "weather": [
       "wind"
      ],
@@ -3311,7 +3311,7 @@
      "id": "market.state.04",
      "kind": "poolState",
      "weight": 3,
-     "text": "Windy, so the grit's in everything. If it's light, sell it before you take it out.",
+     "text": "It's windy, so grit's getting into everything. If your goods are light, sell them before you take them out.",
      "weather": [
       "wind"
      ],
@@ -3338,7 +3338,7 @@
      "id": "market.state.05",
      "kind": "poolState",
      "weight": 3,
-     "text": "Storm's rolling in. Grit gets into everything, and the fine goods go first. Sell those before you go out.",
+     "text": "There's a storm coming. Grit gets into everything, and the fine goods spoil first. Sell those before you go out.",
      "weather": [
       "sandstorm"
      ],
@@ -3365,7 +3365,7 @@
      "id": "market.state.06",
      "kind": "poolState",
      "weight": 3,
-     "text": "Storm coming. If you're not selling today, the shelf will still be here after it passes.",
+     "text": "There's a storm coming. If you're not selling today, the market will still be here after it passes.",
      "weather": [
       "sandstorm"
      ],
@@ -3392,7 +3392,7 @@
      "id": "market.state.07",
      "kind": "poolState",
      "weight": 3,
-     "text": "Just opened, so the shelves are as full as they'll get today.",
+     "text": "We've just opened, so there's as much stock as there'll be all day.",
      "weather": [],
      "dayPart": [
       "dawn"
@@ -3419,7 +3419,7 @@
      "id": "market.state.08",
      "kind": "poolState",
      "weight": 3,
-     "text": "Midday's the quiet hour. The shelf is whatever it was this morning.",
+     "text": "Midday's the quiet hour. Stock's the same as this morning.",
      "weather": [],
      "dayPart": [
       "midday"
@@ -3446,7 +3446,7 @@
      "id": "market.state.09",
      "kind": "poolState",
      "weight": 3,
-     "text": "Closing soon. If you want today's prices, now's the time.",
+     "text": "We're closing soon. If you want today's prices, now's the time.",
      "weather": [],
      "dayPart": [
       "dusk"
@@ -3473,7 +3473,7 @@
      "id": "market.state.10",
      "kind": "poolState",
      "weight": 3,
-     "text": "Late for trading, but I'll take your goods. Prices are the same as in the day.",
+     "text": "It's late, but I'll still buy your goods. Prices are the same as in the day.",
      "weather": [],
      "dayPart": [
       "night"
@@ -3500,7 +3500,7 @@
      "id": "market.state.11",
      "kind": "poolState",
      "weight": 3,
-     "text": "{house} is patron here. They keep twelve in every hundred on what's traded at this board. That's the Compact.",
+     "text": "{house} is patron here. They take twelve in every hundred of what's traded in this market. That's the rule.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3525,7 +3525,7 @@
      "id": "market.state.12",
      "kind": "poolState",
      "weight": 3,
-     "text": "This board's kept by {house}, and the cut comes off your trades, same as anyone not of that house.",
+     "text": "This market belongs to {house}, and they take a cut of your trades, same as anyone outside that house.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3550,7 +3550,7 @@
      "id": "market.state.13",
      "kind": "poolState",
      "weight": 3,
-     "text": "It's a {house} board, and you're {house}. No cut on your trades here.",
+     "text": "This is a {house} market, and you're {house}, so there's no cut on your trades here.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3575,7 +3575,7 @@
      "id": "market.state.14",
      "kind": "poolState",
      "weight": 3,
-     "text": "No patron on this board yet. Whichever house keeps the shelves full gets it.",
+     "text": "This market has no patron yet. Whichever house keeps it best supplied will get it.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3600,7 +3600,7 @@
      "id": "market.state.15",
      "kind": "poolState",
      "weight": 3,
-     "text": "You've been trading a lot lately. Prices shift with every trade, so go easy on one shelf.",
+     "text": "You've been trading a lot lately. Prices move with every trade, so don't lean too hard on one good.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3625,7 +3625,7 @@
      "id": "market.state.16",
      "kind": "poolState",
      "weight": 3,
-     "text": "Haven't traded yet? Start with whatever's thin on the shelf.",
+     "text": "Haven't traded yet? Start with whatever's scarce.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3650,7 +3650,7 @@
      "id": "market.state.17",
      "kind": "poolState",
      "weight": 3,
-     "text": "Rank {rank} with House Kharûn, I hear. That's worth something with the clerks.",
+     "text": "I hear you've reached rank {rank} with House Kharûn. That counts for something with the clerks.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3675,7 +3675,7 @@
      "id": "market.state.18",
      "kind": "poolState",
      "weight": 3,
-     "text": "Rank {rank}, they say. The House has your name on the leaf and I'd treat you accordingly.",
+     "text": "Rank {rank}, they say. I'll treat you accordingly.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3700,7 +3700,7 @@
      "id": "market.state.19",
      "kind": "poolState",
      "weight": 3,
-     "text": "Purse is light. Sell something first, then buy.",
+     "text": "Your purse is light. Sell something first, then buy.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3725,7 +3725,7 @@
      "id": "market.state.20",
      "kind": "poolState",
      "weight": 3,
-     "text": "It's Thulor, so water's what everyone's buying. Don't wait on it.",
+     "text": "It's Thulor, so everyone's buying water. Don't wait on it.",
      "weather": [],
      "dayPart": [],
      "month": [
@@ -3784,7 +3784,7 @@
      "id": "tavern.city.02",
      "kind": "pool",
      "weight": 1,
-     "text": "Agents are hired at Kharûn, not here. A scout, a haggler or a guard, and a caravan carries two at most.",
+     "text": "Agents are hired in Kharûn, not here. You can take a scout, a haggler or a guard, two at most.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3809,7 +3809,7 @@
      "id": "tavern.city.03",
      "kind": "pool",
      "weight": 1,
-     "text": "If you'd rather leave at first light or at dusk, you can wait here for either. Just say.",
+     "text": "If you'd rather leave at first light or at dusk, you can wait here until then. Just say.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3834,7 +3834,7 @@
      "id": "tavern.city.04",
      "kind": "pool",
      "weight": 1,
-     "text": "Plenty of caravans come through, so there's always talk. Ask around if you want to know what's selling.",
+     "text": "Lots of caravans come through, so there's always talk. Ask around if you want to know what's selling.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3859,7 +3859,7 @@
      "id": "tavern.city.05",
      "kind": "pool",
      "weight": 1,
-     "text": "Seats along the wall are quieter. The middle's for whoever's arguing.",
+     "text": "The seats along the wall are quieter. The middle's for whoever's arguing.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3909,7 +3909,7 @@
      "id": "tavern.city.07",
      "kind": "pool",
      "weight": 1,
-     "text": "The stew's the same price whoever you are. I'd take a bowl before the road.",
+     "text": "The stew's the same price for everyone. I'd have a bowl before the road.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3941,7 +3941,7 @@
      "id": "tavern.village.01",
      "kind": "pool",
      "weight": 1,
-     "text": "Not much room, but there's always a bench. Sit anywhere.",
+     "text": "There's not much room, but there's always a bench. Sit anywhere.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -3966,7 +3966,7 @@
      "id": "tavern.village.02",
      "kind": "pool",
      "weight": 1,
-     "text": "Villagers drink early and go to bed. If you want company, come before dusk.",
+     "text": "People in the village drink early and go to bed. If you want company, come before dusk.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4041,7 +4041,7 @@
      "id": "tavern.village.05",
      "kind": "pool",
      "weight": 1,
-     "text": "A bowl of stew and a bench is cheap here. Sleep's free.",
+     "text": "A bowl of stew and a bench are cheap here. Sleeping's free.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4123,7 +4123,7 @@
      "id": "tavern.post.01",
      "kind": "pool",
      "weight": 1,
-     "text": "Post taverns are small. We've got a bench, a pot and a board. That's all.",
+     "text": "Post taverns are small. We've got a bench, a pot and a notice board. That's all.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4148,7 +4148,7 @@
      "id": "tavern.post.02",
      "kind": "pool",
      "weight": 1,
-     "text": "The hide canopy keeps the glare off. Take the bench by the pole if you want the longest shade.",
+     "text": "The hide canopy keeps the glare off. Take the bench by the pole if you want the shade longest.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4173,7 +4173,7 @@
      "id": "tavern.post.03",
      "kind": "pool",
      "weight": 1,
-     "text": "Notices go on the pole out front, mostly lost mounts and bounties. Read it on your way out.",
+     "text": "Notices go on the pole out front, mostly lost mounts and bounties. Have a read on your way out.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4198,7 +4198,7 @@
      "id": "tavern.post.04",
      "kind": "pool",
      "weight": 1,
-     "text": "Last caravan through was a day ago. They'd have the news, not me.",
+     "text": "The last caravan came through a day ago. They'd have had the news, not me.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4248,7 +4248,7 @@
      "id": "tavern.post.06",
      "kind": "pool",
      "weight": 1,
-     "text": "Rest till you're done. There's nowhere to be until the next water.",
+     "text": "Rest as long as you like. There's nowhere to be until the next water.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4273,7 +4273,7 @@
      "id": "tavern.post.07",
      "kind": "pool",
      "weight": 1,
-     "text": "If you're waiting out weather, this is the place. Don't go out in it just to save an hour.",
+     "text": "If you're waiting out the weather, this is the place. Don't go out in it just to save an hour.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4305,7 +4305,7 @@
      "id": "tavern.state.01",
      "kind": "poolState",
      "weight": 3,
-     "text": "You're up early. Bread's fresh, stew's from last night. I'll warm it if you ask.",
+     "text": "You're up early. The bread's fresh, and the stew's from last night. I'll warm it up if you like.",
      "weather": [],
      "dayPart": [
       "dawn"
@@ -4332,7 +4332,7 @@
      "id": "tavern.state.02",
      "kind": "poolState",
      "weight": 3,
-     "text": "If you want to leave at first light, now's the hour.",
+     "text": "If you want to leave at first light, now's the time.",
      "weather": [],
      "dayPart": [
       "dawn"
@@ -4359,7 +4359,7 @@
      "id": "tavern.state.03",
      "kind": "poolState",
      "weight": 3,
-     "text": "Quiet before the sun's up. Most of the room's still asleep.",
+     "text": "It's quiet before the sun's up. Most of the room's still asleep.",
      "weather": [],
      "dayPart": [
       "dawn"
@@ -4386,7 +4386,7 @@
      "id": "tavern.state.04",
      "kind": "poolState",
      "weight": 3,
-     "text": "Morning. Not much on yet. Come back at midday if you want the room full.",
+     "text": "Morning. Not much going on yet. Come back at midday if you want a full room.",
      "weather": [],
      "dayPart": [
       "morning"
@@ -4413,7 +4413,7 @@
      "id": "tavern.state.05",
      "kind": "poolState",
      "weight": 3,
-     "text": "Midday. If it's hot out, sit at the back, that's the coolest.",
+     "text": "Midday. If it's hot out, sit at the back. It's the coolest spot.",
      "weather": [],
      "dayPart": [
       "midday"
@@ -4440,7 +4440,7 @@
      "id": "tavern.state.06",
      "kind": "poolState",
      "weight": 3,
-     "text": "Slow hour. Most people are sleeping off the heat.",
+     "text": "It's a slow hour. Most people are sleeping off the heat.",
      "weather": [],
      "dayPart": [
       "midday",
@@ -4495,7 +4495,7 @@
      "id": "tavern.state.08",
      "kind": "poolState",
      "weight": 3,
-     "text": "Dusk. The room fills up soon. Take a seat near the wall if you want to hear anything.",
+     "text": "The room fills up soon after dusk. Take a seat near the wall if you want to hear the talk.",
      "weather": [],
      "dayPart": [
       "dusk"
@@ -4522,7 +4522,7 @@
      "id": "tavern.state.09",
      "kind": "poolState",
      "weight": 3,
-     "text": "Lamps are lit. The talk starts about now, if you want to listen.",
+     "text": "The lamps are lit. The talk starts about now, if you want to listen.",
      "weather": [],
      "dayPart": [
       "dusk"
@@ -4549,7 +4549,7 @@
      "id": "tavern.state.10",
      "kind": "poolState",
      "weight": 3,
-     "text": "It's late. Kitchen's shut, but there's cold stew if you want it.",
+     "text": "It's late. The kitchen's shut, but there's cold stew if you want it.",
      "weather": [],
      "dayPart": [
       "night"
@@ -4576,7 +4576,7 @@
      "id": "tavern.state.11",
      "kind": "poolState",
      "weight": 3,
-     "text": "Most of the room's gone. If you're leaving at dawn, sleep now.",
+     "text": "Most people have gone. If you're leaving at dawn, get some sleep now.",
      "weather": [],
      "dayPart": [
       "night"
@@ -4603,7 +4603,7 @@
      "id": "tavern.state.12",
      "kind": "poolState",
      "weight": 3,
-     "text": "More crews work the road at night than by day. If you're thinking of leaving now, think again.",
+     "text": "More bandit crews work the road at night than by day. If you're thinking of leaving now, think again.",
      "weather": [],
      "dayPart": [
       "night"
@@ -4630,7 +4630,7 @@
      "id": "tavern.state.13",
      "kind": "poolState",
      "weight": 3,
-     "text": "Hot out. Water's sold at the gate, not here, so fill up before you leave.",
+     "text": "It's hot out. Water's sold at the gate, not here, so fill up before you leave.",
      "weather": [
       "heat"
      ],
@@ -4657,7 +4657,7 @@
      "id": "tavern.state.14",
      "kind": "poolState",
      "weight": 3,
-     "text": "Heat like this, you drink about a quarter more on the road. Plan for it.",
+     "text": "In heat like this, you'll drink about a quarter more on the road. Plan for it.",
      "weather": [
       "heat"
      ],
@@ -4684,7 +4684,7 @@
      "id": "tavern.state.15",
      "kind": "poolState",
      "weight": 3,
-     "text": "Wind's up outside. Anyone going out should wrap their cargo, especially feathers and molt-skin.",
+     "text": "It's windy outside. If you're heading out, wrap your cargo, especially feathers and molt-skin.",
      "weather": [
       "wind"
      ],
@@ -4711,7 +4711,7 @@
      "id": "tavern.state.16",
      "kind": "poolState",
      "weight": 3,
-     "text": "Wind's been at the canopy all morning. I'd wait if you can.",
+     "text": "The wind's been at the canopy all morning. I'd wait if you can.",
      "weather": [
       "wind"
      ],
@@ -4738,7 +4738,7 @@
      "id": "tavern.state.17",
      "kind": "poolState",
      "weight": 3,
-     "text": "Sandstorm outside. Nothing's moving until it passes, so sit and eat.",
+     "text": "There's a sandstorm outside. Nothing's moving until it passes, so sit down and eat.",
      "weather": [
       "sandstorm"
      ],
@@ -4792,7 +4792,7 @@
      "id": "tavern.state.19",
      "kind": "poolState",
      "weight": 3,
-     "text": "Haven't hired anyone yet? That's done at the hire board in the Kharûn tavern. A scout, a haggler or a guard.",
+     "text": "Haven't hired anyone yet? You do that at the hire board in the Kharûn tavern. A scout, a haggler or a guard.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4817,7 +4817,7 @@
      "id": "tavern.state.20",
      "kind": "poolState",
      "weight": 3,
-     "text": "You've a Guard hired, I hear. Sensible. Ridge crews think twice about that.",
+     "text": "I hear you've hired a guard. Sensible. The ridge crews think twice about that.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4842,7 +4842,7 @@
      "id": "tavern.state.21",
      "kind": "poolState",
      "weight": 3,
-     "text": "A haggler on the road narrows the gap between what a board pays and what it asks. That's what they're for.",
+     "text": "A haggler travelling with you narrows the gap between what a market pays and what it charges. That's what they're for.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4867,7 +4867,7 @@
      "id": "tavern.state.22",
      "kind": "poolState",
      "weight": 3,
-     "text": "Two agents is the most a caravan carries. If you want to swap one, that's done at Kharûn.",
+     "text": "A caravan can only take two agents. If you want to swap one, you'll have to go to Kharûn.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4892,7 +4892,7 @@
      "id": "tavern.state.23",
      "kind": "poolState",
      "weight": 3,
-     "text": "House Kharûn's name comes up when people talk about you. Mostly good.",
+     "text": "People mention House Kharûn when they talk about you. Mostly good things.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4917,7 +4917,7 @@
      "id": "tavern.state.24",
      "kind": "poolState",
      "weight": 3,
-     "text": "Word is you've got a long line in the Kharûn book. People like to sit near that.",
+     "text": "Word is you're high up with House Kharûn. People like to sit near someone like that.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4942,7 +4942,7 @@
      "id": "tavern.state.25",
      "kind": "poolState",
      "weight": 3,
-     "text": "You look short of coin. A bowl of stew's cheap, and sleep costs nothing here.",
+     "text": "You look short of coin. A bowl of stew's cheap, and sleeping here costs nothing.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4967,7 +4967,7 @@
      "id": "tavern.state.26",
      "kind": "poolState",
      "weight": 3,
-     "text": "You've been busy lately. People here have heard.",
+     "text": "You've been busy lately. People here have heard about it.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4999,7 +4999,7 @@
      "id": "gates.city.01",
      "kind": "pool",
      "weight": 1,
-     "text": "Fill the skins, fill the ration bag, then tell me and I'll open up. Water's sold at every gate, that's the Compact.",
+     "text": "Fill your skins and ration bag, then tell me and I'll open the gate. Every gate sells water. The houses agreed on that.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5024,7 +5024,7 @@
      "id": "gates.city.02",
      "kind": "pool",
      "weight": 1,
-     "text": "The road to the next seat is long. Count your days of water before you go, not after.",
+     "text": "It's a long road to the next city. Count your days of water before you go, not after.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5049,7 +5049,7 @@
      "id": "gates.city.03",
      "kind": "pool",
      "weight": 1,
-     "text": "No house garrisons a road. That's the Compact too. Once you're through here, you're on your own.",
+     "text": "No house guards the roads, by agreement between the houses. Once you're through this gate, you're on your own.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5074,7 +5074,7 @@
      "id": "gates.city.04",
      "kind": "pool",
      "weight": 1,
-     "text": "Rations are bagged here, not at the market. Check the bag before you leave.",
+     "text": "Rations are sold here at the gate, not at the market. Check your bag before you leave.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5124,7 +5124,7 @@
      "id": "gates.city.06",
      "kind": "pool",
      "weight": 1,
-     "text": "Leave when you're ready. The gate opens at once.",
+     "text": "Leave when you're ready. The gate opens right away.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5149,7 +5149,7 @@
      "id": "gates.city.07",
      "kind": "pool",
      "weight": 1,
-     "text": "Traffic's heavy out of the city. You'll see other caravans for the first hours.",
+     "text": "There's a lot of traffic out of the city. You'll see other caravans for the first few hours.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5231,7 +5231,7 @@
      "id": "gates.village.03",
      "kind": "pool",
      "weight": 1,
-     "text": "Skins, ration bag, then embark. That's all there is to it.",
+     "text": "Fill your skins and ration bag, then embark. That's all there is to it.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5256,7 +5256,7 @@
      "id": "gates.village.04",
      "kind": "pool",
      "weight": 1,
-     "text": "Look at the weather before you leave. The badge on the road shows what's ahead.",
+     "text": "Check the weather before you leave. The badge on the road shows what's ahead.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5281,7 +5281,7 @@
      "id": "gates.village.05",
      "kind": "pool",
      "weight": 1,
-     "text": "I open the gate when you say. No fee.",
+     "text": "I'll open the gate when you say. There's no fee.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5306,7 +5306,7 @@
      "id": "gates.village.06",
      "kind": "pool",
      "weight": 1,
-     "text": "Leaving already? Fill the skins first, you'll want them.",
+     "text": "Leaving already? Fill your skins first, you'll want them.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5331,7 +5331,7 @@
      "id": "gates.village.07",
      "kind": "pool",
      "weight": 1,
-     "text": "It's a small gate, but the water's good and I'll fill as many skins as you've got.",
+     "text": "It's a small gate, but the water's good, and I'll fill as many skins as you've got.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5363,7 +5363,7 @@
      "id": "gates.post.01",
      "kind": "pool",
      "weight": 1,
-     "text": "Posts are a tower, a hide canopy and a gate. We're here for water and rations, nothing fancier.",
+     "text": "A post is just a tower, a hide canopy and a gate. We're here for water and rations, nothing fancier.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5388,7 +5388,7 @@
      "id": "gates.post.02",
      "kind": "pool",
      "weight": 1,
-     "text": "The patron house pays the clerk, but the water's sold at the gate to anyone who walks up.",
+     "text": "The patron house pays the clerk, but the gate sells water to anyone who walks up.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5413,7 +5413,7 @@
      "id": "gates.post.03",
      "kind": "pool",
      "weight": 1,
-     "text": "There's nothing else for hours on the road out. Fill the skins and the bag before you go.",
+     "text": "There's nothing else for hours on the road out. Fill your skins and your bag before you go.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5438,7 +5438,7 @@
      "id": "gates.post.04",
      "kind": "pool",
      "weight": 1,
-     "text": "Check your ration bag. People forget it more often than the skins.",
+     "text": "Check your ration bag. People forget it more often than their skins.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5463,7 +5463,7 @@
      "id": "gates.post.05",
      "kind": "pool",
      "weight": 1,
-     "text": "Quiet today. Not many through.",
+     "text": "It's quiet today. Not many people through.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5488,7 +5488,7 @@
      "id": "gates.post.06",
      "kind": "pool",
      "weight": 1,
-     "text": "Last caravan through said the track was clear. That was yesterday.",
+     "text": "The last caravan through said the road was clear. That was yesterday.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5513,7 +5513,7 @@
      "id": "gates.post.07",
      "kind": "pool",
      "weight": 1,
-     "text": "When you're set, say so. I'll open up.",
+     "text": "Tell me when you're ready, and I'll open up.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5570,7 +5570,7 @@
      "id": "gates.state.02",
      "kind": "poolState",
      "weight": 3,
-     "text": "Water's down to a few hours. Fill up now, you won't want to start short.",
+     "text": "You're down to a few hours of water. Fill up now, you don't want to start short.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5620,7 +5620,7 @@
      "id": "gates.state.04",
      "kind": "poolState",
      "weight": 3,
-     "text": "Your ration bag's almost empty. Fill it here, the road won't do it for you.",
+     "text": "Your ration bag's almost empty. Fill it here, because you won't find food on the road.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5645,7 +5645,7 @@
      "id": "gates.state.05",
      "kind": "poolState",
      "weight": 3,
-     "text": "You're low on food. It's cheaper to fill here than to learn the hard way.",
+     "text": "You're low on food. It's cheaper to fill up here than to find out the hard way.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -5670,7 +5670,7 @@
      "id": "gates.state.06",
      "kind": "poolState",
      "weight": 3,
-     "text": "Heat today. Fill every skin you've got, and a spare if you can carry one. You'll drink about a quarter more.",
+     "text": "It's hot today. Fill every skin you've got, and a spare if you can carry one. You'll drink about a quarter more.",
      "weather": [
       "heat"
      ],
@@ -5697,7 +5697,7 @@
      "id": "gates.state.07",
      "kind": "poolState",
      "weight": 3,
-     "text": "Hot day. Skins first, then everything else.",
+     "text": "It's a hot day. Fill your skins first, then worry about everything else.",
      "weather": [
       "heat"
      ],
@@ -5724,7 +5724,7 @@
      "id": "gates.state.08",
      "kind": "poolState",
      "weight": 3,
-     "text": "Wind's up. Wrap anything light before you go out. Molt-skin, feathers and wick fibre go off fast in it.",
+     "text": "It's windy. Wrap anything light before you go out. Molt-skin, feathers and wick fibre spoil fast in wind.",
      "weather": [
       "wind"
      ],
@@ -5751,7 +5751,7 @@
      "id": "gates.state.09",
      "kind": "poolState",
      "weight": 3,
-     "text": "Gritty out there. If you're hauling fine goods, I'd wait for it to drop.",
+     "text": "It's gritty out there. If you're hauling fine goods, I'd wait for the wind to drop.",
      "weather": [
       "wind",
       "sandstorm"
@@ -5779,7 +5779,7 @@
      "id": "gates.state.10",
      "kind": "poolState",
      "weight": 3,
-     "text": "Sandstorm. Grit in everything, and fouls go first. If you're hauling feathers, molt-skin or wick, I'd wait it out.",
+     "text": "There's a sandstorm. Grit gets in everything, and fragile goods spoil first. With feathers, molt-skin or wick, I'd wait.",
      "weather": [
       "sandstorm"
      ],
@@ -5806,7 +5806,7 @@
      "id": "gates.state.11",
      "kind": "poolState",
      "weight": 3,
-     "text": "Storm's on the road. You can leave if you want, but the leg will take longer and you'll see less.",
+     "text": "There's a storm on the road. You can leave if you want, but the leg will take longer and you won't see much.",
      "weather": [
       "sandstorm"
      ],
@@ -5833,7 +5833,7 @@
      "id": "gates.state.12",
      "kind": "poolState",
      "weight": 3,
-     "text": "Night road's riskier. More crews out, and you can't see them. Wait for dawn if you can.",
+     "text": "The road's riskier at night. More bandits are out, and you can't see them. Wait for dawn if you can.",
      "weather": [],
      "dayPart": [
       "night"
@@ -5887,7 +5887,7 @@
      "id": "gates.state.14",
      "kind": "poolState",
      "weight": 3,
-     "text": "Early start. Good. You'll cover ground before the heat comes up.",
+     "text": "Early start. Good. You'll cover some ground before it gets hot.",
      "weather": [],
      "dayPart": [
       "dawn"
@@ -5914,7 +5914,7 @@
      "id": "gates.state.15",
      "kind": "poolState",
      "weight": 3,
-     "text": "Starting at dusk means you'll be on the road at night within the hour. Wait till dawn if you've time.",
+     "text": "If you leave at dusk, you'll be travelling in the dark within the hour. Wait till dawn if you've got time.",
      "weather": [],
      "dayPart": [
       "dusk"
@@ -5941,7 +5941,7 @@
      "id": "gates.state.16",
      "kind": "poolState",
      "weight": 3,
-     "text": "It's Thulor. Road talk calls the month Thulor dead, and it earns the name. Take more water than you think you need.",
+     "text": "It's Thulor. On the road they call it \"Thulor dead\", and with good reason. Take more water than you think you need.",
      "weather": [],
      "dayPart": [],
      "month": [
@@ -5968,7 +5968,7 @@
      "id": "gates.state.17",
      "kind": "poolState",
      "weight": 3,
-     "text": "Thulor's the worst month for heat. Keep a day's water in reserve, past what you think you need.",
+     "text": "Thulor's the hottest month. Keep a day's water spare, on top of what you think you'll need.",
      "weather": [],
      "dayPart": [],
      "month": [
@@ -5995,7 +5995,7 @@
      "id": "gates.state.18",
      "kind": "poolState",
      "weight": 3,
-     "text": "A Guard on your thrask, good. The ridge crews will think harder about you.",
+     "text": "You've got a guard with you, good. The ridge crews will think twice about you.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -6027,7 +6027,7 @@
      "id": "stables.city.01",
      "kind": "pool",
      "weight": 1,
-     "text": "Thrask are the cheap pick. Sure on their feet, they don't drink much and they don't carry much.",
+     "text": "Thrask are the cheap choice. They're sure on their feet, they don't drink much, and they don't carry much.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -6052,7 +6052,7 @@
      "id": "stables.city.02",
      "kind": "pool",
      "weight": 1,
-     "text": "Duzhu carry more. They drink more too. Look at both numbers on the board before you pay.",
+     "text": "Duzhu carry more, and they drink more too. Check both before you pay.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -6102,7 +6102,7 @@
      "id": "stables.city.04",
      "kind": "pool",
      "weight": 1,
-     "text": "Speed, load, water, food. Those four numbers are all that matters. The board shows them.",
+     "text": "Speed, cargo, water and food. Those are the numbers that matter, and they're all shown here.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -6127,7 +6127,7 @@
      "id": "stables.city.05",
      "kind": "pool",
      "weight": 1,
-     "text": "Terrorshrieks take thrask in the ranges by Ashar and Ridgewatch. Think about that if you're headed there.",
+     "text": "Terrorshrieks take thrask in the ranges near Ashar and Ridgewatch. Think about that if you're headed there.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -6177,7 +6177,7 @@
      "id": "stables.city.07",
      "kind": "pool",
      "weight": 1,
-     "text": "A mount that drinks more means more skins. Do the sum before you buy a bigger one.",
+     "text": "A mount that drinks more means more skins. Work it out before you buy a bigger one.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -6252,7 +6252,7 @@
      "id": "stables.city.10",
      "kind": "pool",
      "weight": 1,
-     "text": "If the beast doesn't suit you, say so before you pay, not after.",
+     "text": "If the beast doesn't suit you, tell me before you pay, not after.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -6284,7 +6284,7 @@
      "id": "stables.state.01",
      "kind": "poolState",
      "weight": 3,
-     "text": "Still on thrask? They'll get you there. Look at a duzhu when you've got the coin.",
+     "text": "Still on a thrask? It'll get you there. Have a look at a duzhu when you've got the coin.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -6311,7 +6311,7 @@
      "id": "stables.state.02",
      "kind": "poolState",
      "weight": 3,
-     "text": "Your duzhu drank half the trough. Might want to top up before you head out.",
+     "text": "Your duzhu drank half the trough. You might want to top up before you head out.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -6338,7 +6338,7 @@
      "id": "stables.state.03",
      "kind": "poolState",
      "weight": 3,
-     "text": "Pincer beast looks well. Watch its water, it drinks a lot.",
+     "text": "Your pincer beast looks well. Watch its water, it drinks a lot.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -6365,7 +6365,7 @@
      "id": "stables.state.04",
      "kind": "poolState",
      "weight": 3,
-     "text": "Heat today. Beasts drink more in the heat, so bring extra.",
+     "text": "It's hot today. Beasts drink more in the heat, so bring extra water.",
      "weather": [
       "heat"
      ],
@@ -6392,7 +6392,7 @@
      "id": "stables.state.05",
      "kind": "poolState",
      "weight": 3,
-     "text": "Hot out. Keep your {mount} in the shade if you're waiting.",
+     "text": "It's hot out. Keep your {mount} in the shade while you wait.",
      "weather": [
       "heat"
      ],
@@ -6419,7 +6419,7 @@
      "id": "stables.state.06",
      "kind": "poolState",
      "weight": 3,
-     "text": "Wind's up. Strap your loads tight, the beasts spook when something flaps.",
+     "text": "It's windy. Strap your loads tight, because the beasts spook when something flaps.",
      "weather": [
       "wind"
      ],
@@ -6473,7 +6473,7 @@
      "id": "stables.state.08",
      "kind": "poolState",
      "weight": 3,
-     "text": "Quiet in here at night. If you're taking your {mount} out, lead it slowly.",
+     "text": "It's quiet in here at night. If you're taking your {mount} out, lead it slowly.",
      "weather": [],
      "dayPart": [
       "night"
@@ -6527,7 +6527,7 @@
      "id": "stables.state.10",
      "kind": "poolState",
      "weight": 3,
-     "text": "Can't afford a bigger one yet? Come back with more coin. We'll still be here.",
+     "text": "Can't afford a bigger one yet? Come back when you've got more coin. We'll still be here.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -6552,7 +6552,7 @@
      "id": "stables.state.11",
      "kind": "poolState",
      "weight": 3,
-     "text": "Thulor's hard on the beasts. They drink more than you budgeted for.",
+     "text": "Thulor's hard on the beasts. They'll drink more than you planned for.",
      "weather": [],
      "dayPart": [],
      "month": [
@@ -6611,7 +6611,7 @@
      "id": "gates.shore.02",
      "kind": "pool",
      "weight": 1,
-     "text": "Skins, ration bag, then embark. The way back is short, but fill up anyway.",
+     "text": "Fill your skins and ration bag, then embark. The trip back is short, but fill up anyway.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -6636,7 +6636,7 @@
      "id": "gates.shore.03",
      "kind": "pool",
      "weight": 1,
-     "text": "Sea water's for cargo, not for drinking. Your skins fill from the gate.",
+     "text": "Sea water's for cargo, not for drinking. Your skins get filled here at the gate.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -6686,7 +6686,7 @@
      "id": "gates.shore.05",
      "kind": "pool",
      "weight": 1,
-     "text": "When you're ready, say so and I'll let you through.",
+     "text": "Tell me when you're ready, and I'll let you through.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -6713,7 +6713,7 @@
  "venues": [
   {
    "id": "kharun.tavern.corner-bench",
-   "speakerLine": "Gesh",
+   "speakerLine": "Gesh, your servant",
    "speakerCharacter": "kharun.house.gesh",
    "portrait": "Portraits/kharun_house_gesh",
    "place": "Kharun",
@@ -6726,7 +6726,7 @@
      "id": "kharun.tavern.corner-bench.s1",
      "kind": "state",
      "weight": 3,
-     "text": "It's dusk. Draven first today, if you're selling. Stop me if I've got a price wrong.",
+     "text": "Evening, Master. Sit and rest a while. I'll listen to what the caravans are saying about the roads.",
      "weather": [],
      "dayPart": [
       "dusk"

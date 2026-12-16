@@ -992,7 +992,7 @@ namespace Caravans.Play
                     && loreTierHost != null
                     && loreTierHost.gameObject.activeSelf
                     && loreTier.text == "Tier 2 of 3"
-                    && loreBody.text.Contains("Visit the tavern here again");
+                    && loreBody.text.Contains("buys organ oil from Rukh");
             }
 
             return loreTitle != null

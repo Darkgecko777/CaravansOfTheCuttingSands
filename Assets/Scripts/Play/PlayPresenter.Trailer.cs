@@ -803,7 +803,7 @@ namespace Caravans.Play
 
             if (trailerShot == "13_guard_save")
             {
-                if (result != "Three hours with bare hands and a pack board before every foot stands on rock. Your nails stay full of sand for days."
+                if (result != "It takes three hours with your bare hands and a pack board before every foot is on rock. Your nails stay full of sand for days."
                     || result.IndexOf("rush cost", System.StringComparison.Ordinal) >= 0
                     || session.CargoCount != before)
                 {

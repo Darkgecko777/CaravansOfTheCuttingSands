@@ -23,7 +23,7 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "Slipface",
-      "scene": "The track hugs a dune's lee. Sand hisses down the slipface in a slow sheet, and the crest leans out overhead, a lip of sand as tall as three thrask.",
+      "scene": "The track runs along the sheltered side of a dune. Sand slides down the steep face in a slow sheet, and the crest leans out overhead, a lip of sand as tall as three thrask.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -46,7 +46,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Up loose sand for two hours, the {mount} blowing foam at every step. From the top you can see the crest still leaning.",
+              "result": "It's two hours up loose sand, and your {mount} is foaming at the mouth with every step. From the top you can see the crest still leaning out.",
               "effects": {
                 "delayHours": 2
               }
@@ -54,15 +54,15 @@
           ]
         },
         {
-          "label": "Hurry along the foot",
-          "hint": "save 1 h or risk: heaviest pack",
+          "label": "Hurry along the bottom",
+          "hint": "save 1 h, or risk your heaviest pack",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 60,
               "tone": "good",
-              "result": "You trot along the foot and get an hour ahead of your own pace. Sand ticks against the packs and stops.",
+              "result": "You trot along the bottom of the dune and gain an hour. Sand patters against the packs, then stops.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -71,7 +71,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "bad",
-              "result": "The lip lets go with a sound like a long breath out. An hour digging, and the heaviest pack comes up split and gritty.",
+              "result": "The lip of sand collapses with a sound like a long breath out. You spend an hour digging, and your heaviest pack comes out split and full of grit.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [
@@ -88,7 +88,7 @@
       "notes": "Time vs load. Scout (dormant) would shift b toward b1.",
       "scope": "launch",
       "see": "coming",
-      "tell": "Sand hisses down the lee in a slow sheet.",
+      "tell": "Sand slides down the dune face in a slow sheet.",
       "tellVisual": "none"
     },
     {
@@ -100,7 +100,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "The Sand Gives Back",
-      "scene": "Pack frames jut from the dune like ribs. The House mark is still burned into one: a Kharûn caravan, one of the eleven in the Year 111 loss ledger. A split molt-skin sack catches the light.",
+      "scene": "Pack frames stick out of the dune like ribs. One still has the House mark burned into it: a Kharûn caravan, one of the eleven listed as lost in Year 111. A split molt-skin sack catches the light.",
       "visual": "TBD: half-buried pack frames (remains prop, not in kit)",
       "draw": {
         "biomes": [
@@ -123,7 +123,7 @@
               "key": "a1",
               "weight": 45,
               "tone": "good",
-              "result": "Two hours digging, and you lift out Kharûn shimmersteel jars, scoured but whole. Gesh will want to know about the frame mark.",
+              "result": "After two hours of digging, you pull out some Kharûn shimmersteel jars, scratched but whole. Gesh will want to hear about the House mark on that frame.",
               "effects": {
                 "delayHours": 2,
                 "cargo": [
@@ -140,7 +140,7 @@
               "key": "a2",
               "weight": 55,
               "tone": "bad",
-              "result": "Bones, sand and a sour smell, for two hours' digging and the water you drank doing it.",
+              "result": "All you find is bones, sand and a sour smell, and it cost you two hours of digging and the water you drank doing it.",
               "effects": {
                 "delayHours": 2,
                 "waterDays": -0.2
@@ -149,15 +149,15 @@
           ]
         },
         {
-          "label": "Leave the dead be",
-          "hint": "nothing",
+          "label": "Leave the dead alone",
+          "hint": "no effect",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You ride on. Behind you the frames tick in the heat."
+              "result": "You ride on. Behind you, the frames tick in the heat."
             }
           ]
         }
@@ -165,7 +165,7 @@
       "notes": "Find = 1 Shimmersteel Jars, Basis -1 (no standing). ~43 coin at a fair shelf. Jars travel everywhere from Kharûn, so no origin is invented.",
       "scope": "launch",
       "see": "coming",
-      "tell": "Pack frames jut from the dune like ribs.",
+      "tell": "Pack frames stick out of the dune like ribs.",
       "tellVisual": "TBD: half-buried pack frames (remains prop, not in kit)"
     },
     {
@@ -177,7 +177,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Water That Isn't",
-      "scene": "Blue water lies flat across the dune floor, and the air smells of wet clay. The {mount} hauls at the lead. Beside the track a Zamath witching rod stands upright in the sand, snapped at the fork.",
+      "scene": "Blue water seems to lie flat across the floor between the dunes, and the air smells of wet clay. Your {mount} pulls hard at the lead. Beside the track, a Zamath witching rod stands upright in the sand, snapped at the fork.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -194,14 +194,14 @@
       "choices": [
         {
           "label": "Let them run to it",
-          "hint": "gamble: water or -3 h",
+          "hint": "gamble: water, or -3 h",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "a1",
               "weight": 35,
               "tone": "good",
-              "result": "There's a real seep under the glare, an arm down in grey clay. It tastes of salt and rot. The skins fill halfway.",
+              "result": "There's a real seep under the glare, an arm's length down in grey clay. It tastes of salt and rot, but your skins fill halfway.",
               "effects": {
                 "waterDays": 0.5
               }
@@ -210,7 +210,7 @@
               "key": "a2",
               "weight": 65,
               "tone": "bad",
-              "result": "The blue stays one dune ahead for three hours. When the {mount} quits, you water it from your own skin.",
+              "result": "The blue water stays one dune ahead for three hours. When your {mount} gives up, you have to water it from your own skin.",
               "effects": {
                 "delayHours": 3,
                 "waterDays": -0.25
@@ -219,7 +219,7 @@
           ]
         },
         {
-          "label": "Haul them back",
+          "label": "Pull them back",
           "hint": "-water",
           "skillMode": "none",
           "outcomes": [
@@ -227,7 +227,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Your palms split on the lead. Back on the track the beasts drink from your skins, eyes still on the blue.",
+              "result": "The lead rope splits your palms. Back on the track, the beasts drink from your skins with their eyes still on the blue.",
               "effects": {
                 "waterDays": -0.15
               }
@@ -238,7 +238,7 @@
       "notes": "Mirage is the Zarneth month's meaning in canon; the seep is not a named place.",
       "scope": "launch",
       "see": "coming",
-      "tell": "Blue water lies flat on the dune floor. The air smells of wet clay.",
+      "tell": "Blue water seems to lie flat between the dunes. The air smells of wet clay.",
       "tellVisual": "heat-haze (WeatherLook)"
     },
     {
@@ -250,7 +250,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Moraq Is Dry",
-      "scene": "Two Moraq husk-cutters flag you down, empty jars on their backs. Tavik, who speaks for the cutters, does the talking. \"Moraq is dry again. We pay coin now for whatever you can spare.\"",
+      "scene": "Two Moraq husk-cutters wave you down, with empty jars on their backs. Tavik, who speaks for the cutters, does the talking. \"Moraq's dry again. We'll pay coin for whatever water you can spare.\"",
       "visual": "dune_mollusk_husks",
       "draw": {
         "biomes": [
@@ -276,7 +276,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "Fifteen coin, counted twice into your palm. The jars gurgle full, and Tavik walks off fast, before you can change your mind.",
+              "result": "Tavik counts fifteen coin into your hand, twice. The jars fill up, and he walks off quickly before you can change your mind.",
               "effects": {
                 "coin": 15,
                 "waterDays": -0.5
@@ -285,15 +285,15 @@
           ]
         },
         {
-          "label": "Ask what Moraq pays",
-          "hint": "a price lead",
+          "label": "Ask what Moraq is paying for",
+          "hint": "price tip",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 100,
               "tone": "good",
-              "result": "\"Water. Always water.\" Tavik draws the Moraq price in the sand with one finger. Dear, and for three days at least.",
+              "result": "\"Water. It's always water.\" Tavik writes the Moraq price in the sand with one finger. It's high, and it'll stay high for at least three days.",
               "effects": {
                 "priceMods": [
                   {
@@ -310,14 +310,14 @@
         },
         {
           "label": "Ride on",
-          "hint": "nothing",
+          "hint": "no effect",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "c1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You ride past. Their empty jars knock together all the way down the dune."
+              "result": "You ride past. You can hear their empty jars knocking together all the way down the dune."
             }
           ]
         }
@@ -326,7 +326,7 @@
       "ffDefault": 1,
       "scope": "launch",
       "see": "coming",
-      "tell": "Two husk-cutters wave empty jars by a scatter of husks.",
+      "tell": "Two husk-cutters wave empty jars beside a scatter of husks.",
       "tellVisual": "dune_mollusk_husks"
     },
     {
@@ -338,7 +338,7 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "Hollow Crust",
-      "scene": "The white crust rings hollow under the {mount}. Behind you a footprint fills with black brine that smells of bad eggs. Sorel cutters cross ground like this with a rake held flat in front of them. You have no rake.",
+      "scene": "The white crust sounds hollow under your {mount}'s feet. Behind you, a footprint fills with black brine that smells of rotten eggs. Sorel's salt cutters cross ground like this holding a rake flat in front of them. You don't have a rake.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -361,7 +361,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Every tap of the tent pole answers: hollow, hollow, solid. Two hours of it.",
+              "result": "You tap ahead with your tent pole: hollow, hollow, solid. It takes two hours.",
               "effects": {
                 "delayHours": 2
               }
@@ -369,21 +369,21 @@
           ]
         },
         {
-          "label": "Keep the pace",
-          "hint": "risk: a pack",
+          "label": "Keep going at the same pace",
+          "hint": "risk: lose a pack",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 55,
               "tone": "good",
-              "result": "It holds. You ride the last stretch of white without once looking down."
+              "result": "The crust holds. You ride the last stretch of white without looking down once."
             },
             {
               "key": "b2",
               "weight": 45,
               "tone": "bad",
-              "result": "A pack frame punches through to the lashings. It comes up crusted white and dripping brine, and so does everything inside it.",
+              "result": "A pack frame breaks through the crust up to the lashings. It comes up crusted white and dripping brine, and so does everything in it.",
               "effects": {
                 "cargo": [
                   {
@@ -399,7 +399,7 @@
       "notes": "",
       "scope": "launch",
       "see": "coming",
-      "tell": "The white crust rings hollow under the {mount}.",
+      "tell": "The white crust sounds hollow under your {mount}'s feet.",
       "tellVisual": "none"
     },
     {
@@ -411,7 +411,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Danu's Pan",
-      "scene": "Evaporation pans glitter beside the track, racks crusted red and cream. Danu leans on her rake and holds up a cake stamped with her pan's mark. \"Fire Salt. Off the rack this morning. Cheaper than any board.\"",
+      "scene": "Salt pans glitter beside the track, their racks crusted red and cream. Danu leans on her rake and holds up a cake of salt stamped with her pan's mark. \"Fire Salt, fresh this morning. It's cheaper than at any market.\"",
       "visual": "evaporation_pans",
       "draw": {
         "biomes": [
@@ -437,7 +437,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "Twelve coin for one cake, still warm from the pan and sharp enough to sting your cracked lips.",
+              "result": "You pay twelve coin for one cake. It's still warm from the pan, and the salt stings your cracked lips.",
               "effects": {
                 "coin": -12,
                 "cargo": [
@@ -453,15 +453,15 @@
           ]
         },
         {
-          "label": "Ask where salt runs short",
-          "hint": "a price lead",
+          "label": "Ask where salt is short",
+          "hint": "price tip",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 100,
               "tone": "good",
-              "result": "\"{place}. Short of {good}, and paying.\" Danu had it from a drover two days back.",
+              "result": "\"{place}. They're short of {good}, and they're paying for it.\" Danu heard it from a drover two days ago.",
               "effects": {
                 "priceMods": [
                   {
@@ -478,14 +478,14 @@
         },
         {
           "label": "Ride on",
-          "hint": "nothing",
+          "hint": "no effect",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "c1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Danu goes back to her rake. Behind you the crust crunches under every stroke."
+              "result": "Danu goes back to raking. Behind you, the crust crunches with every stroke."
             }
           ]
         }
@@ -494,7 +494,7 @@
       "ffDefault": 2,
       "scope": "launch",
       "see": "coming",
-      "tell": "Evaporation pans glitter beside the track. A cutter leans on her rake.",
+      "tell": "Salt pans glitter beside the track. A salt cutter leans on her rake.",
       "tellVisual": "evaporation_pans"
     },
     {
@@ -506,7 +506,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Cracked Clay",
-      "scene": "The salt gives way to clay plates curled like old hide, grey ooze between them. A line of salt-block cairns runs straight across, each block stamped with Danu's pan mark. The newest is two years weathered.",
+      "scene": "The salt turns into plates of clay curled up like old hide, with grey ooze between them. A line of salt-block cairns runs straight across, each block stamped with Danu's pan mark. The newest one has been weathering for two years.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -522,14 +522,14 @@
       "choices": [
         {
           "label": "Follow the cairns",
-          "hint": "save 1 h or lose 2 h",
+          "hint": "save 1 h, or lose 2 h",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "a1",
               "weight": 70,
               "tone": "good",
-              "result": "Danu's line runs true. Firm clay all the way across, and you come out an hour ahead.",
+              "result": "Danu's cairns lead you true. The clay is firm all the way across, and you come out an hour ahead.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -538,7 +538,7 @@
               "key": "a2",
               "weight": 30,
               "tone": "bad",
-              "result": "The cairns stop at a slump where the clay has eaten one. Two hours backing the beasts out, grey to the belly, drinking as they haul.",
+              "result": "The cairns stop at a dip where the clay has swallowed one of them. You spend two hours backing the beasts out, grey up to their bellies and drinking as they pull.",
               "effects": {
                 "delayHours": 2,
                 "waterDays": -0.1
@@ -547,7 +547,7 @@
           ]
         },
         {
-          "label": "Keep to the white",
+          "label": "Stay on the white salt",
           "hint": "-1 h",
           "skillMode": "none",
           "outcomes": [
@@ -555,7 +555,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You take the hard salt the long way round. It costs one hour more, and the {mount}'s feet stay white.",
+              "result": "You take the long way round on hard salt. It costs you an hour, and your {mount}'s feet stay white.",
               "effects": {
                 "delayHours": 1
               }
@@ -566,7 +566,7 @@
       "notes": "",
       "scope": "launch",
       "see": "coming",
-      "tell": "Salt gives way to cracked clay. Salt-block cairns mark a path.",
+      "tell": "The salt turns to cracked clay. Salt-block cairns mark a path.",
       "tellVisual": "none"
     },
     {
@@ -578,7 +578,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "Salt Thirst",
-      "scene": "Wind lifts salt dust off the flat and cakes it on the beasts' lips and yours. Every swallow tastes of the pan. Everyone drinks, and the skins go down faster than the road does.",
+      "scene": "The wind lifts salt dust off the flats and cakes it on your lips and the beasts'. Every swallow tastes of salt. Everyone keeps drinking, and the skins empty faster than the road goes by.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -603,7 +603,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You drink deep. The thirst is back inside the hour, but the beasts keep walking.",
+              "result": "You drink deeply. Within the hour you're thirsty again, but the beasts keep walking.",
               "effects": {
                 "waterDays": -0.4
               }
@@ -619,7 +619,7 @@
               "key": "b1",
               "weight": 60,
               "tone": "good",
-              "result": "Small sips and cracked lips. The beasts sulk. It holds.",
+              "result": "It's small sips and cracked lips, and the beasts sulk, but you make it.",
               "effects": {
                 "waterDays": -0.1
               }
@@ -628,7 +628,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "bad",
-              "result": "The {mount} lies down in the salt and won't rise. It takes two hours before it does, licking the crust.",
+              "result": "Your {mount} lies down in the salt and won't get up. It takes two hours, and it licks the crust the whole time.",
               "effects": {
                 "delayHours": 2,
                 "waterDays": -0.1
@@ -640,7 +640,7 @@
       "notes": "",
       "scope": "launch",
       "see": "happens",
-      "tell": "Salt dust cakes every mouth. The skins go down fast.",
+      "tell": "Salt dust cakes every mouth, and the skins are emptying fast.",
       "tellVisual": "heat-haze (WeatherLook)"
     },
     {
@@ -652,7 +652,7 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "The Dry Wash",
-      "scene": "The road winds between red rock shelves. Beside it a dry wash runs straight as a tally line, its floor packed hard. Old pack scrapes mark the walls at the height of a loaded thrask.",
+      "scene": "The road winds between ledges of red rock. Beside it, a dry riverbed runs dead straight, its floor packed hard. Old scrapes mark the walls at the height of a loaded thrask's packs.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -667,15 +667,15 @@
       },
       "choices": [
         {
-          "label": "Take the dry wash",
-          "hint": "save 2 h or risk: heaviest pack",
+          "label": "Take the dry riverbed",
+          "hint": "save 2 h, or risk your heaviest pack",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "a1",
               "weight": 50,
               "tone": "good",
-              "result": "Hard floor, straight walls, two hours gained. Your own scrapes join the others at pack height.",
+              "result": "A hard floor and straight walls save you two hours. Your own packs add a few scrapes to the old ones.",
               "effects": {
                 "shortcutHours": 2
               }
@@ -684,7 +684,7 @@
               "key": "a2",
               "weight": 50,
               "tone": "bad",
-              "result": "Halfway down it pinches to a slot. The heaviest pack grinds rock for an hour, and the walls keep a strip of it.",
+              "result": "Halfway down, it narrows to a slot. Your heaviest pack grinds against the rock for an hour, and the walls tear some of it away.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [
@@ -698,7 +698,7 @@
           ]
         },
         {
-          "label": "Keep the road",
+          "label": "Stay on the road",
           "hint": "maybe -1 h",
           "skillMode": "none",
           "outcomes": [
@@ -706,13 +706,13 @@
               "key": "b1",
               "weight": 70,
               "tone": "neutral",
-              "result": "Slow and winding, every bend the same red. Nothing breaks."
+              "result": "It's slow and winding, and every bend is the same red rock, but nothing breaks."
             },
             {
               "key": "b2",
               "weight": 30,
               "tone": "bad",
-              "result": "A slab has slid across the road since the last caravan. An hour levering it clear with a pack pole.",
+              "result": "A slab has slid across the road since the last caravan came through. You spend an hour levering it clear with a pack pole.",
               "effects": {
                 "delayHours": 1
               }
@@ -723,7 +723,7 @@
       "notes": "",
       "scope": "launch",
       "see": "coming",
-      "tell": "A dry wash runs straight where the road winds through the shelves.",
+      "tell": "A dry riverbed runs straight where the road winds through the rock.",
       "tellVisual": "none"
     },
     {
@@ -735,7 +735,7 @@
       "skillTag": "Guard",
       "traitTag": "",
       "title": "Dagh Counts Packs",
-      "scene": "Palestone flashes on the ridge, twice. Then a club knocks on rock, once for each of your packs. Dagh's crew works these shelves, and Dagh likes you to hear him count.",
+      "scene": "Palestone flashes twice on the ridge. Then a club knocks on rock, once for each of your packs. Dagh's bandit crew works these rocks, and Dagh likes you to hear him counting.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -750,7 +750,7 @@
       },
       "choices": [
         {
-          "label": "Ride with blades bare",
+          "label": "Ride with your blades drawn",
           "hint": "risk: -20 coin",
           "skillMode": "none",
           "outcomes": [
@@ -758,13 +758,13 @@
               "key": "a1",
               "weight": 60,
               "tone": "good",
-              "result": "The knocking stops at the third shelf. Two of his crew sit down on the skyline and watch your palestone edges go by."
+              "result": "The knocking stops at the third ledge. Two of his crew sit down on the skyline and watch your palestone blades go by."
             },
             {
               "key": "a2",
               "weight": 40,
               "tone": "bad",
-              "result": "Four come down the scree with hulv-bone clubs. Dagh takes twenty coin, leaves the packs, and pats the {mount} on the neck. He's polite about it.",
+              "result": "Four of them come down the scree with hulv-bone clubs. Dagh takes twenty coin, leaves your packs alone, and pats your {mount} on the neck. He's polite about it.",
               "effects": {
                 "coin": -20
               }
@@ -772,7 +772,7 @@
           ]
         },
         {
-          "label": "Leave fifteen on a rock",
+          "label": "Leave fifteen coin on a rock",
           "hint": "-15 coin",
           "skillMode": "none",
           "outcomes": [
@@ -780,7 +780,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You stack fifteen coin on a flat rock. A boy scrambles down for it before you're out of sight, calling: \"Dagh says twenty, next time.\"",
+              "result": "You stack fifteen coin on a flat rock. A boy scrambles down for it before you're out of sight, shouting, \"Dagh says twenty next time.\"",
               "effects": {
                 "coin": -15
               }
@@ -788,15 +788,15 @@
           ]
         },
         {
-          "label": "Run for the wash",
-          "hint": "save 1 h or lose best piece",
+          "label": "Make a run for the riverbed",
+          "hint": "save 1 h, or lose your best item",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "c1",
               "weight": 55,
               "tone": "good",
-              "result": "Open ground before the knocking catches up. The {mount} runs the wash flat out, and you clear it an hour early.",
+              "result": "You reach open ground before the knocking catches up. Your {mount} runs the riverbed flat out, and you get through an hour early.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -805,7 +805,7 @@
               "key": "c2",
               "weight": 45,
               "tone": "bad",
-              "result": "His crew holds the wash mouth. They cut your best piece loose, count it aloud, and wave you through an hour later.",
+              "result": "His crew is waiting where the riverbed starts. They cut your most valuable goods loose, count them out loud, and wave you through an hour later.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [
@@ -823,7 +823,7 @@
       "notes": "Bandits take one unit (D6). Certain toll vs gamble.",
       "scope": "launch",
       "see": "coming",
-      "tell": "Palestone flashes on the ridge, twice. Then a club knocks on rock.",
+      "tell": "Palestone flashes twice on the ridge. Then a club knocks on rock.",
       "tellVisual": "TBD: ridge glints"
     },
     {
@@ -835,7 +835,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "Turned Foot",
-      "scene": "A stone rolls under the {mount}. It comes up with one foot held clear of the rock and stands there, breathing hard through its nose, refusing to meet your eye.",
+      "scene": "A stone rolls under your {mount}. It gets up holding one foot off the rock and stands there breathing hard through its nose, refusing to look at you.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -851,7 +851,7 @@
       },
       "choices": [
         {
-          "label": "Rest it two hours",
+          "label": "Rest it for two hours",
           "hint": "-2 h",
           "skillMode": "none",
           "outcomes": [
@@ -859,7 +859,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Chewed scrub makes a poultice, bitter on your tongue. Two hours on, it walks, favouring the foot only downhill.",
+              "result": "You chew some scrub into a poultice, and it tastes bitter. Two hours later your mount can walk, and it only favours the foot going downhill.",
               "effects": {
                 "delayHours": 2
               }
@@ -867,21 +867,21 @@
           ]
         },
         {
-          "label": "Shift the load, go on",
-          "hint": "risk: a pack",
+          "label": "Shift the load and keep going",
+          "hint": "risk: lose a pack",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 60,
               "tone": "good",
-              "result": "You move the heavy packs forward. It limps a while, then it doesn't."
+              "result": "You move the heavy packs forward. It limps for a while, then stops limping."
             },
             {
               "key": "b2",
               "weight": 40,
               "tone": "bad",
-              "result": "Under the new load it stumbles. A pack meets the rock, and the {mount} takes an hour to stand square again.",
+              "result": "It stumbles under the new load. A pack hits the rock, and it takes your {mount} an hour to stand steady again.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [
@@ -899,7 +899,7 @@
       "ffDefault": 0,
       "scope": "launch",
       "see": "happens",
-      "tell": "A stone rolls. The {mount} comes up limping.",
+      "tell": "A stone rolls, and your {mount} gets up limping.",
       "tellVisual": "none"
     },
     {
@@ -911,7 +911,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Terrace Runoff",
-      "scene": "Spring water from Veythar's terraces runs down a stone channel by the road, cold enough to ache in the teeth. A mark cut in the rock says it belongs to the first terrace. The road is empty both ways.",
+      "scene": "Spring water from Veythar's terraces runs down a stone channel beside the road, so cold it makes your teeth ache. A mark cut in the rock says it belongs to the first terrace. The road is empty in both directions.",
       "visual": "terraced_spring_farms",
       "draw": {
         "biomes": [
@@ -930,14 +930,14 @@
       "choices": [
         {
           "label": "Fill the skins",
-          "hint": "+water, risk: fee",
+          "hint": "+water, risk: a fee",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "a1",
               "weight": 70,
               "tone": "good",
-              "result": "It's cold, clean and free. The skins hang full against the frames.",
+              "result": "The water's cold, clean and free. Your skins hang full against the frames.",
               "effects": {
                 "waterDays": 0.75
               }
@@ -946,7 +946,7 @@
               "key": "a2",
               "weight": 30,
               "tone": "bad",
-              "result": "A terrace guard steps out of a cleft with a spear. \"Twenty-five.\" One offer, and you have already drunk.",
+              "result": "A terrace guard steps out of a crack in the rock holding a spear. \"Twenty-five.\" He won't haggle, and you've already drunk the water.",
               "effects": {
                 "coin": -25,
                 "waterDays": 0.75
@@ -955,15 +955,15 @@
           ]
         },
         {
-          "label": "Leave it be",
-          "hint": "nothing",
+          "label": "Leave it alone",
+          "hint": "no effect",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You ride past running water with dry mouths. Velka's terrace keeps its own."
+              "result": "You ride past running water with dry mouths. Velka's terrace keeps its water for itself."
             }
           ]
         }
@@ -971,7 +971,7 @@
       "notes": "Canon: Veythar is militant, terraced spring farms. The guard is people, not a creature.",
       "scope": "launch",
       "see": "coming",
-      "tell": "Spring water runs down a stone channel by the road, cold.",
+      "tell": "Cold spring water runs down a stone channel beside the road.",
       "tellVisual": "terraced_spring_farms"
     },
     {
@@ -983,7 +983,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Lurkthorn Bed",
-      "scene": "A bed of young lurkthorn chokes the track, knee-high and striped. They move slowly, but they move, and every one leans toward the ration bag. Up close they smell like meat left in the sun.",
+      "scene": "A bed of young lurkthorn blocks the track, knee-high and striped. They move slowly, but they do move, and every one of them is leaning toward your ration bag. Up close they smell like meat left in the sun.",
       "visual": "lurkthorn",
       "draw": {
         "biomes": [
@@ -1002,14 +1002,14 @@
       "choices": [
         {
           "label": "Hack a path through",
-          "hint": "flesh or -rations",
+          "hint": "Lurkthorn Flesh, or -rations",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "a1",
               "weight": 55,
               "tone": "good",
-              "result": "Hacked through. You pack the thickest stems, and the Kharûn dryers pay for Lurkthorn Flesh by the bundle.",
+              "result": "You hack your way through and pack the thickest stems. The Kharûn dryers pay for Lurkthorn Flesh by the bundle.",
               "effects": {
                 "cargo": [
                   {
@@ -1025,7 +1025,7 @@
               "key": "a2",
               "weight": 45,
               "tone": "bad",
-              "result": "While you cut, three of them close on the ration bag. You save the bag. Half a day's food is already in them.",
+              "result": "While you're cutting, three of them close in on the ration bag. You save the bag, but they've already eaten half a day's food.",
               "effects": {
                 "rationDays": -0.5
               }
@@ -1033,7 +1033,7 @@
           ]
         },
         {
-          "label": "Go round the long way",
+          "label": "Go the long way round",
           "hint": "-2 h",
           "skillMode": "none",
           "outcomes": [
@@ -1041,7 +1041,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Round the long way, two hours. From the rise you see the bed has crept a pace closer to the road.",
+              "result": "The long way round takes two hours. From the rise, you can see the bed has crept a step closer to the road.",
               "effects": {
                 "delayHours": 2
               }
@@ -1052,7 +1052,7 @@
       "notes": "Lurkthorn: moving carnivorous plant, Kharûn region. Plant, so not a live-creature visual. Find = 1 Lurkthorn Flesh, Basis -1.",
       "scope": "launch",
       "see": "coming",
-      "tell": "Young lurkthorn chokes the track, striped, every head turned your way.",
+      "tell": "Young lurkthorn block the track, striped, and every head is turned your way.",
       "tellVisual": "lurkthorn"
     },
     {
@@ -1064,7 +1064,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "The Dry Well",
-      "scene": "A ring of stones sits in the scrub, with a rope hanging into the dark. The rope comes up dry. The stones are damp, though, and Mezi's dowsing mark is cut on the lip: a fork and one notch. There was water here once.",
+      "scene": "There's a ring of stones in the scrub, with a rope hanging down into the dark. The rope comes up dry, but the stones are damp, and Mezi's dowsing mark is cut into the rim: a fork and one notch. There was water here once.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -1087,7 +1087,7 @@
               "key": "a1",
               "weight": 50,
               "tone": "good",
-              "result": "An hour digging, and slow brown water seeps into the hole. It tastes of root. It's half a day's worth, if you're patient.",
+              "result": "After an hour of digging, slow brown water seeps into the hole. It tastes of roots. If you're patient, there's half a day's worth.",
               "effects": {
                 "delayHours": 1,
                 "waterDays": 0.5
@@ -1097,7 +1097,7 @@
               "key": "a2",
               "weight": 50,
               "tone": "bad",
-              "result": "Two hours, and the damp stays damp. Mezi cut that notch a long time ago.",
+              "result": "After two hours, the damp is still just damp. Mezi cut that notch a long time ago.",
               "effects": {
                 "delayHours": 2
               }
@@ -1106,7 +1106,7 @@
         },
         {
           "label": "Ride on",
-          "hint": "nothing",
+          "hint": "no effect",
           "skillMode": "none",
           "outcomes": [
             {
@@ -1122,7 +1122,7 @@
       "ffDefault": 1,
       "scope": "launch",
       "see": "coming",
-      "tell": "A ring of stones in the scrub. A rope hangs into the dark.",
+      "tell": "There's a ring of stones in the scrub, with a rope hanging down into the dark.",
       "tellVisual": "TBD: dry well ring"
     },
     {
@@ -1134,7 +1134,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "The Plank Track",
-      "scene": "The road bends wide round Ghorath's Mor Root bog, dark olive and steaming. A plank track cuts straight across, hours shorter. A knotted wick hangs from the first plank: in Ghorath, a plank laid clears a knot.",
+      "scene": "The road bends wide around Ghorath's Mor Root bog, which is dark olive and steaming. A plank track cuts straight across it and would save you hours. A knotted wick hangs from the first plank. In Ghorath, a debtor can clear a debt by laying a plank on this track.",
       "visual": "mor_root_bog",
       "draw": {
         "biomes": [
@@ -1153,14 +1153,14 @@
       "choices": [
         {
           "label": "Take the plank track",
-          "hint": "save 2 h or risk: heaviest pack",
+          "hint": "save 2 h, or risk your heaviest pack",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "a1",
               "weight": 60,
               "tone": "good",
-              "result": "The planks groan and hold. Two hours saved, with the bog's sour breath on your neck all the way over.",
+              "result": "The planks groan, but they hold. You save two hours, with the bog's sour smell on your neck all the way across.",
               "effects": {
                 "shortcutHours": 2
               }
@@ -1169,7 +1169,7 @@
               "key": "a2",
               "weight": 40,
               "tone": "bad",
-              "result": "A plank gives. The heaviest pack goes in to the lashings, and an hour later comes out black and stinking of root.",
+              "result": "A plank gives way. Your heaviest pack sinks in up to the lashings, and an hour later it comes out black and stinking of root.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [
@@ -1183,15 +1183,15 @@
           ]
         },
         {
-          "label": "Keep the long road",
-          "hint": "nothing",
+          "label": "Stay on the long road",
+          "hint": "no effect",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You ride round. The bog belches once as you pass, and the wick on the first plank turns in the steam."
+              "result": "You ride around. The bog belches once as you pass, and the wick on the first plank turns in the steam."
             }
           ]
         }
@@ -1211,7 +1211,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Thin Shade",
-      "scene": "Noon. The scrub throws shade no wider than a hand, the only shade for a day in any direction. The beasts want to stop. So do you. The resin seals on the food packs have gone soft.",
+      "scene": "It's noon, and the scrub casts shade no wider than your hand. It's the only shade for a day in any direction. The beasts want to stop, and so do you. The resin seals on the food packs have gone soft.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -1236,7 +1236,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Camped six hours in the thin shade, you watch the heat break late. Half the day goes with it.",
+              "result": "You camp for six hours in the thin shade and watch the heat break late. Half the day goes with it.",
               "effects": {
                 "camp": true
               }
@@ -1252,7 +1252,7 @@
               "key": "b1",
               "weight": 60,
               "tone": "bad",
-              "result": "No stopping. By the next halt the water in the skins is warm as blood.",
+              "result": "You don't stop. By the next halt, the water in your skins is as warm as blood.",
               "effects": {
                 "waterDays": -0.3
               }
@@ -1261,7 +1261,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "bad",
-              "result": "Through the worst of it the food packs sweat. Everything edible smells a day older by dusk.",
+              "result": "The food packs sweat through the worst of it. By dusk, everything you can eat smells a day older.",
               "effects": {
                 "waterDays": -0.3,
                 "ageDays": 1
@@ -1273,7 +1273,7 @@
       "notes": "",
       "scope": "launch",
       "see": "happens",
-      "tell": "Noon. The scrub throws shade no wider than a hand.",
+      "tell": "It's noon, and the scrub casts shade no wider than your hand.",
       "tellVisual": "heat-haze (WeatherLook)"
     },
     {
@@ -1285,7 +1285,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Cave Breath",
-      "scene": "A cave mouth by the road breathes cold, damp air that smells of mushroom and wet stone. At the lamp's edge, finger fungus grows in pale clusters. Durn's cutters work these caves, and Durn counts every cluster.",
+      "scene": "A cave mouth beside the road breathes out cold, damp air that smells of mushrooms and wet stone. At the edge of your lamplight, finger fungus grows in pale clusters. Durn's cutters work these caves, and Durn counts every cluster.",
       "visual": "draven_caves",
       "draw": {
         "biomes": [
@@ -1311,7 +1311,7 @@
               "key": "a1",
               "weight": 55,
               "tone": "good",
-              "result": "Finger fungus, a cluster of it, cold and limp, wrapped in molt-skin. Sadek at Highmark sells it to the Ishka.",
+              "result": "You cut a cluster of finger fungus, cold and limp, and wrap it in molt-skin. Sadek at Highmark sells it to the Ishka.",
               "effects": {
                 "cargo": [
                   {
@@ -1327,7 +1327,7 @@
               "key": "a2",
               "weight": 45,
               "tone": "bad",
-              "result": "A Draven cutter steps out of the dark with a hooked knife. \"Twenty,\" he says. \"Durn's count.\" You keep the fungus.",
+              "result": "A Draven cutter steps out of the dark with a hooked knife. \"Twenty coin,\" he says. \"That's what Durn charges for a cluster.\" He takes the coin, and you keep the fungus.",
               "effects": {
                 "coin": -20,
                 "cargo": [
@@ -1344,14 +1344,14 @@
         },
         {
           "label": "Ride on",
-          "hint": "nothing",
+          "hint": "no effect",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "The cave breathes cold on your back for a long way down the road."
+              "result": "You feel the cave's cold air on your back for a long way down the road."
             }
           ]
         }
@@ -1359,7 +1359,7 @@
       "notes": "Canon: finger fungus is cave growth around Draven; Ishka at Highmark buy it. Base 26. Paid outcome nets ~0.",
       "scope": "launch",
       "see": "coming",
-      "tell": "A cave mouth by the road breathes cold. Pale fungus at the edge.",
+      "tell": "A cave mouth beside the road breathes out cold air. Pale fungus grows at the edge.",
       "tellVisual": "draven_caves"
     },
     {
@@ -1371,7 +1371,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Ore Haulers",
-      "scene": "Thalor ore haulers grind up the switchbacks, raw shimmersteel roped onto bone frames. The lead hauler calls down the grade, load before name: \"Thalor, nine bars.\" Behind them, their pace is yours.",
+      "scene": "Thalor ore haulers are grinding up the switchbacks with raw shimmersteel roped onto bone frames. The lead hauler calls down the slope, load first and then the town: \"Thalor, nine bars.\" Behind them, you can only go as fast as they do.",
       "visual": "shimmersteel_mine",
       "draw": {
         "biomes": [
@@ -1389,7 +1389,7 @@
       },
       "choices": [
         {
-          "label": "Fall in behind",
+          "label": "Fall in behind them",
           "hint": "-2 h",
           "skillMode": "none",
           "outcomes": [
@@ -1397,7 +1397,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Two hours at a hauler's crawl. Violet grit settles in your teeth and the creases of your knuckles.",
+              "result": "You spend two hours at a hauler's crawl. Violet grit gets in your teeth and the creases of your knuckles.",
               "effects": {
                 "delayHours": 2
               }
@@ -1405,8 +1405,8 @@
           ]
         },
         {
-          "label": "Pass on the drop side",
-          "hint": "risk: a pack",
+          "label": "Pass on the cliff side",
+          "hint": "risk: lose a pack",
           "skillMode": "none",
           "outcomes": [
             {
@@ -1419,7 +1419,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "bad",
-              "result": "A frame swings out on the turn. Your pack meets the rock wall, and the haulers laugh most of the way up.",
+              "result": "A frame swings out on the turn. Your pack slams into the rock wall, and the haulers laugh most of the way up.",
               "effects": {
                 "cargo": [
                   {
@@ -1440,7 +1440,7 @@
               "key": "c1",
               "weight": 100,
               "tone": "good",
-              "result": "Fourteen coin and a curse buy one raw bloom, then two hours unlashing it from the frame. Velka would pay well for this.",
+              "result": "Fourteen coin and a curse get you one raw bloom of shimmersteel, and then it takes two hours to unlash it from the frame. Velka would pay well for this.",
               "effects": {
                 "coin": -14,
                 "delayHours": 2,
@@ -1460,7 +1460,7 @@
       "notes": "Shimmersteel base 20, weight 4: a real choice on a 10-weight thrask. Kharûn workshop turns Shimmersteel into Jars (canon).",
       "scope": "launch",
       "see": "coming",
-      "tell": "Ore haulers grind up the switchbacks. Violet grit drifts down the grade.",
+      "tell": "Ore haulers grind up the switchbacks. Violet grit drifts down the slope.",
       "tellVisual": "shimmersteel_mine"
     },
     {
@@ -1472,7 +1472,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "The Ledge",
-      "scene": "The switchback ahead is gone, slid into the gorge with a stretch of road. A ledge goes round, one hand wider than the {mount}. Wind comes up the gorge cold enough to make your eyes run. Back round is half a day.",
+      "scene": "The switchback ahead is gone. It slid into the gorge along with a stretch of road. A ledge goes around, one hand wider than your {mount}. The wind coming up the gorge is cold enough to make your eyes water. Going back around would take half a day.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -1488,20 +1488,20 @@
       "choices": [
         {
           "label": "Take the ledge",
-          "hint": "risk: lose heaviest",
+          "hint": "risk: lose your heaviest pack",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "a1",
               "weight": 65,
               "tone": "good",
-              "result": "One step, then the next, your shoulder on the rock. On the far side nobody says a word for an hour."
+              "result": "You take one step, then the next, with your shoulder against the rock. On the far side, nobody says a word for an hour."
             },
             {
               "key": "a2",
               "weight": 35,
               "tone": "bad",
-              "result": "The heaviest pack scrapes the wall and tips. You count to nine before you hear it land.",
+              "result": "Your heaviest pack scrapes the wall and tips over the edge. You count to nine before you hear it land.",
               "effects": {
                 "cargo": [
                   {
@@ -1515,7 +1515,7 @@
           ]
         },
         {
-          "label": "Go back round",
+          "label": "Go back around",
           "hint": "-4 h",
           "skillMode": "none",
           "outcomes": [
@@ -1523,7 +1523,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Four hours down and round by the old road. Everything arrives, late and whole.",
+              "result": "It takes four hours to go down and around by the old road. Everything arrives late, but in one piece.",
               "effects": {
                 "delayHours": 4
               }
@@ -1534,7 +1534,7 @@
       "notes": "",
       "scope": "launch",
       "see": "coming",
-      "tell": "The switchback ahead is gone, slid into the gorge.",
+      "tell": "The switchback ahead has slid into the gorge.",
       "tellVisual": "TBD: slide scar on a highland ledge"
     },
     {
@@ -1546,7 +1546,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Picked Bones",
-      "scene": "Bones scatter the ridge, picked white. A talon as long as your forearm is snapped off in a rib, the break still sharp. Terrorshriek work, and recent. Mard pays a bounty on these at Ridgewatch.",
+      "scene": "Bones lie scattered on the ridge, picked white. A talon as long as your forearm is snapped off in a rib, and the break is still sharp. A terrorshriek did this, not long ago. Mard pays a bounty for these at Ridgewatch.",
       "visual": "terrorshriek_remains",
       "draw": {
         "biomes": [
@@ -1589,7 +1589,7 @@
               "key": "a2",
               "weight": 40,
               "tone": "bad",
-              "result": "A shadow crosses the bones. The beasts scatter, a pack hits rock, and two hours go to rounding them up. The talon stays.",
+              "result": "A shadow passes over the bones. The beasts scatter, a pack hits the rock, and it takes two hours to round them up. You leave the talon behind.",
               "effects": {
                 "delayHours": 2,
                 "cargo": [
@@ -1604,7 +1604,7 @@
         },
         {
           "label": "Ride on, fast",
-          "hint": "nothing",
+          "hint": "no effect",
           "skillMode": "none",
           "outcomes": [
             {
@@ -1619,7 +1619,7 @@
       "notes": "Remains prop only; the live terrorshriek is text. Talons base 48, Basis -1.",
       "scope": "launch",
       "see": "coming",
-      "tell": "Bones on the ridge, picked white. A talon snapped off in a rib.",
+      "tell": "Bones lie on the ridge, picked white. A talon is snapped off in a rib.",
       "tellVisual": "terrorshriek_remains"
     },
     {
@@ -1631,7 +1631,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "The Wrack Line",
-      "scene": "Low water. The shore road runs on hard wet sand between the wrack and the dunes. Drok of Brineford is already walking the line, sack on his back. He points at the sea. \"Coming back,\" he says. \"Soon.\"",
+      "scene": "The tide is out. The shore road runs on hard wet sand between the seaweed and the dunes. Drok of Brineford is already walking the tide line with a sack on his back. He points at the sea. \"It's coming back,\" he says. \"Soon.\"",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -1647,14 +1647,14 @@
       "choices": [
         {
           "label": "Ride the wet sand",
-          "hint": "save 2 h or brine on load",
+          "hint": "save 2 h, or brine on your cargo",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "a1",
               "weight": 65,
               "tone": "good",
-              "result": "Long strides on hard sand, two hours gained. Behind you Drok steps off the road as the first wave reaches it.",
+              "result": "You make good time on the hard sand and gain two hours. Behind you, Drok steps off the road as the first wave reaches it.",
               "effects": {
                 "shortcutHours": 2
               }
@@ -1663,7 +1663,7 @@
               "key": "a2",
               "weight": 35,
               "tone": "bad",
-              "result": "The tide turns early. An hour wading, brine to the beasts' knees and slopping over every low pack.",
+              "result": "The tide turns early. You spend an hour wading, with brine up to the beasts' knees and slopping over every low pack.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [
@@ -1685,7 +1685,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "A slow hour in soft sand. Below, the sea fills the shore road, and Drok wades out into it with his sack.",
+              "result": "It's a slow hour in soft sand. Below you, the sea covers the shore road, and Drok wades out into it with his sack.",
               "effects": {
                 "delayHours": 1
               }
@@ -1696,7 +1696,7 @@
       "notes": "",
       "scope": "launch",
       "see": "coming",
-      "tell": "Low water. The shore road runs on hard wet sand.",
+      "tell": "The tide is out. The shore road runs on hard wet sand.",
       "tellVisual": "none"
     },
     {
@@ -1708,7 +1708,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Brine for Sale",
-      "scene": "Pan workers off the Zamath salt pans wave dripping skins at the road. It's sea water, four coin a skin. It's undrinkable, and they say so first. Some inland shelf will still take it.",
+      "scene": "Workers from the Zamath salt pans wave dripping skins at the road. It's sea water, four coin a skin. They tell you first that you can't drink it. Some markets inland will still buy it.",
       "visual": "salt_pans",
       "draw": {
         "biomes": [
@@ -1737,7 +1737,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "Four coin gets you one sloshing skin that stinks of the pans. An inland shelf takes it as water. A shore shelf won't.",
+              "result": "Four coin gets you one sloshing skin that stinks of the salt pans. Inland markets will buy it. Markets on the coast won't.",
               "effects": {
                 "coin": -4,
                 "cargo": [
@@ -1754,14 +1754,14 @@
         },
         {
           "label": "Ride on",
-          "hint": "nothing",
+          "hint": "no effect",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "\"Ask the tree, then,\" one shouts after you, and the others laugh until the wind takes it."
+              "result": "\"Suit yourself,\" one of them shouts after you, and the others laugh until the wind carries it off."
             }
           ]
         }
@@ -1770,7 +1770,7 @@
       "ffDefault": 1,
       "scope": "launch",
       "see": "coming",
-      "tell": "Pan workers wave dripping skins at the road. The air tastes of brine.",
+      "tell": "Salt pan workers wave dripping skins at the road. The air tastes of brine.",
       "tellVisual": "salt_pans"
     },
     {
@@ -1782,7 +1782,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Sea Fog",
-      "scene": "Fog rolls off the water at first light and sits on the packs, wet and salt. You can taste it on your lips. By midday everything edible will be sweating in its wraps.",
+      "scene": "At first light, fog rolls in off the water and settles on the packs, wet and salty. You can taste it on your lips. By midday, all your food will be sweating in its wrappings.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -1798,7 +1798,7 @@
       },
       "choices": [
         {
-          "label": "Unpack and dry it",
+          "label": "Unpack and dry everything",
           "hint": "-2 h",
           "skillMode": "none",
           "outcomes": [
@@ -1806,7 +1806,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Everything comes out and goes down on hot sand for two hours. It dries, and most of it smells fine.",
+              "result": "You take everything out and lay it on the hot sand for two hours. It dries, and most of it smells fine.",
               "effects": {
                 "delayHours": 2
               }
@@ -1822,7 +1822,7 @@
               "key": "b1",
               "weight": 60,
               "tone": "bad",
-              "result": "Wet salt works into the wraps. By dusk the damp goods have aged half a day.",
+              "result": "The wet salt soaks into the wrappings. By dusk, the damp goods have aged half a day.",
               "effects": {
                 "ageDays": 0.5,
                 "ageTypes": ["damp"]
@@ -1832,7 +1832,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "good",
-              "result": "The sun burns the fog off early, and the packs steam dry on the frames."
+              "result": "The sun burns off the fog early, and the packs steam dry on the frames."
             }
           ]
         }
@@ -1840,7 +1840,7 @@
       "notes": "",
       "scope": "launch",
       "see": "coming",
-      "tell": "Fog rolls off the water and sits on the packs, wet and salt.",
+      "tell": "Fog rolls in off the water and settles on the packs, wet and salty.",
       "tellVisual": "TBD: sea-fog veil (or reuse WeatherLook haze)"
     },
     {
@@ -1852,7 +1852,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Half-flensed",
-      "scene": "A larval Zar'Kun carcass rots on the strand outside Ghûl, half cut, the sinew racks empty beside it. The cutters left in a hurry. You smell it a long way before you see it.",
+      "scene": "A young Zar'Kun carcass is rotting on the shore outside Ghûl, half cut up, with the sinew racks standing empty beside it. The cutters left in a hurry. You can smell it long before you see it.",
       "visual": "zar_kun_carcass",
       "draw": {
         "biomes": [
@@ -1879,7 +1879,7 @@
               "key": "a1",
               "weight": 50,
               "tone": "good",
-              "result": "It takes an hour and a strong stomach, and you coil a length of sinew, wet and pale. Ghûl ropes are made of this.",
+              "result": "It takes an hour and a strong stomach, and you coil up a length of sinew, wet and pale. Ghûl's ropes are made from this.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [
@@ -1896,7 +1896,7 @@
               "key": "a2",
               "weight": 50,
               "tone": "bad",
-              "result": "The stink gets into everything you carry. After an hour of cutting, it's in the food for good.",
+              "result": "The stink gets into everything you're carrying. After an hour of cutting, your food smells of it for good.",
               "effects": {
                 "delayHours": 1,
                 "ageDays": 1
@@ -1905,15 +1905,15 @@
           ]
         },
         {
-          "label": "Ride on upwind",
-          "hint": "nothing",
+          "label": "Ride past upwind",
+          "hint": "no effect",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You hold your breath past it. The beasts don't bother."
+              "result": "You hold your breath as you pass. The beasts don't bother."
             }
           ]
         }
@@ -1921,7 +1921,7 @@
       "notes": "Larval Zar'Kun is non-sentient (canon). Carcass = harvest prop.",
       "scope": "launch",
       "see": "coming",
-      "tell": "A larval Zar'Kun carcass rots on the strand, half cut.",
+      "tell": "A young Zar'Kun carcass is rotting on the shore, half cut up.",
       "tellVisual": "zar_kun_carcass"
     },
     {
@@ -1932,8 +1932,8 @@
       "severity": 1,
       "skillTag": "",
       "traitTag": "",
-      "title": "Weeping Seam",
-      "scene": "A seam in a water skin has opened. Sand gets in with every lurch and water gets out. By the dark patch down the {mount}'s flank and the drip off its belly, it's been weeping since dawn.",
+      "title": "Leaking Seam",
+      "scene": "A seam in one of your water skins has split. Sand gets in with every lurch, and water gets out. From the dark patch down your {mount}'s side and the drip off its belly, it's been leaking since dawn.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -1956,7 +1956,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You spend an hour with Zar'Kun sinew and a bone needle. The seam holds, and most of the water stayed in.",
+              "result": "You spend an hour with Zar'Kun sinew and a bone needle. The seam holds, and you've kept most of the water.",
               "effects": {
                 "delayHours": 1,
                 "waterDays": -0.1
@@ -1965,7 +1965,7 @@
           ]
         },
         {
-          "label": "Ride on, drink fast",
+          "label": "Ride on and drink fast",
           "hint": "risk: -water",
           "skillMode": "none",
           "outcomes": [
@@ -1973,7 +1973,7 @@
               "key": "b1",
               "weight": 50,
               "tone": "bad",
-              "result": "It weeps all day. By dusk the skin is half sand and slaps empty against the frame.",
+              "result": "It leaks all day. By dusk the skin is half full of sand and slaps empty against the frame.",
               "effects": {
                 "waterDays": -0.4
               }
@@ -1982,7 +1982,7 @@
               "key": "b2",
               "weight": 50,
               "tone": "good",
-              "result": "By noon the seam has swelled shut on its own. You lose a mouthful.",
+              "result": "By noon the seam has swollen shut on its own. You only lose a mouthful.",
               "effects": {
                 "waterDays": -0.05
               }
@@ -1994,7 +1994,7 @@
       "ffDefault": 0,
       "scope": "launch",
       "see": "happens",
-      "tell": "A wet patch spreads on the {mount}'s flank. A skin is weeping.",
+      "tell": "A wet patch is spreading on your {mount}'s side. A skin is leaking.",
       "tellVisual": "none"
     },
     {
@@ -2006,7 +2006,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "Snapped Lashing",
-      "scene": "A sinew lashing snaps with a crack. The load slews, and one pack hangs off the {mount}'s flank by a single strap. Something inside it clinks with every step.",
+      "scene": "A sinew lashing snaps with a crack. The load slides, and one pack is left hanging off your {mount}'s side by a single strap. Something inside it clinks with every step.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -2021,7 +2021,7 @@
       },
       "choices": [
         {
-          "label": "Stop and re-lash",
+          "label": "Stop and re-tie it",
           "hint": "-1 h",
           "skillMode": "none",
           "outcomes": [
@@ -2029,7 +2029,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "An hour re-tying the whole load, every knot pulled twice.",
+              "result": "You spend an hour re-tying the whole load, pulling every knot twice.",
               "effects": {
                 "delayHours": 1
               }
@@ -2037,21 +2037,21 @@
           ]
         },
         {
-          "label": "Hold it and ride",
-          "hint": "risk: a pack",
+          "label": "Hold it and ride on",
+          "hint": "risk: lose a pack",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 55,
               "tone": "good",
-              "result": "You ride to the next halt with one arm through the strap. It holds, and so does your shoulder, just."
+              "result": "You ride to the next stop with one arm through the strap. It holds, and so does your shoulder, just about."
             },
             {
               "key": "b2",
               "weight": 45,
               "tone": "bad",
-              "result": "The last strap goes. The pack hits the ground, and the clinking stops.",
+              "result": "The last strap snaps. The pack hits the ground, and the clinking stops.",
               "effects": {
                 "cargo": [
                   {
@@ -2068,7 +2068,7 @@
       "ffDefault": 0,
       "scope": "launch",
       "see": "happens",
-      "tell": "Crack: a lashing goes. One pack hangs by a single strap.",
+      "tell": "A lashing snaps, and one pack hangs by a single strap.",
       "tellVisual": "none"
     },
     {
@@ -2080,7 +2080,7 @@
       "skillTag": "Guard",
       "traitTag": "",
       "title": "Knife in the Packs",
-      "scene": "You wake to a soft sound: a blade through molt-skin. A shape crouches at the packs, one arm inside to the elbow. It smells of dung smoke and hasn't seen your eyes open.",
+      "scene": "You wake to a soft sound: a blade cutting through molt-skin. Someone is crouched by your packs with one arm inside up to the elbow. They smell of dung smoke and haven't seen you open your eyes.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -2098,7 +2098,7 @@
       },
       "choices": [
         {
-          "label": "Shout and grab",
+          "label": "Shout and grab them",
           "hint": "risk: lose a pack",
           "skillMode": "none",
           "outcomes": [
@@ -2106,13 +2106,13 @@
               "key": "a1",
               "weight": 55,
               "tone": "good",
-              "result": "It bolts empty-handed and leaves its knife behind: palestone, the haft notched once for every pack it has cut."
+              "result": "The thief runs off empty-handed and leaves the knife behind. It's palestone, with a notch on the handle for every pack it has cut."
             },
             {
               "key": "a2",
               "weight": 45,
               "tone": "bad",
-              "result": "There's a scuffle and an elbow in your teeth. It gets away with one pack and leaves you tasting blood.",
+              "result": "There's a scuffle, and you take an elbow in the teeth. The thief gets away with one pack and leaves you tasting blood.",
               "effects": {
                 "cargo": [
                   {
@@ -2126,7 +2126,7 @@
           ]
         },
         {
-          "label": "Lie still, let it feed",
+          "label": "Lie still and let them take food",
           "hint": "-rations",
           "skillMode": "none",
           "outcomes": [
@@ -2134,7 +2134,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "It only took food. You hear it chewing at the edge of the firelight before it goes.",
+              "result": "They only took food. You hear them chewing at the edge of the firelight before they go.",
               "effects": {
                 "rationDays": -0.5
               }
@@ -2145,7 +2145,7 @@
       "notes": "Camp-only. The cost of camping at night: smaller than riding at night, but not zero.",
       "scope": "launch",
       "see": "happens",
-      "tell": "A soft sound in the dark: a blade through molt-skin.",
+      "tell": "You hear a soft sound in the dark: a blade cutting through molt-skin.",
       "tellVisual": "none"
     },
     {
@@ -2157,7 +2157,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Stone-cold Night",
-      "scene": "Night in the high country drops like a stone. Frost stiffens the water skins, and the beasts huddle and groan. Far up the ridge an Ishka drum goes three beats and a rest, then stops.",
+      "scene": "Night in the high country gets cold fast. Frost stiffens the water skins, and the beasts huddle together and groan. Far up the ridge, an Ishka drum beats three times and pauses, then stops.",
       "visual": "frost_patches",
       "draw": {
         "biomes": [
@@ -2180,13 +2180,13 @@
               "key": "a1",
               "weight": 60,
               "tone": "good",
-              "result": "Moving keeps you warm. The cold costs a night's sleep and nothing else."
+              "result": "Moving keeps you warm. The cold costs you a night's sleep and nothing else."
             },
             {
               "key": "a2",
               "weight": 40,
               "tone": "bad",
-              "result": "The track ices in the dark. Two hours leading beasts over frozen rock, step by careful step.",
+              "result": "The track ices over in the dark. You spend two hours leading the beasts over frozen rock, one careful step at a time.",
               "effects": {
                 "delayHours": 2
               }
@@ -2194,7 +2194,7 @@
           ]
         },
         {
-          "label": "Camp in the lee",
+          "label": "Camp out of the wind",
           "hint": "camp 6 h, -rations",
           "skillMode": "none",
           "outcomes": [
@@ -2202,7 +2202,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You spend six hours in a boulder's lee, eating for warmth. At dawn there's frost on your eyelashes and every beast is standing.",
+              "result": "You spend six hours sheltering behind a boulder, eating to stay warm. At dawn there's frost on your eyelashes, but every beast is on its feet.",
               "effects": {
                 "camp": true,
                 "rationDays": -0.25
@@ -2214,7 +2214,7 @@
       "notes": "",
       "scope": "launch",
       "see": "coming",
-      "tell": "Frost stiffens the skins. The beasts huddle and groan.",
+      "tell": "Frost stiffens the skins, and the beasts huddle and groan.",
       "tellVisual": "frost_patches"
     },
     {
@@ -2226,7 +2226,7 @@
       "skillTag": "Gossip",
       "traitTag": "",
       "title": "Ravik's Dark Camp",
-      "scene": "A lamp swings across the road, then another. Ravik's Ghorath caravan has camped dark, and hails you low: who rides at night, and why? Their fire smells of melon rind. They're already asking prices.",
+      "scene": "A lamp swings across the road, then another. Ravik's Ghorath caravan has camped without a fire showing, and they call out to you quietly: who travels at night, and why? Their camp smells of melon rind. They're already asking about prices.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -2242,14 +2242,14 @@
       "choices": [
         {
           "label": "Share their fire",
-          "hint": "camp, +water, risk: a pack",
+          "hint": "camp, +water, risk: lose a pack",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "a1",
               "weight": 75,
               "tone": "good",
-              "result": "Ravik pours you water from his own skin and asks the price of everything you have seen since Kharûn. You tell him most of it.",
+              "result": "Ravik pours you water from his own skin and asks the price of everything you've seen since Kharûn. You tell him most of it.",
               "effects": {
                 "camp": true,
                 "waterDays": 0.25
@@ -2259,7 +2259,7 @@
               "key": "a2",
               "weight": 25,
               "tone": "bad",
-              "result": "You wake lighter by a pack. Ravik's people saw nothing, and each of them tells you so, softly.",
+              "result": "You wake up a pack short. Ravik's people say they saw nothing, and each of them tells you so, quietly.",
               "effects": {
                 "camp": true,
                 "cargo": [
@@ -2274,15 +2274,15 @@
           ]
         },
         {
-          "label": "Douse the lamp, slip past",
-          "hint": "nothing",
+          "label": "Put out your lamp and slip past",
+          "hint": "no effect",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Lamp out, you pass wide. Their low voices carry a while, then stop."
+              "result": "With your lamp out, you give them a wide berth. You can hear their low voices for a while, then nothing."
             }
           ]
         }
@@ -2290,7 +2290,7 @@
       "notes": "",
       "scope": "launch",
       "see": "coming",
-      "tell": "A lamp swings across the road, then another. A dark camp hails you low.",
+      "tell": "A lamp swings across the road, then another. Someone in a dark camp calls out quietly.",
       "tellVisual": "TBD: camp lamps"
     },
     {
@@ -2302,7 +2302,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Grit in Everything",
-      "scene": "The storm gets into eyes, teeth, seams and food. You can't see the {mount}'s head from its tail. Somewhere in the load a food wrap has torn, and you can hear it flapping.",
+      "scene": "The storm gets into your eyes, your teeth, the seams and the food. You can't see from your {mount}'s head to its tail. Somewhere in the load a food wrapping has torn, and you can hear it flapping.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -2317,7 +2317,7 @@
       },
       "choices": [
         {
-          "label": "Halt and cover the food",
+          "label": "Stop and cover the food",
           "hint": "-2 h",
           "skillMode": "none",
           "outcomes": [
@@ -2325,7 +2325,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Crouched for two hours, the food packs against your chest. When the storm passes, the food is clean.",
+              "result": "You crouch for two hours with the food packs held against your chest. When the storm passes, the food is clean.",
               "effects": {
                 "delayHours": 2
               }
@@ -2341,7 +2341,7 @@
               "key": "b1",
               "weight": 50,
               "tone": "bad",
-              "result": "Sand works into every food pack. It will sell cheaper, and it crunches.",
+              "result": "Sand gets into every food pack. It'll sell for less now, and it crunches.",
               "effects": {
                 "cargo": [
                   {
@@ -2355,7 +2355,7 @@
               "key": "b2",
               "weight": 50,
               "tone": "good",
-              "result": "You walk out the far side scoured raw, with nothing lost but a little skin."
+              "result": "You come out the far side rubbed raw, but you've lost nothing except a little skin."
             }
           ]
         }
@@ -2363,7 +2363,7 @@
       "notes": "",
       "scope": "launch",
       "see": "happens",
-      "tell": "The storm gets into eyes, teeth, seams and food.",
+      "tell": "The storm gets into your eyes, your teeth, the seams and the food.",
       "tellVisual": "sandstorm (WeatherLook + music)"
     },
     {
@@ -2375,7 +2375,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Pack on the Wind",
-      "scene": "A gust off the crest hits like a fist. A pack tears off the frame and bounds away downwind, end over end, the lashings cracking each time it lands.",
+      "scene": "A gust off the crest hits like a punch. A pack tears off the frame and bounces away downwind, end over end, the lashings cracking every time it lands.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -2394,7 +2394,7 @@
       },
       "choices": [
         {
-          "label": "Run it down",
+          "label": "Chase it down",
           "hint": "-1 to -2 h, risk: the pack",
           "skillMode": "none",
           "outcomes": [
@@ -2402,7 +2402,7 @@
               "key": "a1",
               "weight": 70,
               "tone": "good",
-              "result": "An hour's run into the wind. You drag it back scoured, but whole.",
+              "result": "You run into the wind for an hour and drag it back scratched, but whole.",
               "effects": {
                 "delayHours": 1
               }
@@ -2411,7 +2411,7 @@
               "key": "a2",
               "weight": 30,
               "tone": "bad",
-              "result": "Two hours on you find it split on a rock, half of it gone to the wind.",
+              "result": "Two hours later you find it split open on a rock, with half of it blown away.",
               "effects": {
                 "delayHours": 2,
                 "cargo": [
@@ -2425,7 +2425,7 @@
           ]
         },
         {
-          "label": "Circle up, wait it out",
+          "label": "Circle up and wait it out",
           "hint": "-3 h",
           "skillMode": "none",
           "outcomes": [
@@ -2433,7 +2433,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Three hours in a howling ring. When it drops, the pack lies a stone's throw off, half buried.",
+              "result": "You spend three hours huddled together while the wind howls. When it drops, you find the pack a stone's throw away, half buried.",
               "effects": {
                 "delayHours": 3
               }
@@ -2449,7 +2449,7 @@
               "key": "c1",
               "weight": 100,
               "tone": "bad",
-              "result": "You watch it go until it's a speck. A day's margin, rolling downwind.",
+              "result": "You watch it roll away until it's a speck. That's a day's profit, gone downwind.",
               "effects": {
                 "cargo": [
                   {
@@ -2466,7 +2466,7 @@
       "notes": "'Let it go' only makes sense with a rumour clock running. Kept as a real option.",
       "scope": "launch",
       "see": "happens",
-      "tell": "A gust hits like a fist. A pack tears off the frame.",
+      "tell": "A gust hits like a punch, and a pack tears off the frame.",
       "tellVisual": "wind-haze (WeatherLook)"
     },
     {
@@ -2478,7 +2478,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Heat Shimmer",
-      "scene": "The air above the sand shakes like water over a fire. The beasts' breath comes short and wet. The mint ledger has a word for caravans lost to this: Thulor dead. The food packs are already warm.",
+      "scene": "The air above the sand shakes like the air over a fire. The beasts' breathing comes short and wet. The mint's records have a name for caravans lost to heat like this: Thulor dead. The food packs are already warm.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -2496,7 +2496,7 @@
       },
       "choices": [
         {
-          "label": "Shade up till it breaks",
+          "label": "Take shade until it breaks",
           "hint": "camp 6 h",
           "skillMode": "none",
           "outcomes": [
@@ -2504,7 +2504,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Six hours under hides strung between the beasts. The worst of it passes over you.",
+              "result": "You spend six hours under hides strung between the beasts. The worst of the heat passes over you.",
               "effects": {
                 "camp": true
               }
@@ -2520,7 +2520,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "bad",
-              "result": "You push on. Nearly half a day's water goes, and every edible thing in the packs is a day older by dusk.",
+              "result": "You push on. You use nearly half a day's water, and by dusk all the food in your packs is a day older.",
               "effects": {
                 "waterDays": -0.4,
                 "ageDays": 1
@@ -2532,7 +2532,7 @@
       "notes": "",
       "scope": "launch",
       "see": "coming",
-      "tell": "The air above the sand shakes like water over a fire.",
+      "tell": "The air above the sand shakes like the air over a fire.",
       "tellVisual": "heat-haze (WeatherLook)"
     },
     {
@@ -2544,7 +2544,7 @@
       "skillTag": "Gossip",
       "traitTag": "",
       "title": "Drover's Word",
-      "scene": "One of Gorm's drovers off the Torvern pens reins in, his thrask lathered. \"{place} is out of {good}. Shelves bare.\" He's riding there himself, and you can see him regret telling you.",
+      "scene": "One of Gorm's drovers from the Torvern pens pulls up beside you, his thrask covered in sweat. \"{place} has run out of {good}. There's none left on the market.\" He's riding there himself, and you can see he regrets telling you.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -2560,15 +2560,15 @@
       },
       "choices": [
         {
-          "label": "Mark it and ride on",
-          "hint": "a lead, maybe true",
+          "label": "Note it and ride on",
+          "hint": "price tip, maybe true",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "You mark it: {place}, {good}, three days. The drover is a dust plume behind you.",
+              "result": "You make a note: {place}, {good}, three days. The drover is already a cloud of dust behind you.",
               "effects": {
                 "priceMods": [
                   {
@@ -2585,7 +2585,7 @@
         },
         {
           "label": "Pay for his tally stick",
-          "hint": "-10 coin, surer lead",
+          "hint": "-10 coin, a surer tip",
           "skillMode": "none",
           "outcomes": [
             {
@@ -2610,14 +2610,14 @@
         },
         {
           "label": "Turn back for it",
-          "hint": "turn back, a lead",
+          "hint": "turn back, price tip",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "c1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Swinging the beasts round costs every hour you rode. His dust is ahead of you now.",
+              "result": "Turning the beasts around costs you every hour you've ridden. Now his dust is ahead of you.",
               "effects": {
                 "turnBack": true,
                 "priceMods": [
@@ -2637,7 +2637,7 @@
       "notes": "Choice c shows only when {place} is reached faster via the origin (design.md 5).",
       "scope": "launch",
       "see": "coming",
-      "tell": "A drover coming the other way reins in, thrask lathered.",
+      "tell": "A drover coming the other way pulls up, his thrask covered in sweat.",
       "tellVisual": "TBD: oncoming drover silhouette"
     },
     {
@@ -2648,8 +2648,8 @@
       "severity": 2,
       "skillTag": "",
       "traitTag": "",
-      "title": "Full Shelves",
-      "scene": "Kolv's Veythar caravan rides back from {dest} light and angry. They carried {good} there and found shelves stacked to the roof. Kolv says it once, the Veythar way: \"Floor prices.\" You carry the same.",
+      "title": "A Flooded Market",
+      "scene": "Kolv's Veythar caravan is coming back from {dest} with light packs, and they're angry. They took {good} there and found the market already full of it. Kolv tells you once, without repeating himself: \"Prices are on the floor.\" You're carrying the same thing.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -2666,14 +2666,14 @@
       "choices": [
         {
           "label": "Turn back",
-          "hint": "lose the hours, miss the glut",
+          "hint": "lose the hours, avoid the glut",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You turn the beasts. The ridden hours are gone, and the glut at {dest} stays behind you.",
+              "result": "You turn the beasts around. The hours you've ridden are wasted, but you won't be selling into the glut at {dest}.",
               "effects": {
                 "turnBack": true
               }
@@ -2681,15 +2681,15 @@
           ]
         },
         {
-          "label": "Ride on and gamble",
-          "hint": "glut there: maybe -30%",
+          "label": "Ride on and take your chances",
+          "hint": "if there's a glut: maybe -30%",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 100,
               "tone": "bad",
-              "result": "On you ride. Kolv doesn't turn to see which way you went.",
+              "result": "You ride on. Kolv doesn't look back to see which way you went.",
               "effects": {
                 "priceMods": [
                   {
@@ -2706,14 +2706,14 @@
         },
         {
           "label": "Pay Kolv for a better market",
-          "hint": "-10 coin, a lead",
+          "hint": "-10 coin, price tip",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "c1",
               "weight": 100,
               "tone": "good",
-              "result": "Ten coin, and Kolv answers once: {place} is the opposite. Short of {good}, and paying.",
+              "result": "For ten coin, Kolv tells you just once: {place} is the opposite. They're short of {good}, and they're paying for it.",
               "effects": {
                 "coin": -10,
                 "priceMods": [
@@ -2740,7 +2740,7 @@
       "notes": "Draw only when the caravan carries at least one unit of a good the destination buys (engine check).",
       "scope": "launch",
       "see": "coming",
-      "tell": "A Veythar caravan rides back light and angry.",
+      "tell": "A Veythar caravan is coming back with light packs, and they look angry.",
       "tellVisual": "TBD: oncoming caravan silhouette"
     },
     {
@@ -2752,7 +2752,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Word from Gesh",
-      "scene": "One of Gesh's riders shares your shade, the House mark burned into her saddle hide. \"{place} pays any price for {good} this week,\" she says. \"Gesh sent me to find you. He'd want this carried.\"",
+      "scene": "One of Gesh's riders joins you in the shade, with the House mark burned into her saddle. \"{place} will pay any price for {good} this week,\" she says. \"Gesh sent me to find you. He thought you'd want to know.\"",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -2769,7 +2769,7 @@
       "choices": [
         {
           "label": "Take the tip",
-          "hint": "a strong lead",
+          "hint": "a strong price tip",
           "skillMode": "none",
           "outcomes": [
             {
@@ -2792,7 +2792,7 @@
           ]
         },
         {
-          "label": "Trade her your prices",
+          "label": "Give her your prices",
           "hint": "-1 h, Kharûn standing",
           "skillMode": "none",
           "outcomes": [
@@ -2800,7 +2800,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "good",
-              "result": "An hour in the shade while she takes down every price you know with a resin stylus, to carry back to Gesh in Kharûn.",
+              "result": "You spend an hour in the shade while she writes down every price you know with a resin stylus, to take back to Kharûn.",
               "effects": {
                 "delayHours": 1,
                 "kharunPoints": 3
@@ -2812,7 +2812,7 @@
       "notes": "kharunPoints 3 ≈ 54-270 coin of profit-equivalent by rank; capped per card at 25 by ApplyOutcome.",
       "scope": "launch",
       "see": "coming",
-      "tell": "A House Kharûn rider draws up in your shade.",
+      "tell": "A House Kharûn rider pulls up in your shade.",
       "tellVisual": "TBD: house rider silhouette"
     },
     {
@@ -2825,7 +2825,7 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "The Empty Cairn",
-      "scene": "Fist stones heaped by the track, the way Torvern drovers mark a cache. The top is torn down, and a molt-skin strip flaps in the gap. One set of footprints goes to it and comes away.",
+      "scene": "A heap of fist-sized stones sits by the track, the way Torvern drovers mark a hidden store. The top has been pulled down, and a strip of molt-skin flaps in the gap. One set of footprints leads to it and back again.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -2851,7 +2851,7 @@
               "key": "a1",
               "weight": 40,
               "tone": "good",
-              "result": "Deep in the heap you find a forgotten molt-skin purse: fifteen in scrubstone, grit-aged, tied with a drover's knot.",
+              "result": "Deep in the heap you find a forgotten molt-skin purse with fifteen old, worn scrubstone coins in it, tied with a drover's knot.",
               "milder": true,
               "effects": {
                 "coin": 15
@@ -2861,7 +2861,7 @@
               "key": "a2",
               "weight": 60,
               "tone": "bad",
-              "result": "Sand, stones and a lizard's skull. An hour of daylight on your knees for that.",
+              "result": "All you find is sand, stones and a lizard's skull, after an hour of daylight on your knees.",
               "milder": false,
               "effects": {
                 "delayHours": 1
@@ -2879,14 +2879,14 @@
               "key": "b1",
               "weight": 70,
               "tone": "good",
-              "result": "You ride on. Behind you the strip flaps slower as the wind drops.",
+              "result": "You ride on. Behind you, the strip flaps more slowly as the wind drops.",
               "milder": true
             },
             {
               "key": "b2",
               "weight": 30,
               "tone": "bad",
-              "result": "The {mount} noses the stones and won't be led off. It takes an hour of coaxing before it comes away.",
+              "result": "Your {mount} sniffs at the stones and won't be led away. It takes an hour of coaxing before it comes.",
               "milder": false,
               "effects": {
                 "delayHours": 1
@@ -2899,7 +2899,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
       "scope": "launch",
       "see": "coming",
-      "tell": "Fist stones heaped by the track, the top torn down.",
+      "tell": "A heap of stones sits by the track, with the top pulled down.",
       "tellVisual": "TBD: torn cairn"
     },
     {
@@ -2912,7 +2912,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "Eyes at Night",
-      "scene": "There are green eyes at the edge of the lamplight, low to the sand, dozens of pairs. They pace the caravan and don't blink together. You can hear them now: a dry clicking, closer each time you look.",
+      "scene": "Dozens of pairs of green eyes shine at the edge of the lamplight, low to the sand. They keep pace with the caravan, and they don't blink together. Now you can hear them too: a dry clicking that gets closer every time you look.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -2929,7 +2929,7 @@
       },
       "choices": [
         {
-          "label": "Shade the lamp, creep on",
+          "label": "Cover the lamp and creep on",
           "hint": "-2 h",
           "skillMode": "guarantee",
           "outcomes": [
@@ -2937,14 +2937,14 @@
               "key": "a1",
               "weight": 50,
               "tone": "good",
-              "result": "Kelkris, come for the leavings. In the dark they lose your scent and peel away, clicking.",
+              "result": "They're kelkris, come for scraps. In the dark they lose your scent and drift away, clicking.",
               "milder": true
             },
             {
               "key": "a2",
               "weight": 50,
               "tone": "bad",
-              "result": "Blind going. The track slides out from under you, and the stars take two hours to give it back.",
+              "result": "It's blind going. You lose the track, and it takes two hours of reading the stars to find it again.",
               "milder": false,
               "effects": {
                 "delayHours": 2
@@ -2953,15 +2953,15 @@
           ]
         },
         {
-          "label": "Light up and drive",
-          "hint": "maybe faster, -kit",
+          "label": "Light up and drive them off",
+          "hint": "maybe faster, -water and food",
           "skillMode": "guarantee",
           "outcomes": [
             {
               "key": "b1",
               "weight": 55,
               "tone": "bad",
-              "result": "Dozens of kelkris worry the packs till dawn. They get into the food and the water both, and nobody sleeps.",
+              "result": "Dozens of kelkris pester the packs until dawn. They get into the food and the water, and nobody sleeps.",
               "milder": false,
               "effects": {
                 "waterLitres": -8,
@@ -2972,7 +2972,7 @@
               "key": "b2",
               "weight": 45,
               "tone": "good",
-              "result": "The light shows kelkris and nothing worse. They flare rose and saffron and scatter, and the ground ahead is good going.",
+              "result": "The light shows kelkris and nothing worse. They spread their rose and saffron feathers and scatter, and the ground ahead is good going.",
               "milder": true,
               "effects": {
                 "shortcutHours": 1
@@ -2984,7 +2984,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
       "scope": "launch",
       "see": "coming",
-      "tell": "Green eyes beyond the lamp, low to the sand.",
+      "tell": "Green eyes shine beyond the lamplight, low to the sand.",
       "tellVisual": "TBD: eye-glints (road creature tell)"
     },
     {
@@ -2997,7 +2997,7 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "Soft Ground",
-      "scene": "The crust breaks under the {mount}. Beneath, the sand runs like water, and it sinks to the knee with the packs slewing. It bawls once, loud enough to hurt. The sand keeps pulling.",
+      "scene": "The crust breaks under your {mount}. Underneath, the sand flows like water, and it sinks to the knee with its packs sliding. It bellows once, loud enough to hurt your ears. The sand keeps pulling.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3021,7 +3021,7 @@
               "key": "a1",
               "weight": 60,
               "tone": "bad",
-              "result": "Three hours with bare hands and a pack board before every foot stands on rock. Your nails stay full of sand for days.",
+              "result": "It takes three hours with your bare hands and a pack board before every foot is on rock. Your nails stay full of sand for days.",
               "milder": false,
               "effects": {
                 "delayHours": 3
@@ -3031,7 +3031,7 @@
               "key": "a2",
               "weight": 40,
               "tone": "good",
-              "result": "It's firmer than it looked. After one hour and one torn nail, you're moving.",
+              "result": "It's firmer than it looked. After an hour and one torn nail, you're moving again.",
               "milder": true,
               "effects": {
                 "delayHours": 1
@@ -3040,15 +3040,15 @@
           ]
         },
         {
-          "label": "Lead it the long way",
-          "hint": "-2 h, -kit",
+          "label": "Lead it the long way round",
+          "hint": "-2 h, -water and food",
           "skillMode": "guarantee",
           "outcomes": [
             {
               "key": "b1",
               "weight": 60,
               "tone": "bad",
-              "result": "The long way is long. Two hours hauling in the sun, and the skins go slack.",
+              "result": "The long way really is long. You spend two hours hauling in the sun, and the skins go slack.",
               "milder": false,
               "effects": {
                 "delayHours": 2,
@@ -3059,7 +3059,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "good",
-              "result": "There's a hard shelf a stone's throw off. You lose nothing but the skin of one knuckle.",
+              "result": "There's a hard ledge a stone's throw away. You lose nothing but the skin off one knuckle.",
               "milder": true
             }
           ]
@@ -3068,7 +3068,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
       "scope": "launch",
       "see": "happens",
-      "tell": "The crust breaks. The {mount} sinks to the knee.",
+      "tell": "The crust breaks, and your {mount} sinks to the knee.",
       "tellVisual": "none"
     },
     {
@@ -3081,7 +3081,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "Splinterthorn",
-      "scene": "Grey splinterthorn lies across the track, every stem set with thorns as clear as palestone. They snap at a touch, and the slivers ride the wind into eyes, seams and load. They squeak against a blade.",
+      "scene": "Grey splinterthorn lies across the track, every stem covered in thorns as clear as palestone. They snap at a touch, and the wind carries the slivers into your eyes, the seams and the load. They squeak against a blade.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3099,14 +3099,14 @@
       "choices": [
         {
           "label": "Cut a path through",
-          "hint": "maybe faster, risk: load",
+          "hint": "maybe faster, risk: cargo",
           "skillMode": "guarantee",
           "outcomes": [
             {
               "key": "a1",
               "weight": 55,
               "tone": "bad",
-              "result": "Slivers work into the packs. One good comes out scored all over, as though something has been picking at it.",
+              "result": "Slivers work their way into the packs. One of your goods comes out scratched all over, as if something has been picking at it.",
               "milder": false,
               "effects": {
                 "cargo": [
@@ -3121,7 +3121,7 @@
               "key": "a2",
               "weight": 45,
               "tone": "good",
-              "result": "Clean cuts, quick blades, an hour saved. You pick thorns out of your sleeves until dusk.",
+              "result": "Clean, quick cuts save you an hour. You're picking thorns out of your sleeves until dusk.",
               "milder": true,
               "effects": {
                 "shortcutHours": 1
@@ -3138,7 +3138,7 @@
               "key": "b1",
               "weight": 60,
               "tone": "bad",
-              "result": "The patch runs on, glittering. Two hours skirting it under a white sun.",
+              "result": "The patch goes on and on, glittering. You spend two hours going around it under a white sun.",
               "milder": false,
               "effects": {
                 "delayHours": 2
@@ -3148,7 +3148,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "good",
-              "result": "A gap where something big broke through before you. The thorns along it are flattened and stained dark.",
+              "result": "You find a gap where something big broke through before you. The thorns along it are flattened and stained dark.",
               "milder": true
             }
           ]
@@ -3157,7 +3157,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
       "scope": "launch",
       "see": "coming",
-      "tell": "Grey scrub across the track, every stem set with clear thorns.",
+      "tell": "Grey scrub lies across the track, every stem covered in clear thorns.",
       "tellVisual": "TBD: glass-thorn scrub"
     },
     {
@@ -3170,7 +3170,7 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "False Dawn",
-      "scene": "Light swells in the wrong quarter of the sky, grey, then rose. The beasts wake and strain toward it. By the stars, real morning is three hours off.",
+      "scene": "Light grows in the wrong part of the sky, grey and then rose. The beasts wake up and strain toward it. By the stars, real morning is still three hours away.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3197,14 +3197,14 @@
               "key": "a1",
               "weight": 55,
               "tone": "good",
-              "result": "You hold the line. The false light sours and dies, and the true dawn comes up where it should.",
+              "result": "You hold your course. The false light fades and dies, and the real dawn comes up where it should.",
               "milder": true
             },
             {
               "key": "a2",
               "weight": 45,
               "tone": "bad",
-              "result": "Twice you halt to read the sky again. Two hours lost to second guesses.",
+              "result": "Twice you stop to check the sky again. You lose two hours to second-guessing.",
               "milder": false,
               "effects": {
                 "delayHours": 2
@@ -3215,14 +3215,14 @@
         },
         {
           "label": "Let the beasts lead",
-          "hint": "-3 h, maybe faster, -kit",
+          "hint": "-3 h, maybe faster, -water and food",
           "skillMode": "shift",
           "outcomes": [
             {
               "key": "b1",
               "weight": 60,
               "tone": "bad",
-              "result": "Real dawn finds you three hours off the road, the beasts sullen and a skin lighter.",
+              "result": "Real dawn finds you three hours off the road, with sulking beasts and a skin less water.",
               "milder": false,
               "effects": {
                 "delayHours": 3,
@@ -3233,7 +3233,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "good",
-              "result": "They take a line of their own over hard ground, straighter than the road. Two hours gained.",
+              "result": "They pick their own way over hard ground, straighter than the road. You gain two hours.",
               "milder": true,
               "effects": {
                 "shortcutHours": 2
@@ -3246,7 +3246,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
       "scope": "launch",
       "see": "coming",
-      "tell": "Light swells in the wrong quarter of the sky.",
+      "tell": "Light grows in the wrong part of the sky.",
       "tellVisual": "sky tint (existing twilight)"
     },
     {
@@ -3259,7 +3259,7 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "The Night-vein Maze",
-      "scene": "Pale seams glow in the ground here, branching and rejoining, faint as breath on a cold morning. Every one of them looks like the track. Under your palm the glow is faintly warm.",
+      "scene": "Pale seams glow in the ground here, branching and joining up again, faint as breath on a cold morning. Every one of them looks like the track. When you put your hand on one, it's slightly warm.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3276,7 +3276,7 @@
       },
       "choices": [
         {
-          "label": "Follow the brightest vein",
+          "label": "Follow the brightest seam",
           "hint": "-3 h, maybe faster",
           "skillMode": "shift",
           "outcomes": [
@@ -3284,7 +3284,7 @@
               "key": "a1",
               "weight": 55,
               "tone": "bad",
-              "result": "It bends, and bends again, and eats three hours before it spits you back onto the road.",
+              "result": "It bends, and bends again, and wastes three hours before it brings you back to the road.",
               "milder": false,
               "effects": {
                 "delayHours": 3
@@ -3294,7 +3294,7 @@
               "key": "a2",
               "weight": 45,
               "tone": "good",
-              "result": "This one follows an old dry watercourse, straighter than the road. Two hours gained.",
+              "result": "This one follows an old dry riverbed, straighter than the road. You gain two hours.",
               "milder": true,
               "effects": {
                 "shortcutHours": 2
@@ -3304,7 +3304,7 @@
           "skillShift": 25
         },
         {
-          "label": "Halt, read the stars",
+          "label": "Stop and read the stars",
           "hint": "-1 to -2 h",
           "skillMode": "shift",
           "outcomes": [
@@ -3312,7 +3312,7 @@
               "key": "b1",
               "weight": 55,
               "tone": "good",
-              "result": "A slow hour reading the sky, then a sure line out of the glowing seams.",
+              "result": "You spend a slow hour reading the sky, then find a sure way out of the glowing seams.",
               "milder": true,
               "effects": {
                 "delayHours": 1
@@ -3322,7 +3322,7 @@
               "key": "b2",
               "weight": 45,
               "tone": "bad",
-              "result": "The veins glare and the stars swim. Two hours pass before you trust your own eyes.",
+              "result": "The seams glare and the stars swim. Two hours pass before you trust your own eyes.",
               "milder": false,
               "effects": {
                 "delayHours": 2
@@ -3335,7 +3335,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
       "scope": "launch",
       "see": "coming",
-      "tell": "Pale seams glow in the ground, branching and rejoining.",
+      "tell": "Pale seams glow in the ground, branching and joining up again.",
       "tellVisual": "TBD: night-vein glow"
     },
     {
@@ -3348,7 +3348,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "Heat in the Sand",
-      "scene": "Dusk is long gone, but the sand still breathes heat into the dark. You feel it through your boot soles. The {mount} pants, tongue grey, and the skins slosh lighter than they should.",
+      "scene": "Dusk is long gone, but the sand is still giving off heat into the dark. You can feel it through the soles of your boots. Your {mount} pants with its tongue grey, and the skins slosh lighter than they should.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3366,7 +3366,7 @@
       "choices": [
         {
           "label": "Drink and push on",
-          "hint": "-kit",
+          "hint": "-water and food",
           "skillMode": "shift",
           "outcomes": [
             {
@@ -3383,7 +3383,7 @@
               "key": "a2",
               "weight": 40,
               "tone": "good",
-              "result": "Within the hour the ground cools. You drink half what you feared.",
+              "result": "Within the hour the ground cools. You only drink half what you were afraid you'd need.",
               "milder": true,
               "effects": {
                 "waterLitres": -5
@@ -3393,7 +3393,7 @@
           "skillShift": 20
         },
         {
-          "label": "Halt until it cools",
+          "label": "Stop until it cools",
           "hint": "-1 to -2 h",
           "skillMode": "shift",
           "outcomes": [
@@ -3401,7 +3401,7 @@
               "key": "b1",
               "weight": 50,
               "tone": "bad",
-              "result": "It doesn't cool. You spend two hours sitting in an oven with no fire under it, sweating.",
+              "result": "It doesn't cool. You spend two hours sweating, like sitting in an oven with no fire under it.",
               "milder": false,
               "effects": {
                 "delayHours": 2
@@ -3411,7 +3411,7 @@
               "key": "b2",
               "weight": 50,
               "tone": "good",
-              "result": "A wind comes off the dunes and the heat lifts. One hour, then on.",
+              "result": "A wind comes off the dunes, and the heat lifts. After an hour you move on.",
               "milder": true,
               "effects": {
                 "delayHours": 1
@@ -3424,7 +3424,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
       "scope": "launch",
       "see": "happens",
-      "tell": "Dusk is long gone, but the sand still breathes heat.",
+      "tell": "Dusk is long gone, but the sand is still giving off heat.",
       "tellVisual": "heat-haze (WeatherLook, night)"
     },
     {
@@ -3437,7 +3437,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "Dust-moth Rise",
-      "scene": "The ground shivers, then lifts: dust moths off the sand in a grey cloud, into eyes and mouths and every seam of the load. They taste of ash. They're after the food.",
+      "scene": "The ground shivers, then lifts. A grey cloud of dust moths rises off the sand, into your eyes and mouth and every seam of the load. They taste of ash, and they're after the food.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3456,14 +3456,14 @@
       "choices": [
         {
           "label": "Cover the food and wait",
-          "hint": "-1 h, -kit",
+          "hint": "-1 h, -water and food",
           "skillMode": "guarantee",
           "outcomes": [
             {
               "key": "a1",
               "weight": 50,
               "tone": "good",
-              "result": "An hour under hides with the food. They pass, and leave grey dust on everything you own.",
+              "result": "You spend an hour under hides with the food. The moths pass and leave grey dust on everything you own.",
               "milder": true,
               "effects": {
                 "delayHours": 1
@@ -3473,7 +3473,7 @@
               "key": "a2",
               "weight": 50,
               "tone": "bad",
-              "result": "They find the ration bag anyway. You shake out moths and crumbs, and it comes up a good deal lighter.",
+              "result": "They find the ration bag anyway. You shake out the moths and crumbs, and it's a lot lighter than it was.",
               "milder": false,
               "effects": {
                 "rationKg": -4
@@ -3483,14 +3483,14 @@
         },
         {
           "label": "Push through blind",
-          "hint": "risk: load",
+          "hint": "risk: cargo",
           "skillMode": "guarantee",
           "outcomes": [
             {
               "key": "b1",
               "weight": 60,
               "tone": "bad",
-              "result": "Out the far side with moth dust in the food packs. It will sell, cheaper, and it will crunch.",
+              "result": "You come out the other side with moth dust in the food packs. It'll still sell, for less, and it'll crunch.",
               "milder": false,
               "effects": {
                 "cargo": [
@@ -3505,7 +3505,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "good",
-              "result": "Through and out, spitting moths, with nothing lost.",
+              "result": "You get through and out, spitting moths, with nothing lost.",
               "milder": true
             }
           ]
@@ -3514,7 +3514,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
       "scope": "launch",
       "see": "coming",
-      "tell": "The ground shivers, then lifts: a grey cloud off the sand.",
+      "tell": "The ground shivers, then a grey cloud lifts off the sand.",
       "tellVisual": "TBD: dust-moth cloud (or dust puff)"
     },
     {
@@ -3527,7 +3527,7 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "Salt-bell Rattle",
-      "scene": "A dry rattle comes from the ground ahead, like small bells cut from salt. There's no wind to ring them. The {mount} stops chewing and stares toward the sound, and won't look away.",
+      "scene": "A dry rattle comes from the ground ahead, like small bells made of salt, but there's no wind to ring them. Your {mount} stops chewing and stares toward the sound, and it won't look away.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3551,7 +3551,7 @@
               "key": "a1",
               "weight": 40,
               "tone": "good",
-              "result": "Salt domes over an old seep, ticking as they cool. The pan around them is hard and flat, and an hour faster.",
+              "result": "It's salt domes over an old spring, ticking as they cool. The ground around them is hard and flat, and you make an hour.",
               "milder": true,
               "effects": {
                 "shortcutHours": 1
@@ -3561,7 +3561,7 @@
               "key": "a2",
               "weight": 60,
               "tone": "bad",
-              "result": "A dome caves under a foot. The {mount} limps for two hours and makes sure you hear about it.",
+              "result": "A dome caves in under a foot. Your {mount} limps for two hours and makes sure you hear about it.",
               "milder": false,
               "effects": {
                 "delayHours": 2
@@ -3571,8 +3571,8 @@
           "skillShift": 20
         },
         {
-          "label": "Steer wide of it",
-          "hint": "-kit",
+          "label": "Steer well clear of it",
+          "hint": "-water and food",
           "skillMode": "shift",
           "outcomes": [
             {
@@ -3586,7 +3586,7 @@
               "key": "b2",
               "weight": 45,
               "tone": "bad",
-              "result": "For hours the rattle comes from every side. The beasts shy and pull, and drink hard at every halt you make.",
+              "result": "For hours the rattle seems to come from every side. The beasts shy and pull, and drink hard every time you stop.",
               "milder": false,
               "effects": {
                 "waterLitres": -8
@@ -3612,7 +3612,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "The Bond Goes Quiet",
-      "scene": "The {mount} stops dead. Through the bond comes nothing but a flat, stubborn quiet, like a door shut on you. It won't take another step, and it won't tell you why.",
+      "scene": "Your {mount} stops dead in the middle of the road. You can feel its mood through your bond with it, and right now it's flat and stubborn. It won't take another step, and you can't tell why.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3635,7 +3635,7 @@
               "key": "a1",
               "weight": 55,
               "tone": "bad",
-              "result": "Three hours before it walks on. When it does, it looks at you as if you were the one who stopped.",
+              "result": "It's three hours before it walks on. When it does, it looks at you as if you were the one who stopped.",
               "milder": false,
               "effects": {
                 "delayHours": 3
@@ -3645,7 +3645,7 @@
               "key": "a2",
               "weight": 45,
               "tone": "good",
-              "result": "An hour, then it goes on. You check the ground ahead and find nothing.",
+              "result": "After an hour it moves on. You check the ground ahead and find nothing.",
               "milder": true,
               "effects": {
                 "delayHours": 1
@@ -3655,14 +3655,14 @@
         },
         {
           "label": "Drive it on",
-          "hint": "risk: load",
+          "hint": "risk: cargo",
           "skillMode": "guarantee",
           "outcomes": [
             {
               "key": "b1",
               "weight": 55,
               "tone": "bad",
-              "result": "It balks and twists under its frame. A lashing gives, and one good takes the fall.",
+              "result": "It balks and twists under its frame. A lashing gives way, and one of your goods hits the ground.",
               "milder": false,
               "effects": {
                 "cargo": [
@@ -3677,7 +3677,7 @@
               "key": "b2",
               "weight": 45,
               "tone": "good",
-              "result": "Slowly the bond warms again, starting at the back of your neck, and then the {mount} walks.",
+              "result": "Slowly you feel its mood warm up again through the bond, and then your {mount} walks on.",
               "milder": true
             }
           ]
@@ -3686,7 +3686,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
       "scope": "launch",
       "see": "happens",
-      "tell": "The {mount} stops dead. Through the bond, a flat quiet.",
+      "tell": "Your {mount} stops dead. Through your bond, you feel only a flat, stubborn mood.",
       "tellVisual": "none"
     },
     {
@@ -3699,7 +3699,7 @@
       "skillTag": "Guard",
       "traitTag": "FriendOfBandits",
       "title": "Sova's Riders",
-      "scene": "Three riders keep pace along the crest, then drop toward the only seep for a day. Sova's crew waits at water, and that's where you meet them: blades sheathed, skins already full, squatting in the wet clay.",
+      "scene": "Three riders keep pace with you along the crest, then head down toward the only spring for a day around. Sova's bandit crew waits at water, and that's where you meet them, squatting in the wet clay with their blades sheathed and their skins already full.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3716,15 +3716,15 @@
       },
       "choices": [
         {
-          "label": "Open the packs",
-          "hint": "-1 h, risk: lose a piece",
+          "label": "Open the packs for them",
+          "hint": "-1 h, risk: lose your best goods",
           "skillMode": "guarantee",
           "outcomes": [
             {
               "key": "a1",
               "weight": 60,
               "tone": "bad",
-              "result": "They unlash every pack and sniff every jar. An hour later your best piece rides off on a thrask that isn't yours.",
+              "result": "They untie every pack and sniff every jar. An hour later your most valuable goods ride off on a thrask that isn't yours.",
               "milder": false,
               "effects": {
                 "delayHours": 1,
@@ -3741,7 +3741,7 @@
               "key": "a2",
               "weight": 40,
               "tone": "bad",
-              "result": "A boy with Sova's chin points at one pack, and only that one. They're back over the crest, unhurried.",
+              "result": "A boy with Sova's chin points at one pack, and only that one. They ride back over the crest, taking their time.",
               "milder": true,
               "effects": {
                 "cargo": [
@@ -3760,7 +3760,7 @@
             "key": "t1",
             "weight": 100,
             "tone": "good",
-            "result": "Sova knows your face from another seep. Her riders pour for your beasts, and at dawn you leave with every skin full.",
+            "result": "Sova recognises you from another spring. Her riders water your beasts, and at dawn you leave with every skin full.",
             "effects": {
               "camp": true,
               "fillKit": true
@@ -3769,21 +3769,21 @@
         },
         {
           "label": "Run the beasts hard",
-          "hint": "-2 h, risk: lose a piece, -kit",
+          "hint": "-2 h, risk: lose your best goods, -water and food",
           "skillMode": "guarantee",
           "outcomes": [
             {
               "key": "b1",
               "weight": 45,
               "tone": "good",
-              "result": "Three riders won't chase a caravan that means it. You leave them at the seep, drinking.",
+              "result": "Three riders won't chase a caravan that's serious about getting away. You leave them at the spring, drinking.",
               "milder": true
             },
             {
               "key": "b2",
               "weight": 55,
               "tone": "bad",
-              "result": "Two hours on, they run you down. You water their thrask from your own skins, and Sova takes the best piece without a word.",
+              "result": "Two hours later they catch up with you. You water their thrask from your own skins, and Sova takes your most valuable goods without a word.",
               "milder": false,
               "effects": {
                 "delayHours": 2,
@@ -3803,7 +3803,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
       "scope": "launch",
       "see": "coming",
-      "tell": "Three riders on the crest, keeping pace, then turning for the seep.",
+      "tell": "Three riders keep pace along the crest, then turn toward the spring.",
       "tellVisual": "TBD: rider silhouettes on a crest"
     },
     {
@@ -3816,7 +3816,7 @@
       "skillTag": "Guard",
       "traitTag": "FriendOfBandits",
       "title": "Sova's Fires",
-      "scene": "Six small fires ring the well across the road, a dozen shapes in the smoke, and the smell of burning thrask dung. A woman hails you by your trade: \"Merchant. Come and show Sova.\"",
+      "scene": "Six small fires surround the well across the road, with a dozen figures in the smoke and the smell of burning thrask dung. A woman calls out to you by your trade: \"Merchant. Come and show Sova what you've got.\"",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3835,15 +3835,15 @@
       },
       "choices": [
         {
-          "label": "Walk into the light",
-          "hint": "-1 h, risk: lose a piece",
+          "label": "Walk into the firelight",
+          "hint": "-1 h, risk: lose your best goods",
           "skillMode": "guarantee",
           "outcomes": [
             {
               "key": "a1",
               "weight": 60,
               "tone": "bad",
-              "result": "A dozen hands go through the load by firelight. Sova keeps the best piece and an hour of your night.",
+              "result": "A dozen hands go through your load by firelight. Sova keeps your most valuable goods and an hour of your night.",
               "milder": false,
               "effects": {
                 "delayHours": 1,
@@ -3860,7 +3860,7 @@
               "key": "a2",
               "weight": 40,
               "tone": "bad",
-              "result": "Sova wants one thing from the packs. She picks the best by lifting each, never opening one.",
+              "result": "Sova wants just one thing from your packs. She finds the best by lifting each one, without opening any of them.",
               "milder": true,
               "effects": {
                 "cargo": [
@@ -3879,7 +3879,7 @@
             "key": "t1",
             "weight": 100,
             "tone": "good",
-            "result": "\"You again.\" Sova makes room at the well. You sleep among her crew and wake to skins filled to the knot.",
+            "result": "\"You again.\" Sova makes room for you at the well. You sleep among her crew and wake up to skins filled to the top.",
             "effects": {
               "camp": true,
               "fillKit": true
@@ -3887,22 +3887,22 @@
           }
         },
         {
-          "label": "Turn and run dark",
-          "hint": "-2 h, risk: lose a piece, -kit",
+          "label": "Turn and slip away in the dark",
+          "hint": "-2 h, risk: lose your best goods, -water and food",
           "skillMode": "guarantee",
           "outcomes": [
             {
               "key": "b1",
               "weight": 45,
               "tone": "good",
-              "result": "No lamp, no sound. The fires shrink to six red points behind you, and none of them moves.",
+              "result": "No lamp and no sound. The fires shrink to six red points behind you, and none of them moves.",
               "milder": true
             },
             {
               "key": "b2",
               "weight": 55,
               "tone": "bad",
-              "result": "Her riders were out past the fires. They walk you back two hours, drink from your skins at the well, and Sova takes her pick.",
+              "result": "Her riders were waiting past the fires. They walk you two hours back, drink from your skins at the well, and Sova takes her pick.",
               "milder": false,
               "effects": {
                 "delayHours": 2,
@@ -3935,7 +3935,7 @@
       "skillTag": "Guard",
       "traitTag": "FriendOfBandits",
       "title": "Dagh's Cut",
-      "scene": "The track narrows between banks of broken rock. Dagh stands in it, empty-handed, smiling. Above you a hulv-bone club knocks on stone, once for each pack you carry, and then stones shift.",
+      "scene": "The track narrows between banks of broken rock. Dagh stands in the middle of it, empty-handed and smiling. Above you, a hulv-bone club knocks on stone, once for each pack you're carrying, and then stones start to shift.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3952,14 +3952,14 @@
       "choices": [
         {
           "label": "Pay what he asks",
-          "hint": "-1 h, risk: lose a piece",
+          "hint": "-1 h, risk: lose your best goods",
           "skillMode": "guarantee",
           "outcomes": [
             {
               "key": "a1",
               "weight": 60,
               "tone": "bad",
-              "result": "He asks for the best you carry, then opens every pack to be sure which that is. It takes an hour, and every seal gets broken.",
+              "result": "He asks for the best thing you're carrying, then opens every pack to make sure which one that is. It takes an hour, and he breaks every seal.",
               "milder": false,
               "effects": {
                 "delayHours": 1,
@@ -3976,7 +3976,7 @@
               "key": "a2",
               "weight": 40,
               "tone": "bad",
-              "result": "Dagh weighs your best piece in one hand, nods, and steps aside. \"Polite,\" he says. \"Remember that.\"",
+              "result": "Dagh weighs your most valuable goods in one hand, nods and steps aside. \"You were polite,\" he says. \"Remember that.\"",
               "milder": true,
               "effects": {
                 "cargo": [
@@ -3995,7 +3995,7 @@
             "key": "t1",
             "weight": 100,
             "tone": "good",
-            "result": "A friend's face, Dagh says, is worth a night. You camp in the cut under his crew's lamps and ride out at dawn on full skins.",
+            "result": "Dagh says a friend's face is worth a night's rest. You camp in the cut under his crew's lamps and ride out at dawn with full skins.",
             "effects": {
               "camp": true,
               "fillKit": true
@@ -4004,21 +4004,21 @@
         },
         {
           "label": "Drive through the cut",
-          "hint": "-2 h, risk: lose a piece, -kit",
+          "hint": "-2 h, risk: lose your best goods, -water and food",
           "skillMode": "guarantee",
           "outcomes": [
             {
               "key": "b1",
               "weight": 45,
               "tone": "good",
-              "result": "Stones come down behind the {mount}, not on it. His laughter follows you all the way out of the cut.",
+              "result": "Stones come down behind your {mount}, not on it. You can hear him laughing all the way out of the cut.",
               "milder": true
             },
             {
               "key": "b2",
               "weight": 55,
               "tone": "bad",
-              "result": "The far end is blocked with rock. Two hours shifting it while his crew drinks from your skins, then he takes his toll anyway.",
+              "result": "The far end is blocked with rock. You spend two hours shifting it while his crew drinks from your skins, and then he takes his toll anyway.",
               "milder": false,
               "effects": {
                 "delayHours": 2,
@@ -4038,7 +4038,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
       "scope": "launch",
       "see": "coming",
-      "tell": "The track narrows between broken rock. A club knocks on stone above.",
+      "tell": "The track narrows between banks of broken rock. A club knocks on stone above you.",
       "tellVisual": "none"
     },
     {
@@ -4051,7 +4051,7 @@
       "skillTag": "Gossip",
       "traitTag": "",
       "title": "The Hermit",
-      "scene": "A man sits by the track under a hide strip on two poles. No mount, no skin you can see, lips cracked white. Round his neck, on a cord, hangs a Kharûn caravan tally cut with the year 111.",
+      "scene": "A man sits beside the track under a strip of hide on two poles. He has no mount and no water skin that you can see, and his lips are cracked white. Around his neck, on a cord, hangs a Kharûn caravan tally marked with the year 111.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -4069,15 +4069,15 @@
       },
       "choices": [
         {
-          "label": "Share rations",
-          "hint": "-1 h, maybe faster, -kit",
+          "label": "Share your rations",
+          "hint": "-1 h, maybe faster, -water and food",
           "skillMode": "shift",
           "outcomes": [
             {
               "key": "a1",
               "weight": 55,
               "tone": "good",
-              "result": "He eats, then draws a line in the sand with one finger: a way two hours shorter. And it is.",
+              "result": "He eats, then draws a line in the sand with one finger, showing a way that's two hours shorter. And it is.",
               "milder": true,
               "effects": {
                 "rationKg": -3,
@@ -4088,7 +4088,7 @@
               "key": "a2",
               "weight": 45,
               "tone": "bad",
-              "result": "Every mouthful, his eyes stay on your bag. An hour later, when you ride on, they are still on it.",
+              "result": "With every mouthful, his eyes stay on your bag. An hour later, when you ride on, they're still on it.",
               "milder": false,
               "effects": {
                 "rationKg": -3,
@@ -4107,14 +4107,14 @@
               "key": "b1",
               "weight": 60,
               "tone": "good",
-              "result": "Without a word he watches you go. The tally on its cord turns in the wind.",
+              "result": "He watches you go without a word. The tally on its cord turns in the wind.",
               "milder": true
             },
             {
               "key": "b2",
               "weight": 40,
               "tone": "bad",
-              "result": "\"Soft,\" he calls after you. Two hours later, mired to the hocks, you understand.",
+              "result": "\"It's soft ground ahead,\" he calls after you. Two hours later, stuck up to the hocks, you know what he meant.",
               "milder": false,
               "effects": {
                 "delayHours": 2
@@ -4126,7 +4126,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
       "scope": "launch",
       "see": "coming",
-      "tell": "A man sits by the track under a hide strip on two poles.",
+      "tell": "A man sits beside the track under a strip of hide on two poles.",
       "tellVisual": "TBD: hermit shelter"
     },
     {
@@ -4139,7 +4139,7 @@
       "skillTag": "Gossip",
       "traitTag": "",
       "title": "Kulva's Warning",
-      "scene": "A gaunt woman blocks the road, arms open, skin blotched pale as salt. It's Kulva, once of Neth. The god under the water watches the roads, she says, and Neth cast her out for saying so. Then she asks for food.",
+      "scene": "A gaunt woman blocks the road with her arms spread wide, her skin blotched as pale as salt. It's Kulva, who used to live in Neth. She says the god under the water watches the roads, and that Neth threw her out for saying so. Then she asks for food.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -4161,14 +4161,14 @@
       "choices": [
         {
           "label": "Feed her and listen",
-          "hint": "-kit, maybe a lead",
+          "hint": "-water and food, maybe a hint about Sarn",
           "skillMode": "guarantee",
           "outcomes": [
             {
               "key": "a1",
               "weight": 55,
               "tone": "good",
-              "result": "She eats, then tells you the hours the water lies quiet and where old stones stand on the shore. A lead worth keeping.",
+              "result": "She eats, then tells you when the water lies quiet and where old stones stand on the shore. She says Sarn walked this shore too, and left old writing behind with families in the cities.",
               "milder": true,
               "effects": {
                 "rationKg": -3,
@@ -4182,7 +4182,7 @@
               "key": "a2",
               "weight": 45,
               "tone": "bad",
-              "result": "She's gone into the dunes before you finish packing, with half your ration bag.",
+              "result": "She disappears into the dunes before you've finished packing, with half your ration bag.",
               "milder": false,
               "effects": {
                 "rationKg": -6,
@@ -4202,7 +4202,7 @@
               "key": "b1",
               "weight": 60,
               "tone": "bad",
-              "result": "Her voice follows you a long way down the road, saying the same thing over until the wind takes it.",
+              "result": "You can hear her voice a long way down the road, saying the same thing over and over until the wind carries it off.",
               "milder": false,
               "effects": {
                 "setFlags": [
@@ -4214,7 +4214,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "bad",
-              "result": "It takes an hour to go round her, because she won't step aside. Behind you she shouts the warning once more.",
+              "result": "She won't step aside, and it takes an hour to get around her. Behind you, she shouts her warning one more time.",
               "milder": false,
               "effects": {
                 "delayHours": 1,
@@ -4229,7 +4229,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier. Fixes: rumourStars 1 -> mapLeads 1.",
       "scope": "launch",
       "see": "coming",
-      "tell": "A gaunt woman blocks the road, arms open, skin blotched pale as salt.",
+      "tell": "A gaunt woman blocks the road with her arms spread wide, her skin blotched as pale as salt.",
       "tellVisual": "TBD: Kulva silhouette"
     },
     {
@@ -4242,7 +4242,7 @@
       "skillTag": "Handler",
       "traitTag": "",
       "title": "The God Under the Water",
-      "scene": "The water swells where nothing moves it. Something vast rolls beneath, the thing the shore cult feeds, and the shallows boil toward the road. You were warned.",
+      "scene": "The water swells up with nothing to move it. Something huge rolls underneath, the thing the shore cult feeds, and the shallows churn toward the road. Kulva warned you about this.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -4265,15 +4265,15 @@
       },
       "choices": [
         {
-          "label": "Lash down and hold",
-          "hint": "risk: load",
+          "label": "Tie everything down and hold on",
+          "hint": "risk: cargo",
           "skillMode": "shift",
           "outcomes": [
             {
               "key": "a1",
               "weight": 60,
               "tone": "bad",
-              "result": "It passes close. Brine and grit drive into every lashing. Half the load weeps salt.",
+              "result": "It passes close. Brine and grit get into every lashing, and half your load is soaked in salt water.",
               "milder": false,
               "effects": {
                 "cargo": [
@@ -4291,7 +4291,7 @@
               "key": "a2",
               "weight": 40,
               "tone": "bad",
-              "result": "It turns aside at the last. The spray alone ruins plenty.",
+              "result": "It turns away at the last moment. The spray alone ruins plenty.",
               "milder": true,
               "effects": {
                 "cargo": [
@@ -4310,14 +4310,14 @@
         },
         {
           "label": "Cut loose and run",
-          "hint": "-1 to -2 h, risk: lose a piece",
+          "hint": "-1 to -2 h, risk: lose some goods",
           "skillMode": "shift",
           "outcomes": [
             {
               "key": "b1",
               "weight": 50,
               "tone": "bad",
-              "result": "You cut the heaviest piece free and run. The rest is soaked, but you're alive.",
+              "result": "You cut your heaviest goods free and run. The rest is soaked, but you're alive.",
               "milder": true,
               "effects": {
                 "delayHours": 1,
@@ -4340,7 +4340,7 @@
               "key": "b2",
               "weight": 50,
               "tone": "bad",
-              "result": "It comes up the shore after you. You get clear, barely, with everything sodden.",
+              "result": "It comes up the shore after you. You get away, just barely, with everything soaked.",
               "milder": false,
               "effects": {
                 "delayHours": 2,
@@ -4362,7 +4362,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
       "scope": "launch",
       "see": "coming",
-      "tell": "The water in the road-cut is too still, and too dark.",
+      "tell": "The water by the road is too still, and too dark.",
       "tellVisual": "none"
     },
     {
@@ -5872,10 +5872,10 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "The Sand Takes Over",
-      "scene": "The scrub thins to single clumps. Sand walks between them, and the track under the {mount} stops being earth. Behind you the brush still rattles in the wind. Ahead there's only the hiss.",
+      "scene": "The scrub thins to single clumps. Sand drifts between them, and the ground under your {mount} stops being earth. Behind you, the brush still rattles in the wind. Ahead, there's only the hiss of sand.",
       "visual": "none",
       "see": "coming",
-      "tell": "The scrub thins. Sand walks between the last clumps.",
+      "tell": "The scrub thins out, and sand drifts between the last clumps.",
       "tellVisual": "biome-fade (TravelRoad Changing Biomes card)",
       "draw": {
         "biomes": [
@@ -5910,7 +5910,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You take the sand as it comes. The {mount} settles into the new going, an hour slower.",
+              "result": "You take the sand as it comes. Your {mount} gets used to the new ground, an hour slower.",
               "effects": {
                 "delayHours": 1
               }
@@ -5918,15 +5918,15 @@
           ]
         },
         {
-          "label": "Cut the last scrub line",
-          "hint": "save 1 h or risk: a pack",
+          "label": "Stick to the last line of scrub",
+          "hint": "save 1 h, or risk a pack",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 60,
               "tone": "good",
-              "result": "The last brush still holds a firm line. An hour gained, and the clumps fall behind.",
+              "result": "The last of the brush still holds the ground firm. You gain an hour, and the clumps fall behind you.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -5935,7 +5935,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "bad",
-              "result": "Under the heaviest pack the ground goes soft. An hour of digging, and the pack comes up scoured.",
+              "result": "The ground goes soft under your heaviest pack. You spend an hour digging, and the pack comes out scratched up.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [
@@ -5962,10 +5962,10 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "The Wet Line",
-      "scene": "The dunes go dark and hard underfoot. The air turns wet and salt, and a wrack line of weed and husk shows where the sand ends. The {mount} lifts its head toward water that isn't for drinking.",
+      "scene": "The sand turns dark and hard underfoot. The air gets wet and salty, and a line of seaweed and husks shows where the dunes end. Your {mount} lifts its head toward water it can't drink.",
       "visual": "none",
       "see": "coming",
-      "tell": "The dunes go dark and hard. The air turns wet and salt.",
+      "tell": "The sand turns dark and hard, and the air gets wet and salty.",
       "tellVisual": "biome-fade (TravelRoad Changing Biomes card)",
       "draw": {
         "biomes": [
@@ -5992,15 +5992,15 @@
       },
       "choices": [
         {
-          "label": "Take the wrack line",
-          "hint": "save 1 h or risk: load",
+          "label": "Ride along the tide line",
+          "hint": "save 1 h, or risk your cargo",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "a1",
               "weight": 55,
               "tone": "good",
-              "result": "Hard wet sand, fast going. You gain an hour before the sea comes back for it.",
+              "result": "The hard wet sand makes for fast going. You gain an hour before the sea comes back in.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -6009,7 +6009,7 @@
               "key": "a2",
               "weight": 45,
               "tone": "bad",
-              "result": "The water is already on the wrack. An hour of slop, and the food packs take the salt.",
+              "result": "The water's already over the tide line. You spend an hour splashing through it, and the food packs get soaked in salt water.",
               "effects": {
                 "delayHours": 1,
                 "ageDays": 1
@@ -6026,7 +6026,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Dry sand all the way, and the wrack left to the sea. An hour longer, and the packs stay clean.",
+              "result": "You keep to dry sand all the way and leave the shore to the sea. It takes an hour longer, but the packs stay clean.",
               "effects": {
                 "delayHours": 1
               }
@@ -6047,10 +6047,10 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "The White Edge",
-      "scene": "The dunes flatten into white crust. Light comes off it sharp enough to make your eyes water, and the {mount}'s first step rings hollow, then holds. Far off, a rake glints at the first of the Sorel pans.",
+      "scene": "The dunes flatten out into white crust. The glare off it makes your eyes water, and your {mount}'s first step sounds hollow, but holds. Far off, a rake glints at the first of the Sorel salt pans.",
       "visual": "none",
       "see": "coming",
-      "tell": "The dunes flatten. White crust starts underfoot, bright enough to sting.",
+      "tell": "The dunes flatten out, and a white crust begins, bright enough to sting.",
       "tellVisual": "biome-fade (TravelRoad Changing Biomes card)",
       "draw": {
         "biomes": [
@@ -6085,7 +6085,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You spend an hour tapping ahead with a pole, listening for hollow. It's slow, but you stay on top of it.",
+              "result": "You spend an hour tapping ahead with a pole, listening for hollow spots. It's slow, but you stay on top of the crust.",
               "effects": {
                 "delayHours": 1
               }
@@ -6093,8 +6093,8 @@
           ]
         },
         {
-          "label": "Keep the pace",
-          "hint": "risk: a pack",
+          "label": "Keep going at the same pace",
+          "hint": "risk: lose a pack",
           "skillMode": "none",
           "outcomes": [
             {
@@ -6107,7 +6107,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "bad",
-              "result": "A pack goes through to the lashings and comes up crusted white, salted whether it wanted to be or not.",
+              "result": "A pack breaks through up to the lashings and comes up crusted white with salt.",
               "effects": {
                 "cargo": [
                   {
@@ -6133,10 +6133,10 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "The Climb",
-      "scene": "The wash steepens, and the air cools enough to raise the hair on your arms. Red shelves give way to switchbacks cut into darker rock. Somewhere above, a hauler's frame creaks. The {mount} leans into the grade.",
+      "scene": "The dry riverbed gets steeper, and the air cools enough to raise the hair on your arms. The red rock ledges give way to switchbacks cut into darker rock. Somewhere above, a hauler's frame creaks. Your {mount} leans into the slope.",
       "visual": "none",
       "see": "coming",
-      "tell": "The wash steepens. The air cools. The road starts to climb.",
+      "tell": "The riverbed gets steeper, the air cools, and the road starts to climb.",
       "tellVisual": "biome-fade (TravelRoad Changing Biomes card)",
       "draw": {
         "biomes": [
@@ -6163,7 +6163,7 @@
       },
       "choices": [
         {
-          "label": "Take the climb slow",
+          "label": "Take the climb slowly",
           "hint": "-1 h, safe",
           "skillMode": "none",
           "outcomes": [
@@ -6171,7 +6171,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "Short steps, long breath, an hour to the top. The {mount} never misses a foot.",
+              "result": "It takes an hour of short steps and deep breaths to reach the top. Your {mount} never puts a foot wrong.",
               "effects": {
                 "delayHours": 1
               }
@@ -6179,7 +6179,7 @@
           ]
         },
         {
-          "label": "Push the grade",
+          "label": "Push up the slope",
           "hint": "risk: delay",
           "skillMode": "none",
           "outcomes": [
@@ -6187,13 +6187,13 @@
               "key": "b1",
               "weight": 60,
               "tone": "good",
-              "result": "At a trot, the beasts take it. You're at the top before the heat is."
+              "result": "The beasts take it at a trot. You reach the top before the heat does."
             },
             {
               "key": "b2",
               "weight": 40,
               "tone": "bad",
-              "result": "A foot turns on loose shale. Two hours to get the {mount} willing again.",
+              "result": "A foot turns on loose shale. It takes two hours before your {mount} is willing to move again.",
               "effects": {
                 "delayHours": 2
               }
@@ -6214,10 +6214,10 @@
       "skillTag": "Scout",
       "traitTag": "",
       "title": "Stone Under Sand",
-      "scene": "Sand thins over broken stone, and the {mount}'s feet start to clack. The track finds a wash and follows it. Behind you the ground still moves. Here it stays put.",
+      "scene": "The sand thins out over broken stone, and your {mount}'s feet start to clack. The track finds a dry riverbed and follows it. Behind you, the ground still shifts. Here, it stays put.",
       "visual": "none",
       "see": "coming",
-      "tell": "Sand thins over broken stone. The track finds a wash.",
+      "tell": "The sand thins out over broken stone, and the track finds a dry riverbed.",
       "tellVisual": "biome-fade (TravelRoad Changing Biomes card)",
       "draw": {
         "biomes": [
@@ -6253,7 +6253,7 @@
       },
       "choices": [
         {
-          "label": "Take the wash",
+          "label": "Follow the riverbed",
           "hint": "safe",
           "skillMode": "none",
           "outcomes": [
@@ -6261,20 +6261,20 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "The wash is slow and ugly. You follow it and lose nothing but the view."
+              "result": "The riverbed is slow and ugly going. You follow it and lose nothing but the view."
             }
           ]
         },
         {
-          "label": "Cut the shelves",
-          "hint": "save 1 h or risk: a pack",
+          "label": "Cut across the ledges",
+          "hint": "save 1 h, or risk a pack",
           "skillMode": "none",
           "outcomes": [
             {
               "key": "b1",
               "weight": 55,
               "tone": "good",
-              "result": "A short hard climb over the shelves. You gain an hour and leave the wash to itself.",
+              "result": "It's a short, hard climb over the rock ledges. You gain an hour and leave the riverbed behind.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -6283,7 +6283,7 @@
               "key": "b2",
               "weight": 45,
               "tone": "bad",
-              "result": "Under the heaviest pack the shelf lets go. An hour of hauling, and the pack takes the scrape.",
+              "result": "A ledge gives way under your heaviest pack. You spend an hour hauling it back up, and the pack gets scraped.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [

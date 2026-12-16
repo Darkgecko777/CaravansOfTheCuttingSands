@@ -64,10 +64,10 @@ namespace Caravans.Play
             RumourNote note = rumourNotes[rumourNotes.Count - 1];
             if (!RumourFits(note))
                 return string.Empty;
-            return "Rumours · " + GoodName((GoodId)note.Good)
-                + " in " + PlaceName((PlaceId)note.Town)
-                + ", buy " + CoinSide(note.Buy)
-                + ", sell " + CoinSide(note.Sell);
+            return "Rumour: in " + PlaceName((PlaceId)note.Town)
+                + ", " + GoodName((GoodId)note.Good)
+                + " costs " + CoinSide(note.Buy)
+                + " to buy and sells for " + CoinSide(note.Sell) + ".";
         }
 
         public int ActiveRumourCount()
@@ -88,12 +88,11 @@ namespace Caravans.Play
             int left = note.Expiry - Day;
             if (left < 0)
                 left = 0;
-            string days = left == 1 ? "1 day left" : left + " days left";
-            return GoodName((GoodId)note.Good)
-                + " in " + PlaceName((PlaceId)note.Town)
-                + ", buy " + CoinSide(note.Buy)
-                + ", sell " + CoinSide(note.Sell)
-                + ", " + days;
+            return "In " + PlaceName((PlaceId)note.Town)
+                + ", " + GoodName((GoodId)note.Good)
+                + " costs " + CoinSide(note.Buy)
+                + " to buy and sells for " + CoinSide(note.Sell)
+                + ". This holds for " + left + " more days.";
         }
 
         public bool CanSocialize()
@@ -768,10 +767,10 @@ namespace Caravans.Play
         void HearRumour(PlaceId town, GoodId good, int buy, int sell)
         {
             rumoursHeard.Insert(0, WorldClock.Date(Day)
-                + " · " + GoodName(good)
-                + " in " + PlaceName(town)
-                + ", buy " + CoinSide(buy)
-                + ", sell " + CoinSide(sell));
+                + ": in " + PlaceName(town)
+                + ", " + GoodName(good)
+                + " costs " + CoinSide(buy)
+                + " to buy and sells for " + CoinSide(sell) + ".");
         }
 
         static string NoteBlock(string title, List<string> lines)

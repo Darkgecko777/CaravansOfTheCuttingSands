@@ -217,14 +217,14 @@ namespace Caravans.Play.Tests
             Assert.IsFalse(fresh.MapPieceOwned(1));
             Assert.IsFalse(fresh.AchievementUnlocked("ACH_FIRST_PIECE"));
             Assert.IsFalse(fresh.AchievementUnlocked("ACH_EMBARK"));
-            Assert.IsTrue(fresh.MapLogbookBlock().Contains("No pieces of Sarn's map yet."));
+            Assert.IsTrue(fresh.MapLogbookBlock().Contains("No fragments of Sarn's map yet."));
         }
 
         [Test]
         public void MapPieceCaptionsAndLeaves()
         {
             var session = new CaravanSession();
-            Assert.AreEqual("Tamsa, rack-clerk of the mint", session.MapPieceSeller());
+            Assert.AreEqual("Tamsa, Kharûn tavern keeper", session.MapPieceSeller());
             string caption = session.MapPieceCaption(1);
             Assert.IsTrue(caption.Contains("fourth cave"));
             Assert.AreNotEqual(session.MapPieceBody(), caption);
@@ -237,7 +237,7 @@ namespace Caravans.Play.Tests
             string byline;
             string body;
             Assert.IsTrue(session.TryMapLeaf(1, out title, out byline, out body));
-            Assert.AreEqual("Leaf, torn at the fold", title);
+            Assert.AreEqual("Fragment, torn at the fold", title);
             Assert.IsTrue(byline.Contains("Sarn"));
             Assert.IsTrue(byline.Contains("Draven"));
             Assert.IsTrue(byline.Contains("9 Morvek, Year 31"));

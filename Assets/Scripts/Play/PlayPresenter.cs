@@ -900,7 +900,7 @@ namespace Caravans.Play
             campFit.minHeight = 66f;
             scoutMarketButton = StackButton(gatesColumn, "Send a sand swift", PressScout);
             scoutTip = scoutMarketButton.gameObject.AddComponent<HoverTooltip>();
-            scoutTip.SetText("Send a sand swift: 2 action points. It comes back with this town's highest demand and highest supply. The report goes in your logbook.");
+            scoutTip.SetText("Send a sand swift for 2 action points. It comes back with what this town wants most and has the most of, and the report goes in your logbook.");
             waterButton = StackButton(gatesColumn, "Fill water", () => session.TryFillWater());
             foodButton = StackButton(gatesColumn, "Fill food", () => session.TryFillFood());
             embarkButton = StackButton(gatesColumn, "Embark", Embark);
@@ -2260,7 +2260,7 @@ namespace Caravans.Play
             else
             {
                 cardTitle.text = camp ? "Make camp" : "The road";
-                cardBody.text = camp ? "The travel hours are spent." : "Choose a pace.";
+                cardBody.text = camp ? "Your travel hours are used up." : "Choose a pace.";
             }
 
             cardTitle.font = FrontArt.Display();
@@ -3239,7 +3239,7 @@ namespace Caravans.Play
             sellButton = TradePlate(actions, "Sell", PressSell, 0f);
             haggleButton = TradePlate(actions, "Haggle", PressHaggle, 128f);
             haggleTip = haggleButton.gameObject.AddComponent<HoverTooltip>();
-            haggleTip.SetText("Haggle: 1 action point. Your next trade here pays a smaller spread: 10% instead of 15% each way, or 5% with a haggler travelling with you. One trade only.");
+            haggleTip.SetText("Haggle for 1 action point. Your next trade here loses less to the spread: 10% instead of 15% each way, or 5% if a haggler travels with you. It only lasts for one trade.");
 
             lastTradeLine = Body(strip, UiType.Small, TextAlignmentOptions.MidlineLeft);
             lastTradeLine.color = Ink;
@@ -4616,7 +4616,7 @@ namespace Caravans.Play
             if (held >= capacity - 0.0001f)
                 return verb + " · full";
             if (session.StockOf(session.Dock, good) <= 0)
-                return verb + " · none on the shelf";
+                return verb + " · none for sale";
             return verb + " · " + session.BuyCost(session.Dock, good) + " coin";
         }
 
@@ -5879,7 +5879,7 @@ namespace Caravans.Play
                     logbookOpen = true;
                     FinishShot();
                     return logbookOpen
-                        && session.MapLogbookBlock().Contains("Piece 1 of 6")
+                        && session.MapLogbookBlock().Contains("Fragment 1 of 6")
                         && session.MessengerReportsBlock().Contains("Sand swift")
                         && !string.IsNullOrEmpty(session.RumoursHeardBlock());
                 case "lore-goods":
@@ -6351,7 +6351,7 @@ namespace Caravans.Play
                 && speakerRole.gameObject.activeSelf
                 && speakerRole.text == "Market clerk"
                 && speakerBody != null
-                && speakerBody.text.StartsWith("Counting hides");
+                && speakerBody.text.StartsWith("Welcome to the Kharûn market");
         }
 
         bool ShotSpeakerRepeat()
@@ -6371,7 +6371,7 @@ namespace Caravans.Play
                 && speakerName.text == "Lothe"
                 && speakerRole != null
                 && speakerRole.gameObject.activeSelf
-                && speakerRole.text == "Clerk of the Neth embassy"
+                && speakerRole.text == "Zamath tavern keeper"
                 && speakerBody != null
                 && !speakerBody.text.StartsWith("Lothe, from the Neth embassy");
         }
@@ -6389,7 +6389,7 @@ namespace Caravans.Play
             return speakerRoot != null
                 && speakerRoot.gameObject.activeSelf
                 && speakerName != null
-                && speakerName.text == "Tavern keeper"
+                && speakerName.text == "Thalor tavern keeper"
                 && speakerRole != null
                 && !speakerRole.gameObject.activeSelf;
         }

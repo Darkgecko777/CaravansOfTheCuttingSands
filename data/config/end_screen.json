@@ -3,7 +3,7 @@
   "status": "proposal",
   "title": "Embarked",
   "lines": [
-    "The six pieces make one map. Its line leads out from the oasis, past the end of every road, and your caravan goes with it.",
+    "The five fragments make one map. Its line leads out from the oasis, past the end of every road, and your caravan goes with it.",
     "What waits at the end of that line isn't written here."
   ],
   "footer": "Every road has a price.",
@@ -71,7 +71,7 @@
     },
     {
       "key": "mapDays",
-      "label": "Pieces, by date bought",
+      "label": "Fragments, by date bought",
       "format": "date list",
       "source": "WorldClock date of each map-piece purchase (all six are bought at Kharûn's Tavern)"
     },
@@ -83,7 +83,7 @@
     },
     {
       "key": "rescues",
-      "label": "Dragged home",
+      "label": "Times rescued",
       "format": "int",
       "source": "soft resets"
     },

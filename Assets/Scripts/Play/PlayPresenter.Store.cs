@@ -175,7 +175,7 @@ namespace Caravans.Play
             return StoreStocked()
                 && session.Dock == PlaceId.Thalor
                 && speakerName != null
-                && speakerName.text == "Tavern keeper";
+                && speakerName.text == "Thalor tavern keeper";
         }
     }
 }

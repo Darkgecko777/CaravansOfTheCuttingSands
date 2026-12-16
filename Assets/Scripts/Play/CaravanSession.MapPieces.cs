@@ -147,7 +147,7 @@ namespace Caravans.Play
         {
             get
             {
-                return "Embark is locked until you hold all six pieces of Sarn's map. You hold "
+                return "Embark is locked until you hold every fragment of Sarn's map. You hold "
                     + OwnedMapPieces + " of " + PiecesRequired() + ".";
             }
         }
@@ -231,7 +231,7 @@ namespace Caravans.Play
         public string MapPieceName(int oneBased)
         {
             MapPieceFile.Piece row = PieceRow(oneBased - 1);
-            return row != null && !string.IsNullOrEmpty(row.name) ? row.name : "Piece of Sarn's map";
+            return row != null && !string.IsNullOrEmpty(row.name) ? row.name : "Fragment of Sarn's map";
         }
 
         public string MapPieceBody()
@@ -474,7 +474,7 @@ namespace Caravans.Play
                     continue;
                 owned++;
                 text.Append('\n');
-                text.Append("Piece ");
+                text.Append("Fragment ");
                 text.Append(i + 1);
                 text.Append(" of ");
                 text.Append(PiecesRequired());
@@ -485,7 +485,7 @@ namespace Caravans.Play
             if (owned == 0)
             {
                 text.Append('\n');
-                text.Append("No pieces of Sarn's map yet.");
+                text.Append("No fragments of Sarn's map yet.");
             }
 
             return text.ToString();

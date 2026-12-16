@@ -7,157 +7,157 @@
     {
       "good": "ShimmersteelJars",
       "title": "Shimmersteel Jars",
-      "text": "Shimmersteel jars are made from the lowest grade of shimmersteel, worked at Kharûn into plain, thick-walled jars. They're made for basic, sturdy storage and are meant to survive the road. A crate is a bit heavy for the space it takes. Draven imports them from Kharûn."
+      "text": "Shimmersteel jars are plain, thick-walled jars made at Kharûn from the lowest grade of shimmersteel. They're built for sturdy, everyday storage and made to survive the road. A crate is a bit heavy for the space it takes up. Draven buys them from Kharûn."
     },
     {
       "good": "FingerFungus",
       "title": "Finger Fungus",
-      "text": "Finger fungus is a cave growth from the range around Draven, and it blooms in clusters that look like hands. It's edible and light, and sold as a cluster. The Ishka at Highmark buy it."
+      "text": "Finger fungus is a cave growth from the hills around Draven, and it grows in clusters shaped like hands. It's edible and light, and it's sold by the cluster. The Ishka buy it at Highmark."
     },
     {
       "good": "Water",
       "title": "Water",
-      "text": "Water is fresh water, and every settlement makes some. An abundant shelf opens cheaper, and a scarce shelf opens dearer. Ghorath and Rukh don't buy cargo water. The container looks local to the place that sells it."
+      "text": "Water is fresh drinking water, and every settlement has some to sell. Where water is plentiful it starts cheap, and where it's scarce it starts expensive. Ghorath and Rukh don't buy water as cargo. It's carried in whatever containers the selling town uses."
     },
     {
       "good": "Rations",
       "title": "Rations",
-      "text": "Rations are cooked travel food, such as hard bread, dried stew and pressed cake. They aren't an origin good, and every settlement makes some for its own people. The market doesn't buy or sell rations, and Fill food buys one shelf unit into the bag. Edible origin goods can be broken into rations at a bad rate."
+      "text": "Rations are cooked travel food, such as hard bread, dried stew and pressed cake. Every settlement makes them for its own people, and none is known for them. You can't buy or sell rations at the market. You fill your ration bag at the Gates instead. Edible goods can also be turned into rations, but you get much less out than they're worth."
     },
     {
       "good": "Shimmersteel",
       "title": "Shimmersteel",
-      "text": "Shimmersteel is the world's one metal, and it's mined only at Thalor. It leaves Thalor as raw bars or blooms, heavy, with mine grit on them rather than a polished surface. Working it changes the finish: Kharûn works the lowest grade into jars, Thalor the middle grade into cookware, and Veythar the highest grade into fineware. It's used for the jobs other metals would do, and it isn't coin."
+      "text": "Shimmersteel is the world's only metal, and it's mined only at Thalor. It leaves Thalor as heavy raw bars or blooms, still covered in mine grit. Kharûn works the lowest grade into jars, Thalor the middle grade into cookware, and Veythar the highest grade into fineware. It's used for every job a metal can do, but it isn't used for coin."
     },
     {
       "good": "ShimmersteelCookware",
       "title": "Shimmersteel Cookware",
-      "text": "Shimmersteel cookware is the practical middle grade of shimmersteel, worked at Thalor. It's a pot or a small set of ordinary heft, used as a road kitchen. The Thalor workshop makes it from shimmersteel and Titan's Heart-rock."
+      "text": "Shimmersteel cookware is made at Thalor from the middle grade of shimmersteel. It's a pot or a small set of ordinary weight, used as a road kitchen. Thalor's workshop makes it from shimmersteel and Titan's Heart-rock."
     },
     {
       "good": "ShimmersteelFineware",
       "title": "Shimmersteel Fineware",
-      "text": "Shimmersteel fineware is the highest grade of shimmersteel, worked at Veythar. It's a small precious set of cups, a bowl and a dish, and it's light for metal. Veythar mines no metal of its own and works bought shimmersteel into this grade."
+      "text": "Shimmersteel fineware is made at Veythar from the highest grade of shimmersteel. It's a small, valuable set of cups, a bowl and a dish, and it's light for metal. Veythar mines no metal of its own, so it buys shimmersteel to make it."
     },
     {
       "good": "FrostIron",
       "title": "Frost Iron",
-      "text": "Frost iron comes in small quantities from the caves in the range around Draven. It's a small bar, surprisingly heavy, and it isn't shimmersteel. Frost spreads from the ore. It's cold to the touch, always."
+      "text": "Frost iron comes in small amounts from the caves in the hills around Draven. It's sold as a small bar that's heavier than it looks, and it isn't shimmersteel. Frost spreads out from the ore, and it's always cold to the touch."
     },
     {
       "good": "TitansHeartRock",
       "title": "Titan's Heart-rock",
-      "text": "Titan's Heart-rock is a forge rock from Veythar, kept for very high heat. It takes the same space as a sack of tubers and weighs much more. It's dense, dark and heat-scarred. The Thalor workshop uses it with shimmersteel to make cookware."
+      "text": "Titan's Heart-rock is a forge rock from Veythar, used where very high heat is needed. It takes up as much space as a sack of tubers but weighs much more. It's dense, dark and scarred by heat. Thalor's workshop uses it with shimmersteel to make cookware."
     },
     {
       "good": "PalestoneBricks",
       "title": "Palestone Bricks",
-      "text": "Palestone bricks are a light, rigid building stone from Ashar, a mountain village that builds with stone, not metal. The stone looks like stone and lifts like wood, and its pale edges are sharp and clear. Ashar uses it as building stock."
+      "text": "Palestone bricks are a light, rigid building stone from Ashar, a mountain village that builds with stone instead of metal. The stone looks like stone but is as light as wood, and its pale edges are sharp. Ashar uses it to build."
     },
     {
       "good": "LivingLumber",
       "title": "Living Lumber",
-      "text": "Timber from the sentient trees of Zamath. Speakers settle each beam with the tree before it is cut, and the time it takes goes into the price. A two-person beam, the largest ordinary cargo on the road. Most wood in the world is Living Lumber. The knots weep sap."
+      "text": "Living Lumber is timber from the sentient trees of Zamath. Speakers settle each beam with the tree before it's cut, and the time that takes goes into the price. Each beam takes two people to carry, and it's the largest ordinary cargo on the road. Most wood in the world is Living Lumber. The knots weep sap."
     },
     {
       "good": "HulvBone",
       "title": "Hulv Bone",
-      "text": "Hulv bone is a massive construction bone from the hulv, a shore-grazer hunted at Ghûl with Numbspindle. It's cut as a beam, and it's the other awkward good beside Living Lumber, though heavier. It takes space and a second person to carry."
+      "text": "Hulv bone is a huge building bone from the hulv, a shore grazer that Ghûl hunts with Numbspindle. It's cut into beams. Like Living Lumber, it's awkward cargo that takes up space and needs a second person to carry, but it's heavier."
     },
     {
       "good": "WaterWitchingRods",
       "title": "Water Witching Rods",
-      "text": "Water witching rods are single light rods cut from Zamath's Living Lumber and used to find water. The Zamath workshop makes each rod from one Living Lumber. Draven imports them often."
+      "text": "Water witching rods are light rods used to find water. Zamath's workshop cuts each rod from one piece of Living Lumber. Draven buys them often."
     },
     {
       "good": "KhorCraftedTools",
       "title": "Khor Crafted Tools",
-      "text": "Khor crafted tools are a bundle of practical tools made at Kharûn. They are solid, not precious."
+      "text": "Khor crafted tools are a bundle of practical tools made at Kharûn. They're solid and useful, not valuable."
     },
     {
       "good": "VekKilnedPottery",
       "title": "Vek-kilned Pottery",
-      "text": "Vek-kilned pottery is intricately worked ceramics from Veythar. It is sold as a crate of ordinary clay heft."
+      "text": "Vek-kilned pottery is finely worked ceramics from Veythar. It's sold by the crate, at the ordinary weight of clay."
     },
     {
       "good": "ZarKunSinew",
       "title": "Zar'Kun Sinew",
-      "text": "Zar'Kun sinew is tentacle rope from the non-sentient larval form of the Zar'Kun, coiled at Ghûl. It's sold as a coil, bulky more than dense. It's a common binding, often a soft pale suckered cord."
+      "text": "Zar'Kun sinew is a soft, pale rope with suckers along it, made from the tentacles of the young Zar'Kun, which can't think, and coiled at Ghûl. It's sold by the coil, and it's bulky rather than heavy. It's a common binding."
     },
     {
       "good": "ScrubcastResin",
       "title": "Scrubcast Resin",
-      "text": "Scrubcast resin is the sticky industrial byproduct of pulling scrubstone at Kharûn. It's sold as a pot or cake. It isn't the coin, which is made from the scrubstone itself."
+      "text": "Scrubcast resin is a sticky leftover from digging scrubstone at Kharûn. It's sold by the pot or the cake. It isn't coin, which is made from the scrubstone itself."
     },
     {
       "good": "BrineScrub",
       "title": "Brine Scrub",
-      "text": "Brine scrub is industrial salt made by desalting sea water at Zamath. It's sold as a heavy sack. It isn't Sorel's edible salts, Fire Salt and Sweetrock."
+      "text": "Brine scrub is industrial salt made at Zamath by taking the salt out of sea water. It's sold in heavy sacks. It isn't the same as Sorel's edible salts, Fire Salt and Sweetrock."
     },
     {
       "good": "MorRoot",
       "title": "Mor Root",
-      "text": "Mor root is a plant fibre from Ghorath, used for heating and light. It's burned as kindling and shaved down for lamp wicks. It's sold as a very light stack, and it isn't a binding."
+      "text": "Mor root is a plant fibre from Ghorath, used for heat and light. It's burned as kindling and shaved down into lamp wicks. It's sold in very light stacks, and it isn't used for binding."
     },
     {
       "good": "GiantDuzhuHide",
       "title": "Giant Duzhu Hide",
-      "text": "Giant Duzhu hide is an Ishka good, exported through Thalor. It's the rolled hide of the colossal wild Giant Duzhu, which is never tamed. It's bulky more than dense. The Giant Duzhu is about three storeys tall, and hunters barely reach its toes."
+      "text": "Giant Duzhu hide comes from the Ishka and reaches the market through Thalor. It's the rolled hide of the huge wild Giant Duzhu, which nobody has ever tamed. It's bulky rather than heavy. A Giant Duzhu is about three storeys tall, and hunters barely reach its toes."
     },
     {
       "good": "PincerBeastFur",
       "title": "Pincer Beast Fur",
-      "text": "Pincer beast fur comes from the pincer beasts of Torvern, elephant-sized shaggy crabs with rust-brown bristle fur. It's sold as a stack of uneven pelts, bulky more than dense."
+      "text": "Pincer beast fur comes from the pincer beasts of Torvern, huge shaggy crab-like beasts with rust-brown bristles. The fur is only cut from beasts that have died. It's sold as a stack of uneven pelts, bulky rather than heavy."
     },
     {
       "good": "ClackFiendMoltSkin",
       "title": "Clack Fiend Molt-skin",
-      "text": "Clack fiend molt-skin is the pale, translucent, pearly shed of the clack fiend, worked at Kethra. The Kethrans drag the sheds off while the fiends molt and dry them, so the good is shed, not taken from a kill. It's processed from large segments into a thin, oily sheet, light enough that a sack almost shows its contents. Every ordinary sack or pouch in the world is molt-skin."
+      "text": "Clack fiend molt-skin is the pale, see-through, pearly shell a clack fiend sheds, worked at Kethra. The Kethrans drag the sheds away while the fiends are molting and dry them, so nothing is killed for it. The big pieces are worked into thin, oily sheets, so light that a sack almost shows what's inside. Every ordinary sack or pouch in the world is made of molt-skin."
     },
     {
       "good": "LurkthornFlesh",
       "title": "Lurkthorn Flesh",
-      "text": "Lurkthorn flesh is the pulp of the Lurkthorn, a squat, barrel-bodied carnivorous plant of the Kharûn scrub that drags itself on root-legs and ambushes prey. The pulp is dense, dark crimson and meat-like, and sits under a thick spined rind. It's edible, a modest cut of ordinary heft, and more like meat than a vegetable."
+      "text": "Lurkthorn flesh is the pulp of the Lurkthorn, a squat, barrel-shaped meat-eating plant from the scrub around Kharûn that drags itself along on root-legs and ambushes its prey. The pulp is dense, dark red and meaty, under a thick spiny rind. It's edible and sold as a modest cut of ordinary weight. It's more like meat than a vegetable."
     },
     {
       "good": "KelEelFlesh",
       "title": "Kel Eel Flesh",
-      "text": "Kel eel flesh is brine meat from Rukh, taken from the kel eel. It's edible and cures easily. It's sold as sides or a crate of solid heft, and it breaks into rations at the bad rate."
+      "text": "Kel eel flesh is salted meat from the kel eel, caught at Rukh. It's edible and cures easily. It's sold as sides or by the crate, and it's fairly heavy. It can be turned into rations, but you get much less out than it's worth."
     },
     {
       "good": "ClackFiendLarvae",
       "title": "Clack Fiend Larvae",
-      "text": "Clack fiend larvae are the large eggs of the clack fiend, crated at Kethra. They are edible and of ordinary heft."
+      "text": "Clack fiend larvae are the large eggs of the clack fiend, packed in crates at Kethra. They're edible and of ordinary weight."
     },
     {
       "good": "MoonSoakedZethiBulb",
       "title": "Moon Soaked Zethi-Bulb",
-      "text": "Moon soaked Zethi-bulb is an edible terrace tuber from Veythar, grown on its terraced spring farms. It's sold as a sack of ordinary farm heft."
+      "text": "Moon soaked Zethi-bulb is an edible tuber grown on Veythar's terraced spring farms. It's sold by the sack, at the ordinary weight of farm produce."
     },
     {
       "good": "FireSalt",
       "title": "Fire Salt",
-      "text": "Fire salt is a spicy edible salt from the salt pans at Sorel, on the salt flats south of the main map. It's sold as a cake or pouch of ordinary salt heft. It isn't Zamath's industrial Brine Scrub."
+      "text": "Fire salt is a spicy edible salt from the salt pans at Sorel, on the salt flats to the south. It's sold as a cake or a pouch, at the ordinary weight of salt. It isn't the same as Zamath's industrial Brine Scrub."
     },
     {
       "good": "Sweetrock",
       "title": "Sweetrock",
-      "text": "Sweetrock is a sweet edible salt from the salt pans at Sorel, on the salt flats south of the main map. It has the same heft as Fire Salt and a different face. It isn't Zamath's industrial Brine Scrub."
+      "text": "Sweetrock is a sweet edible salt from the salt pans at Sorel, on the salt flats to the south. It weighs the same as Fire Salt but looks different. It isn't the same as Zamath's industrial Brine Scrub."
     },
     {
       "good": "SweetBliss",
       "title": "Sweet Bliss Pomegranates",
-      "text": "Sweet Bliss pomegranates are the fruit of the sentient trees of Zamath, which speakers debate for fruit and lumber. They're sweet and euphoric, and sold as a light handful. They're food until they spoil, and then they turn toxic."
+      "text": "Sweet Bliss pomegranates are the fruit of Zamath's sentient trees, which the speakers bargain with for fruit and lumber. They're sweet and make you feel euphoric, and they're sold by the light handful. They're good to eat until they spoil, and then they turn toxic."
     },
     {
       "good": "SunburntBrew",
       "title": "Sunburnt Brew",
-      "text": "Sunburnt brew is liquor made from the fermented guts of the dune mollusks of Moraq. It's sold light."
+      "text": "Sunburnt brew is a liquor made from the fermented guts of the dune mollusks of Moraq. The husk-cutters seal it in the mollusk's own husk, and it keeps best that way. It's a light good to carry."
     },
     {
       "good": "CrimsonEyedMelonJuice",
       "title": "Crimson Eyed Melon Juice",
-      "text": "Crimson eyed melon juice is a hallucinogenic hookah juice from Ghorath, and it's legal. It's sold as a light flask. It's contraband at Veythar and Thalor."
+      "text": "Crimson eyed melon juice is a juice from Ghorath that's smoked in hookahs and causes visions. It's sold in a light flask. It's legal in most towns, but it's banned in Veythar and Thalor."
     },
     {
       "good": "DreamLotusNectar",
@@ -167,189 +167,189 @@
     {
       "good": "SarnsBaneLiver",
       "title": "Sarn's Bane Liver",
-      "text": "Sarn's Bane liver is the organ oil of the Sarn's Bane, casked at Rukh. It's sold as a cask of solid heft and kept in hide-sealed clay oil jars. It's the good that Kharûn's markets ask for."
+      "text": "Sarn's Bane liver is oil rendered from the organs of the Sarn's Bane, put into casks at Rukh. It's sold by the cask, fairly heavy, and kept in clay oil jars sealed with hide. Kharûn's markets buy it."
     },
     {
       "good": "Numbspindle",
       "title": "Numbspindle",
-      "text": "Numbspindle is a potent anesthetic from Ghorath. It's medicine in the city, and it's the hunting tool Ghûl uses on the hulv. It's sold as a small, light bundle. At Ghûl it's used in the hunt that takes Hulv Bone."
+      "text": "Numbspindle is a strong painkiller from Ghorath. It's used as medicine in the city, and Ghûl uses it to hunt the hulv for Hulv Bone. It's sold as a small, light bundle."
     },
     {
       "good": "DuneMolluskPearls",
       "title": "Dune Mollusk Pearls",
-      "text": "Dune mollusk pearls come from the dune mollusks of Moraq, alien gourd-like husks that live in the dunes with pearls inside. They're desert shells, not sea oysters. They're sold as a very light pouch and are a luxury."
+      "text": "Dune mollusk pearls come from the dune mollusks of Moraq, strange gourd-like husks that live in the dunes with pearls inside. They're desert shells, not sea shells. They're sold in very light pouches and are a luxury."
     },
     {
       "good": "EyesOfArkhul",
       "title": "Eyes of Arkhul",
-      "text": "Eyes of Arkhul are gizzard gems from Neth, sold as a very light pouch. They're a luxury, named for a sacred figure, and not costume jewellery. They're taken from the gut of what the people of Neth worship."
+      "text": "Eyes of Arkhul are gems from Neth, taken from the gizzard of the creature the people of Neth worship. They're named after a sacred figure. They're sold in very light pouches and are a real luxury."
     },
     {
       "good": "TerrorshriekTalons",
       "title": "Terrorshriek Talons",
-      "text": "Terrorshriek talons come from the terrorshrieks, the oversized birds of prey that hunt the ranges around Ashar. They are sold a few at a time in a wrap, light and dangerous."
+      "text": "Terrorshriek talons come from terrorshrieks, the huge birds of prey that hunt the ranges around Ashar. They're sold a few at a time in a wrap, and they're light and dangerous."
     },
     {
       "good": "KelkrisFeathers",
       "title": "Kelkris Feathers",
-      "text": "Kelkris feathers are the underfeathers of the kelkris of Torvern. The kelkris is a feathered rodent, not a bird, with a drab sand-tan outer coat and brilliant turquoise, saffron and rose underfeathers. Those underfeathers flare in mating displays or when startled. The feathers are sold as a light bundle with almost no heft."
+      "text": "Kelkris feathers are the underfeathers of the kelkris of Torvern. A kelkris is a feathered rodent, not a bird, with a dull sand-coloured outer coat and bright turquoise, saffron and rose underfeathers. It spreads those underfeathers to attract a mate or when it's startled. The feathers are sold in light bundles that weigh almost nothing."
     },
     {
       "good": "RethsBlood",
       "title": "Reth's Blood",
-      "text": "Reth's Blood is gland ink from Neth. It is sold as a light vial."
+      "text": "Reth's Blood is an ink from Neth, made from the gland of a creature. It's sold in light vials."
     },
     {
       "good": "IshkaMusicMakers",
       "title": "Ishka Crafted Music Makers",
-      "text": "Ishka crafted music makers are instruments made by the Ishka, nomads from the uncharted dunes north of the map, and exported through Thalor. The bundle holds a drum, a lumber body and a pipe. It's awkward, but not very heavy."
+      "text": "Ishka crafted music makers are instruments made by the Ishka, nomads from the uncharted dunes to the north, and they reach the market through Thalor. Each bundle holds a drum, a wooden body and a pipe. It's awkward to carry, but not very heavy."
     },
     {
       "good": "SeaWater",
       "title": "Sea Water",
-      "text": "Sea water is shore cargo, not an origin good, and seven shores draw it: Westmark, Neth, Sorel, Zamath, Ghûl, Kaleth and Brineford. It's priced as the local pure water. Those shores don't buy it back, and neither do Ghorath or Rukh. A sale of sea water elsewhere puts it on the pure-water shelf. The caravan doesn't desalt it."
+      "text": "Sea water is cargo drawn on the coast at seven places: Westmark, Neth, Sorel, Zamath, Ghûl, Kaleth and Brineford. It's priced like local fresh water. Those seven places don't buy it back, and neither do Ghorath or Rukh. Anywhere else, it sells as ordinary water. Your caravan can't take the salt out of it."
     }
   ],
   "places": [
     {
       "place": "Kharun",
       "title": "Kharûn",
-      "tier1": "Kharûn is the mint city, a tawny, glittery scrubstone fortress and treasury keep with a double-towered gate. Scrubstone comes out of the ground here and becomes coin.",
+      "tier1": "Kharûn is the mint city, a tawny, glittering scrubstone fortress and treasury with a double-towered gate. Scrubstone is dug out of the ground here and made into coin.",
       "tier2": "The city works the lowest grade of shimmersteel into plain jars and buys organ oil from Rukh. It doesn't mine shimmersteel.",
-      "tier3": "Organic scrubstone spires, like crystal-glinting stalagmites, stand in the city."
+      "tier3": "Spires of scrubstone grow up in the city like glinting crystal stalagmites."
     },
     {
       "place": "Draven",
       "title": "Draven",
-      "tier1": "Draven is a highland village in the foothills at the base of a small mountain range, with caves around it. Its goods, Frost Iron and Finger Fungus, are found in that range.",
-      "tier2": "It imports Water Witching Rods from Zamath and Shimmersteel Jars from Kharûn. The Ishka at Highmark buy its fungus.",
-      "tier3": "Frost spreads from the ore."
+      "tier1": "Draven is a highland village in the foothills of a small mountain range, with caves all around it. Its goods, Frost Iron and Finger Fungus, are found in those hills.",
+      "tier2": "It buys Water Witching Rods from Zamath and Shimmersteel Jars from Kharûn. The Ishka at Highmark buy its fungus.",
+      "tier3": "Frost spreads out from the ore."
     },
     {
       "place": "Zamath",
       "title": "Zamath",
-      "tier1": "Zamath is a shore city of pale whitewashed coral-stone tiered houses built around eyed elder trees, with stone speaking terraces, salt pans and a red mud-brick Neth embassy.",
-      "tier2": "The trees are sentient, and speakers debate them for fruit and lumber. Cutting them down has gone badly.",
-      "tier3": "Neth is reached from here across the water, with no travel time. Draven often imports its witching rods."
+      "tier1": "Zamath is a shore city of pale, whitewashed coral-stone houses built in tiers around ancient trees with eyes. It has stone terraces where the speakers talk, salt pans, and a red mud-brick Neth embassy.",
+      "tier2": "The trees can think, and the speakers bargain with them for fruit and lumber. Cutting them down has gone badly in the past.",
+      "tier3": "You can reach Neth from here across the water, and the crossing takes no time. Draven often buys its witching rods."
     },
     {
       "place": "Thalor",
       "title": "Thalor",
-      "tier1": "Thalor is a sprawling ochre mud-brick city with an irregular wall and a central hall, and it holds the world's only shimmersteel mine.",
-      "tier2": "It's proud and formal, and dependent on the west. It's the door for Ishka goods from the uncharted dunes north of the map, and it works the middle grade of shimmersteel into cookware.",
-      "tier3": "Its gate is flanked by two Giant Duzhu fin plates, kept as trophies."
+      "tier1": "Thalor is a sprawling city of ochre mud brick with an uneven wall and a central hall. It has the world's only shimmersteel mine.",
+      "tier2": "It's a proud, formal city that relies on trade with the west. Ishka goods from the uncharted dunes to the north come into the world through Thalor, and it works the middle grade of shimmersteel into cookware.",
+      "tier3": "Two Giant Duzhu fin plates stand on either side of its gate as trophies."
     },
     {
       "place": "Veythar",
       "title": "Veythar",
-      "tier1": "Veythar is an isolationist, militant farming city with terraced farms fed by mountain spring water. Its buildings are rock.",
+      "tier1": "Veythar is a closed-off, military farming city whose terraced farms are fed by mountain spring water. Its buildings are cut from rock.",
       "tier2": "It mines no metal of its own and works bought shimmersteel into the highest grade, fineware.",
       "tier3": "Its goods include Moon Soaked Zethi-Bulb, Titan's Heart-rock and Vek-kilned Pottery."
     },
     {
       "place": "Ghorath",
       "title": "Ghorath",
-      "tier1": "Ghorath is an oasis fortress, and fresh water is the ordinary good there. Its exports are its named plants: Dream Lotus Nectar, Crimson Eyed Melon Juice, Numbspindle and Mor Root.",
-      "tier2": "A turquoise pool in the city holds pale glowing violet dream lotus, and a dark olive Mor Root bog sits nearby.",
+      "tier1": "Ghorath is an oasis fortress, where fresh water is nothing special. It sells its plants: Dream Lotus Nectar, Crimson Eyed Melon Juice, Numbspindle and Mor Root.",
+      "tier2": "A turquoise pool in the city holds pale, glowing violet dream lotus, and there's a dark olive Mor Root bog nearby.",
       "tier3": "Dream lotus nectar is sold openly here, but every other town bans it. Numbspindle is medicine here, and the hunting tool Ghûl uses on the hulv."
     },
     {
       "place": "Ashar",
       "title": "Ashar",
-      "tier1": "Ashar is a mountain village of fieldstone houses that climb a rock spur, reached through Ridgewatch.",
-      "tier2": "It builds with stone, not metal, using palestone, which is pale, sharp-edged and light as wood. Terrorshrieks, oversized birds of prey, hunt the ranges around it.",
+      "tier1": "Ashar is a mountain village of fieldstone houses that climb up a rock spur. You reach it through Ridgewatch.",
+      "tier2": "It builds with stone instead of metal, using palestone, which is pale, sharp-edged and as light as wood. Terrorshrieks, huge birds of prey, hunt the ranges around it.",
       "tier3": "Food is scarce there."
     },
     {
       "place": "Moraq",
       "title": "Moraq",
-      "tier1": "Moraq is a dune village that trades two luxury goods, Dune Mollusk Pearls and Sunburnt Brew.",
-      "tier2": "The dune mollusks are alien gourd-like husks that live in the dunes, with pearls inside.",
-      "tier3": "The village pays well for water, including brine. Water is scarce there."
+      "tier1": "Moraq is a dune village that trades in two luxury goods, Dune Mollusk Pearls and Sunburnt Brew.",
+      "tier2": "The dune mollusks are strange gourd-like husks that live in the dunes, with pearls inside.",
+      "tier3": "Water is scarce there, and the village pays well for it, even for sea water."
     },
     {
       "place": "Torvern",
       "title": "Torvern",
-      "tier1": "Torvern is a foothill road village of pincer beasts and kelkris.",
-      "tier2": "Pincer beasts are elephant-sized, shaggy rust-brown crabs with big claws, and their fur is a trade good. Kelkris are feathered rodents, not birds, and they eat the molt and leavings of the pincer beasts.",
-      "tier3": "Their underfeathers are the traded feathers. Food is scarce there."
+      "tier1": "Torvern is a foothill village on the road, home to pincer beasts and kelkris.",
+      "tier2": "Pincer beasts are huge, shaggy, rust-brown crab-like beasts with big claws, and their fur is traded. Kelkris are feathered rodents, not birds, and they eat the shed shell and scraps of the pincer beasts.",
+      "tier3": "Their underfeathers are the feathers that get traded. Food is scarce there."
     },
     {
       "place": "Sorel",
       "title": "Sorel",
-      "tier1": "Sorel is a salt flat settlement south of the main map, with salt-block huts, red, gold and cream salt cones, cake racks and evaporation pans.",
-      "tier2": "Both of its goods, Fire Salt and Sweetrock, are edible salts. They aren't Zamath's industrial Brine Scrub.",
+      "tier1": "Sorel is a settlement on the salt flats to the south, with salt-block huts, red, gold and cream salt cones, racks of salt cakes and evaporation pans.",
+      "tier2": "Both of its goods, Fire Salt and Sweetrock, are edible salts. They aren't the same as Zamath's industrial Brine Scrub.",
       "tier3": "Sorel draws sea water."
     },
     {
       "place": "Kethra",
       "title": "Kethra",
-      "tier1": "Kethra is a village in foothill scree that is clack fiend country. Clack fiends are ox-sized, hostile armoured insect-crabs that molt each season and leave pale, translucent, pearly sheds.",
-      "tier2": "The Kethrans drag the sheds off during molting and dry them, and they don't have to kill for molt-skin. Both of its goods, Clack Fiend Molt-skin and Clack Fiend Larvae, come off the clack fiend.",
-      "tier3": "A shed carapace is used as a hall."
+      "tier1": "Kethra is a village on the scree in the foothills, in clack fiend country. Clack fiends are large, aggressive, armoured crab-like insects that molt every season and leave pale, see-through, pearly shells behind.",
+      "tier2": "The Kethrans drag the shed shells away while the fiends are molting and dry them, so they don't have to kill anything for molt-skin. Both of the village's goods, Clack Fiend Molt-skin and Clack Fiend Larvae, come from the clack fiend.",
+      "tier3": "A shed clack fiend shell is used as the village hall."
     },
     {
       "place": "Neth",
       "title": "Neth",
-      "tier1": "Neth is a sea village with no road leg, reached from Zamath across the water.",
-      "tier2": "Part of Zamath is the Neth embassy. Its goods are Eyes of Arkhul and Reth's Blood.",
+      "tier1": "Neth is a village by the sea with no road to it. You reach it by boat from Zamath.",
+      "tier2": "The Neth embassy is in Zamath. Neth sells Eyes of Arkhul and Reth's Blood.",
       "tier3": "Neth draws sea water and doesn't buy it back."
     },
     {
       "place": "Rukh",
       "title": "Rukh",
-      "tier1": "Rukh is a sea village reached from Westmark, with a longhouse, a round watch-hut, eel racks, a rendering vat and hide-sealed clay oil jars. Its gate is a Sarn's Bane jawbone.",
-      "tier2": "Its goods are Sarn's Bane Liver, the organ oil Kharûn's markets ask for, and Kel Eel Flesh.",
-      "tier3": "Water is abundant there, but Rukh buys neither cargo water nor sea water."
+      "tier1": "Rukh is a village by the sea, reached by boat from Westmark, with a longhouse, a round watch-hut, eel racks, a rendering vat and clay oil jars sealed with hide. Its gate is made from the jawbone of a Sarn's Bane.",
+      "tier2": "It sells Sarn's Bane Liver, the organ oil that Kharûn's markets buy, and Kel Eel Flesh.",
+      "tier3": "Water is plentiful there, but Rukh buys neither fresh water nor sea water as cargo."
     },
     {
       "place": "Ghul",
       "title": "Ghûl",
-      "tier1": "Ghûl is a shore village east of Southmark, reached by a normal road, unlike Neth and Rukh. Its long hide tent is stretched over a hulv ribcage and spine, which form the frame.",
-      "tier2": "The hulv are shore-grazers hunted with Numbspindle, and their bone is construction stock. Zar'Kun Sinew is tentacle rope from the non-sentient larval form of the Zar'Kun.",
+      "tier1": "Ghûl is a shore village east of Southmark, and unlike Neth and Rukh, you can reach it by road. Its long hide tent is stretched over the ribcage and spine of a hulv, which serve as the frame.",
+      "tier2": "The hulv are shore grazers hunted with Numbspindle, and their bone is used for building. Zar'Kun Sinew is rope made from the tentacles of the young Zar'Kun, which can't think.",
       "tier3": "Ghûl draws sea water."
     },
     {
       "place": "Westmark",
       "title": "Westmark",
-      "tier1": "Westmark is a post. It's one of the six posts. None of them makes a unique origin good, though water and rations are made there as at every settlement.",
-      "tier2": "It draws sea water and doesn't buy it back. Rukh is reached from Westmark across the water, with no hop.",
-      "tier3": "When all six pieces of Sarn's map are bought, the way from Westmark to Sarn's Rest opens."
+      "tier1": "Westmark is one of the six posts. None of the posts makes a good of its own, though, like every settlement, they all sell water and rations.",
+      "tier2": "It draws sea water and doesn't buy it back. You can reach Rukh by boat from Westmark, and the crossing takes no time.",
+      "tier3": "You can always take the road from Westmark to Sarn's Rest. At Sarn's Rest, you can Embark only once you hold all five fragments of Sarn's map."
     },
     {
       "place": "Kaleth",
       "title": "Kaleth",
-      "tier1": "Kaleth is a post. It's one of the six posts. None of them makes a unique origin good, though water and rations are made there as at every settlement.",
-      "tier2": "Its name is old tongue, which is allowed on a post, unlike the road English names of the other posts.",
+      "tier1": "Kaleth is one of the six posts. None of the posts makes a good of its own, though, like every settlement, they all sell water and rations.",
+      "tier2": "Its name is in the old tongue, which is allowed for a post. The other posts all have plain road names.",
       "tier3": "Kaleth draws sea water and doesn't buy it back."
     },
     {
       "place": "Southmark",
       "title": "Southmark",
-      "tier1": "Southmark is a post. It's one of the six posts. None of them makes a unique origin good, though water and rations are made there as at every settlement.",
+      "tier1": "Southmark is one of the six posts. None of the posts makes a good of its own, though, like every settlement, they all sell water and rations.",
       "tier2": "Water is scarce there.",
-      "tier3": "The road to Sorel runs from Southmark, and Ghûl lies east of it."
+      "tier3": "The road to Sorel starts at Southmark, and Ghûl lies to the east."
     },
     {
       "place": "Highmark",
       "title": "Highmark",
-      "tier1": "Highmark is a post. It's one of the six posts. None of them makes a unique origin good, though water and rations are made there as at every settlement.",
-      "tier2": "The Ishka come to Highmark for Draven fungus, but Highmark doesn't produce Ishka goods.",
+      "tier1": "Highmark is one of the six posts. None of the posts makes a good of its own, though, like every settlement, they all sell water and rations.",
+      "tier2": "The Ishka come to Highmark for Draven's fungus, but Ishka goods aren't sold at Highmark.",
       "tier3": "Water is scarce there."
     },
     {
       "place": "Brineford",
       "title": "Brineford",
-      "tier1": "Brineford is a post. It's one of the six posts. None of them makes a unique origin good, though water and rations are made there as at every settlement.",
+      "tier1": "Brineford is one of the six posts. None of the posts makes a good of its own, though, like every settlement, they all sell water and rations.",
       "tier2": "It draws sea water and doesn't buy it back.",
       "tier3": "Roads run from Brineford to Kharûn, Torvern and Moraq."
     },
     {
       "place": "Ridgewatch",
       "title": "Ridgewatch",
-      "tier1": "Ridgewatch is a post in mountain country, on the road to Ashar. It's one of the six posts. None of them makes a unique origin good, though water and rations are made there as at every settlement.",
+      "tier1": "Ridgewatch is a post in the mountains, on the road to Ashar. It's one of the six posts. None of the posts makes a good of its own, though, like every settlement, they all sell water and rations.",
       "tier2": "Food is scarce there.",
-      "tier3": "A road also runs from Ridgewatch to Torvern."
+      "tier3": "Another road runs from Ridgewatch to Torvern."
     }
   ]
 }

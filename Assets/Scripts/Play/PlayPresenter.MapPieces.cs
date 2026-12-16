@@ -218,7 +218,7 @@ namespace Caravans.Play
                 layout.childForceExpandHeight = false;
                 bool owned = session.MapPieceOwned(i);
                 bool onSale = session.MapPieceOnSale(i);
-                string title = "Sarn's map, piece " + i + " of " + count;
+                string title = "Sarn's map, fragment " + i + " of " + count;
                 string status;
                 if (owned)
                     status = "Owned";
@@ -259,9 +259,9 @@ namespace Caravans.Play
                     var readFit = readRow.gameObject.AddComponent<LayoutElement>();
                     readFit.preferredHeight = 64f;
                     readFit.minHeight = 64f;
-                    Button read = StackButton(readRow, "Read the leaf", () => OpenMapLeaf(piece));
+                    Button read = StackButton(readRow, "Read the fragment", () => OpenMapLeaf(piece));
                     tavernBuys.Add(read);
-                    copy.Append("\nRead the leaf");
+                    copy.Append("Read the fragment");
                 }
 
                 if (!onSale)
@@ -527,8 +527,8 @@ namespace Caravans.Play
             int rows = 0;
             if (session != null && !session.Traveling)
             {
-                rows += AppendAgentRow(awayAgents, copy, "Haggler", "Cuts the spread from 15% to 10% each way while travelling.", false);
-                rows += AppendAgentRow(awayAgents, copy, "Guard", "While travelling, bandit odds shift your way.", false);
+                rows += AppendAgentRow(awayAgents, copy, "Haggler", "while travelling, cuts the spread from 15% to 10% each way.", false);
+                rows += AppendAgentRow(awayAgents, copy, "Guard", "while travelling, tips fights with bandits in your favour.", false);
             }
 
             var fit = awayAgents.GetComponent<LayoutElement>();
@@ -555,7 +555,7 @@ namespace Caravans.Play
             {
                 TextMeshProUGUI empty = Body(tavernRows, UiType.Small, TextAlignmentOptions.MidlineLeft);
                 empty.color = Ink;
-                empty.text = "No rumours. Socialise to hear one.";
+                empty.text = "No rumours yet. Socialise to hear one.";
                 empty.textWrappingMode = TextWrappingModes.NoWrap;
                 empty.overflowMode = TextOverflowModes.Ellipsis;
                 empty.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
@@ -598,8 +598,8 @@ namespace Caravans.Play
             header.text = "Agents";
             header.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
             copy.Append(header.text);
-            AppendAgentRow(tavernRows, copy, "Haggler", "Cuts the spread from 15% to 10% each way while travelling.", true);
-            AppendAgentRow(tavernRows, copy, "Guard", "While travelling, bandit odds shift your way.", true);
+            AppendAgentRow(tavernRows, copy, "Haggler", "while travelling, cuts the spread from 15% to 10% each way.", true);
+            AppendAgentRow(tavernRows, copy, "Guard", "while travelling, tips fights with bandits in your favour.", true);
         }
 
         int AppendAgentRow(RectTransform parent, StringBuilder copy, string role, string effect, bool kharun)
@@ -691,13 +691,7 @@ namespace Caravans.Play
 
         string LeadPriceLine()
         {
-            int price = session.NextMapPiecePrice();
-            int leads = session.MapPieceLeads;
-            if (leads <= 0)
-                return price + " coin";
-            if (leads == 1)
-                return price + " coin with 1 lead";
-            return price + " coin with " + leads + " leads";
+            return session.NextMapPiecePrice() + " coin";
         }
 
         void BuyShownPiece(int oneBased)
@@ -1132,8 +1126,8 @@ namespace Caravans.Play
                 && tavernTab != null
                 && tavernTab.gameObject.activeSelf
                 && tavernCopy.Contains("Needs Kharûn rank 1")
-                && tavernCopy.Contains("Sarn's map, piece 1 of 6")
-                && tavernCopy.Contains("Tamsa, rack-clerk of the mint")
+                && tavernCopy.Contains("Sarn's map, fragment 1 of 6")
+                && tavernCopy.Contains("Tamsa, Kharûn tavern keeper")
                 && tavernCopy.Contains("fourth cave")
                 && !tavernCopy.Contains("A fragment of Sarn's map.")
                 && !tavernCopy.Contains("\nBuy");
@@ -1152,7 +1146,7 @@ namespace Caravans.Play
             plazaSpot = PlazaSpot.Tavern;
             session.NoteTavernEntry();
             FinishShot();
-            return tavernCopy.Contains("1 lead: 540 coin")
+            return tavernCopy.Contains("540 coin")
                 && tavernCopy.Contains("\nBuy")
                 && !tavernCopy.Contains("Buy grey")
                 && tavernCopy.Contains("Needs Kharûn rank 3");
@@ -1174,9 +1168,9 @@ namespace Caravans.Play
             return session.MapPieceOwned(1)
                 && tavernCopy.Contains("Owned")
                 && tavernCopy.Contains("Needs Kharûn rank 3")
-                && tavernCopy.Contains("Tamsa, rack-clerk of the mint")
+                && tavernCopy.Contains("Tamsa, Kharûn tavern keeper")
                 && tavernCopy.Contains("fourth cave")
-                && tavernCopy.Contains("\nRead the leaf")
+                && tavernCopy.Contains("Read the fragment")
                 && !tavernCopy.Contains("\nBuy");
         }
 
@@ -1188,7 +1182,7 @@ namespace Caravans.Play
             return leafRoot != null
                 && leafRoot.gameObject.activeSelf
                 && leafTitle != null
-                && leafTitle.text == "Leaf, torn at the fold"
+                && leafTitle.text == "Fragment, torn at the fold"
                 && leafByline != null
                 && leafByline.text.Contains("Sarn")
                 && leafByline.text.Contains("Draven")
@@ -1283,7 +1277,7 @@ namespace Caravans.Play
                 && tavernCopy.Contains("\nHire")
                 && !tavernCopy.Contains("\nHire grey")
                 && !tavernCopy.Contains("\nDismiss")
-                && tavernCopy.Contains("Sarn's map, piece 1 of 6")
+                && tavernCopy.Contains("Sarn's map, fragment 1 of 6")
                 && !tavernCopy.Contains("A fragment of Sarn's map.");
         }
 
@@ -1365,9 +1359,9 @@ namespace Caravans.Play
                 && tavernEntryTitle != null
                 && tavernEntryTitle.text == "Kharûn Tavern"
                 && tavernEntryLine != null
-                && tavernEntryLine.text.Contains("The mint city")
+                && tavernEntryLine.text.Contains("the mint city")
                 && tavernEntryBody != null
-                && tavernEntryBody.text.Contains("At noon every grain")
+                && tavernEntryBody.text.Contains("At noon, the grit")
                 && WorldClock.TavernTime(session.Hour) == "midday";
         }
 
@@ -1389,7 +1383,7 @@ namespace Caravans.Play
                 && cardTitle.text == "Sarn's Rest"
                 && cardBody != null
                 && cardBody.text.Contains("Plain lilies grow at the water's edge")
-                && cardBody.text.Contains("Embark is locked until you hold all six pieces of Sarn's map. You hold 2 of 6.")
+                && cardBody.text.Contains("Embark is locked until you hold every fragment of Sarn's map. You hold 2 of 6.")
                 && encounterChoiceA != null
                 && !encounterChoiceA.interactable
                 && encounterChoiceB != null

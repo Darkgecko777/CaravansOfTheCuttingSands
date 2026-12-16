@@ -837,7 +837,7 @@ namespace Caravans.Play
             bool spent = boundSession.Spent;
             if (spent && !spentSeen)
             {
-                LogRoad("The hours are spent.");
+                LogRoad("Your hours are used up.");
                 if (timeIndex == 2)
                     SetTimeIndex(0);
             }
