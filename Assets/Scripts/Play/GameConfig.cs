@@ -30,7 +30,7 @@ namespace Caravans.Play
         static WeatherLookFile weatherLook;
         static MapTokenFile mapTokens;
         static ActionsFile actions;
-        static ResolvedCaravans mounts;
+        static MountCatalog mounts;
         static CharacterLinesFile characterLines;
 
         public static ConsumptionFile Consumption
@@ -113,7 +113,7 @@ namespace Caravans.Play
             get { EnsureLoaded(); return actions; }
         }
 
-        public static ResolvedCaravans Mounts
+        public static MountCatalog Mounts
         {
             get { EnsureLoaded(); return mounts; }
         }
@@ -337,7 +337,7 @@ namespace Caravans.Play
                 "maxPoints", "socialize", "haggle", "scout", "forage", "steady",
                 "rumourDays", "rumourHops", "haggleSpread", "haggleTravellingSpread",
                 "forageWaterLitres", "forageRationKg", "forageBetter", "foragePoorer");
-            mounts = Read<ResolvedCaravans>("caravans_resolved.json", "rows", "id", "price", "speed");
+            mounts = Read<MountCatalog>("mounts.json", "rows", "id", "name", "cargoSpace", "cargoWeight", "rationKg", "waterLitres", "price", "rarity", "speed", "dailyWater", "dailyRations");
             tavernEntries = Read<TavernEntriesFile>("tavern_entries.json",
                 "schemaVersion", "places", "place", "dawn", "midday", "dusk", "night");
             documents = Read<DocumentFile>("documents.json",

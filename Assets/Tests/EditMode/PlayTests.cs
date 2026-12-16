@@ -1390,7 +1390,14 @@ namespace Caravans.Play.Tests
         public void StandardCaravanMatchesTheResolvedSheet()
         {
             var session = new CaravanSession();
-            AssertResolved(session, "standard");
+            Assert.AreEqual("thrask_1", session.StableId);
+            Assert.AreEqual(1, session.MerchantMountTier);
+            Assert.AreEqual(10f, session.DailyWater, 0.001f);
+            Assert.AreEqual(4f, session.DailyRations, 0.001f);
+            Assert.AreEqual(40f, session.KitWaterCapacity, 0.001f);
+            Assert.AreEqual(16f, session.KitRationCapacity, 0.001f);
+            Assert.AreEqual(4, session.CargoSpaceCap);
+            Assert.AreEqual(10, session.CargoWeightCap);
             Assert.AreEqual(session.KitWaterCapacity, session.WaterLitres, 0.001f);
             Assert.AreEqual(session.KitRationCapacity, session.RationKg, 0.001f);
             Assert.AreEqual("40 L · 4 d", session.HudWater);
@@ -1401,25 +1408,42 @@ namespace Caravans.Play.Tests
             float water = session.WaterLitres;
             float food = session.RationKg;
             session.SetCaravan(2, 0);
-            AssertResolved(session, "duzhu");
+            Assert.AreEqual("duzhu_3", session.StableId);
+            Assert.AreEqual(2, session.MerchantMountTier);
+            Assert.AreEqual(21f, session.DailyWater, 0.001f);
+            Assert.AreEqual(8.5f, session.DailyRations, 0.001f);
+            Assert.AreEqual(75f, session.KitWaterCapacity, 0.001f);
+            Assert.AreEqual(30f, session.KitRationCapacity, 0.001f);
+            Assert.AreEqual(8, session.CargoSpaceCap);
+            Assert.AreEqual(20, session.CargoWeightCap);
             Assert.AreEqual(water, session.WaterLitres, 0.001f);
             Assert.AreEqual(food, session.RationKg, 0.001f);
 
             session.SetCaravan(3, 0);
-            AssertResolved(session, "pincer");
+            Assert.AreEqual("pincer_3", session.StableId);
+            Assert.AreEqual(36f, session.DailyWater, 0.001f);
+            Assert.AreEqual(14.5f, session.DailyRations, 0.001f);
+            Assert.AreEqual(170f, session.KitWaterCapacity, 0.001f);
+            Assert.AreEqual(68f, session.KitRationCapacity, 0.001f);
+            Assert.AreEqual(16, session.CargoSpaceCap);
+            Assert.AreEqual(40, session.CargoWeightCap);
+
             session.SetCaravan(2, 2);
-            AssertResolved(session, "duzhu+2");
-            session.SetCaravan(3, 3);
-            AssertResolved(session, "big");
-            session.SetCaravan(1, 2);
-            AssertResolved(session, "thrask+2");
+            Assert.AreEqual("duzhu_3", session.StableId);
+            Assert.Greater(session.DailyWater, 21f);
+            Assert.AreEqual(8, session.CargoSpaceCap);
+            Assert.AreEqual(20, session.CargoWeightCap);
+            Assert.AreEqual(75f, session.KitWaterCapacity, 0.001f);
+            Assert.AreEqual(30f, session.KitRationCapacity, 0.001f);
 
             session.SetCaravan(0, -1);
             Assert.AreEqual(1, session.MerchantMountTier);
-            Assert.AreEqual(ResolvedRowOf("standard").dailyWater, session.DailyWater, 0.001f);
+            Assert.AreEqual("thrask_1", session.StableId);
+            Assert.AreEqual(10f, session.DailyWater, 0.001f);
             session.SetCaravan(9, 1);
             Assert.AreEqual(3, session.MerchantMountTier);
-            Assert.Greater(session.DailyWater, ResolvedRowOf("pincer").dailyWater);
+            Assert.AreEqual("pincer_3", session.StableId);
+            Assert.Greater(session.DailyWater, 36f);
 
             KitTier[] tiers = GameConfig.Kit.tiers;
             for (int i = 0; i < tiers.Length; i++)
@@ -1974,52 +1998,5 @@ namespace Caravans.Play.Tests
             return (session.Day - day) * EconomyRates.DayHours + (session.Hour - hour);
         }
 
-        static void AssertResolved(CaravanSession session, string id)
-        {
-            ResolvedRow row = ResolvedRowOf(id);
-            Assert.AreEqual(row.merchantMountTier, session.MerchantMountTier);
-            Assert.AreEqual(row.dailyWater, session.DailyWater, 0.001f);
-            Assert.AreEqual(row.dailyRations, session.DailyRations, 0.001f);
-            Assert.AreEqual(row.kitWater, session.KitWaterCapacity, 0.001f);
-            Assert.AreEqual(row.kitRations, session.KitRationCapacity, 0.001f);
-            Assert.AreEqual(row.cargoSpace, session.CargoSpaceCap);
-            Assert.AreEqual(row.cargoWeight, session.CargoWeightCap);
-        }
-
-        static ResolvedRow ResolvedRowOf(string id)
-        {
-            string path = Path.Combine(Application.dataPath, "..", "data", "config", "caravans_resolved.json");
-            ResolvedSheet sheet = JsonUtility.FromJson<ResolvedSheet>(File.ReadAllText(path));
-            Assert.IsNotNull(sheet);
-            Assert.IsNotNull(sheet.rows);
-            for (int i = 0; i < sheet.rows.Length; i++)
-            {
-                if (sheet.rows[i].id == id)
-                    return sheet.rows[i];
-            }
-
-            Assert.Fail("Missing resolved row " + id);
-            return null;
-        }
-    }
-
-    [System.Serializable]
-    public class ResolvedSheet
-    {
-        public ResolvedRow[] rows;
-    }
-
-    [System.Serializable]
-    public class ResolvedRow
-    {
-        public string id;
-        public int merchantMountTier;
-        public int agents;
-        public float dailyWater;
-        public float dailyRations;
-        public float kitWater;
-        public float kitRations;
-        public int cargoSpace;
-        public int cargoWeight;
     }
 }

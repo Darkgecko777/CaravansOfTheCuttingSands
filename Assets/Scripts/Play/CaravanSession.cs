@@ -2519,6 +2519,8 @@ namespace Caravans.Play
                 if (deathPending)
                     break;
             }
+
+            EnsureMountStock();
         }
 
         static void Consider(ref float step, ref int hit, float threshold, int id)
@@ -3587,6 +3589,7 @@ namespace Caravans.Play
             encounterRandom = RunRandom.ForStream(seed, 0xE5C04111UL);
             rescueRandom = RunRandom.ForStream(seed, 0x5E5C0E01UL);
             npcRandom = RunRandom.ForStream(seed, 0x4E5C0DE5UL);
+            BindMountStream(seed);
             lineRandom = null;
         }
 
@@ -3653,6 +3656,7 @@ namespace Caravans.Play
             ClearMapProgress();
             ResetActions();
             ClearSpokenMemory();
+            EnsureMountStock();
         }
 
         void SitAtKharun()
@@ -3818,7 +3822,7 @@ namespace Caravans.Play
         {
             if (!storeDressed)
                 return;
-            RememberStable("duzhu");
+            RememberStable("duzhu_3");
             SetCaravan(2, 0);
             if (WaterLitres < KitWaterCapacity)
                 WaterLitres = KitWaterCapacity;
@@ -3857,7 +3861,7 @@ namespace Caravans.Play
 
         void ShotApplyStoreCapture()
         {
-            RememberStable("duzhu");
+            RememberStable("duzhu_3");
             SetCaravan(2, 0);
             if (WaterLitres < KitWaterCapacity)
                 WaterLitres = KitWaterCapacity;
@@ -3917,7 +3921,7 @@ namespace Caravans.Play
         void ShotDressStore()
         {
             storeDressed = true;
-            RememberStable("duzhu");
+            RememberStable("duzhu_3");
             SetCaravan(2, 0);
             WaterLitres = KitWaterCapacity;
             RationKg = KitRationCapacity;

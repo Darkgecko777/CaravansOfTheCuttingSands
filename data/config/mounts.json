@@ -1,0 +1,22 @@
+{
+  "rows": [
+    { "id": "thrask_1", "name": "lean thrask", "cargoSpace": 4, "cargoWeight": 10, "rationKg": 16, "waterLitres": 40, "price": 0, "rarity": 0, "speed": 1.00, "dailyWater": 10, "dailyRations": 4 },
+    { "id": "thrask_2", "name": "plain thrask", "cargoSpace": 4, "cargoWeight": 11, "rationKg": 16, "waterLitres": 40, "price": 200, "rarity": 30, "speed": 1.00, "dailyWater": 10, "dailyRations": 4 },
+    { "id": "thrask_3", "name": "sturdy thrask", "cargoSpace": 5, "cargoWeight": 12, "rationKg": 18, "waterLitres": 45, "price": 300, "rarity": 24, "speed": 1.00, "dailyWater": 10, "dailyRations": 4 },
+    { "id": "thrask_4", "name": "broad thrask", "cargoSpace": 5, "cargoWeight": 13, "rationKg": 18, "waterLitres": 45, "price": 400, "rarity": 18, "speed": 1.00, "dailyWater": 10, "dailyRations": 4 },
+    { "id": "thrask_5", "name": "strong thrask", "cargoSpace": 6, "cargoWeight": 14, "rationKg": 20, "waterLitres": 50, "price": 500, "rarity": 12, "speed": 1.00, "dailyWater": 10, "dailyRations": 4 },
+    { "id": "thrask_6", "name": "heavy thrask", "cargoSpace": 6, "cargoWeight": 15, "rationKg": 20, "waterLitres": 50, "price": 600, "rarity": 6, "speed": 1.00, "dailyWater": 10, "dailyRations": 4 },
+    { "id": "duzhu_1", "name": "young duzhu", "cargoSpace": 7, "cargoWeight": 18, "rationKg": 28, "waterLitres": 70, "price": 650, "rarity": 22, "speed": 1.15, "dailyWater": 21, "dailyRations": 8.5 },
+    { "id": "duzhu_2", "name": "lean duzhu", "cargoSpace": 7, "cargoWeight": 19, "rationKg": 28, "waterLitres": 70, "price": 720, "rarity": 18, "speed": 1.15, "dailyWater": 21, "dailyRations": 8.5 },
+    { "id": "duzhu_3", "name": "duzhu", "cargoSpace": 8, "cargoWeight": 20, "rationKg": 30, "waterLitres": 75, "price": 800, "rarity": 16, "speed": 1.15, "dailyWater": 21, "dailyRations": 8.5 },
+    { "id": "duzhu_4", "name": "sturdy duzhu", "cargoSpace": 8, "cargoWeight": 22, "rationKg": 32, "waterLitres": 80, "price": 900, "rarity": 12, "speed": 1.15, "dailyWater": 21, "dailyRations": 8.5 },
+    { "id": "duzhu_5", "name": "broad duzhu", "cargoSpace": 9, "cargoWeight": 23, "rationKg": 34, "waterLitres": 85, "price": 1000, "rarity": 8, "speed": 1.15, "dailyWater": 21, "dailyRations": 8.5 },
+    { "id": "duzhu_6", "name": "heavy duzhu", "cargoSpace": 9, "cargoWeight": 24, "rationKg": 34, "waterLitres": 85, "price": 1100, "rarity": 4, "speed": 1.15, "dailyWater": 21, "dailyRations": 8.5 },
+    { "id": "pincer_1", "name": "young pincer beast", "cargoSpace": 14, "cargoWeight": 36, "rationKg": 62, "waterLitres": 155, "price": 2900, "rarity": 12, "speed": 1.25, "dailyWater": 36, "dailyRations": 14.5 },
+    { "id": "pincer_2", "name": "lean pincer beast", "cargoSpace": 15, "cargoWeight": 38, "rationKg": 64, "waterLitres": 160, "price": 3200, "rarity": 10, "speed": 1.25, "dailyWater": 36, "dailyRations": 14.5 },
+    { "id": "pincer_3", "name": "pincer beast", "cargoSpace": 16, "cargoWeight": 40, "rationKg": 68, "waterLitres": 170, "price": 3500, "rarity": 8, "speed": 1.25, "dailyWater": 36, "dailyRations": 14.5 },
+    { "id": "pincer_4", "name": "broad pincer beast", "cargoSpace": 17, "cargoWeight": 42, "rationKg": 72, "waterLitres": 180, "price": 3900, "rarity": 5, "speed": 1.25, "dailyWater": 36, "dailyRations": 14.5 },
+    { "id": "pincer_5", "name": "heavy pincer beast", "cargoSpace": 18, "cargoWeight": 45, "rationKg": 76, "waterLitres": 190, "price": 4300, "rarity": 3, "speed": 1.25, "dailyWater": 36, "dailyRations": 14.5 },
+    { "id": "pincer_6", "name": "great pincer beast", "cargoSpace": 18, "cargoWeight": 48, "rationKg": 80, "waterLitres": 200, "price": 4800, "rarity": 2, "speed": 1.25, "dailyWater": 36, "dailyRations": 14.5 }
+  ]
+}

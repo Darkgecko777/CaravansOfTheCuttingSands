@@ -981,14 +981,14 @@ namespace Caravans.Play
 
         void TrailerBuyDuzhu()
         {
-            if (!session.TryBuyMount("duzhu"))
+            if (!session.TryBuyMount("duzhu_3"))
             {
                 FailTrailer("The duzhu was not bought.");
                 return;
             }
 
             FinishShot();
-            if (!session.MountOwned("duzhu") || session.MerchantMountTier != 2)
+            if (!session.MountOwned("duzhu_3") || session.MerchantMountTier != 2)
             {
                 FailTrailer("The duzhu is not the caravan.");
                 return;

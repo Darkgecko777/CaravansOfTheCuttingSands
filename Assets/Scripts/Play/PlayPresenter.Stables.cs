@@ -12,7 +12,17 @@ namespace Caravans.Play
         RectTransform stablesKit;
         GameObject stablesBoard;
         RectTransform stablesRows;
+        RectTransform stablesOwned;
+        GameObject shedRoot;
+        RectTransform shedRows;
+        TextMeshProUGUI shedTotals;
+        TextMeshProUGUI shedCoin;
+        Button shedConfirm;
         readonly List<Button> stablesBuys = new List<Button>();
+        readonly List<Button> shedToggles = new List<Button>();
+        string pendingMount;
+        bool[] shedMarks;
+        int shedCargo = -1;
 
         void BuildStables(RectTransform spot)
         {
@@ -26,10 +36,18 @@ namespace Caravans.Play
             kitLayout.childControlHeight = true;
             kitLayout.childForceExpandWidth = true;
             kitLayout.childForceExpandHeight = false;
-            TextMeshProUGUI line = Body(stablesKit, UiType.Body, TextAlignmentOptions.Center);
-            line.color = Ink;
-            line.text = "Mounts for the road.";
-            line.gameObject.AddComponent<LayoutElement>().preferredHeight = 80f;
+            TextMeshProUGUI month = Body(stablesKit, UiType.Body, TextAlignmentOptions.Center);
+            month.color = FrontUi.Gold;
+            month.text = "New mounts come in each month.";
+            month.gameObject.AddComponent<LayoutElement>().preferredHeight = 48f;
+            stablesOwned = Child(stablesKit, "Owned");
+            var ownedLayout = stablesOwned.gameObject.AddComponent<VerticalLayoutGroup>();
+            ownedLayout.spacing = 4f;
+            ownedLayout.childAlignment = TextAnchor.UpperCenter;
+            ownedLayout.childControlWidth = true;
+            ownedLayout.childControlHeight = true;
+            ownedLayout.childForceExpandWidth = true;
+            ownedLayout.childForceExpandHeight = false;
 
             var board = Child(spot, "MountBoard");
             FrameSheet(board, false);
@@ -55,7 +73,7 @@ namespace Caravans.Play
             content.anchoredPosition = Vector2.zero;
             content.sizeDelta = new Vector2(0f, 0f);
             var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = 8f;
+            layout.spacing = 12f;
             layout.padding = new RectOffset(16, 16, 12, 12);
             layout.childAlignment = TextAnchor.UpperCenter;
             layout.childControlWidth = true;
@@ -69,7 +87,91 @@ namespace Caravans.Play
             scroll.content = content;
             stablesRows = content;
             stablesBoard = board.gameObject;
+            BuildShed(spot);
             PlaceStables();
+        }
+
+        void BuildShed(RectTransform spot)
+        {
+            shedRoot = Child(spot, "Shed").gameObject;
+            var root = shedRoot.GetComponent<RectTransform>();
+            Stretch(root);
+            ImageOn(root, UiType.Backdrop, true);
+            var panel = Child(root, "Panel");
+            panel.anchorMin = Vector2.zero;
+            panel.anchorMax = Vector2.one;
+            panel.offsetMin = new Vector2(160f, 12f);
+            panel.offsetMax = new Vector2(-160f, -12f);
+            FrameSheet(panel, true);
+            var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 8f;
+            layout.padding = new RectOffset(24, 24, 16, 16);
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            TextMeshProUGUI title = Body(panel, UiType.Body, TextAlignmentOptions.Center);
+            title.color = FrontUi.Gold;
+            title.text = "The cargo is too much for this mount.";
+            title.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
+
+            var scrollRt = Child(panel, "Scroll");
+            var scrollElement = scrollRt.gameObject.AddComponent<LayoutElement>();
+            scrollElement.preferredHeight = 280f;
+            scrollElement.flexibleHeight = 1f;
+            var scroll = scrollRt.gameObject.AddComponent<ScrollRect>();
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 24f;
+            var viewport = Child(scrollRt, "Viewport");
+            Stretch(viewport);
+            var viewportImage = viewport.gameObject.AddComponent<Image>();
+            viewportImage.sprite = quad;
+            viewportImage.color = new Color(1f, 1f, 1f, 0.01f);
+            viewportImage.raycastTarget = true;
+            var mask = viewport.gameObject.AddComponent<Mask>();
+            mask.showMaskGraphic = false;
+            shedRows = Child(viewport, "Content");
+            shedRows.anchorMin = new Vector2(0f, 1f);
+            shedRows.anchorMax = new Vector2(1f, 1f);
+            shedRows.pivot = new Vector2(0.5f, 1f);
+            shedRows.anchoredPosition = Vector2.zero;
+            shedRows.sizeDelta = new Vector2(0f, 0f);
+            var rows = shedRows.gameObject.AddComponent<VerticalLayoutGroup>();
+            rows.spacing = 4f;
+            rows.padding = new RectOffset(8, 8, 4, 4);
+            rows.childControlWidth = true;
+            rows.childControlHeight = true;
+            rows.childForceExpandWidth = true;
+            rows.childForceExpandHeight = false;
+            var fit = shedRows.gameObject.AddComponent<ContentSizeFitter>();
+            fit.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            scroll.viewport = viewport;
+            scroll.content = shedRows;
+
+            shedTotals = Body(panel, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            shedTotals.color = Ink;
+            shedTotals.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+            shedCoin = Body(panel, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            shedCoin.color = Ink;
+            shedCoin.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+            var bar = Child(panel, "Choices");
+            var barLayout = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
+            barLayout.spacing = 16f;
+            barLayout.childAlignment = TextAnchor.MiddleCenter;
+            barLayout.childControlWidth = true;
+            barLayout.childControlHeight = true;
+            barLayout.childForceExpandWidth = false;
+            barLayout.childForceExpandHeight = false;
+            bar.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
+            shedConfirm = TradeSeal(bar, "Confirm", ConfirmShed);
+            ResizePlate(shedConfirm, 130f, 64f);
+            Button cancel = TradeSeal(bar, "Cancel", CloseShed);
+            ResizePlate(cancel, 130f, 64f);
+            shedRoot.SetActive(false);
         }
 
         void PlaceStables()
@@ -97,94 +199,286 @@ namespace Caravans.Play
             if (stablesRows == null || session == null)
                 return;
             if (page != Page.Plaza || plazaSpot != PlazaSpot.Stables)
+            {
+                CloseShed();
                 return;
+            }
+
+            if (ShedOpen && session.CargoCount != shedCargo)
+                CloseShed();
             PlaceStables();
-            for (int i = stablesBuys.Count - 1; i >= 0; i--)
-            {
-                if (stablesBuys[i] != null)
-                    buttons.Remove(stablesBuys[i]);
-            }
-
-            stablesBuys.Clear();
+            ForgetButtons(stablesBuys);
             ClearChildren(stablesRows);
-            ResolvedCaravans file = GameConfig.Mounts;
-            if (file == null || file.rows == null)
-                return;
-            for (int i = 0; i < file.rows.Length; i++)
+            PaintOwned();
+            string[] offers = session.CityOfferIds();
+            for (int i = 0; i < offers.Length; i++)
             {
-                ResolvedCaravans.Row row = file.rows[i];
-                if (row == null || !StableRowShown(row.id))
+                string id = offers[i];
+                MountCatalog.Row row = MountCatalog.Find(id);
+                if (row == null)
                     continue;
-                string id = row.id;
-                var host = Child(stablesRows, id);
-                var layout = host.gameObject.AddComponent<VerticalLayoutGroup>();
-                layout.spacing = 2f;
-                layout.childAlignment = TextAnchor.UpperLeft;
-                layout.childControlWidth = true;
-                layout.childControlHeight = true;
-                layout.childForceExpandWidth = true;
-                layout.childForceExpandHeight = false;
-                host.gameObject.AddComponent<LayoutElement>().preferredHeight = session.MountOwned(id) ? 96f : 168f;
-                TextMeshProUGUI title = Body(host, UiType.Body, TextAlignmentOptions.MidlineLeft);
-                title.color = FrontUi.Gold;
-                title.text = session.MountTitle(id);
-                title.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
-                TextMeshProUGUI facts = Body(host, UiType.Small, TextAlignmentOptions.MidlineLeft);
-                facts.color = Ink;
-                facts.text = StableFacts(row);
-                facts.textWrappingMode = TextWrappingModes.Normal;
-                facts.gameObject.AddComponent<LayoutElement>().preferredHeight = 56f;
-                if (session.MountOwned(id))
-                {
-                    TextMeshProUGUI owned = Body(host, UiType.Small, TextAlignmentOptions.MidlineLeft);
-                    owned.color = Ink;
-                    owned.text = "Owned";
-                    owned.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
-                    continue;
-                }
-
-                int price = row.price < 0 ? 0 : row.price;
-                var rowBar = Child(host, "BuyRow");
-                var barLayout = rowBar.gameObject.AddComponent<HorizontalLayoutGroup>();
-                barLayout.childAlignment = TextAnchor.MiddleRight;
-                barLayout.childControlWidth = true;
-                barLayout.childControlHeight = true;
-                barLayout.childForceExpandWidth = false;
-                barLayout.childForceExpandHeight = false;
-                rowBar.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
-                var gap = Child(rowBar, "Gap");
-                gap.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
-                Button buy = TradeSeal(rowBar, "Buy", () => BuyStable(id));
-                ResizePlate(buy, 130f, 64f);
-                buy.interactable = session.Coin >= price;
-                PaintTrade(buy);
-                stablesBuys.Add(buy);
+                PaintOffer(row);
             }
+
+            if (ShedOpen)
+                PaintShed();
+        }
+
+        void PaintOwned()
+        {
+            if (stablesOwned == null)
+                return;
+            ClearChildren(stablesOwned);
+            MountCatalog.Row row = MountCatalog.Find(session.StableId);
+            if (row == null)
+                row = MountCatalog.Find(MountCatalog.StarterId);
+            if (row == null)
+                return;
+            TextMeshProUGUI heading = Body(stablesOwned, UiType.Body, TextAlignmentOptions.Center);
+            heading.color = FrontUi.Gold;
+            heading.text = "Your mount";
+            heading.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
+            MountPicture(stablesOwned, row.id);
+            TextMeshProUGUI title = Body(stablesOwned, UiType.Body, TextAlignmentOptions.Center);
+            title.color = FrontUi.Gold;
+            title.text = string.IsNullOrEmpty(row.name) ? "" : row.name;
+            title.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
+            AddFacts(stablesOwned, row, true);
+        }
+
+        void PaintOffer(MountCatalog.Row row)
+        {
+            string id = row.id;
+            var host = Child(stablesRows, id);
+            var layout = host.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 4f;
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            var top = Child(host, "Top");
+            var topLayout = top.gameObject.AddComponent<HorizontalLayoutGroup>();
+            topLayout.spacing = 12f;
+            topLayout.childAlignment = TextAnchor.UpperLeft;
+            topLayout.childControlWidth = true;
+            topLayout.childControlHeight = true;
+            topLayout.childForceExpandWidth = false;
+            topLayout.childForceExpandHeight = false;
+            MountPicture(top, id);
+            var textCol = Child(top, "Facts");
+            var textLayout = textCol.gameObject.AddComponent<VerticalLayoutGroup>();
+            textLayout.spacing = 0f;
+            textLayout.childAlignment = TextAnchor.UpperLeft;
+            textLayout.childControlWidth = true;
+            textLayout.childControlHeight = true;
+            textLayout.childForceExpandWidth = true;
+            textLayout.childForceExpandHeight = false;
+            textCol.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            TextMeshProUGUI title = Body(textCol, UiType.Body, TextAlignmentOptions.MidlineLeft);
+            title.color = FrontUi.Gold;
+            title.text = string.IsNullOrEmpty(row.name) ? "" : row.name;
+            title.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+            AddFacts(textCol, row, false);
+            TextMeshProUGUI trade = Body(host, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            trade.color = Ink;
+            trade.text = TradeLine(session.TradeIn(), session.MountCost(id));
+            trade.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
+            var rowBar = Child(host, "BuyRow");
+            var barLayout = rowBar.gameObject.AddComponent<HorizontalLayoutGroup>();
+            barLayout.childAlignment = TextAnchor.MiddleRight;
+            barLayout.childControlWidth = true;
+            barLayout.childControlHeight = true;
+            barLayout.childForceExpandWidth = false;
+            barLayout.childForceExpandHeight = false;
+            rowBar.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
+            var gap = Child(rowBar, "Gap");
+            gap.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            Button buy = TradeSeal(rowBar, "Buy", () => BuyStable(id));
+            ResizePlate(buy, 130f, 64f);
+            buy.interactable = session.CanPayForMount(id);
+            PaintTrade(buy);
+            stablesBuys.Add(buy);
         }
 
         void BuyStable(string id)
         {
-            if (session == null || !session.TryBuyMount(id))
+            if (session == null || ShedOpen)
                 return;
+            if (session.TryBuyMount(id))
+            {
+                if (travelDemo != null)
+                    travelDemo.SetMountTier(session.MerchantMountTier);
+                Redraw();
+                return;
+            }
+
+            if (session.CanPayForMount(id) && !session.CargoFits(id))
+                OpenShed(id);
+        }
+
+        void OpenShed(string id)
+        {
+            if (session == null || shedRoot == null)
+                return;
+            pendingMount = id;
+            shedCargo = session.CargoCount;
+            shedMarks = new bool[shedCargo];
+            shedRoot.SetActive(true);
+            shedRoot.transform.SetAsLastSibling();
+            PaintShed();
+        }
+
+        void PaintShed()
+        {
+            if (!ShedOpen || session == null || shedRows == null)
+                return;
+            ForgetButtons(shedToggles);
+            ClearChildren(shedRows);
+            int count = session.CargoCount;
+            if (shedMarks == null || shedMarks.Length != count)
+            {
+                CloseShed();
+                return;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                int index = i;
+                var host = Child(shedRows, "Unit" + i);
+                var layout = host.gameObject.AddComponent<HorizontalLayoutGroup>();
+                layout.spacing = 12f;
+                layout.childAlignment = TextAnchor.MiddleLeft;
+                layout.childControlWidth = true;
+                layout.childControlHeight = true;
+                layout.childForceExpandWidth = false;
+                layout.childForceExpandHeight = false;
+                host.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
+                TextMeshProUGUI line = Body(host, UiType.Small, TextAlignmentOptions.MidlineLeft);
+                line.color = Ink;
+                line.text = UnitLine(index);
+                line.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+                Button toggle = TradeSeal(host, shedMarks[index] ? "Keep" : "Sell", () => ToggleShed(index));
+                ResizePlate(toggle, 130f, 64f);
+                PaintTrade(toggle);
+                shedToggles.Add(toggle);
+            }
+
+            MountCatalog.Row row = MountCatalog.Find(pendingMount);
+            int spaceCap = row != null ? row.cargoSpace : 0;
+            int weightCap = row != null ? row.cargoWeight : 0;
+            if (shedTotals != null)
+                shedTotals.text = "Cargo space " + session.CargoSpaceKept(shedMarks) + " of " + spaceCap
+                    + ". Cargo weight " + session.CargoWeightKept(shedMarks) + " of " + weightCap + ".";
+            if (shedCoin != null)
+                shedCoin.text = "Coin from these sales " + session.ShedCoin(shedMarks) + ".";
+            if (shedConfirm != null)
+            {
+                shedConfirm.interactable = session.CargoFits(pendingMount, shedMarks);
+                PaintTrade(shedConfirm);
+            }
+        }
+
+        void ToggleShed(int index)
+        {
+            if (shedMarks == null || index < 0 || index >= shedMarks.Length)
+                return;
+            shedMarks[index] = !shedMarks[index];
+            PaintShed();
+        }
+
+        void ConfirmShed()
+        {
+            if (session == null || string.IsNullOrEmpty(pendingMount))
+                return;
+            if (!session.TryCompleteMountBuy(pendingMount, shedMarks))
+                return;
+            CloseShed();
             if (travelDemo != null)
                 travelDemo.SetMountTier(session.MerchantMountTier);
             Redraw();
         }
 
-        static bool StableRowShown(string id)
+        void CloseShed()
         {
-            return id == "standard" || id == "duzhu" || id == "duzhu+2" || id == "pincer";
+            pendingMount = null;
+            shedMarks = null;
+            shedCargo = -1;
+            if (shedRoot != null)
+                shedRoot.SetActive(false);
         }
 
-        static string StableFacts(ResolvedCaravans.Row row)
+        bool ShedOpen
+        {
+            get { return shedRoot != null && shedRoot.activeSelf; }
+        }
+
+        string UnitLine(int index)
+        {
+            GoodId good = session.CargoGoodAt(index);
+            return CaravanSession.GoodName(good)
+                + ". Space " + EconomyCatalog.Space(good)
+                + ". Weight " + EconomyCatalog.Weight(good)
+                + ". Sells for " + session.ShedCoinAt(index) + ".";
+        }
+
+        void MountPicture(RectTransform parent, string id)
+        {
+            Sprite sprite = TravelDemoSprites.LoadOrNull(MountCatalog.Picture(id));
+            if (sprite == null)
+                return;
+            var rect = Child(parent, "Picture");
+            var image = rect.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            var element = rect.gameObject.AddComponent<LayoutElement>();
+            element.preferredWidth = 112f;
+            element.preferredHeight = 112f;
+            element.minWidth = 112f;
+            element.minHeight = 112f;
+        }
+
+        void AddFacts(RectTransform parent, MountCatalog.Row row, bool wrap)
         {
             string speed = row.speed.ToString("0.00", CultureInfo.InvariantCulture);
-            string water = row.dailyWater.ToString("0.#", CultureInfo.InvariantCulture);
+            string rations = row.rationKg.ToString("0.#", CultureInfo.InvariantCulture);
+            string water = row.waterLitres.ToString("0.#", CultureInfo.InvariantCulture);
             string food = row.dailyRations.ToString("0.#", CultureInfo.InvariantCulture);
+            string drink = row.dailyWater.ToString("0.#", CultureInfo.InvariantCulture);
             int price = row.price < 0 ? 0 : row.price;
-            return price + " coin · speed " + speed
-                + "\ncargo " + row.cargoSpace + " / " + row.cargoWeight
-                + " · " + water + " L and " + food + " kg a day";
+            Fact(parent, "Price " + price + ". Speed " + speed + ".", wrap);
+            Fact(parent, "Cargo space " + row.cargoSpace + ". Cargo weight " + row.cargoWeight + ".", wrap);
+            Fact(parent, "Ration capacity " + rations + " kg. Water capacity " + water + " L.", wrap);
+            Fact(parent, "Daily water " + drink + " L. Daily rations " + food + " kg.", wrap);
+        }
+
+        void Fact(RectTransform parent, string text, bool wrap)
+        {
+            TextMeshProUGUI line = Body(parent, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            line.color = Ink;
+            line.text = text;
+            line.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+            line.overflowMode = TextOverflowModes.Overflow;
+            line.gameObject.AddComponent<LayoutElement>().preferredHeight = wrap ? 52f : 28f;
+        }
+
+        static string TradeLine(int tradeIn, int cost)
+        {
+            if (cost < 0)
+                return "Trade-in " + tradeIn + ". The Stables pay " + (-cost) + ".";
+            return "Trade-in " + tradeIn + ". You pay " + cost + ".";
+        }
+
+        void ForgetButtons(List<Button> list)
+        {
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                if (list[i] != null)
+                    buttons.Remove(list[i]);
+            }
+
+            list.Clear();
         }
     }
 }

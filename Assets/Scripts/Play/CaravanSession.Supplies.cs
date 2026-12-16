@@ -63,10 +63,10 @@ namespace Caravans.Play
         {
             get
             {
-                KitTier tier = MerchantTier();
-                if (tier == null || tier.cargoSpace <= 0)
-                    return EconomyRates.WagonSpace;
-                return tier.cargoSpace;
+                MountCatalog.Row row = OwnedMount();
+                if (row == null || row.cargoSpace <= 0)
+                    return 4;
+                return row.cargoSpace;
             }
         }
 
@@ -74,10 +74,10 @@ namespace Caravans.Play
         {
             get
             {
-                KitTier tier = MerchantTier();
-                if (tier == null || tier.cargoWeight <= 0)
-                    return EconomyRates.WagonWeight;
-                return tier.cargoWeight;
+                MountCatalog.Row row = OwnedMount();
+                if (row == null || row.cargoWeight <= 0)
+                    return 10;
+                return row.cargoWeight;
             }
         }
 
@@ -224,59 +224,8 @@ namespace Caravans.Play
                 hired = 0;
             merchantMountTier = tier;
             agents = hired;
+            stableId = MountCatalog.Representative(tier);
             Touch();
-        }
-
-        public bool MountOwned(string id)
-        {
-            if (!ShownStable(id))
-                return false;
-            if (string.IsNullOrEmpty(stableId))
-                return id == "standard";
-            return stableId == id;
-        }
-
-        public bool TryBuyMount(string id)
-        {
-            ResolvedCaravans.Row row = FindStable(id);
-            if (row == null || MountOwned(id))
-                return false;
-            int price = row.price < 0 ? 0 : row.price;
-            if (Coin < price)
-                return false;
-            Coin -= price;
-            stableId = id;
-            int hired = row.agents > 0 ? row.agents : agents;
-            SetCaravan(row.merchantMountTier, hired);
-            return true;
-        }
-
-        public string MountTitle(string id)
-        {
-            if (id == "standard")
-                return "standard thrask";
-            return id ?? "";
-        }
-
-        internal void ReapplyStable()
-        {
-            if (string.IsNullOrEmpty(stableId))
-                return;
-            ResolvedCaravans.Row row = FindStable(stableId);
-            if (row == null || row.agents <= 0)
-                return;
-            int tier = row.merchantMountTier;
-            if (tier < 1)
-                tier = 1;
-            if (tier > 3)
-                tier = 3;
-            merchantMountTier = tier;
-            agents = row.agents;
-        }
-
-        internal void RememberStable(string id)
-        {
-            stableId = id ?? "";
         }
 
         float MoveSpeed(RoadPace pace)
@@ -286,34 +235,10 @@ namespace Caravans.Play
 
         float MountPace()
         {
-            if (string.IsNullOrEmpty(stableId))
-                return 1f;
-            ResolvedCaravans.Row row = FindStable(stableId);
+            MountCatalog.Row row = OwnedMount();
             if (row == null || row.speed <= 0.001f)
                 return 1f;
             return row.speed;
-        }
-
-        static bool ShownStable(string id)
-        {
-            return id == "standard" || id == "duzhu" || id == "duzhu+2" || id == "pincer";
-        }
-
-        static ResolvedCaravans.Row FindStable(string id)
-        {
-            if (!ShownStable(id))
-                return null;
-            ResolvedCaravans file = GameConfig.Mounts;
-            if (file == null || file.rows == null)
-                return null;
-            for (int i = 0; i < file.rows.Length; i++)
-            {
-                ResolvedCaravans.Row row = file.rows[i];
-                if (row != null && row.id == id)
-                    return row;
-            }
-
-            return null;
         }
 
         internal void SetCoin(int coin)
@@ -333,22 +258,10 @@ namespace Caravans.Play
             ClearAgentRoles();
             KitFile file = GameConfig.Kit;
             KitCaravan shape = file != null ? file.defaultCaravan : null;
-            if (shape == null)
-            {
-                merchantMountTier = 1;
-                agents = 0;
-                packBeasts = new int[0];
-                return;
-            }
-
-            int tier = shape.merchantMountTier;
-            if (tier < 1)
-                tier = 1;
-            if (tier > 3)
-                tier = 3;
-            merchantMountTier = tier;
-            agents = shape.agents < 0 ? 0 : shape.agents;
-            packBeasts = shape.packBeasts != null ? shape.packBeasts : new int[0];
+            agents = shape == null || shape.agents < 0 ? 0 : shape.agents;
+            packBeasts = shape != null && shape.packBeasts != null ? shape.packBeasts : new int[0];
+            stableId = MountCatalog.StarterId;
+            merchantMountTier = MountCatalog.Tier(stableId);
         }
 
         void ClearSupplyFlags()
@@ -551,6 +464,7 @@ namespace Caravans.Play
             ClearMapTravel();
             // TODO: ACH_DRAGGED_HOME increments with RescueCount. A later bank's BankedCoin stays through this reset.
             NoteStandingAchievements();
+            EnsureMountStock();
             MarkSaveDue();
             Touch();
         }
@@ -675,21 +589,25 @@ namespace Caravans.Play
 
         float SumDaily(bool water)
         {
+            MountCatalog.Row mount = OwnedMount();
             KitFile file = GameConfig.Kit;
-            if (file == null || file.merchant == null || file.tiers == null)
+            if (mount == null && (file == null || file.merchant == null || file.tiers == null))
                 return water ? EconomyRates.WaterLitresPerDay : EconomyRates.RationsKgPerDay;
-            KitTier mount = MerchantTier();
-            KitTier thrask = TierOf(1);
-            float people = water ? file.merchant.waterPerDay : file.merchant.rationsPerDay;
+            float typeDaily = mount != null ? (water ? mount.dailyWater : mount.dailyRations) : (water ? 10f : 4f);
+            if (typeDaily <= 0f)
+                typeDaily = water ? 10f : 4f;
             float agentShare = 0f;
-            if (file.agent != null)
-                agentShare = water ? file.agent.waterPerDay : file.agent.rationsPerDay;
             float thraskShare = 0f;
-            if (thrask != null)
-                thraskShare = water ? thrask.waterPerDay : thrask.rationsPerDay;
-            float sum = people + agents * (agentShare + thraskShare);
-            if (mount != null)
-                sum += water ? mount.waterPerDay : mount.rationsPerDay;
+            if (file != null)
+            {
+                if (file.agent != null)
+                    agentShare = water ? file.agent.waterPerDay : file.agent.rationsPerDay;
+                KitTier thrask = TierOf(1);
+                if (thrask != null)
+                    thraskShare = water ? thrask.waterPerDay : thrask.rationsPerDay;
+            }
+
+            float sum = typeDaily + agents * (agentShare + thraskShare);
             if (packBeasts != null)
             {
                 for (int i = 0; i < packBeasts.Length; i++)
@@ -707,16 +625,13 @@ namespace Caravans.Play
 
         float SumKit(bool water)
         {
+            MountCatalog.Row mount = OwnedMount();
             KitFile file = GameConfig.Kit;
-            if (file == null || file.merchant == null || file.tiers == null)
+            if (mount == null && (file == null || file.merchant == null || file.tiers == null))
                 return water ? EconomyRates.CanteenLitres : EconomyRates.RationBagKg;
-            KitTier mount = MerchantTier();
-            KitTier thrask = TierOf(1);
-            float sum = water ? file.merchant.kitWater : file.merchant.kitRations;
-            if (thrask != null)
-                sum += agents * (water ? thrask.kitWater : thrask.kitRations);
-            if (mount != null)
-                sum += water ? mount.kitWater : mount.kitRations;
+            float sum = mount != null ? (water ? mount.waterLitres : mount.rationKg) : (water ? 40f : 16f);
+            if (sum <= 0f)
+                sum = water ? 40f : 16f;
             if (packBeasts != null)
             {
                 for (int i = 0; i < packBeasts.Length; i++)
@@ -730,11 +645,6 @@ namespace Caravans.Play
             if (sum <= 0f)
                 return water ? EconomyRates.CanteenLitres : EconomyRates.RationBagKg;
             return sum;
-        }
-
-        KitTier MerchantTier()
-        {
-            return TierOf(merchantMountTier);
         }
 
         static KitTier TierOf(int tier)

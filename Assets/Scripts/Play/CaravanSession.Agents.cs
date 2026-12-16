@@ -259,7 +259,7 @@ namespace Caravans.Play
                 return;
             }
 
-            // A dawn that pays everyone must leave a SetCaravan headcount alone.
+            // Hands who leave drop out of the headcount. The mount does not put them back.
             SyncHiredCount();
             agentNotice = LeaveLine(left);
             if (Traveling)

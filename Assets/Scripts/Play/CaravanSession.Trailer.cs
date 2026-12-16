@@ -439,7 +439,7 @@ namespace Caravans.Play
                     ShotDockAt(PlaceId.Kharun);
                     SetCoin(2000);
                     TrailerSetClock(1, EconomyRates.MorningHour);
-                    return !Traveling && Dock == PlaceId.Kharun && Coin >= 800 && !MountOwned("duzhu");
+                    return !Traveling && Dock == PlaceId.Kharun && Coin >= 800 && !MountOwned("duzhu_3");
                 case "17_tavern_map_piece":
                     ShotDockAt(PlaceId.Kharun);
                     SetKharunPoints(100f);
@@ -755,23 +755,23 @@ namespace Caravans.Play
         // Trailer remake, editor-only.
         bool TrailerDuzhu()
         {
-            RememberStable("duzhu");
+            RememberStable("duzhu_3");
             SetCaravan(2, 0);
             return MerchantMountTier == 2;
         }
 
         bool TrailerThrask()
         {
-            RememberStable("standard");
+            RememberStable("thrask_1");
             SetCaravan(1, 0);
-            return MerchantMountTier == 1 && MountOwned("standard");
+            return MerchantMountTier == 1 && MountOwned("thrask_1");
         }
 
         bool TrailerPincer()
         {
-            RememberStable("pincer");
+            RememberStable("pincer_3");
             SetCaravan(3, 0);
-            return MerchantMountTier == 3 && MountOwned("pincer");
+            return MerchantMountTier == 3 && MountOwned("pincer_3");
         }
 
         bool TrailerHoldRoad(PlaceId dest, int pace, float fraction, int day, float hour, int tier = 2)

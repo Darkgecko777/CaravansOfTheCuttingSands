@@ -95,6 +95,9 @@ namespace Caravans.Play
         public long encounterRngState;
         public long rescueRngState;
         public long npcRngState;
+        public int mountStockMonth;
+        public CityStock[] mountStock;
+        public long mountRngState;
 
         public bool actionPointsKnown;
         public int actionPoints;
@@ -147,6 +150,13 @@ namespace Caravans.Play
         public int cardIndex;
         public float previewSteady;
         public float previewScale;
+
+        [Serializable]
+        public class CityStock
+        {
+            public int place;
+            public string[] ids;
+        }
 
         [Serializable]
         public class PackRow

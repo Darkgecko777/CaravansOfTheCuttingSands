@@ -90,6 +90,7 @@ namespace Caravans.Play
 
             save.merchantMountTier = merchantMountTier;
             save.stableId = stableId ?? "";
+            CaptureMountStock(save);
             save.seenCharacters = ExportSeenCharacters();
             save.packBeasts = packBeasts == null ? new int[0] : (int[])packBeasts.Clone();
             save.scoutHired = scoutHired;
@@ -386,6 +387,8 @@ namespace Caravans.Play
                 rescueRandom.State = save.rescueRngState;
                 npcRandom.State = save.npcRngState;
             }
+
+            ApplyMountStock(save);
 
             NoteStandingAchievements();
             ApplyActions(save);
