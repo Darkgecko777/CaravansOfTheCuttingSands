@@ -9,6 +9,8 @@ namespace Caravans.Play
     {
         int actionPoints;
         public bool GeshSawPerishableBuy { get; private set; }
+        public bool HasPurchased { get; private set; }
+        public bool SpentActionPoint { get; private set; }
         public bool GeshSawTownGoods { get; private set; }
         public bool GeshSawTariff { get; private set; }
         public bool GeshSawPush { get; private set; }
@@ -494,6 +496,8 @@ namespace Caravans.Play
             if (actionPoints < cost)
                 return false;
             actionPoints -= cost;
+            if (cost > 0)
+                SpentActionPoint = true;
             return true;
         }
 

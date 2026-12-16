@@ -3382,6 +3382,7 @@ namespace Caravans.Play
 
         void NoteVisitBuy(GoodId good)
         {
+            HasPurchased = true;
             boughtHere[(int)ShelfGood(good)] += 1;
             UnlockLoreGood(good);
             if (EconomyCatalog.DecayTypeOf(good) != DecayKind.Hardy)

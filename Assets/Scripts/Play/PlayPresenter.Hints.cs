@@ -439,10 +439,9 @@ namespace Caravans.Play
                 geshContraband = true;
             if (page == Page.Market && (shopSelected || wagonPick >= 0) && haggleButton != null && haggleButton.gameObject.activeInHierarchy)
                 geshHaggle = true;
-            if (!introOpen)
+            if (session.SpentActionPoint)
                 geshActions = true;
-            if (!session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Gates
-                && scoutMarketButton != null && scoutMarketButton.gameObject.activeInHierarchy)
+            if (!session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Gates && roadLit && !sarnRoadLit)
                 geshSwift = true;
             if (session.GeshSawPush)
                 geshPush = true;
@@ -480,47 +479,65 @@ namespace Caravans.Play
 
         string LatchedGeshHint()
         {
-            if (HintDue(FactorHintCopy.Decay) && geshDecay)
+            if (GeshSlipReady(FactorHintCopy.Decay, geshDecay))
                 return FactorHintCopy.Decay;
-            if (HintDue(FactorHintCopy.TownGoods) && geshTown)
+            if (GeshSlipReady(FactorHintCopy.TownGoods, geshTown))
                 return FactorHintCopy.TownGoods;
-            if (HintDue(FactorHintCopy.Night) && geshNight)
+            if (GeshSlipReady(FactorHintCopy.Night, geshNight))
                 return FactorHintCopy.Night;
-            if (HintDue(FactorHintCopy.Weather) && geshWeather)
+            if (GeshSlipReady(FactorHintCopy.Weather, geshWeather))
                 return FactorHintCopy.Weather;
-            if (HintDue(FactorHintCopy.Stables) && geshStables)
+            if (GeshSlipReady(FactorHintCopy.Stables, geshStables))
                 return FactorHintCopy.Stables;
-            if (HintDue(FactorHintCopy.Tariff) && geshTariff)
+            if (GeshSlipReady(FactorHintCopy.Tariff, geshTariff))
                 return FactorHintCopy.Tariff;
-            if (HintDue(FactorHintCopy.Rank) && geshRank)
+            if (GeshSlipReady(FactorHintCopy.Rank, geshRank))
                 return FactorHintCopy.Rank;
-            if (HintDue(FactorHintCopy.Tavern) && geshTavern)
+            if (GeshSlipReady(FactorHintCopy.Tavern, geshTavern))
                 return FactorHintCopy.Tavern;
-            if (HintDue(FactorHintCopy.Contraband) && geshContraband)
+            if (GeshSlipReady(FactorHintCopy.Contraband, geshContraband))
                 return FactorHintCopy.Contraband;
-            if (HintDue(FactorHintCopy.Haggle) && geshHaggle)
+            if (GeshSlipReady(FactorHintCopy.Haggle, geshHaggle))
                 return FactorHintCopy.Haggle;
-            if (HintDue(FactorHintCopy.Actions) && geshActions)
+            if (GeshSlipReady(FactorHintCopy.Actions, geshActions))
                 return FactorHintCopy.Actions;
-            if (HintDue(FactorHintCopy.Swift) && geshSwift)
+            if (GeshSlipReady(FactorHintCopy.Swift, geshSwift))
                 return FactorHintCopy.Swift;
-            if (HintDue(FactorHintCopy.Push) && geshPush)
+            if (GeshSlipReady(FactorHintCopy.Push, geshPush))
                 return FactorHintCopy.Push;
-            if (HintDue(FactorHintCopy.Forage) && geshForage)
+            if (GeshSlipReady(FactorHintCopy.Forage, geshForage))
                 return FactorHintCopy.Forage;
-            if (HintDue(FactorHintCopy.Steady) && geshSteady)
+            if (GeshSlipReady(FactorHintCopy.Steady, geshSteady))
                 return FactorHintCopy.Steady;
-            if (HintDue(FactorHintCopy.Hire) && geshHire)
+            if (GeshSlipReady(FactorHintCopy.Hire, geshHire))
                 return FactorHintCopy.Hire;
             return null;
+        }
+
+        bool GeshSlipReady(string id, bool latched)
+        {
+            if (!latched || !HintDue(id))
+                return false;
+            if (session.HasPurchased || !HeldUntilPurchase(id))
+                return true;
+            return false;
+        }
+
+        bool HeldUntilPurchase(string id)
+        {
+            return id == FactorHintCopy.Haggle
+                || id == FactorHintCopy.Swift
+                || id == FactorHintCopy.Actions
+                || id == FactorHintCopy.Tavern
+                || id == FactorHintCopy.Contraband
+                || id == FactorHintCopy.Stables;
         }
 
         bool BuyGatesMoment()
         {
             return !session.Traveling
                 && session.CargoCount == 0
-                && page == Page.Plaza
-                && plazaSpot == PlazaSpot.Gates;
+                && (page == Page.House || (page == Page.Plaza && plazaSpot == PlazaSpot.Gates));
         }
 
         bool BuyMarketMoment()
@@ -758,16 +775,14 @@ namespace Caravans.Play
             ShotClearOverlays();
             if (session.Traveling || session.Dock != PlaceId.Kharun)
                 session.ShotDockAt(PlaceId.Kharun);
-            page = Page.Plaza;
-            plazaSpot = PlazaSpot.Gates;
+            page = Page.House;
             introOpen = false;
             ShowHint(FactorHintCopy.BuyGates);
             FinishShot();
             return hintOpen
                 && hintId == FactorHintCopy.BuyGates
                 && !introOpen
-                && page == Page.Plaza
-                && plazaSpot == PlazaSpot.Gates
+                && page == Page.House
                 && session.CargoCount == 0
                 && hintRoot != null
                 && hintRoot.gameObject.activeSelf

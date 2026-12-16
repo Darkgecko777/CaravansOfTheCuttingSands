@@ -323,8 +323,13 @@ namespace Caravans.Play
             Build();
             if (!session.Traveling)
             {
-                page = Page.Plaza;
-                plazaSpot = PlazaSpot.Gates;
+                if (continued)
+                {
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Gates;
+                }
+                else
+                    page = Page.House;
             }
 
             if (!continued && SessionSettings.ShowIntroAgain)
@@ -5792,11 +5797,10 @@ namespace Caravans.Play
                     return session.CargoCount > 0 && !introOpen;
                 case "intro":
                     ShotClearOverlays();
-                    page = Page.Plaza;
-                    plazaSpot = PlazaSpot.Gates;
+                    page = Page.House;
                     introOpen = true;
                     FinishShot();
-                    return introOpen && page == Page.Plaza && plazaSpot == PlazaSpot.Gates && introRoot != null && introRoot.gameObject.activeSelf;
+                    return introOpen && page == Page.House && introRoot != null && introRoot.gameObject.activeSelf;
                 case "factor-hint":
                     return ShotFactorHint();
                 case "market-empty":
@@ -5836,14 +5840,26 @@ namespace Caravans.Play
                         session.ShotDockAt(PlaceId.Kharun);
                     session.TrailerSetClock(1, EconomyRates.MorningHour);
                     session.SetKharunPoints(4f * EconomyRates.StandingPointsPerRank);
+                    session.DebugClearCargo();
                     page = Page.House;
+                    introOpen = false;
+                    ShowHint(FactorHintCopy.BuyGates);
+                    SetHintBody(FactorHintCopy.IntroSpoken + "\n\n" + FactorHintCopy.BuyGatesBody);
                     FinishShot();
                     return page == Page.House
                         && EconomyCatalog.IsCity(session.Dock)
                         && session.GetKharunRank() == 4
                         && session.Hour < EconomyRates.NightHour
+                        && session.CargoCount == 0
                         && housePageText != null
-                        && housePageText.text.Contains("The hall of House Kharûn.");
+                        && housePageText.text.Contains("The hall of House Kharûn.")
+                        && hintOpen
+                        && hintId == FactorHintCopy.BuyGates
+                        && hintSkip != null
+                        && hintSkip.gameObject.activeSelf
+                        && hintBodyLabel != null
+                        && hintBodyLabel.text.Contains(FactorHintCopy.IntroSpoken)
+                        && hintBodyLabel.text.Contains(FactorHintCopy.BuyGatesBody);
                 case "lore-notice":
                     ShotClearOverlays();
                     if (session.Dock != PlaceId.Kharun || session.Traveling)
