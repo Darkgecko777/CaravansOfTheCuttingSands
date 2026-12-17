@@ -16,7 +16,6 @@ namespace Caravans.Play
     {
         const float TopBarHeight = UiType.Bar;
         const float DockHeight = 128f;
-        const float HouseStripHeight = 634f;
         const float GroundOverscan = 8f;
         // The hide bar's lower edge does not fill its rect. Scene art overlaps that edge; anything still beside it is dark ink.
         const float SceneTuck = 8f;
@@ -139,6 +138,7 @@ namespace Caravans.Play
         RawImage housePlate;
         RawImage houseRoom;
         RawImage houseRoomNext;
+        HoverTooltip[] houseFurnishingTips;
         int houseArtRank = -1;
         bool houseArtNight;
         float houseFadeLeft;
@@ -1014,20 +1014,22 @@ namespace Caravans.Play
             var page = Child(body, "House");
             Stretch(page);
             var plate = Child(page, "City");
-            PlaceHouseStrip(plate);
             housePlate = plate.gameObject.AddComponent<RawImage>();
             housePlate.raycastTarget = false;
-            housePlate.uvRect = new Rect(0f, 0f, 1f, 1f);
+            plate.gameObject.SetActive(false);
             var room = Child(page, "Room");
-            PlaceHouseStrip(room);
+            PlaceHouseFullscreen(room);
             houseRoom = room.gameObject.AddComponent<RawImage>();
             houseRoom.raycastTarget = false;
+            houseRoom.uvRect = new Rect(0f, 0f, 1f, 1f);
             var next = Child(page, "RoomNext");
-            PlaceHouseStrip(next);
+            PlaceHouseFullscreen(next);
             houseRoomNext = next.gameObject.AddComponent<RawImage>();
             houseRoomNext.raycastTarget = false;
+            houseRoomNext.uvRect = new Rect(0f, 0f, 1f, 1f);
             houseRoomNext.color = new Color(1f, 1f, 1f, 0f);
             houseRoomNext.enabled = false;
+            BuildHouseFurnishings(room);
             PaintHouseRoom();
             return page.gameObject;
         }
@@ -4357,6 +4359,7 @@ namespace Caravans.Play
                 return;
             if (housePageText != null)
                 housePageText.text = session.StandingLine() + "\nThe hall of House Kharûn.";
+            SyncHouseFurnishings();
             if (houseFadeLeft > 0f)
                 return;
             ApplyHouseArt(HouseArtRank(), HouseArtNight());
@@ -4379,21 +4382,21 @@ namespace Caravans.Play
 
         static string HouseArtPath(int rank, bool night)
         {
-            return "Ui/Locations/House/apartment_rank" + rank.ToString("00") + "_room_strip" + (night ? "_dusk" : "");
+            return "Ui/Locations/House/apartment_rank" + rank.ToString("00")
+                + (night ? "_dusk" : "_day")
+                + "_fullscreen_1920x1080";
         }
 
         void ApplyHouseArt(int rank, bool night)
         {
-            if (housePlate == null || houseRoom == null)
+            if (houseRoom == null)
                 return;
+            if (housePlate != null)
+                housePlate.gameObject.SetActive(false);
             if (rank == houseArtRank && night == houseArtNight && houseRoom.texture != null)
                 return;
             houseArtRank = rank;
             houseArtNight = night;
-            housePlate.texture = Resources.Load<Texture2D>(night
-                ? "Ui/Locations/House/kharun_city_plate_dusk_strip"
-                : "Ui/Locations/House/kharun_city_plate_day_strip");
-            housePlate.color = housePlate.texture != null ? Color.white : new Color(0.45f, 0.32f, 0.18f, 1f);
             houseRoom.texture = Resources.Load<Texture2D>(HouseArtPath(rank, night));
             houseRoom.color = Color.white;
             if (houseRoomNext != null)
@@ -4401,6 +4404,105 @@ namespace Caravans.Play
                 houseRoomNext.color = new Color(1f, 1f, 1f, 0f);
                 houseRoomNext.enabled = false;
             }
+        }
+
+        struct HouseFurnishing
+        {
+            public string Name;
+            public int MinRank;
+            public int MaxRank;
+            public float X;
+            public float Y;
+            public float W;
+            public float H;
+            public string Text;
+
+            public HouseFurnishing(string name, int minRank, int maxRank, float x, float y, float w, float h, string text)
+            {
+                Name = name;
+                MinRank = minRank;
+                MaxRank = maxRank;
+                X = x;
+                Y = y;
+                W = w;
+                H = h;
+                Text = text;
+            }
+        }
+
+        // Back to front. The smaller piece sits later so the pointer hits it before the larger one underneath.
+        static readonly HouseFurnishing[] HouseFurnishings =
+        {
+            new HouseFurnishing("Pincer beast fur rug", 6, 10, 357f, 530f, 915f, 248f, "A rug of rust-brown pincer beast fur from Torvern. The pelts are only cut from pincer beasts that die in the pens."),
+            new HouseFurnishing("Living Lumber chest", 5, 10, 1436f, 416f, 417f, 294f, "A chest of Living Lumber from Zamath, reddish-brown with moss along the edges. One of the knots on it is shaped like an eye."),
+            new HouseFurnishing("Oiled timber desk", 2, 10, 798f, 330f, 360f, 250f, "A plain desk of oiled Living Lumber from Zamath. The account ledger and the ink pot sit on it, and you do your accounts here."),
+            new HouseFurnishing("Thalor shimmersteel cookware", 8, 10, 1482f, 148f, 432f, 250f, "A set of Thalor shimmersteel cookware, made from the middle grade of shimmersteel. It heats evenly and doesn't crack over a hot fire like clay does."),
+            new HouseFurnishing("Scrubstone wall-niche basin", 8, 10, 80f, 106f, 244f, 298f, "A basin of tawny scrubstone, the stone Kharûn is built from and makes its coin from, set into a niche in the wall."),
+            new HouseFurnishing("Molt-skin wall hanging", 3, 10, 802f, 86f, 157f, 272f, "A hanging of woven Clack Fiend molt-skin strips in rust, ochre and tan, hung from a plain wooden rod on the back wall."),
+            new HouseFurnishing("Woven mat", 2, 5, 586f, 568f, 376f, 98f, "A small mat of woven Clack Fiend molt-skin from Kethra, laid on the floor in front of the desk. Molt-skin is shed by the fiends, so nothing is killed for it."),
+            new HouseFurnishing("Framed map", 9, 10, 1058f, 148f, 150f, 150f, "A map hung in a plain frame on the apartment wall. It shows the trade roads between the cities."),
+            new HouseFurnishing("Bone-and-sinew bed", 7, 10, 144f, 392f, 785f, 302f, "A bed with a frame of Hulv Bone from Ghûl, lashed together with Zar'Kun Sinew. Bone doesn't rot or split, so a frame like this outlasts its owner."),
+            new HouseFurnishing("Ishka drum", 9, 10, 1146f, 474f, 193f, 188f, "A drum made by the Ishka, nomads from the uncharted dunes to the north, whose goods reach the market through Thalor. They use them to signal across open dunes and keep rhythm in camp."),
+            new HouseFurnishing("Wooden stool", 3, 10, 1004f, 460f, 132f, 130f, "A plain stool of oiled Living Lumber, cut to sit at the desk. It's the first thing in the room built for sitting longer than a meal."),
+            new HouseFurnishing("Clay oil lamp with a molt-skin shade", 4, 10, 1095f, 310f, 56f, 96f, "A clay oil lamp with a shade of pale Clack Fiend molt-skin sewn with sinew. It throws a soft light over the desk, enough to read the ledger by."),
+            new HouseFurnishing("Veythar fineware", 10, 10, 1528f, 366f, 278f, 106f, "A small set of Veythar fineware, made from the highest grade of shimmersteel: cups, a bowl and a dish, light for metal."),
+        };
+
+        void BuildHouseFurnishings(RectTransform room)
+        {
+            houseFurnishingTips = new HoverTooltip[HouseFurnishings.Length];
+            for (int i = 0; i < HouseFurnishings.Length; i++)
+            {
+                HouseFurnishing item = HouseFurnishings[i];
+                var hit = Child(room, item.Name);
+                PlaceHouseHit(hit, item.X, item.Y, item.W, item.H);
+                var image = hit.gameObject.AddComponent<Image>();
+                image.sprite = quad;
+                image.color = new Color(0f, 0f, 0f, 0f);
+                image.raycastTarget = true;
+                var tip = hit.gameObject.AddComponent<HoverTooltip>();
+                tip.SetText(item.Name + "\n" + item.Text);
+                houseFurnishingTips[i] = tip;
+            }
+        }
+
+        static void PlaceHouseHit(RectTransform rect, float x, float y, float w, float h)
+        {
+            const float artW = 1920f;
+            const float artH = 1080f;
+            rect.anchorMin = new Vector2(x / artW, 1f - (y + h) / artH);
+            rect.anchorMax = new Vector2((x + w) / artW, 1f - y / artH);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        void SyncHouseFurnishings()
+        {
+            if (houseFurnishingTips == null || session == null)
+                return;
+            bool allow = page == Page.House && !HouseTipsCovered();
+            int rank = session.GetKharunRank();
+            for (int i = 0; i < houseFurnishingTips.Length; i++)
+            {
+                HoverTooltip tip = houseFurnishingTips[i];
+                if (tip == null)
+                    continue;
+                HouseFurnishing item = HouseFurnishings[i];
+                bool present = allow && rank >= item.MinRank && rank <= item.MaxRank;
+                if (tip.gameObject.activeSelf != present)
+                    tip.gameObject.SetActive(present);
+            }
+        }
+
+        bool HouseTipsCovered()
+        {
+            if (introOpen || hintOpen || swiftOpen || optionsOpen || logbookOpen || loreOpen || departureOpen)
+                return true;
+            if (session != null && (session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending))
+                return true;
+            if (WantTavernEntry() || ShowMapLeaf() || GateNoticeUp())
+                return true;
+            return cardRoot != null && cardRoot.gameObject.activeSelf;
         }
 
         void BeginHouseCrossfade(int rank)
@@ -5392,13 +5494,13 @@ namespace Caravans.Play
             rect.offsetMax = new Vector2(-inset, -inset);
         }
 
-        static void PlaceHouseStrip(RectTransform rect)
+        // The apartment picture is the whole 1920 by 1080 screen. The house page sits in the body, so the rect reaches the canvas edges.
+        static void PlaceHouseFullscreen(RectTransform rect)
         {
-            rect.anchorMin = new Vector2(0f, 1f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = new Vector2(0f, SceneTuck);
-            rect.sizeDelta = new Vector2(0f, HouseStripHeight + SceneTuck);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(0f, -(ContentBottom - FrameGap));
+            rect.offsetMax = new Vector2(0f, TopBarHeight);
         }
 
         static void FitGroundCover(RectTransform plate)
