@@ -179,22 +179,6 @@ public static class UiScreenshots
         BeginCaptureRun("");
     }
 
-    [MenuItem("Caravans/Capture Contraband Screenshots")]
-    public static void CaptureContraband()
-    {
-        ClearStoreKeys();
-        SessionState.SetBool(SkipPrepareKey, true);
-        BeginCaptureRun("10_market_empty.png,20_plaza_inn.png");
-    }
-
-    [MenuItem("Caravans/Capture Stables Screenshot")]
-    public static void CaptureStables()
-    {
-        ClearStoreKeys();
-        SessionState.SetBool(SkipPrepareKey, true);
-        BeginCaptureRun("75_stables.png");
-    }
-
     public static void CaptureSarnFragments()
     {
         ClearStoreKeys();
@@ -202,32 +186,11 @@ public static class UiScreenshots
         BeginCaptureRun("45_tavern_locked.png,47_tavern_owned.png,71_tavern_zamath.png");
     }
 
-    [MenuItem("Caravans/Capture Lore Goods Screenshot")]
-    public static void CaptureLoreGoods()
-    {
-        ClearStoreKeys();
-        BeginCaptureRun("78_lore_book_goods.png");
-    }
-
-    [MenuItem("Caravans/Capture Clarity Screenshots")]
-    public static void CaptureClarity()
-    {
-        ClearStoreKeys();
-        BeginCaptureRun("10_market_empty.png,11_market_selected_buy.png,15_market_ridgewatch.png,21_plaza_gates.png,30_travel_map.png,59_travel_npcs.png");
-    }
-
     public static void CaptureHouseStill()
     {
         ClearStoreKeys();
         SessionState.SetBool(SkipPrepareKey, true);
         BeginCaptureRun("44_house.png");
-    }
-
-    [MenuItem("Caravans/Capture Road Life Screenshots")]
-    public static void CaptureRoadLife()
-    {
-        ClearStoreKeys();
-        BeginCaptureRun("62_travel_road.png,63_travel_dawn.png,64_travel_midday.png,65_travel_dusk.png,66_travel_night.png,80_travel_rival_pass.png");
     }
 
     [MenuItem("Caravans/Store/Capture Store Screenshots")]

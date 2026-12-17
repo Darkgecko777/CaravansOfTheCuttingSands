@@ -19,7 +19,6 @@ using UnityEngine.SceneManagement;
 public static class TrailerCapture
 {
     const string RunKey = "Caravans.Trailer";
-    const string SetKey = "Caravans.Trailer.Set";
     const string FolderRelKey = "Caravans.Trailer.Folder";
     const string SandboxKey = "Caravans.Trailer.SaveDir";
     const string PrevKey = "Caravans.Trailer.PrevSize";
@@ -114,39 +113,7 @@ public static class TrailerCapture
         public float end;
     }
 
-    static readonly Shot[] Shots =
-    {
-        Make("01", "title_sand", true, false, 8f, 0f, 7.43f, "TitleScreen", "Title scene, no save (ShotSaveState(false)), Options closed, the storm seed fixed, the sand blowing.", null, null),
-        Make("02", "kharun_market", false, false, 6f, 7.43f, 12.03f, "SampleScene", "Kharûn market, Day 1 at 07:00, nothing selected, starting packs.", new[] { "2.5" }, new[] { "SelectShop" }),
-        Make("03", "depart_draven", false, false, 6f, 12.03f, 16.74f, "SampleScene", "Kharûn Gates, two pack units bought at Kharûn, full kit, Day 1 at 08:00. The thrask token sits on the Kharûn dock.", new[] { "0.6", "1.6", "1.7" }, new[] { "AskRoad(Draven)", "Embark()", "ChoosePace(2)" }),
-        Make("04", "road_day", false, false, 6.5f, 16.74f, 21.66f, "SampleScene", "Kharûn → Draven, Steady, 2×, Day 2 at 10:00, clear sky on the road, leg advanced to 0.30, quiet road, three duzhu rivals on the same road.", null, null),
-        Make("05", "market_buy", false, false, 4f, 21.66f, 24.22f, "SampleScene", "Kharûn market, coin 600, packs empty.", new[] { "0.5", "1.2", "1.8" }, new[] { "SelectShop", "PressBuy()", "PressBuy()" }),
-        Make("06", "market_sell", false, false, 4f, 24.22f, 26.63f, "SampleScene", "Draven market, three pack units of goods Draven buys above their basis.", new[] { "0.5", "1.2" }, new[] { "SelectWagon(0)", "PressSell()" }),
-        Make("07", "inn_fill", false, false, 4f, 26.63f, 29.02f, "SampleScene", "Draven, Plaza, Inn, kit at 40% water and 40% rations, coin 300.", new[] { "0.8", "1.6" }, new[] { "TryFillWater()", "TryFillFood()" }),
-        Make("08", "road_dusk", false, false, 6.5f, 29.02f, 33.83f, "SampleScene", "Kharûn → Brineford, Steady, 2×, Day 3 at 16:30, leg advanced to 0.25, quiet road, clear sky.", null, null),
-        Make("09", "tavern_hire", false, false, 6f, 33.83f, 38.62f, "SampleScene", "Kharûn, Plaza, Tavern, coin 400, rank 1, no agents.", new[] { "1.0" }, new[] { "HireShownAgent(Guard)" }),
-        Make("10", "gates_scout_rush", false, false, 4f, 38.62f, 41.03f, "SampleScene", "Kharûn Gates, two pack units, full kit.", new[] { "0.5", "1.3" }, new[] { "AskRoad(Draven)", "PickPace(Rush)" }),
-        Make("11", "encounter_good", false, false, 6.5f, 41.03f, 45.84f, "SampleScene", "On the Draven road, paused, card CA-11 (The Hermit) open.", new[] { "2.0" }, new[] { "ResolveOutcome good" }),
-        Make("12", "skins_low", false, false, 4f, 45.84f, 48.23f, "SampleScene", "On the Draven road, packs without drink, low kit, the Skins Run Low card open.", null, null),
-        Make("13", "guard_save", false, false, 4f, 48.23f, 50.62f, "SampleScene", "Guard hired, Rush, three pack units, on the Draven road paused, card CA-03 (Soft Ground) open.", new[] { "1.0" }, new[] { "ResolveOutcome bad" }),
-        Make("14", "sandstorm_in", false, false, 7f, 50.62f, 55.43f, "SampleScene", "Kharûn → Draven, Steady, 2×, Day 2 at 11:00, leg advanced to 0.20, quiet road. The sandstorm mass closes on the caravan.", null, null),
-        Make("15", "rush_cargo_loss", false, false, 7f, 55.43f, 60.23f, "SampleScene", "Rush, no guard, four pack units, on the Draven road paused, card CA-04 (Glass-thorn Patch) open.", new[] { "2.0" }, new[] { "ResolveOutcome bad" }),
-        Make("16", "logbook_road_note", false, false, 4f, 60.23f, 62.62f, "SampleScene", "Shot 15's outcome already in the log, docked at Draven, market open.", new[] { "0.4" }, new[] { "ToggleLogbook()" }),
-        Make("17", "village_flip", false, false, 6.5f, 62.62f, 67.43f, "SampleScene", "Draven market, one sale from flipping the patron, one pack unit with a basis.", new[] { "1.0", "1.8" }, new[] { "SelectWagon(0)", "PressSell()" }),
-        Make("18", "rank_up", false, false, 5f, 67.43f, 69.82f, "SampleScene", "Kharûn market, points just under rank 5, one pack unit whose sale crosses it.", new[] { "0.6", "1.2" }, new[] { "SelectWagon(0)", "PressSell()" }),
-        Make("19", "tavern_map_piece", false, false, 6.5f, 69.82f, 74.63f, "SampleScene", "Kharûn, Plaza, Tavern, rank 1, coin 2000, one lead.", new[] { "1.5" }, new[] { "BuyShownPiece(1)" }),
-        Make("20", "westmark_gate", false, false, 4f, 74.63f, 77.02f, "SampleScene", "Westmark Gates, five fragments owned, points 1000, full kit.", new[] { "0.8" }, new[] { "AskSarnRoad()" }),
-        Make("21", "sarn_road", false, false, 5f, 77.02f, 79.41f, "SampleScene", "Westmark Gates with the Sarn road lit, five fragments owned, full kit.", new[] { "0.3" }, new[] { "EmbarkSarnRoad()" }),
-        Make("22", "embarked", false, false, 4f, 79.41f, 81.83f, "SampleScene", "The Embarked ledger.", null, null),
-        Make("23", "camp_card", false, true, 4f, 0f, 0f, "SampleScene", "Draven road, Camp pressed, no Make camp card.", null, null),
-        Make("24", "departure_short", false, true, 4f, 0f, 0f, "SampleScene", "Kharûn Gates, low kit, the real short-kit departure card for Brineford.", null, null),
-        Make("25", "rescue_dry", false, true, 4f, 0f, 0f, "SampleScene", "Draven road, the Dry card.", null, null),
-        Make("26", "sarns_rest", false, true, 4f, 0f, 0f, "SampleScene", "The Sarn's Rest arrival card.", null, null),
-        Make("27", "ridgewatch_market", false, true, 5f, 0f, 0f, "SampleScene", "Ridgewatch market, starting packs.", new[] { "1.5" }, new[] { "SelectShop" }),
-        Make("28", "road_night_4x", false, true, 6f, 0f, 0f, "SampleScene", "Kharûn → Draven, Steady, 4×, Day 2 at 22:00, leg advanced to 0.40, quiet road, clear sky.", null, null)
-    };
-
-    // Store capture, editor-only. The 28 review clips stay on Shots.
+    // Store capture, editor-only.
     static readonly Shot[] StoreShots =
     {
         Make("01", "market", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn market, Sadek speaking, then a buy.", new[] { "2.0" }, new[] { "SelectShop+Buy" }),
@@ -157,40 +124,6 @@ public static class TrailerCapture
         Make("06", "rival_pass", false, false, 7f, 0f, 0f, "SampleScene", "A rival slides past with its slip, Steady, inside the Dune Sea.", new[] { "0" }, new[] { "PlayRivalPass" }),
         Make("07", "tavern", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn tavern. Tolm in the band. One map piece owned.", null, null),
         Make("08", "lore_book", false, false, 5f, 0f, 0f, "SampleScene", "Lore Book, Goods, Shimmersteel Jars open.", null, null)
-    };
-
-    // Trailer remake, editor-only. The 28 review clips and the 8 store clips stay on their own menus.
-    static readonly Shot[] RemakeShots =
-    {
-        Make("01", "dawn_crossing", false, false, 13f, 0f, 0f, "SampleScene", "Dawn on the Kharûn to Kaleth road, Steady, the thrask, dawn held, inside the Dune Sea. The normal travel UI is shown. The clip is about 13 s, and the walk is slowed so the caravan stays in the Dune Sea.", null, null),
-        Make("02", "leave_kharun_gates", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn Gates, two pack units bought at Kharûn, full kit, Day 1 at 08:00. The Draven road is dark until the clip lights it.", new[] { "1.6", "3.2" }, new[] { "AskRoad(Draven)", "Embark()" }),
-        Make("03", "market_ledger_max_buy", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn market ledger, coin 600, packs empty. A row is selected, Max Buy sets the quantity, then Buy. The row tip sits under where the pointer would be.", new[] { "1.2", "2.4", "3.8" }, new[] { "SelectShop", "PressMaxBuy()", "PressBuy()" }),
-        Make("04", "road_day_2x", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn to Draven by day, Steady, 2×, quiet road, the duzhu, inside the Highlands.", null, null),
-        Make("05", "sell_profit", false, false, 5f, 0f, 0f, "SampleScene", "Draven market, three pack units bought cheaper than Draven pays.", new[] { "1.2", "2.6" }, new[] { "SelectWagon(0)", "PressSell()" }),
-        Make("06", "tavern_hire", false, false, 5f, 0f, 0f, "SampleScene", "Kharûn tavern, coin 400, rank 1, no agents.", new[] { "1.6" }, new[] { "HireShownAgent(Guard)" }),
-        Make("07", "gates_scout_report", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn Gates, the Draven road already lit, scout points ready. The sand swift slip opens in the clip.", new[] { "1.6" }, new[] { "PressScout()" }),
-        Make("08", "encounter_choice_result", false, false, 6f, 0f, 0f, "SampleScene", "On the Draven road, paused in the Badlands. Dagh Counts Packs opens with its choices, then a choice and the result.", new[] { "1.0", "3.0" }, new[] { "ShotEncounter(TE-BL-02)", "ResolveOutcome good" }),
-        Make("09", "manifest_spoilage", false, false, 5f, 0f, 0f, "SampleScene", "Draven market after a leg. One condition bar is far down and the others sit near full.", null, null),
-        Make("10", "sandstorm_in", false, false, 7f, 0f, 0f, "SampleScene", "Kharûn to Draven, Steady, 2×, Day 2 at 11:00, leg at 0.20, quiet road, the thrask. The sandstorm closes on the caravan.", null, null),
-        Make("11", "night_road", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn to Kaleth at 22:00, Steady, the duzhu, inside the Dune Sea.", null, null),
-        Make("12", "cargo_loss_result", false, false, 6f, 0f, 0f, "SampleScene", "Rush, no guard, four pack units, paused on the Draven road. The cargo-loss card opens, then the result.", new[] { "1.0", "3.2" }, new[] { "ShotEncounter(CA-04)", "ResolveOutcome bad" }),
-        Make("13", "living_lumber", false, false, 5f, 0f, 0f, "SampleScene", "Zamath market. Living Lumber is selected in the ledger and its eyes stay clear.", null, null),
-        Make("14", "rank_up_toast", false, false, 5f, 0f, 0f, "SampleScene", "Kharûn market, points just under rank 5, one pack unit whose sale crosses it.", new[] { "1.2", "2.4" }, new[] { "SelectWagon(0)", "PressSell()" }),
-        Make("15", "house", false, false, 4f, 0f, 0f, "SampleScene", "House Kharûn at Kharûn in the morning. The apartment is rank 6, then it rises to rank 7 and the room crossfades.", new[] { "1.0" }, new[] { "SetKharunPoints rank 7" }),
-        Make("16", "stables_mounts", false, false, 5f, 0f, 0f, "SampleScene", "Kharûn stables, the mounts listed, coin enough for the duzhu.", new[] { "1.6" }, new[] { "TryBuyMount(duzhu_3)" }),
-        Make("17", "tavern_map_piece", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn tavern, rank 1, coin 2000, one lead.", new[] { "2.0" }, new[] { "BuyShownPiece(1)" }),
-        Make("18", "sarn_road_embark", false, false, 5f, 0f, 0f, "SampleScene", "Westmark Gates with the Sarn road already lit, five fragments owned, full kit.", new[] { "2.0" }, new[] { "EmbarkSarnRoad()" }),
-        Make("19", "city_market", false, true, 5f, 0f, 0f, "SampleScene", "Thalor market in the morning.", null, null),
-        Make("20", "dusk_road", false, true, 6.5f, 0f, 0f, "SampleScene", "Kharûn to Brineford at dusk, Steady, 2×, the duzhu, inside the Coast.", null, null),
-        Make("21", "westmark_gates", false, true, 5f, 0f, 0f, "SampleScene", "Westmark Gates, five fragments owned, full kit. The Sarn road lights in the clip.", new[] { "1.6" }, new[] { "AskSarnRoad()" })
-    };
-
-    // Trailer mount montage, editor-only. The 21 remake clips stay where they are.
-    static readonly Shot[] MontageShots =
-    {
-        Make("m1", "mount_thrask_dawn", false, false, 5f, 0f, 0f, "SampleScene", "Dawn on the Kharûn to Kaleth road, Steady, the thrask, inside the Dune Sea. The normal travel UI is shown.", null, null),
-        Make("m2", "mount_duzhu_midday", false, false, 5f, 0f, 0f, "SampleScene", "Midday on the Kharûn to Kaleth road, Steady, the duzhu, inside the Dune Sea. The normal travel UI is shown.", null, null),
-        Make("m3", "mount_pincer_dusk", false, false, 5f, 0f, 0f, "SampleScene", "Dusk on the Kharûn to Kaleth road, Steady, the pincer beast, inside the Dune Sea. The normal travel UI is shown.", null, null)
     };
 
     static bool updateHooked;
@@ -223,29 +156,6 @@ public static class TrailerCapture
             Hook();
     }
 
-    [MenuItem("Caravans/Trailer/Capture All")]
-    static void Capture()
-    {
-        SessionState.SetString(SetKey, "");
-        SessionState.SetString(FolderRelKey, "");
-        Hook();
-        string key = SessionState.GetString(RunKey, "");
-        if (key == "enter" || key == "walk" || key == "exit")
-        {
-            UnityEngine.Debug.LogError("Trailer capture is already running.");
-            return;
-        }
-
-        if (EditorApplication.isPlaying)
-        {
-            SessionState.SetString(RunKey, "exit");
-            EditorApplication.isPlaying = false;
-            return;
-        }
-
-        Begin();
-    }
-
     [MenuItem("Caravans/Store/Capture Store Trailer Clips")]
     static void CaptureStore()
     {
@@ -257,7 +167,6 @@ public static class TrailerCapture
             return;
         }
 
-        SessionState.SetString(SetKey, "store");
         SessionState.SetString(FolderRelKey, "Recordings/Store_Dec10");
         if (EditorApplication.isPlaying)
         {
@@ -269,258 +178,9 @@ public static class TrailerCapture
         Begin();
     }
 
-    [MenuItem("Caravans/Trailer/Capture Trailer Remake Clips")]
-    static void CaptureRemake()
-    {
-        Hook();
-        string key = SessionState.GetString(RunKey, "");
-        if (key == "enter" || key == "walk" || key == "exit")
-        {
-            UnityEngine.Debug.LogError("Trailer capture is already running.");
-            return;
-        }
-
-        SessionState.SetString(SetKey, "remake");
-        SessionState.SetString(FolderRelKey, "Recordings/Trailer_Dec14");
-        if (EditorApplication.isPlaying)
-        {
-            SessionState.SetString(RunKey, "exit");
-            EditorApplication.isPlaying = false;
-            return;
-        }
-
-        Begin();
-    }
-
-    [MenuItem("Caravans/Trailer/Recapture Remake Fixes")]
-    static void CaptureRemakeFixes()
-    {
-        Hook();
-        string key = SessionState.GetString(RunKey, "");
-        if (key == "enter" || key == "walk" || key == "exit")
-        {
-            UnityEngine.Debug.LogError("Trailer capture is already running.");
-            return;
-        }
-
-        SessionState.SetString(SetKey, "remake-fixes");
-        SessionState.SetString(FolderRelKey, "Recordings/Trailer_Dec14");
-        if (EditorApplication.isPlaying)
-        {
-            SessionState.SetString(RunKey, "exit");
-            EditorApplication.isPlaying = false;
-            return;
-        }
-
-        Begin();
-    }
-
-    [MenuItem("Caravans/Trailer/Capture Mount Montage")]
-    static void CaptureMountMontage()
-    {
-        Hook();
-        string key = SessionState.GetString(RunKey, "");
-        if (key == "enter" || key == "walk" || key == "exit")
-        {
-            UnityEngine.Debug.LogError("Trailer capture is already running.");
-            return;
-        }
-
-        SessionState.SetString(SetKey, "montage");
-        SessionState.SetString(FolderRelKey, "Recordings/Trailer_Dec14");
-        if (EditorApplication.isPlaying)
-        {
-            SessionState.SetString(RunKey, "exit");
-            EditorApplication.isPlaying = false;
-            return;
-        }
-
-        Begin();
-    }
-
-    [MenuItem("Caravans/Trailer/Recapture Montage m3")]
-    static void CaptureMontageM3()
-    {
-        Hook();
-        string key = SessionState.GetString(RunKey, "");
-        if (key == "enter" || key == "walk" || key == "exit")
-        {
-            UnityEngine.Debug.LogError("Trailer capture is already running.");
-            return;
-        }
-
-        SessionState.SetString(SetKey, "montage-m3");
-        SessionState.SetString(FolderRelKey, "Recordings/Trailer_Dec14");
-        if (EditorApplication.isPlaying)
-        {
-            SessionState.SetString(RunKey, "exit");
-            EditorApplication.isPlaying = false;
-            return;
-        }
-
-        Begin();
-    }
-
-    [MenuItem("Caravans/Trailer/Recapture Dawn Open")]
-    static void CaptureDawnOpen()
-    {
-        Hook();
-        string key = SessionState.GetString(RunKey, "");
-        if (key == "enter" || key == "walk" || key == "exit")
-        {
-            UnityEngine.Debug.LogError("Trailer capture is already running.");
-            return;
-        }
-
-        SessionState.SetString(SetKey, "dawn-open");
-        SessionState.SetString(FolderRelKey, "Recordings/Trailer_Dec14");
-        if (EditorApplication.isPlaying)
-        {
-            SessionState.SetString(RunKey, "exit");
-            EditorApplication.isPlaying = false;
-            return;
-        }
-
-        Begin();
-    }
-
-    static bool StoreRun
-    {
-        get { return SessionState.GetString(SetKey, "") == "store"; }
-    }
-
-    static bool RemakeRun
-    {
-        get { return SessionState.GetString(SetKey, "") == "remake"; }
-    }
-
-    static bool FixesRun
-    {
-        get { return SessionState.GetString(SetKey, "") == "remake-fixes"; }
-    }
-
-    static bool MontageRun
-    {
-        get { return SessionState.GetString(SetKey, "") == "montage"; }
-    }
-
-    static bool MontageM3Run
-    {
-        get { return SessionState.GetString(SetKey, "") == "montage-m3"; }
-    }
-
-    static bool DawnOpenRun
-    {
-        get { return SessionState.GetString(SetKey, "") == "dawn-open"; }
-    }
-
-    static bool RemakeSettle
-    {
-        get { return RemakeRun || FixesRun || MontageRun || MontageM3Run || DawnOpenRun; }
-    }
-
-    static bool IsFixShot(string id)
-    {
-        switch (id)
-        {
-            case "01_dawn_crossing":
-            case "10_sandstorm_in":
-            case "14_rank_up_toast":
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    static Shot[] FixShots()
-    {
-        int count = 0;
-        for (int i = 0; i < RemakeShots.Length; i++)
-        {
-            if (IsFixShot(RemakeShots[i].Id))
-                count++;
-        }
-
-        var found = new Shot[count];
-        int at = 0;
-        for (int i = 0; i < RemakeShots.Length; i++)
-        {
-            if (!IsFixShot(RemakeShots[i].Id))
-                continue;
-            found[at] = RemakeShots[i];
-            at++;
-        }
-
-        return found;
-    }
-
-    static bool IsMontageM3(string id)
-    {
-        return id == "m3_mount_pincer_dusk";
-    }
-
-    static Shot[] MontageM3Shots()
-    {
-        int count = 0;
-        for (int i = 0; i < MontageShots.Length; i++)
-        {
-            if (IsMontageM3(MontageShots[i].Id))
-                count++;
-        }
-
-        var found = new Shot[count];
-        int at = 0;
-        for (int i = 0; i < MontageShots.Length; i++)
-        {
-            if (!IsMontageM3(MontageShots[i].Id))
-                continue;
-            found[at] = MontageShots[i];
-            at++;
-        }
-
-        return found;
-    }
-
-    static bool IsDawnOpen(string id)
-    {
-        return id == "01_dawn_crossing";
-    }
-
-    static Shot[] DawnOpenShots()
-    {
-        int count = 0;
-        for (int i = 0; i < RemakeShots.Length; i++)
-        {
-            if (IsDawnOpen(RemakeShots[i].Id))
-                count++;
-        }
-
-        var found = new Shot[count];
-        int at = 0;
-        for (int i = 0; i < RemakeShots.Length; i++)
-        {
-            if (!IsDawnOpen(RemakeShots[i].Id))
-                continue;
-            found[at] = RemakeShots[i];
-            at++;
-        }
-
-        return found;
-    }
-
     static Shot[] ActiveShots()
     {
-        if (DawnOpenRun)
-            return DawnOpenShots();
-        if (MontageM3Run)
-            return MontageM3Shots();
-        if (MontageRun)
-            return MontageShots;
-        if (FixesRun)
-            return FixShots();
-        if (RemakeRun)
-            return RemakeShots;
-        return StoreRun ? StoreShots : Shots;
+        return StoreShots;
     }
 
     [MenuItem("Caravans/Trailer/Stop Capture")]
@@ -542,33 +202,18 @@ public static class TrailerCapture
         try
         {
             failed = false;
-            if (FixesRun || DawnOpenRun)
-            {
-                if (!LoadFixManifest())
-                    return;
-            }
-            else if (MontageM3Run)
-            {
-                if (!LoadMontageManifest())
-                    return;
-            }
-            else
-            {
-                // The mount montage writes its own manifest and must not wipe the remake clips.
-                if (!MontageRun)
-                    PrepareFolder();
-                manifest = new ManifestFile();
-                manifest.unityVersion = Application.unityVersion;
-                manifest.recorderVersion = "5.1.8";
-                manifest.gitHead = GitHead();
-                manifest.runSeed = 4817;
-                manifest.steamSuppressed = true;
-                manifest.capturedAtUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
-                manifest.fps = 60;
-                manifest.width = Width;
-                manifest.height = Height;
-                manifest.shots = new ManifestShot[0];
-            }
+            PrepareFolder();
+            manifest = new ManifestFile();
+            manifest.unityVersion = Application.unityVersion;
+            manifest.recorderVersion = "5.1.8";
+            manifest.gitHead = GitHead();
+            manifest.runSeed = 4817;
+            manifest.steamSuppressed = true;
+            manifest.capturedAtUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+            manifest.fps = 60;
+            manifest.width = Width;
+            manifest.height = Height;
+            manifest.shots = new ManifestShot[0];
 
             BeginSaveSandbox();
             step = 0;
@@ -694,7 +339,6 @@ public static class TrailerCapture
         if (SessionState.GetBool(PrevOk, false))
             RestoreSize();
         SessionState.SetString(RunKey, "");
-        SessionState.SetString(SetKey, "");
         SessionState.SetString(FolderRelKey, "");
         Unhook();
     }
@@ -827,15 +471,6 @@ public static class TrailerCapture
                     anchorFrame = -1;
                     return;
                 }
-            }
-            else if (RemakeSettle)
-            {
-                // Trailer remake, editor-only. The screen is already up. Do not wait three frames past the open.
-                PlayPresenter ready = FindPlay();
-                if (ready == null || !ready.TrailerPictureReady)
-                    return;
-                BeginRecord(shot);
-                return;
             }
             else
             {
@@ -1007,35 +642,11 @@ public static class TrailerCapture
             entry.events[i].t = play.TrailerEventFrame(i) / 60f;
         }
 
-        if (FixesRun || MontageM3Run || DawnOpenRun)
-        {
-            int found = -1;
-            for (int i = 0; i < manifest.shots.Length; i++)
-            {
-                ManifestShot prior = manifest.shots[i];
-                if (prior != null && (prior.nn == shot.Nn || prior.file == entry.file))
-                {
-                    found = i;
-                    break;
-                }
-            }
-
-            if (found < 0)
-            {
-                Abort((MontageM3Run ? "montage_shots.json" : "shots.json") + " has no entry for " + shot.Id + ".");
-                return;
-            }
-
-            manifest.shots[found] = entry;
-        }
-        else
-        {
-            var list = new ManifestShot[manifest.shots.Length + 1];
-            for (int i = 0; i < manifest.shots.Length; i++)
-                list[i] = manifest.shots[i];
-            list[list.Length - 1] = entry;
-            manifest.shots = list;
-        }
+        var list = new ManifestShot[manifest.shots.Length + 1];
+        for (int i = 0; i < manifest.shots.Length; i++)
+            list[i] = manifest.shots[i];
+        list[list.Length - 1] = entry;
+        manifest.shots = list;
 
         WriteManifest();
         phase = Phase.WaitFile;
@@ -1073,11 +684,8 @@ public static class TrailerCapture
     {
         StopRecorder();
         WriteManifest();
-        bool store = StoreRun;
-        if (store)
-            JoinStoreTrailer();
-        string written = RemakeRun || FixesRun || MontageRun || MontageM3Run || DawnOpenRun ? "Recordings/Trailer_Dec14/." : store ? "Recordings/Store_Dec10/." : "Recordings/Trailer/.";
-        UnityEngine.Debug.Log("Trailer capture wrote " + ActiveShots().Length + " clips to " + written);
+        JoinStoreTrailer();
+        UnityEngine.Debug.Log("Trailer capture wrote " + ActiveShots().Length + " clips to Recordings/Store_Dec10/.");
         SessionState.SetString(RunKey, "done");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         RestoreSize();
@@ -1254,57 +862,6 @@ public static class TrailerCapture
         return pendingStable >= 2;
     }
 
-    static bool LoadFixManifest()
-    {
-        string index = Path.Combine(Folder(), "shots.json");
-        if (!File.Exists(index))
-        {
-            Abort("shots.json is missing from Recordings/Trailer_Dec14.");
-            return false;
-        }
-
-        manifest = JsonUtility.FromJson<ManifestFile>(File.ReadAllText(index));
-        if (manifest == null || manifest.shots == null || manifest.shots.Length != 21)
-        {
-            Abort("shots.json does not list 21 shots.");
-            return false;
-        }
-
-        manifest.capturedAtUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
-        manifest.gitHead = GitHead();
-        return true;
-    }
-
-    static bool LoadMontageManifest()
-    {
-        string index = Path.Combine(Folder(), "montage_shots.json");
-        if (!File.Exists(index))
-        {
-            Abort("montage_shots.json is missing from Recordings/Trailer_Dec14.");
-            return false;
-        }
-
-        manifest = JsonUtility.FromJson<ManifestFile>(File.ReadAllText(index));
-        if (manifest == null || manifest.shots == null || manifest.shots.Length != 3)
-        {
-            Abort("montage_shots.json does not list 3 shots.");
-            return false;
-        }
-
-        if (manifest.shots[0] == null || manifest.shots[1] == null || manifest.shots[2] == null
-            || manifest.shots[0].file != "m1_mount_thrask_dawn.mp4"
-            || manifest.shots[1].file != "m2_mount_duzhu_midday.mp4"
-            || manifest.shots[2].file != "m3_mount_pincer_dusk.mp4")
-        {
-            Abort("montage_shots.json is not m1, m2, then m3.");
-            return false;
-        }
-
-        manifest.capturedAtUtc = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
-        manifest.gitHead = GitHead();
-        return true;
-    }
-
     static void PrepareFolder()
     {
         string dir = Folder();
@@ -1321,8 +878,7 @@ public static class TrailerCapture
     {
         if (manifest == null)
             return;
-        string name = MontageRun || MontageM3Run ? "montage_shots.json" : "shots.json";
-        File.WriteAllText(Path.Combine(Folder(), name), JsonUtility.ToJson(manifest, true));
+        File.WriteAllText(Path.Combine(Folder(), "shots.json"), JsonUtility.ToJson(manifest, true));
     }
 
     static string GitHead()
