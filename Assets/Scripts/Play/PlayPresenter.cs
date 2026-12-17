@@ -18,6 +18,8 @@ namespace Caravans.Play
         const float DockHeight = 128f;
         const float HouseStripHeight = 634f;
         const float GroundOverscan = 8f;
+        // The hide bar's lower edge does not fill its rect. Scene art overlaps that edge; anything still beside it is dark ink.
+        const float SceneTuck = 8f;
         // Canvas y where sub-location sheets stop. The speaker band occupies 129–370, and the gap above it is the settlement ground.
         const float ContentBottom = 382f;
         const float FrameGap = UiType.Gap;
@@ -1167,11 +1169,18 @@ namespace Caravans.Play
         {
             topBar = Child(root, "TopBar");
             var bar = topBar;
-            topBarImage = bar.gameObject.AddComponent<Image>();
-            var barImage = topBarImage;
-            FrontUi.HideBar(barImage, TopBarHeight);
             TopStrip(bar, TopBarHeight);
             topBarCanvas = RaiseCanvas(bar.gameObject, 20);
+            var ink = Child(bar, "Ink");
+            Stretch(ink);
+            var inkImage = ink.gameObject.AddComponent<Image>();
+            inkImage.sprite = quad;
+            inkImage.color = LoreEdgeInk;
+            inkImage.raycastTarget = false;
+            var hide = Child(bar, "Hide");
+            Stretch(hide);
+            topBarImage = hide.gameObject.AddComponent<Image>();
+            FrontUi.HideBar(topBarImage, TopBarHeight);
 
             placeText = Body(bar, UiType.Header, TextAlignmentOptions.MidlineLeft);
             placeText.color = FrontUi.Gold;
@@ -5386,8 +5395,8 @@ namespace Caravans.Play
             rect.anchorMin = new Vector2(0f, 1f);
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = new Vector2(0f, HouseStripHeight);
+            rect.anchoredPosition = new Vector2(0f, SceneTuck);
+            rect.sizeDelta = new Vector2(0f, HouseStripHeight + SceneTuck);
         }
 
         static void FitGroundCover(RectTransform plate)
@@ -5395,8 +5404,8 @@ namespace Caravans.Play
             plate.anchorMin = new Vector2(0f, 1f);
             plate.anchorMax = new Vector2(1f, 1f);
             plate.pivot = new Vector2(0.5f, 1f);
-            plate.anchoredPosition = Vector2.zero;
-            plate.sizeDelta = new Vector2(0f, 1080f + GroundOverscan);
+            plate.anchoredPosition = new Vector2(0f, SceneTuck);
+            plate.sizeDelta = new Vector2(0f, 1080f + GroundOverscan + SceneTuck);
         }
 
         static void FillBelowBar(RectTransform rect)
