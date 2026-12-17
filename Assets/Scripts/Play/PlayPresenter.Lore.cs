@@ -15,6 +15,11 @@ namespace Caravans.Play
         const float LoreEdge = 8f;
         const float LorePad = 28f;
         const float LoreGoldBlend = 0.35f;
+        const float LoreRowHeight = 48f;
+        const float LoreRowGap = 4f;
+        const float LoreRowPadTop = 4f;
+        const float LoreTabs = 60f;
+        const float LoreListTail = 8f;
 
         static readonly Color LoreIdle = new Color(0f, 0f, 0f, 0.02f);
         static readonly Color LoreTabOn = new Color(0.45f, 0.32f, 0.18f, 0.28f);
@@ -23,7 +28,12 @@ namespace Caravans.Play
         static readonly Color LoreEdgeInk = new Color(0.08f, 0.055f, 0.04f, 1f);
         static readonly Color LoreFrameInk = new Color(0.35f, 0.24f, 0.16f, 1f);
         static readonly Color LoreMadeInk = new Color(200f / 255f, 146f / 255f, 62f / 255f, 1f);
-        static readonly Color LoreNeededInk = new Color(138f / 255f, 154f / 255f, 107f / 255f, 1f);
+        static readonly Color LoreFactInk = FrontUi.LogHeader;
+        static readonly Color LoreHouseKharun = new Color32(0x6B, 0x4A, 0x1E, 0xFF);
+        static readonly Color LoreHouseZamath = new Color32(0x52, 0x33, 0x2B, 0xFF);
+        static readonly Color LoreHouseThalor = new Color32(0x3B, 0x4A, 0x54, 0xFF);
+        static readonly Color LoreHouseVeythar = new Color32(0x2F, 0x4F, 0x4F, 0xFF);
+        static readonly Color LoreHouseGhorath = new Color32(0x6E, 0x2C, 0x24, 0xFF);
         // Selected row: the palestone face blended with the warm game gold.
         static readonly Color LoreSelectedFill = new Color(
             LorePage.r + (FrontUi.GoldDim.r - LorePage.r) * LoreGoldBlend,
@@ -39,6 +49,7 @@ namespace Caravans.Play
         float loreBodyWidth = -1f;
         Button loreButton;
         RectTransform loreRoot;
+        RectTransform loreList;
         Button loreGoodsTab;
         Button lorePlacesTab;
         TextMeshProUGUI loreGoodsLabel;
@@ -63,6 +74,8 @@ namespace Caravans.Play
         readonly List<Button> loreRowButtons = new List<Button>();
         readonly List<TextMeshProUGUI> loreRowLabels = new List<TextMeshProUGUI>();
         readonly List<Image> loreRowMarks = new List<Image>();
+        readonly Rect[] loreContentUv = new Rect[WorldIds.GoodCount];
+        readonly bool[] loreContentReady = new bool[WorldIds.GoodCount];
         GameObject loreNoticeRoot;
         CanvasGroup loreNoticeGroup;
         TextMeshProUGUI loreNoticeName;
@@ -81,11 +94,12 @@ namespace Caravans.Play
             LorePageOn(loreRoot);
             RaiseCanvas(loreRoot.gameObject, 18);
 
-            var list = Child(loreRoot, "List");
-            list.anchorMin = Vector2.zero;
-            list.anchorMax = new Vector2(LoreList, 1f);
-            list.offsetMin = new Vector2(LorePad, LorePad);
-            list.offsetMax = new Vector2(-12f, -LorePad);
+            loreList = Child(loreRoot, "List");
+            loreList.anchorMin = Vector2.zero;
+            loreList.anchorMax = new Vector2(LoreList, 1f);
+            loreList.offsetMin = new Vector2(LorePad, LorePad);
+            loreList.offsetMax = new Vector2(-12f, -LorePad);
+            var list = loreList;
 
             var tabs = Child(list, "Tabs");
             tabs.anchorMin = new Vector2(0f, 1f);
@@ -110,7 +124,7 @@ namespace Caravans.Play
             scrollRt.anchorMin = Vector2.zero;
             scrollRt.anchorMax = Vector2.one;
             scrollRt.offsetMin = Vector2.zero;
-            scrollRt.offsetMax = new Vector2(0f, -60f);
+            scrollRt.offsetMax = new Vector2(0f, -LoreTabs);
             loreScroll = scrollRt.gameObject.AddComponent<ScrollRect>();
             loreScroll.horizontal = false;
             loreScroll.vertical = true;
@@ -133,8 +147,8 @@ namespace Caravans.Play
             loreRows.anchoredPosition = Vector2.zero;
             loreRows.sizeDelta = new Vector2(0f, 0f);
             var rows = loreRows.gameObject.AddComponent<VerticalLayoutGroup>();
-            rows.spacing = 4f;
-            rows.padding = new RectOffset(4, 8, 4, 8);
+            rows.spacing = LoreRowGap;
+            rows.padding = new RectOffset(4, 8, (int)LoreRowPadTop, (int)LoreListTail);
             rows.childControlWidth = true;
             rows.childControlHeight = true;
             rows.childForceExpandWidth = true;
@@ -238,7 +252,7 @@ namespace Caravans.Play
             var factsFit = loreFacts.gameObject.AddComponent<LayoutElement>();
             factsFit.flexibleWidth = 1f;
             var factsColumn = loreFacts.gameObject.AddComponent<VerticalLayoutGroup>();
-            factsColumn.spacing = 8f;
+            factsColumn.spacing = 4f;
             factsColumn.childAlignment = TextAnchor.UpperLeft;
             factsColumn.childControlWidth = true;
             factsColumn.childControlHeight = true;
@@ -492,8 +506,8 @@ namespace Caravans.Play
         {
             var row = Child(parent, name);
             var fit = row.gameObject.AddComponent<LayoutElement>();
-            fit.preferredHeight = 72f;
-            fit.minHeight = 56f;
+            fit.preferredHeight = 32f;
+            fit.minHeight = 26f;
             fit.flexibleWidth = 1f;
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 28f;
@@ -510,7 +524,7 @@ namespace Caravans.Play
             var host = Child(row, name);
             var element = host.gameObject.AddComponent<LayoutElement>();
             element.flexibleWidth = 1f;
-            element.minHeight = 48f;
+            element.minHeight = 26f;
             TextMeshProUGUI text = Body(host, UiType.Small, TextAlignmentOptions.TopLeft);
             text.font = FrontArt.Regular();
             text.fontStyle = FontStyles.Normal;
@@ -646,6 +660,161 @@ namespace Caravans.Play
             loreBodyWidth = width;
         }
 
+        void FitLoreFacts()
+        {
+            if (!loreOpen || lorePlaces || loreFacts == null || !loreFacts.gameObject.activeInHierarchy)
+                return;
+            FitFactPair(loreMade, loreNeeded);
+            FitFactPair(loreContraband, loreKeeps);
+        }
+
+        void FitFactPair(TextMeshProUGUI left, TextMeshProUGUI right)
+        {
+            float a = FactHeight(left);
+            float b = FactHeight(right);
+            if (a <= 0f || b <= 0f || left == null)
+                return;
+            float height = Mathf.Ceil(Mathf.Max(a, b)) + 2f;
+            var row = left.transform.parent != null ? left.transform.parent.parent as RectTransform : null;
+            if (row == null)
+                return;
+            LayoutElement fit = row.GetComponent<LayoutElement>();
+            if (fit == null || Mathf.Abs(fit.preferredHeight - height) < 0.5f)
+                return;
+            fit.preferredHeight = height;
+            fit.minHeight = height;
+        }
+
+        static float FactHeight(TextMeshProUGUI text)
+        {
+            if (text == null)
+                return 0f;
+            float width = text.rectTransform.rect.width;
+            if (width < 8f && text.transform.parent is RectTransform host)
+                width = host.rect.width;
+            if (width < 8f)
+                return 0f;
+            return Mathf.Max(UiType.Small, text.GetPreferredValues(text.text, width, 0f).y);
+        }
+
+        void FitLoreList()
+        {
+            if (!loreOpen || loreScroll == null || loreList == null)
+                return;
+            float room = loreList.rect.height - LoreTabs;
+            float first = LoreRowPadTop + LoreRowHeight;
+            if (room < first)
+                return;
+            float stride = LoreRowHeight + LoreRowGap;
+            int extra = Mathf.FloorToInt((room - first) / stride);
+            float fitted = first + extra * stride;
+            float lift = room - fitted;
+            if (lift < LoreListTail && fitted - stride >= first)
+            {
+                fitted -= stride;
+                lift = room - fitted;
+            }
+
+            var scrollRt = (RectTransform)loreScroll.transform;
+            Vector2 min = scrollRt.offsetMin;
+            if (Mathf.Abs(min.y - lift) < 0.5f)
+                return;
+            scrollRt.offsetMin = new Vector2(min.x, lift);
+            RevealLorePick();
+        }
+
+        Rect LoreContentUv(GoodId good, Texture2D texture)
+        {
+            int index = (int)good;
+            if (index >= 0 && index < loreContentReady.Length && loreContentReady[index])
+                return loreContentUv[index];
+            Rect uv = MeasureContentUv(texture);
+            if (index >= 0 && index < loreContentUv.Length)
+            {
+                loreContentUv[index] = uv;
+                loreContentReady[index] = true;
+            }
+
+            return uv;
+        }
+
+        static Rect MeasureContentUv(Texture2D texture)
+        {
+            var full = new Rect(0f, 0f, 1f, 1f);
+            if (texture == null)
+                return full;
+            int w = texture.width;
+            int h = texture.height;
+            if (w < 2 || h < 2)
+                return full;
+            Color32[] pixels = ReadPlatePixels(texture, w, h);
+            if (pixels == null || pixels.Length != w * h)
+                return full;
+            int minX = w;
+            int minY = h;
+            int maxX = -1;
+            int maxY = -1;
+            for (int y = 0; y < h; y++)
+            {
+                int row = y * w;
+                for (int x = 0; x < w; x++)
+                {
+                    if (pixels[row + x].a <= 16)
+                        continue;
+                    if (x < minX)
+                        minX = x;
+                    if (y < minY)
+                        minY = y;
+                    if (x > maxX)
+                        maxX = x;
+                    if (y > maxY)
+                        maxY = y;
+                }
+            }
+
+            if (maxX < minX || maxY < minY)
+                return full;
+            minX = Mathf.Max(0, minX - 2);
+            minY = Mathf.Max(0, minY - 2);
+            maxX = Mathf.Min(w - 1, maxX + 2);
+            maxY = Mathf.Min(h - 1, maxY + 2);
+            return new Rect(
+                minX / (float)w,
+                minY / (float)h,
+                (maxX - minX + 1) / (float)w,
+                (maxY - minY + 1) / (float)h);
+        }
+
+        static Color32[] ReadPlatePixels(Texture2D texture, int w, int h)
+        {
+            if (texture.isReadable)
+                return texture.GetPixels32();
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32);
+            Texture2D copy = null;
+            try
+            {
+                Graphics.Blit(texture, rt);
+                RenderTexture.active = rt;
+                copy = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                copy.ReadPixels(new Rect(0f, 0f, w, h), 0, 0);
+                copy.Apply(false, false);
+                return copy.GetPixels32();
+            }
+            catch (UnityException)
+            {
+                return null;
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                if (rt != null)
+                    RenderTexture.ReleaseTemporary(rt);
+                if (copy != null)
+                    UnityEngine.Object.Destroy(copy);
+            }
+        }
+
         void ApplyLoreInput()
         {
             bool live = loreOpen && !introOpen && !hintOpen && !swiftOpen && !optionsOpen;
@@ -726,11 +895,13 @@ namespace Caravans.Play
                 return;
             }
 
-            string origin = LoreOrigin(good);
-            bool tagged = !string.IsNullOrEmpty(origin);
+            bool tagged = TryLoreOrigin(good, out PlaceId origin);
             loreOrigin.gameObject.SetActive(tagged);
             if (tagged)
-                loreOrigin.text = origin;
+            {
+                loreOrigin.text = CaravanSession.PlaceName(origin);
+                loreOrigin.color = LoreOriginInk(origin);
+            }
             LoreBookFile.Good row = GameConfig.LoreGood(good);
             loreBody.text = row == null || string.IsNullOrEmpty(row.text) ? "" : row.text;
             loreBodyHost.gameObject.SetActive(loreBody.text.Length > 0);
@@ -751,23 +922,30 @@ namespace Caravans.Play
 
         void ShowLorePlate(GoodId good)
         {
-            Texture2D texture = Resources.Load<Texture2D>("Goods/" + good);
+            Texture2D texture = Resources.Load<Texture2D>("LoreGoods/" + good);
+            if (texture == null)
+                texture = Resources.Load<Texture2D>("Goods/" + good);
             bool show = texture != null && lorePlate != null;
             lorePlate.gameObject.SetActive(show);
             if (!show)
                 return;
             lorePlateImage.texture = texture;
             lorePlateImage.color = Color.white;
-            lorePlateFit.aspectRatio = texture.width / (float)Mathf.Max(texture.height, 1);
+            Rect uv = LoreContentUv(good, texture);
+            lorePlateImage.uvRect = uv;
+            float pixelW = uv.width * texture.width;
+            float pixelH = uv.height * texture.height;
+            lorePlateFit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            lorePlateFit.aspectRatio = pixelW / Mathf.Max(pixelH, 1f);
         }
 
         void ShowLoreFacts(GoodId good)
         {
             loreFacts.gameObject.SetActive(true);
-            loreMade.text = LoreFactLabel("Made at:", LoreMadeInk) + " " + LoreMadeAt(good);
-            loreNeeded.text = LoreFactLabel("Needed at:", LoreNeededInk) + " " + LoreNeededAt(good);
-            loreContraband.text = "Contraband: " + LoreContrabandAt(good);
-            loreKeeps.text = "Keeps: " + LoreKeepsLine(good);
+            loreMade.text = LoreFactLabel("Made at:", LoreFactInk) + " " + LoreMadeAt(good);
+            loreNeeded.text = LoreFactLabel("Needed at:", LoreFactInk) + " " + LoreNeededAt(good);
+            loreContraband.text = LoreFactLabel("Contraband:", LoreFactInk) + " " + LoreContrabandAt(good);
+            loreKeeps.text = LoreFactLabel("Keeps:", LoreFactInk) + " " + LoreKeepsLine(good);
         }
 
         static string LoreFactLabel(string label, Color color)
@@ -826,24 +1004,41 @@ namespace Caravans.Play
             text.Append(paragraph);
         }
 
-        static string LoreOrigin(GoodId good)
+        static bool TryLoreOrigin(GoodId good, out PlaceId place)
         {
+            place = PlaceId.Kharun;
             if (good == GoodId.Water || good == GoodId.SeaWater || good == GoodId.Rations)
-                return null;
+                return false;
             int count = 0;
-            PlaceId found = PlaceId.Kharun;
             for (int i = 0; i < WorldIds.PlaceCount; i++)
             {
-                var place = (PlaceId)i;
-                if (!EconomyCatalog.IsProducer(place, good))
+                var candidate = (PlaceId)i;
+                if (!EconomyCatalog.IsProducer(candidate, good))
                     continue;
                 count++;
-                found = place;
+                place = candidate;
             }
 
-            if (count != 1)
-                return null;
-            return CaravanSession.PlaceName(found);
+            return count == 1;
+        }
+
+        static Color LoreOriginInk(PlaceId place)
+        {
+            if (!EconomyCatalog.IsCity(place))
+                return FrontUi.LogBody;
+            switch (EconomyCatalog.CityHouse(place))
+            {
+                case HouseId.Kharun:
+                    return LoreHouseKharun;
+                case HouseId.Zamath:
+                    return LoreHouseZamath;
+                case HouseId.Thalor:
+                    return LoreHouseThalor;
+                case HouseId.Veythar:
+                    return LoreHouseVeythar;
+                default:
+                    return LoreHouseGhorath;
+            }
         }
 
         static string LoreMadeAt(GoodId good)
@@ -954,8 +1149,8 @@ namespace Caravans.Play
             colors.fadeDuration = 0.05f;
             button.colors = colors;
             var element = go.AddComponent<LayoutElement>();
-            element.preferredHeight = 48f;
-            element.minHeight = 48f;
+            element.preferredHeight = LoreRowHeight;
+            element.minHeight = LoreRowHeight;
             element.flexibleWidth = 1f;
             label = Body(go.GetComponent<RectTransform>(), UiType.LogRow, TextAlignmentOptions.MidlineLeft);
             label.color = FrontUi.LogBody;
