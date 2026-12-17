@@ -135,8 +135,8 @@ public static class TrailerCapture
         Make("17", "village_flip", false, false, 6.5f, 62.62f, 67.43f, "SampleScene", "Draven market, one sale from flipping the patron, one pack unit with a basis.", new[] { "1.0", "1.8" }, new[] { "SelectWagon(0)", "PressSell()" }),
         Make("18", "rank_up", false, false, 5f, 67.43f, 69.82f, "SampleScene", "Kharûn market, points just under rank 5, one pack unit whose sale crosses it.", new[] { "0.6", "1.2" }, new[] { "SelectWagon(0)", "PressSell()" }),
         Make("19", "tavern_map_piece", false, false, 6.5f, 69.82f, 74.63f, "SampleScene", "Kharûn, Plaza, Tavern, rank 1, coin 2000, one lead.", new[] { "1.5" }, new[] { "BuyShownPiece(1)" }),
-        Make("20", "westmark_gate", false, false, 4f, 74.63f, 77.02f, "SampleScene", "Westmark Gates, six pieces owned, points 1000, full kit.", new[] { "0.8" }, new[] { "AskSarnRoad()" }),
-        Make("21", "sarn_road", false, false, 5f, 77.02f, 79.41f, "SampleScene", "Westmark Gates with the Sarn road lit, six pieces owned, full kit.", new[] { "0.3" }, new[] { "EmbarkSarnRoad()" }),
+        Make("20", "westmark_gate", false, false, 4f, 74.63f, 77.02f, "SampleScene", "Westmark Gates, five fragments owned, points 1000, full kit.", new[] { "0.8" }, new[] { "AskSarnRoad()" }),
+        Make("21", "sarn_road", false, false, 5f, 77.02f, 79.41f, "SampleScene", "Westmark Gates with the Sarn road lit, five fragments owned, full kit.", new[] { "0.3" }, new[] { "EmbarkSarnRoad()" }),
         Make("22", "embarked", false, false, 4f, 79.41f, 81.83f, "SampleScene", "The Embarked ledger.", null, null),
         Make("23", "camp_card", false, true, 4f, 0f, 0f, "SampleScene", "Draven road, Camp pressed, no Make camp card.", null, null),
         Make("24", "departure_short", false, true, 4f, 0f, 0f, "SampleScene", "Kharûn Gates, low kit, the real short-kit departure card for Brineford.", null, null),
@@ -179,10 +179,10 @@ public static class TrailerCapture
         Make("15", "house", false, false, 4f, 0f, 0f, "SampleScene", "House Kharûn at Kharûn in the morning. The apartment is rank 6, then it rises to rank 7 and the room crossfades.", new[] { "1.0" }, new[] { "SetKharunPoints rank 7" }),
         Make("16", "stables_mounts", false, false, 5f, 0f, 0f, "SampleScene", "Kharûn stables, the mounts listed, coin enough for the duzhu.", new[] { "1.6" }, new[] { "TryBuyMount(duzhu_3)" }),
         Make("17", "tavern_map_piece", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn tavern, rank 1, coin 2000, one lead.", new[] { "2.0" }, new[] { "BuyShownPiece(1)" }),
-        Make("18", "sarn_road_embark", false, false, 5f, 0f, 0f, "SampleScene", "Westmark Gates with the Sarn road already lit, six pieces owned, full kit.", new[] { "2.0" }, new[] { "EmbarkSarnRoad()" }),
+        Make("18", "sarn_road_embark", false, false, 5f, 0f, 0f, "SampleScene", "Westmark Gates with the Sarn road already lit, five fragments owned, full kit.", new[] { "2.0" }, new[] { "EmbarkSarnRoad()" }),
         Make("19", "city_market", false, true, 5f, 0f, 0f, "SampleScene", "Thalor market in the morning.", null, null),
         Make("20", "dusk_road", false, true, 6.5f, 0f, 0f, "SampleScene", "Kharûn to Brineford at dusk, Steady, 2×, the duzhu, inside the Coast.", null, null),
-        Make("21", "westmark_gates", false, true, 5f, 0f, 0f, "SampleScene", "Westmark Gates, six pieces owned, full kit. The Sarn road lights in the clip.", new[] { "1.6" }, new[] { "AskSarnRoad()" })
+        Make("21", "westmark_gates", false, true, 5f, 0f, 0f, "SampleScene", "Westmark Gates, five fragments owned, full kit. The Sarn road lights in the clip.", new[] { "1.6" }, new[] { "AskSarnRoad()" })
     };
 
     // Trailer mount montage, editor-only. The 21 remake clips stay where they are.

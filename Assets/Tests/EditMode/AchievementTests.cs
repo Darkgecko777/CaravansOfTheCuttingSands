@@ -94,6 +94,7 @@ namespace Caravans.Play.Tests
             Assert.IsFalse(session.AchievementUnlocked("ACH_EMBARK"));
             Assert.IsTrue(session.TryBuyMapPiece(1));
             Assert.AreEqual(1, session.AchievementUnlocks("ACH_FIRST_PIECE"));
+            session.ShotDockAt(PlaceId.Zamath);
             Assert.IsTrue(session.TryBuyMapPiece(2));
             Assert.AreEqual(1, session.AchievementUnlocks("ACH_FIRST_PIECE"));
             Assert.IsFalse(session.AchievementUnlocked("ACH_EMBARK"));

@@ -127,7 +127,6 @@ namespace Caravans.Play
         public string EncounterId { get; private set; }
         public bool EncounterResolved { get; private set; }
         public string EncounterResult { get; private set; }
-        public int MapPieceLeads { get; private set; }
         public int StretchChecks { get; private set; }
         public float LegTravelHours { get; private set; }
         public float EncounterHour { get; private set; }
@@ -2059,13 +2058,6 @@ namespace Caravans.Play
                         ApplyCargo(effects.cargo[i]);
                 }
 
-                int leadGrant = 0;
-                if (effects.rumourStars > 0)
-                    leadGrant += effects.rumourStars;
-                if (effects.mapLeads > 0)
-                    leadGrant += effects.mapLeads;
-                if (leadGrant > 0)
-                    AddMapLeads(leadGrant);
                 int standingGrant = effects.kharunPoints;
                 if (standingGrant > 25)
                     standingGrant = 25;
@@ -3639,7 +3631,6 @@ namespace Caravans.Play
             encounterArmed = false;
             runFlags.Clear();
             friendOfBandits = false;
-            MapPieceLeads = 0;
             LegTravelHours = 0f;
             StretchChecks = 0;
             int seed = pinnedSeed;

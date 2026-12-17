@@ -7,10 +7,6 @@ namespace Caravans.Play
     {
         public int schemaVersion;
         public int piecesRequired;
-        public string sellerPlace;
-        public string seller;
-        public int leadPercent;
-        public int leadBankMax;
         public string pieceText;
         public string firstAchievement;
         public string embarkAchievement;
@@ -34,7 +30,8 @@ namespace Caravans.Play
         public class Piece
         {
             public string id;
-            public int unlockRank;
+            public string sellerPlace;
+            public string seller;
             public int price;
             public string name;
             public string text;

@@ -5,62 +5,60 @@ namespace Caravans.Play.Tests
     public class MapPieceTests
     {
         [Test]
-        public void PiecesSellInOrderAndRankDoesNotChangeThePrice()
+        public void EachCitySellsItsOwnFragmentAtAFixedPrice()
         {
             var session = new CaravanSession();
-            Assert.IsFalse(session.MapPieceOnSale(1));
-            Assert.AreEqual(-1, session.NextMapPiecePrice());
+            Assert.IsTrue(session.MapPieceOnSale(1));
+            Assert.IsFalse(session.MapPieceOnSale(2));
+            Assert.AreEqual(600, session.NextMapPiecePrice());
+            Assert.AreEqual(string.Empty, session.MapPieceLock(1));
+            Assert.AreEqual("Tamsa, Kharûn tavern keeper", session.MapPieceSeller());
 
-            session.SetKharunPoints(100f);
             session.SetCoin(20000);
-            Assert.AreEqual(1, session.GetKharunRank());
-            Assert.IsTrue(session.MapPieceOnSale(1));
-            Assert.IsFalse(session.MapPieceOnSale(2));
-            Assert.AreEqual(600, session.NextMapPiecePrice());
-            Assert.AreEqual("Needs Kharûn rank 3", session.MapPieceLock(2));
-
-            session.SetKharunPoints(540f);
-            Assert.AreEqual(5, session.GetKharunRank());
-            Assert.IsTrue(session.MapPieceOnSale(1));
-            Assert.IsFalse(session.MapPieceOnSale(2));
-            Assert.AreEqual(600, session.NextMapPiecePrice());
-
-            session.SetKharunPoints(1000f);
             int coin = session.Coin;
             int cargo = session.CargoCount;
             Assert.IsTrue(session.TryBuyMapPiece(1));
             Assert.AreEqual(600, coin - session.Coin);
             Assert.AreEqual(cargo, session.CargoCount);
             Assert.IsTrue(session.MapPieceOwned(1));
+            Assert.IsFalse(session.TryBuyMapPiece(1));
+            Assert.AreEqual(600, session.MapCoinPaid);
+
+            session.ShotDockAt(PlaceId.Zamath);
             Assert.IsTrue(session.MapPieceOnSale(2));
-            Assert.AreEqual(1900, session.NextMapPiecePrice());
-            Assert.AreEqual("Needs Kharûn rank 3", session.MapPieceLock(2));
+            Assert.IsFalse(session.MapPieceOnSale(1));
+            Assert.AreEqual(1900, session.MapPieceAsk(2));
+            Assert.AreEqual("Lothe, Zamath tavern keeper", session.MapPieceSeller());
+
+            var ghorath = new CaravanSession();
+            ghorath.SetCoin(8000);
+            ghorath.ShotDockAt(PlaceId.Ghorath);
+            Assert.IsTrue(ghorath.MapPieceOnSale(5));
+            Assert.IsFalse(ghorath.MapPieceOwned(1));
+            Assert.AreEqual(8000, ghorath.MapPieceAsk(5));
+            Assert.IsTrue(ghorath.TryBuyMapPiece(5));
+            Assert.AreEqual(1, ghorath.OwnedMapPieces);
+
+            var village = new CaravanSession();
+            village.SetCoin(20000);
+            village.ShotDockAt(PlaceId.Draven);
+            Assert.AreEqual(0, village.MapPieceAtDock());
+            Assert.IsFalse(village.MapPieceOnSale(1));
         }
 
         [Test]
-        public void BankedLeadsDiscountTheNextPieceThenClear()
+        public void AFragmentSellsOnceAtItsListPrice()
         {
             var session = Ready();
-            Assert.AreEqual(600, Price(session, 0));
-            session.SetMapPieceLeads(1);
-            Assert.AreEqual(540, Price(session, 1));
-            session.SetMapPieceLeads(2);
-            Assert.AreEqual(480, Price(session, 2));
-            session.SetMapPieceLeads(3);
-            Assert.AreEqual(2, session.MapPieceLeads);
-            Assert.AreEqual(480, session.NextMapPiecePrice());
-
+            Assert.AreEqual(600, session.MapPieceAsk(1));
             Assert.IsTrue(session.TryBuyMapPiece(1));
-            Assert.AreEqual(0, session.MapPieceLeads);
-            Assert.AreEqual(480, session.MapCoinPaid);
-            Assert.AreEqual(2, session.LeadsUsed);
+            Assert.AreEqual(600, session.MapCoinPaid);
+            Assert.IsFalse(session.MapPieceOnSale(1));
+            Assert.IsFalse(session.TryBuyMapPiece(1));
 
-            session.SetKharunPoints(300f);
-            Assert.AreEqual(1900, session.NextMapPiecePrice());
-            session.SetMapPieceLeads(1);
-            Assert.AreEqual(1710, session.NextMapPiecePrice());
-            session.SetMapPieceLeads(2);
-            Assert.AreEqual(1520, session.NextMapPiecePrice());
+            session.ShotDockAt(PlaceId.Thalor);
+            Assert.AreEqual(3800, session.MapPieceAsk(3));
+            Assert.AreEqual("Thalor tavern keeper", session.MapPieceSeller(3));
         }
 
         [Test]
@@ -97,28 +95,32 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.TryBuyMapPiece(1));
             Assert.IsTrue(session.AchievementUnlocked("ACH_FIRST_PIECE"));
             Assert.AreEqual(1, session.AchievementUnlocks("ACH_FIRST_PIECE"));
-            session.SetKharunPoints(300f);
+            session.ShotDockAt(PlaceId.Zamath);
             Assert.IsTrue(session.TryBuyMapPiece(2));
             Assert.AreEqual(1, session.AchievementUnlocks("ACH_FIRST_PIECE"));
             Assert.IsFalse(session.AchievementUnlocked("ACH_EMBARK"));
         }
 
         [Test]
-        public void AllSixPiecesOpenTheWestmarkRoadAndTheLedger()
+        public void AllFiveFragmentsOpenTheFinalRun()
         {
             var session = Ready();
             Assert.IsFalse(session.MapJourneyUnlocked);
-            for (int i = 1; i <= 5; i++)
+            PlaceId[] cities =
             {
-                Assert.IsTrue(session.TryBuyMapPiece(i));
+                PlaceId.Kharun, PlaceId.Zamath, PlaceId.Thalor, PlaceId.Veythar, PlaceId.Ghorath
+            };
+            for (int i = 0; i < cities.Length; i++)
+            {
+                session.ShotDockAt(cities[i]);
+                Assert.IsTrue(session.TryBuyMapPiece(i + 1));
+                if (i < cities.Length - 1)
+                    Assert.IsFalse(session.MapJourneyUnlocked);
                 session.AdvanceHours(24f);
             }
 
-            Assert.IsFalse(session.MapJourneyUnlocked);
-            Assert.IsFalse(session.TryStartGateRoad());
-            Assert.IsTrue(session.TryBuyMapPiece(6));
             Assert.IsTrue(session.MapJourneyUnlocked);
-            Assert.AreEqual(30500, session.MapCoinPaid);
+            Assert.AreEqual(20100, session.MapCoinPaid);
             Assert.IsFalse(session.TryStartGateRoad());
 
             session.ShotDockAt(PlaceId.Westmark);
@@ -149,9 +151,10 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(1, session.AchievementUnlocks("ACH_EMBARK"));
             Assert.AreEqual("Rank 10", session.EndStat("standing"));
             Assert.AreEqual("0 of 15", session.EndStat("placesWon"));
-            Assert.AreEqual("30500 coin", session.EndStat("mapCoin"));
+            Assert.AreEqual("20100 coin", session.EndStat("mapCoin"));
             Assert.IsTrue(session.EndStat("mapDays").Contains("1 Vekmar, Year 112"));
-            Assert.IsTrue(session.EndStat("mapDays").Contains(WorldClock.Date(session.MapPieceDay(6))));
+            Assert.IsTrue(session.EndStat("mapDays").Contains(WorldClock.Date(session.MapPieceDay(5))));
+            Assert.IsFalse(session.EndLedger().Contains("Leads followed"));
             Assert.AreEqual("Embarked", session.EndTitle);
             Assert.AreEqual("Return to the title", session.EndButtonLabel);
             Assert.IsTrue(session.EndLedger().Contains("The ledger"));
@@ -164,7 +167,6 @@ namespace Caravans.Play.Tests
         {
             var gate = Bought();
             int day = gate.MapPieceDay(1);
-            gate.SetMapPieceLeads(2);
             gate.GiveCargo(GoodId.MorRoot, 1f);
             gate.ShotDockAt(PlaceId.Westmark);
             Assert.IsTrue(gate.TryStartGateRoad());
@@ -179,8 +181,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(PlaceId.Kharun, gate.Dock);
             Assert.AreEqual(0, gate.CargoCount);
             Assert.AreEqual(coin / 2, gate.Coin);
-            Assert.AreEqual(6, gate.OwnedMapPieces);
-            Assert.AreEqual(2, gate.MapPieceLeads);
+            Assert.AreEqual(5, gate.OwnedMapPieces);
             Assert.AreEqual(day, gate.MapPieceDay(1));
             Assert.IsTrue(gate.MapJourneyUnlocked);
             Assert.IsTrue(gate.AchievementUnlocked("ACH_FIRST_PIECE"));
@@ -198,7 +199,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(finalRun.DeathPending);
             finalRun.ContinueDeath();
             Assert.AreEqual(PlaceId.Kharun, finalRun.Dock);
-            Assert.AreEqual(6, finalRun.OwnedMapPieces);
+            Assert.AreEqual(5, finalRun.OwnedMapPieces);
             Assert.IsTrue(finalRun.MapJourneyUnlocked);
             Assert.IsFalse(finalRun.EndScreenUp);
             Assert.IsFalse(finalRun.AchievementUnlocked("ACH_EMBARK"));
@@ -211,7 +212,6 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(played.MapJourneyUnlocked);
             var fresh = new CaravanSession();
             Assert.AreEqual(0, fresh.OwnedMapPieces);
-            Assert.AreEqual(0, fresh.MapPieceLeads);
             Assert.AreEqual(0, fresh.MapCoinPaid);
             Assert.IsFalse(fresh.MapJourneyUnlocked);
             Assert.IsFalse(fresh.MapPieceOwned(1));
@@ -281,15 +281,17 @@ namespace Caravans.Play.Tests
         static CaravanSession Bought()
         {
             var session = Ready();
-            for (int i = 1; i <= 6; i++)
-                Assert.IsTrue(session.TryBuyMapPiece(i));
-            return session;
-        }
+            PlaceId[] cities =
+            {
+                PlaceId.Kharun, PlaceId.Zamath, PlaceId.Thalor, PlaceId.Veythar, PlaceId.Ghorath
+            };
+            for (int i = 0; i < cities.Length; i++)
+            {
+                session.ShotDockAt(cities[i]);
+                Assert.IsTrue(session.TryBuyMapPiece(i + 1));
+            }
 
-        static int Price(CaravanSession session, int leads)
-        {
-            session.SetMapPieceLeads(leads);
-            return session.NextMapPiecePrice();
+            return session;
         }
     }
 }

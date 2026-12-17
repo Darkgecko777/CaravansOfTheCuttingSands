@@ -67,19 +67,13 @@
       "key": "mapCoin",
       "label": "Paid for Sarn's map",
       "format": "coin",
-      "source": "sum of map-piece prices paid at Kharûn's Tavern"
+      "source": "sum of map-piece prices paid at the city taverns"
     },
     {
       "key": "mapDays",
       "label": "Fragments, by date bought",
       "format": "date list",
-      "source": "WorldClock date of each map-piece purchase (all six are bought at Kharûn's Tavern)"
-    },
-    {
-      "key": "leadsUsed",
-      "label": "Leads followed",
-      "format": "int",
-      "source": "map leads consumed by a purchase"
+      "source": "WorldClock date of each map-piece purchase"
     },
     {
       "key": "rescues",

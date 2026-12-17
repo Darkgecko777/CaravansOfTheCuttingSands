@@ -291,7 +291,7 @@ namespace Caravans.Play.Tests
             session.ResolveOutcome(1, "b1");
             Assert.AreEqual("You can hear her voice a long way down the road, saying the same thing over and over until the wind carries it off.", session.EncounterResult);
             Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
-            session.ShotOwnPieces(6, true);
+            session.ShotOwnPieces(5, true);
             session.ShotDockAt(PlaceId.Westmark);
             session.ChooseRoadPace(RoadPace.Rush);
             session.OpenEncounter("CZ-03");

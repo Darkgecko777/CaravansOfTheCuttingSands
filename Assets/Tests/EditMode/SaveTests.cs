@@ -103,11 +103,9 @@ namespace Caravans.Play.Tests
             session.SetPackBeasts(1, 2);
             session.SetKharunPoints(1000f);
             Assert.IsTrue(session.TryBuyMapPiece(1));
-            session.SetMapPieceLeads(1);
+            session.ShotDockAt(PlaceId.Zamath);
             Assert.IsTrue(session.TryBuyMapPiece(2));
-            Assert.AreEqual(0, session.MapPieceLeads);
-            Assert.AreEqual(1, session.LeadsUsed);
-            session.SetMapPieceLeads(1);
+            session.ShotDockAt(PlaceId.Kharun);
             session.SetKharunPoints(240f);
             session.ChooseRoadPace(RoadPace.Careful);
             session.TickMorning();
@@ -238,8 +236,15 @@ namespace Caravans.Play.Tests
             var rest = new CaravanSession();
             rest.SetKharunPoints(1000f);
             rest.SetCoin(40000);
-            for (int piece = 1; piece <= 6; piece++)
-                Assert.IsTrue(rest.TryBuyMapPiece(piece));
+            PlaceId[] cities =
+            {
+                PlaceId.Kharun, PlaceId.Zamath, PlaceId.Thalor, PlaceId.Veythar, PlaceId.Ghorath
+            };
+            for (int piece = 0; piece < cities.Length; piece++)
+            {
+                rest.ShotDockAt(cities[piece]);
+                Assert.IsTrue(rest.TryBuyMapPiece(piece + 1));
+            }
             rest.ShotDockAt(PlaceId.Westmark);
             Assert.IsTrue(rest.TryStartGateRoad());
             rest.CompleteMapLeg();
@@ -581,10 +586,6 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.MapPieceOwned(2));
             Assert.IsTrue(save.held[0].owned);
             Assert.IsTrue(save.held[1].owned);
-            Assert.AreEqual(1, session.MapPieceLeads);
-            Assert.AreEqual(1, save.mapPieceLeads);
-            Assert.AreEqual(1, session.LeadsUsed);
-            Assert.AreEqual(1, save.leadsUsed);
             Assert.Greater(session.MapCoinPaid, 0);
             Assert.AreEqual(session.MapCoinPaid, save.mapCoin);
             Assert.Greater(save.buyCoin, 0);
@@ -698,9 +699,7 @@ namespace Caravans.Play.Tests
                 Assert.AreEqual(a.held[i].paid, b.held[i].paid);
             }
 
-            Assert.AreEqual(a.mapPieceLeads, b.mapPieceLeads);
             Assert.AreEqual(a.mapCoin, b.mapCoin);
-            Assert.AreEqual(a.leadsUsed, b.leadsUsed);
             Assert.AreEqual(a.legsTravelled, b.legsTravelled);
             Assert.AreEqual(a.encountersResolved, b.encountersResolved);
             Assert.AreEqual(a.buyCoin, b.buyCoin);

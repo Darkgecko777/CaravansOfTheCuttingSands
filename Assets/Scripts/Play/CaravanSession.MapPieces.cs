@@ -24,7 +24,6 @@ namespace Caravans.Play
 
         HeldPiece[] held = new HeldPiece[0];
         int mapCoin;
-        int leadsUsed;
         int legsTravelled;
         int encountersResolved;
         int buyCoin;
@@ -70,11 +69,6 @@ namespace Caravans.Play
         public int MapCoinPaid
         {
             get { return mapCoin; }
-        }
-
-        public int LeadsUsed
-        {
-            get { return leadsUsed; }
         }
 
         public bool MapJourneyUnlocked
@@ -207,10 +201,27 @@ namespace Caravans.Play
 
         public bool MapPieceOnSale(int oneBased)
         {
-            if (Traveling || atRest || endScreen || Dock != SellerPlace())
+            if (Traveling || atRest || endScreen)
                 return false;
-            int next = NextUnowned();
-            return next >= 0 && oneBased - 1 == next && RankMet(next);
+            int index = oneBased - 1;
+            EnsureHeld();
+            if (index < 0 || index >= held.Length || held[index].Owned)
+                return false;
+            return PieceSellerPlace(index) == Dock;
+        }
+
+        public int MapPieceAtDock()
+        {
+            if (Traveling || atRest || endScreen)
+                return 0;
+            EnsureHeld();
+            for (int i = 0; i < held.Length; i++)
+            {
+                if (PieceSellerPlace(i) == Dock)
+                    return i + 1;
+            }
+
+            return 0;
         }
 
         public int MapPieceListPrice(int oneBased)
@@ -250,8 +261,13 @@ namespace Caravans.Play
 
         public string MapPieceSeller()
         {
-            MapPieceFile file = GameConfig.MapPieces;
-            return file != null && !string.IsNullOrEmpty(file.seller) ? file.seller : string.Empty;
+            return MapPieceSeller(MapPieceAtDock());
+        }
+
+        public string MapPieceSeller(int oneBased)
+        {
+            MapPieceFile.Piece row = PieceRow(oneBased - 1);
+            return row != null && !string.IsNullOrEmpty(row.seller) ? row.seller : string.Empty;
         }
 
         public bool CanReadMapLeaf(int oneBased)
@@ -316,20 +332,20 @@ namespace Caravans.Play
 
         public string MapPieceLock(int oneBased)
         {
-            MapPieceFile.Piece row = PieceRow(oneBased - 1);
-            if (row == null)
-                return string.Empty;
-            return "Needs Kharûn rank " + row.unlockRank;
+            return string.Empty;
         }
 
         public int NextMapPiecePrice()
         {
-            if (!MapPieceOnSale(NextUnowned() + 1))
+            return MapPieceAsk(MapPieceAtDock());
+        }
+
+        public int MapPieceAsk(int oneBased)
+        {
+            if (!MapPieceOnSale(oneBased))
                 return -1;
-            MapPieceFile.Piece row = PieceRow(NextUnowned());
-            if (row == null)
-                return -1;
-            return AdjustedPrice(row.price);
+            MapPieceFile.Piece row = PieceRow(oneBased - 1);
+            return row == null ? -1 : row.price;
         }
 
         public bool TryBuyMapPiece(int oneBased)
@@ -340,18 +356,15 @@ namespace Caravans.Play
             MapPieceFile.Piece row = PieceRow(index);
             if (row == null || held[index].Owned)
                 return false;
-            int price = AdjustedPrice(row.price);
+            int price = row.price;
             if (Coin < price)
                 return false;
-            int spent = BankedLeads();
             Coin -= price;
             held[index].Owned = true;
             held[index].Day = Day;
             held[index].ListPrice = row.price;
             held[index].Paid = price;
             mapCoin += price;
-            leadsUsed += spent;
-            MapPieceLeads = 0;
             if (OwnedMapPieces == 1)
                 achievements.Unlock(FirstAchievement());
             Touch();
@@ -401,8 +414,6 @@ namespace Caravans.Play
                     return mapCoin + " coin";
                 case "mapDays":
                     return MapDayList();
-                case "leadsUsed":
-                    return leadsUsed.ToString();
                 case "rescues":
                     return RescueCount.ToString();
                 case "standing":
@@ -460,13 +471,7 @@ namespace Caravans.Play
         {
             EnsureHeld();
             var text = new StringBuilder();
-            text.Append("Sarn's map");
-            if (MapPieceLeads > 0)
-            {
-                text.Append('\n');
-                text.Append(MapPieceLeads == 1 ? "1 lead banked" : MapPieceLeads + " leads banked");
-            }
-
+            text.Append("Sarn Heirlooms");
             int owned = 0;
             for (int i = 0; i < held.Length; i++)
             {
@@ -474,10 +479,8 @@ namespace Caravans.Play
                     continue;
                 owned++;
                 text.Append('\n');
-                text.Append("Fragment ");
-                text.Append(i + 1);
-                text.Append(" of ");
-                text.Append(PiecesRequired());
+                text.Append("Fragment of Sarn's map · ");
+                text.Append(PlaceName(PieceSellerPlace(i)));
                 text.Append(" · ");
                 text.Append(WorldClock.Date(held[i].Day));
             }
@@ -610,27 +613,12 @@ namespace Caravans.Play
                 encountersResolved++;
         }
 
-        void AddMapLeads(int count)
-        {
-            if (count <= 0)
-                return;
-            int next = MapPieceLeads + count;
-            int max = LeadBankMax();
-            if (next > max)
-                next = max;
-            if (next < 0)
-                next = 0;
-            MapPieceLeads = next;
-        }
-
         void ClearMapProgress()
         {
             MapPieceFile file = GameConfig.MapPieces;
             int count = file != null && file.pieces != null ? file.pieces.Length : 0;
             held = new HeldPiece[count];
-            MapPieceLeads = 0;
             mapCoin = 0;
-            leadsUsed = 0;
             legsTravelled = 0;
             encountersResolved = 0;
             buyCoin = 0;
@@ -980,55 +968,6 @@ namespace Caravans.Play
             held = next;
         }
 
-        int NextUnowned()
-        {
-            EnsureHeld();
-            for (int i = 0; i < held.Length; i++)
-            {
-                if (!held[i].Owned)
-                    return i;
-            }
-
-            return -1;
-        }
-
-        bool RankMet(int index)
-        {
-            MapPieceFile.Piece row = PieceRow(index);
-            return row != null && GetKharunRank() >= row.unlockRank;
-        }
-
-        int AdjustedPrice(int listPrice)
-        {
-            int keep = 100 - LeadPercent() * BankedLeads();
-            if (keep < 0)
-                keep = 0;
-            return listPrice * keep / 100;
-        }
-
-        int BankedLeads()
-        {
-            int leads = MapPieceLeads;
-            int max = LeadBankMax();
-            if (leads > max)
-                leads = max;
-            if (leads < 0)
-                leads = 0;
-            return leads;
-        }
-
-        int LeadPercent()
-        {
-            MapPieceFile file = GameConfig.MapPieces;
-            return file != null ? file.leadPercent : 0;
-        }
-
-        int LeadBankMax()
-        {
-            MapPieceFile file = GameConfig.MapPieces;
-            return file != null ? file.leadBankMax : 0;
-        }
-
         int PiecesRequired()
         {
             MapPieceFile file = GameConfig.MapPieces;
@@ -1038,11 +977,11 @@ namespace Caravans.Play
             return held.Length;
         }
 
-        PlaceId SellerPlace()
+        PlaceId PieceSellerPlace(int index)
         {
-            MapPieceFile file = GameConfig.MapPieces;
+            MapPieceFile.Piece row = PieceRow(index);
             PlaceId place;
-            if (file != null && Enum.TryParse(file.sellerPlace, false, out place))
+            if (row != null && !string.IsNullOrEmpty(row.sellerPlace) && Enum.TryParse(row.sellerPlace, false, out place))
                 return place;
             return PlaceId.Kharun;
         }
@@ -1101,13 +1040,6 @@ namespace Caravans.Play
         }
 
 #if UNITY_EDITOR
-        internal void SetMapPieceLeads(int count)
-        {
-            MapPieceLeads = 0;
-            AddMapLeads(count);
-            Touch();
-        }
-
         internal void CompleteMapLeg()
         {
             if (mapLeg == MapLegKind.None || !Traveling)

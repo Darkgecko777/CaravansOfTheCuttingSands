@@ -315,14 +315,13 @@ namespace Caravans.Play
                     ShotDockAt(PlaceId.Kharun);
                     SetKharunPoints(100f);
                     SetCoin(2000);
-                    SetMapPieceLeads(1);
-                    return GetKharunRank() == 1 && MapPieceLeads == 1 && !MapPieceOwned(1);
+                    return GetKharunRank() == 1 && MapPieceOnSale(1) && !MapPieceOwned(1);
                 case "20_westmark_gate":
                     return TrailerArmWestmark();
                 case "21_sarn_road":
                     return TrailerArmWestmark();
                 case "22_embarked":
-                    ShotOwnPieces(6, true);
+                    ShotOwnPieces(5, true);
                     SetKharunPoints(1000f);
                     ShotShowEnd();
                     return EndScreenUp;
@@ -342,7 +341,7 @@ namespace Caravans.Play
                     ShotOpenDeath();
                     return DeathPending;
                 case "26_sarns_rest":
-                    ShotOwnPieces(6, true);
+                    ShotOwnPieces(5, true);
                     SetKharunPoints(1000f);
                     ShotDockAt(PlaceId.Westmark);
                     if (!TryStartGateRoad())
@@ -444,8 +443,7 @@ namespace Caravans.Play
                     ShotDockAt(PlaceId.Kharun);
                     SetKharunPoints(100f);
                     SetCoin(2000);
-                    SetMapPieceLeads(1);
-                    return GetKharunRank() == 1 && MapPieceLeads == 1 && !MapPieceOwned(1);
+                    return GetKharunRank() == 1 && MapPieceOnSale(1) && !MapPieceOwned(1);
                 case "18_sarn_road_embark":
                     return TrailerArmWestmark();
                 case "19_city_market":
@@ -854,11 +852,11 @@ namespace Caravans.Play
 
         bool TrailerArmWestmark()
         {
-            ShotOwnPieces(6, true);
+            ShotOwnPieces(5, true);
             SetKharunPoints(1000f);
             FillKit();
             ShotDockAt(PlaceId.Westmark);
-            return Dock == PlaceId.Westmark && OwnedMapPieces >= 6 && MapJourneyAtGate && CanTakeRoad();
+            return Dock == PlaceId.Westmark && MapJourneyUnlocked && MapJourneyAtGate && CanTakeRoad();
         }
 
         bool TrailerGiveBought(PlaceId place, int count, int profit)

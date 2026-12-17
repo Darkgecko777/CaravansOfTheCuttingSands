@@ -4174,8 +4174,7 @@
                 "rationKg": -3,
                 "setFlags": [
                   "prophet_heeded"
-                ],
-                "mapLeads": 1
+                ]
               }
             },
             {
@@ -5718,8 +5717,7 @@
               "result": "A skin of water for talk of the dunes north of the map. One thread of it is a lead worth keeping.",
               "milder": true,
               "effects": {
-                "waterLitres": -5,
-                "mapLeads": 1
+                "waterLitres": -5
               }
             },
             {

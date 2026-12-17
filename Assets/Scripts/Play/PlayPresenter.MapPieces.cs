@@ -152,11 +152,16 @@ namespace Caravans.Play
         void RefreshMapChrome()
         {
             bool kharun = session != null && session.Dock == PlaceId.Kharun && !session.Traveling;
+            bool city = session != null && EconomyCatalog.IsCity(session.Dock) && !session.Traveling;
             PlaceTavernKit(kharun);
             if (tavernBoard != null)
-                tavernBoard.SetActive(kharun);
-            if (kharun)
+                tavernBoard.SetActive(city);
+            if (city)
+            {
+                if (!kharun)
+                    RebuildAwayAgents();
                 RebuildTavernRows();
+            }
             else
                 RebuildAwayAgents();
             if (endRoot != null)
@@ -181,8 +186,24 @@ namespace Caravans.Play
             tavernBuys.Clear();
             ClearChildren(tavernRows);
             var copy = new StringBuilder();
-            AppendAgentRows(copy);
-            AppendRumourRows(copy);
+            bool kharun = session.Dock == PlaceId.Kharun;
+            if (kharun)
+            {
+                AppendAgentRows(copy);
+                AppendRumourRows(copy);
+            }
+
+            int piece = session.MapPieceAtDock();
+            if (piece <= 0)
+            {
+                tavernCopy = copy.ToString();
+                if (tavernRows != null)
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(tavernRows);
+                Canvas.ForceUpdateCanvases();
+                PlaceTavernScroll();
+                return;
+            }
+
             TextMeshProUGUI header = Body(tavernRows, UiType.Body, TextAlignmentOptions.Center);
             header.gameObject.name = "MapHeader";
             header.color = FrontUi.Gold;
@@ -190,7 +211,7 @@ namespace Caravans.Play
             header.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
             copy.Append('\n');
             copy.Append(header.text);
-            string seller = session.MapPieceSeller();
+            string seller = session.MapPieceSeller(piece);
             if (!string.IsNullOrEmpty(seller))
             {
                 TextMeshProUGUI sellerLine = Body(tavernRows, UiType.Small, TextAlignmentOptions.Center);
@@ -205,67 +226,64 @@ namespace Caravans.Play
                 copy.Append(seller);
             }
 
-            int count = 6;
-            for (int i = 1; i <= count; i++)
+            var row = Child(tavernRows, "Piece" + piece);
+            var layout = row.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 0f;
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            bool owned = session.MapPieceOwned(piece);
+            bool onSale = session.MapPieceOnSale(piece);
+            string title = session.MapPieceName(piece);
+            string status;
+            if (owned)
+                status = "Owned";
+            else if (onSale)
+                status = session.MapPieceListPrice(piece) + " coin";
+            else
+                status = string.Empty;
+            TextMeshProUGUI line = Body(row, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            line.color = Ink;
+            string full = title + "  ·  " + status;
+            line.text = full;
+            line.textWrappingMode = TextWrappingModes.NoWrap;
+            line.overflowMode = TextOverflowModes.Ellipsis;
+            line.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+            copy.Append('\n');
+            copy.Append(full);
+            string caption = session.MapPieceCaption(piece);
+            TextMeshProUGUI cap = Body(row, UiType.Small, TextAlignmentOptions.TopLeft);
+            cap.gameObject.name = "Caption";
+            cap.color = Ink;
+            cap.text = caption;
+            cap.richText = false;
+            cap.textWrappingMode = TextWrappingModes.Normal;
+            cap.overflowMode = TextOverflowModes.Overflow;
+            cap.gameObject.AddComponent<LayoutElement>().preferredHeight = CaptionHeight(cap, caption);
+            copy.Append('\n');
+            copy.Append(caption);
+            int shown = piece;
+            if (owned && session.CanReadMapLeaf(shown))
             {
-                var row = Child(tavernRows, "Piece" + i);
-                var layout = row.gameObject.AddComponent<VerticalLayoutGroup>();
-                layout.spacing = 0f;
-                layout.childAlignment = TextAnchor.UpperLeft;
-                layout.childControlWidth = true;
-                layout.childControlHeight = true;
-                layout.childForceExpandWidth = true;
-                layout.childForceExpandHeight = false;
-                bool owned = session.MapPieceOwned(i);
-                bool onSale = session.MapPieceOnSale(i);
-                string title = "Sarn's map, fragment " + i + " of " + count;
-                string status;
-                if (owned)
-                    status = "Owned";
-                else if (onSale)
-                    status = LeadPriceLine();
-                else
-                    status = session.MapPieceLock(i);
-                TextMeshProUGUI line = Body(row, UiType.Small, TextAlignmentOptions.MidlineLeft);
-                line.color = Ink;
-                string full = title + "  ·  " + status;
-                line.text = full;
-                line.textWrappingMode = TextWrappingModes.NoWrap;
-                line.overflowMode = TextOverflowModes.Ellipsis;
-                line.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
-                copy.Append('\n');
-                copy.Append(full);
-                string caption = session.MapPieceCaption(i);
-                TextMeshProUGUI cap = Body(row, UiType.Small, TextAlignmentOptions.TopLeft);
-                cap.gameObject.name = "Caption";
-                cap.color = Ink;
-                cap.text = caption;
-                cap.richText = false;
-                cap.textWrappingMode = TextWrappingModes.Normal;
-                cap.overflowMode = TextOverflowModes.Overflow;
-                cap.gameObject.AddComponent<LayoutElement>().preferredHeight = CaptionHeight(cap, caption);
-                copy.Append('\n');
-                copy.Append(caption);
-                int piece = i;
-                if (owned && session.CanReadMapLeaf(piece))
-                {
-                    var readRow = Child(row, "ReadRow");
-                    var readLayout = readRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-                    readLayout.childAlignment = TextAnchor.MiddleLeft;
-                    readLayout.childControlWidth = false;
-                    readLayout.childControlHeight = false;
-                    readLayout.childForceExpandWidth = false;
-                    readLayout.childForceExpandHeight = false;
-                    var readFit = readRow.gameObject.AddComponent<LayoutElement>();
-                    readFit.preferredHeight = 64f;
-                    readFit.minHeight = 64f;
-                    Button read = StackButton(readRow, "Read the fragment", () => OpenMapLeaf(piece));
-                    tavernBuys.Add(read);
-                    copy.Append("Read the fragment");
-                }
+                var readRow = Child(row, "ReadRow");
+                var readLayout = readRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+                readLayout.childAlignment = TextAnchor.MiddleLeft;
+                readLayout.childControlWidth = false;
+                readLayout.childControlHeight = false;
+                readLayout.childForceExpandWidth = false;
+                readLayout.childForceExpandHeight = false;
+                var readFit = readRow.gameObject.AddComponent<LayoutElement>();
+                readFit.preferredHeight = 64f;
+                readFit.minHeight = 64f;
+                Button read = StackButton(readRow, "Read the fragment", () => OpenMapLeaf(shown));
+                tavernBuys.Add(read);
+                copy.Append("Read the fragment");
+            }
 
-                if (!onSale)
-                    continue;
+            if (onSale)
+            {
                 var buyRow = Child(row, "BuyRow");
                 var buyLayout = buyRow.gameObject.AddComponent<HorizontalLayoutGroup>();
                 buyLayout.childAlignment = TextAnchor.MiddleLeft;
@@ -276,7 +294,7 @@ namespace Caravans.Play
                 var buyFit = buyRow.gameObject.AddComponent<LayoutElement>();
                 buyFit.preferredHeight = 64f;
                 buyFit.minHeight = 64f;
-                Button buy = TradeSeal(buyRow, "Buy", () => BuyShownPiece(piece));
+                Button buy = TradeSeal(buyRow, "Buy", () => BuyShownPiece(shown));
                 ResizePlate(buy, 130f, 64f);
                 LayoutElement buyPlate = buy.GetComponent<LayoutElement>();
                 buyPlate.minWidth = 130f;
@@ -285,7 +303,8 @@ namespace Caravans.Play
                 buyPlate.minHeight = 64f;
                 buyPlate.preferredHeight = 64f;
                 buyPlate.flexibleHeight = 0f;
-                buy.interactable = session.Coin >= session.NextMapPiecePrice() && session.NextMapPiecePrice() >= 0;
+                int ask = session.MapPieceAsk(shown);
+                buy.interactable = session.Coin >= ask && ask >= 0;
                 PaintTrade(buy);
                 tavernBuys.Add(buy);
                 copy.Append(buy.interactable ? "\nBuy" : "\nBuy grey");
@@ -689,14 +708,14 @@ namespace Caravans.Play
             Redraw();
         }
 
-        string LeadPriceLine()
-        {
-            return session.NextMapPiecePrice() + " coin";
-        }
-
         void BuyShownPiece(int oneBased)
         {
+            int owned = session.OwnedMapPieces;
             session.TryBuyMapPiece(oneBased);
+            if (session.OwnedMapPieces == 1 && owned == 0)
+                geshSarnFirst = true;
+            if (session.MapJourneyUnlocked && owned < session.OwnedMapPieces)
+                geshSarnAll = true;
             Redraw();
         }
 
@@ -1118,6 +1137,7 @@ namespace Caravans.Play
             if (session.Traveling || session.Dock != PlaceId.Kharun)
                 session.ShotDockAt(PlaceId.Kharun);
             session.SetKharunPoints(0f);
+            session.SetCoin(100);
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
             session.NoteTavernEntry();
@@ -1125,12 +1145,16 @@ namespace Caravans.Play
             return plazaSpot == PlazaSpot.Tavern
                 && tavernTab != null
                 && tavernTab.gameObject.activeSelf
-                && tavernCopy.Contains("Needs Kharûn rank 1")
-                && tavernCopy.Contains("Sarn's map, fragment 1 of 6")
+                && tavernCopy.Contains("Fragment of Sarn's map")
+                && tavernCopy.Contains("600 coin")
                 && tavernCopy.Contains("Tamsa, Kharûn tavern keeper")
                 && tavernCopy.Contains("fourth cave")
+                && tavernCopy.Contains("Buy grey")
+                && !tavernCopy.Contains("Needs Kharûn rank")
+                && !tavernCopy.Contains("fragment 1 of")
                 && !tavernCopy.Contains("A fragment of Sarn's map.")
-                && !tavernCopy.Contains("\nBuy");
+                && !tavernCopy.Contains("\nBuy\n")
+                && !tavernCopy.EndsWith("\nBuy");
         }
 
         bool ShotTavernBuy()
@@ -1141,15 +1165,15 @@ namespace Caravans.Play
                 session.ShotDockAt(PlaceId.Kharun);
             session.SetKharunPoints(100f);
             session.SetCoin(2000);
-            session.SetMapPieceLeads(1);
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
             session.NoteTavernEntry();
             FinishShot();
-            return tavernCopy.Contains("540 coin")
+            return tavernCopy.Contains("600 coin")
+                && tavernCopy.Contains("Fragment of Sarn's map")
                 && tavernCopy.Contains("\nBuy")
                 && !tavernCopy.Contains("Buy grey")
-                && tavernCopy.Contains("Needs Kharûn rank 3");
+                && !tavernCopy.Contains("Needs Kharûn rank");
         }
 
         bool ShotTavernOwned()
@@ -1167,10 +1191,11 @@ namespace Caravans.Play
             FinishShot();
             return session.MapPieceOwned(1)
                 && tavernCopy.Contains("Owned")
-                && tavernCopy.Contains("Needs Kharûn rank 3")
+                && tavernCopy.Contains("Fragment of Sarn's map")
                 && tavernCopy.Contains("Tamsa, Kharûn tavern keeper")
                 && tavernCopy.Contains("fourth cave")
                 && tavernCopy.Contains("Read the fragment")
+                && !tavernCopy.Contains("Needs Kharûn rank")
                 && !tavernCopy.Contains("\nBuy");
         }
 
@@ -1195,7 +1220,7 @@ namespace Caravans.Play
         bool ShotWestmarkGate()
         {
             ShotClearOverlays();
-            session.ShotOwnPieces(6, true);
+            session.ShotOwnPieces(5, true);
             session.SetKharunPoints(1000f);
             session.ShotDockAt(PlaceId.Westmark);
             page = Page.Plaza;
@@ -1212,7 +1237,7 @@ namespace Caravans.Play
         bool ShotSarnsRest()
         {
             ShotClearOverlays();
-            session.ShotOwnPieces(6, true);
+            session.ShotOwnPieces(5, true);
             session.SetKharunPoints(1000f);
             session.ShotDockAt(PlaceId.Westmark);
             if (!session.TryStartGateRoad())
@@ -1235,7 +1260,7 @@ namespace Caravans.Play
         bool ShotEndScreen()
         {
             ShotClearOverlays();
-            session.ShotOwnPieces(6, true);
+            session.ShotOwnPieces(5, true);
             session.SetKharunPoints(1000f);
             session.ShotShowEnd();
             page = Page.Market;
@@ -1249,7 +1274,7 @@ namespace Caravans.Play
                 && endBodyText.text.Contains("The ledger")
                 && endBodyText.text.Contains("Rank 10")
                 && endBodyText.text.Contains("0 of 15")
-                && endBodyText.text.Contains("30500 coin")
+                && endBodyText.text.Contains("20100 coin")
                 && endBodyText.text.Contains("1 Vekmar, Year 112")
                 && endBodyText.text.Contains("Return to the title") == false
                 && session.EndButtonLabel == "Return to the title";
@@ -1277,7 +1302,7 @@ namespace Caravans.Play
                 && tavernCopy.Contains("\nHire")
                 && !tavernCopy.Contains("\nHire grey")
                 && !tavernCopy.Contains("\nDismiss")
-                && tavernCopy.Contains("Sarn's map, fragment 1 of 6")
+                && tavernCopy.Contains("Fragment of Sarn's map")
                 && !tavernCopy.Contains("A fragment of Sarn's map.");
         }
 
@@ -1383,7 +1408,7 @@ namespace Caravans.Play
                 && cardTitle.text == "Sarn's Rest"
                 && cardBody != null
                 && cardBody.text.Contains("Plain lilies grow at the water's edge")
-                && cardBody.text.Contains("Embark is locked until you hold every fragment of Sarn's map. You hold 2 of 6.")
+                && cardBody.text.Contains("Embark is locked until you hold every fragment of Sarn's map. You hold 2 of 5.")
                 && encounterChoiceA != null
                 && !encounterChoiceA.interactable
                 && encounterChoiceB != null

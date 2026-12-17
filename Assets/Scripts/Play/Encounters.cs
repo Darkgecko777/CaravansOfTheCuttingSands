@@ -1123,7 +1123,6 @@ namespace Caravans.Play
         public bool fillKit;
         public EncounterCargoOp[] cargo;
         public int rumourStars;
-        public int mapLeads;
         public int kharunPoints;
         public string[] setFlags;
         public string[] clearFlags;

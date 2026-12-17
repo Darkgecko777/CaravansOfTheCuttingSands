@@ -323,8 +323,8 @@ namespace Caravans.Play
             rescue = Read<RescueFile>("rescue_texts.json",
                 "schemaVersion", "title", "lead", "regions", "rescueDays", "texts", "roads");
             mapPieces = Read<MapPieceFile>("map_pieces.json",
-                "schemaVersion", "piecesRequired", "sellerPlace", "seller", "leadPercent", "leadBankMax", "pieceText",
-                "firstAchievement", "embarkAchievement", "pieces", "id", "unlockRank", "price", "name", "text", "documentId",
+                "schemaVersion", "piecesRequired", "sellerPlace", "seller", "pieceText",
+                "firstAchievement", "embarkAchievement", "pieces", "id", "price", "name", "text", "documentId",
                 "gatePlace", "destinationLandmark", "gateSteadyHours", "finalSteadyHours",
                 "arrivalId", "arrivalTitle", "arrivalScene", "arrivalLockedLine", "arrivalReadyLine", "embarkLabel", "embarkResult", "returnLabel", "returnResult",
                 "finalCards", "title", "line", "fraction");

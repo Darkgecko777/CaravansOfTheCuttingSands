@@ -175,7 +175,7 @@ namespace Caravans.Play
                     return false;
             }
 
-            if (save.mapPieceLeads < 0 || save.mapCoin < 0 || save.leadsUsed < 0)
+            if (save.mapCoin < 0)
                 return false;
             if (save.legsTravelled < 0 || save.encountersResolved < 0)
                 return false;

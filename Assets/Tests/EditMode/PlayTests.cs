@@ -1245,20 +1245,13 @@ namespace Caravans.Play.Tests
         }
 
         [Test]
-        public void HeedingKulvaBanksAMapLeadAndAFriendCamps()
+        public void HeedingKulvaSetsTheFlagAndAFriendCamps()
         {
             var heed = new CaravanSession();
             heed.OpenEncounter("CZ-03");
             heed.ResolveOutcome(0, "a1");
             Assert.IsTrue(heed.HasRunFlag("prophet_heeded"));
             Assert.IsFalse(heed.HasRunFlag("prophet_ignored"));
-            Assert.AreEqual(1, heed.MapPieceLeads);
-            heed.OpenEncounter("CZ-03");
-            heed.ResolveOutcome(0, "a1");
-            Assert.AreEqual(2, heed.MapPieceLeads);
-            heed.OpenEncounter("CZ-03");
-            heed.ResolveOutcome(0, "a1");
-            Assert.AreEqual(2, heed.MapPieceLeads);
 
             var friend = new CaravanSession();
             friend.SetFriendOfBandits(true);

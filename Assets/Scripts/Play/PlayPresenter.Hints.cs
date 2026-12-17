@@ -41,6 +41,8 @@ namespace Caravans.Play
         bool geshForage;
         bool geshSteady;
         bool geshHire;
+        bool geshSarnFirst;
+        bool geshSarnAll;
         RectTransform hintRoot;
         RectTransform hintMarksRoot;
         RectTransform hintPanel;
@@ -451,6 +453,10 @@ namespace Caravans.Play
                 geshSteady = true;
             if (HireBoardOpen())
                 geshHire = true;
+            if (session.OwnedMapPieces >= 1)
+                geshSarnFirst = true;
+            if (session.MapJourneyUnlocked)
+                geshSarnAll = true;
         }
 
         bool SteadyOnCard()
@@ -511,6 +517,10 @@ namespace Caravans.Play
                 return FactorHintCopy.Steady;
             if (GeshSlipReady(FactorHintCopy.Hire, geshHire))
                 return FactorHintCopy.Hire;
+            if (GeshSlipReady(FactorHintCopy.SarnFirst, geshSarnFirst))
+                return FactorHintCopy.SarnFirst;
+            if (GeshSlipReady(FactorHintCopy.SarnAll, geshSarnAll))
+                return FactorHintCopy.SarnAll;
             return null;
         }
 

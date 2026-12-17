@@ -72,9 +72,7 @@ namespace Caravans.Play
         public string lastRescueText;
 
         public HeldRow[] held;
-        public int mapPieceLeads;
         public int mapCoin;
-        public int leadsUsed;
         public int legsTravelled;
         public int encountersResolved;
         public int buyCoin;

@@ -179,9 +179,7 @@ namespace Caravans.Play
                 };
             }
 
-            save.mapPieceLeads = MapPieceLeads;
             save.mapCoin = mapCoin;
-            save.leadsUsed = leadsUsed;
             save.legsTravelled = legsTravelled;
             save.encountersResolved = encountersResolved;
             save.buyCoin = buyCoin;
@@ -348,9 +346,7 @@ namespace Caravans.Play
                 };
             }
 
-            MapPieceLeads = save.mapPieceLeads;
             mapCoin = save.mapCoin;
-            leadsUsed = save.leadsUsed;
             legsTravelled = save.legsTravelled;
             encountersResolved = save.encountersResolved;
             buyCoin = save.buyCoin;

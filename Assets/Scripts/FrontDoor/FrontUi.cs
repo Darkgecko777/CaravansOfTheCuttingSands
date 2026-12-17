@@ -623,12 +623,14 @@ namespace Caravans.FrontDoor
         public const string Forage = "gesh-forage";
         public const string Steady = "gesh-steady";
         public const string Hire = "gesh-hire";
+        public const string SarnFirst = "gesh-sarn-first";
+        public const string SarnAll = "gesh-sarn-all";
 
         public static readonly string[] Ids =
         {
             Intro, BuyGates, BuyMarket, Route, Depart, Pace, Supplies, Camp, Encounter, Arrive, Standing,
             Decay, TownGoods, Night, Weather, Stables, Tariff, Rank, Tavern, Contraband, Haggle, Actions,
-            Swift, Push, Forage, Steady, Hire
+            Swift, Push, Forage, Steady, Hire, SarnFirst, SarnAll
         };
 
         public const string IntroSpoken = "I'm Gesh, and House Kharûn has assigned me to you. I'll look after your affairs while you're on the road, and when you're away from Kharûn I'll send letters ahead.";
@@ -685,6 +687,10 @@ namespace Caravans.FrontDoor
         public const string SteadyLetter = "On the road, you can spend an action point to make sure a choice on the card turns out the milder way.\nGesh";
         public const string HireBody = "Agents are hired in Kharûn, and they're paid a wage every day. If you can't pay it, they leave.";
         public const string HireLetter = "Agents are hired in Kharûn, and they're paid a wage every day. If you can't pay it, they leave.\nGesh";
+        public const string SarnFirstBody = "That's an old fragment of Sarn's writing, Master. Nobody knows what it's for, but there may be others out there.";
+        public const string SarnFirstLetter = "I hear you bought an old fragment of Sarn's writing. Nobody knows what it's for, but there may be others out there.\nGesh";
+        public const string SarnAllBody = "You have all five fragments of Sarn's writing, Master. Why not pay a visit to Sarn's Rest?";
+        public const string SarnAllLetter = "I hear you have all five fragments of Sarn's writing. Why not pay a visit to Sarn's Rest.\nGesh";
 
         public static string HeaderFor(bool inKharun)
         {
@@ -841,6 +847,16 @@ namespace Caravans.FrontDoor
             {
                 spoken = HireBody;
                 written = HireLetter;
+            }
+            else if (id == SarnFirst)
+            {
+                spoken = SarnFirstBody;
+                written = SarnFirstLetter;
+            }
+            else if (id == SarnAll)
+            {
+                spoken = SarnAllBody;
+                written = SarnAllLetter;
             }
             else
                 return false;

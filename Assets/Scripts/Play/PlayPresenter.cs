@@ -5037,6 +5037,16 @@ namespace Caravans.Play
             tavernKit.pivot = new Vector2(0.5f, 0.5f);
             tavernKit.anchoredPosition = Vector2.zero;
             tavernKit.sizeDelta = new Vector2(520f, 560f);
+            bool city = session != null && EconomyCatalog.IsCity(session.Dock);
+            if (tavernBoard != null && city)
+            {
+                var board = tavernBoard.GetComponent<RectTransform>();
+                board.anchorMin = new Vector2(1f, 0f);
+                board.anchorMax = new Vector2(1f, 1f);
+                board.pivot = new Vector2(1f, 0.5f);
+                board.offsetMin = new Vector2(-(FrameGap + 420f), FrameGap);
+                board.offsetMax = new Vector2(-FrameGap, -FrameGap);
+            }
         }
 
         Button CardButton(RectTransform parent, string label, Vector2 position, UnityEngine.Events.UnityAction action)
@@ -5879,7 +5889,7 @@ namespace Caravans.Play
                     logbookOpen = true;
                     FinishShot();
                     return logbookOpen
-                        && session.MapLogbookBlock().Contains("Fragment 1 of 6")
+                        && session.MapLogbookBlock().Contains("Fragment of Sarn's map ·")
                         && session.MessengerReportsBlock().Contains("Sand swift")
                         && !string.IsNullOrEmpty(session.RumoursHeardBlock());
                 case "lore-goods":
@@ -6322,6 +6332,22 @@ namespace Caravans.Play
             return plazaSpot == spot && !roadLit;
         }
 
+        static int CountCopies(string text, string needle)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(needle))
+                return 0;
+            int count = 0;
+            int at = 0;
+            while (true)
+            {
+                int found = text.IndexOf(needle, at, System.StringComparison.Ordinal);
+                if (found < 0)
+                    return count;
+                count++;
+                at = found + needle.Length;
+            }
+        }
+
         bool ShotCityTavern(PlaceId place)
         {
             ShotClearOverlays();
@@ -6331,7 +6357,18 @@ namespace Caravans.Play
             plazaSpot = PlazaSpot.Tavern;
             session.NoteTavernEntry();
             FinishShot();
-            return session.Dock == place && !session.Traveling && plazaSpot == PlazaSpot.Tavern && !roadLit;
+            int piece = session.MapPieceAtDock();
+            string seller = piece > 0 ? session.MapPieceSeller(piece) : string.Empty;
+            int price = piece > 0 ? session.MapPieceListPrice(piece) : 0;
+            return session.Dock == place && !session.Traveling && plazaSpot == PlazaSpot.Tavern && !roadLit
+                && piece > 0
+                && tavernCopy.Contains("Fragment of Sarn's map")
+                && tavernCopy.Contains(seller)
+                && tavernCopy.Contains(price + " coin")
+                && CountCopies(tavernCopy, "Fragment of Sarn's map") == 1
+                && !tavernCopy.Contains("fragment 1 of")
+                && !tavernCopy.Contains("Needs Kharûn rank")
+                && !tavernCopy.Contains("Hire ·");
         }
 
         bool ShotSpeakerIntro()

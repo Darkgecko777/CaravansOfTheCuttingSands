@@ -71,20 +71,6 @@
         "At the tenth camp I had no salt left and no wish to count back. I built it out of"
       ],
       "unlock": "mapPiece:MP-5"
-    },
-    {
-      "id": "DOC-SARN-06",
-      "kind": "journal",
-      "title": "Leaf, the jaw struck through",
-      "author": "Sarn",
-      "place": "Rukh",
-      "date": "14 Torvak, Year 36",
-      "lines": [
-        "They have hung a jaw over the gate at Rukh and call the kind by my name, half in mockery. A woman at the vat offered to tell me the rest of it, for a price.",
-        "I drew the jaw, which was free, and struck it through.",
-        "A Rukh boat landed me below the ranges. I went west with a dragger who knows the soft days. Past the last well the ranges"
-      ],
-      "unlock": "mapPiece:MP-6"
     }
   ]
 }
