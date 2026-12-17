@@ -1,6 +1,6 @@
 # UI screenshots
 
-Captured 2026-12-17 at commit 752248d (working tree).
+Captured 2026-12-17 at commit f6800ec (working tree).
 
 | File | Scene | State |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Captured 2026-12-17 at commit 752248d (working tree).
 | 67_tavern_park.png | SampleScene | Tavern at Kharûn, rank 3. The haggler is hired and parked here, with Recall and Dismiss. The guard is hired and travelling, and Park is grey because this town already holds the haggler. The map-piece list is still visible. The entry card is already closed. |
 | 69_tavern_entry.png | SampleScene | Kharûn tavern at midday. A wood card over the tavern reads Kharûn Tavern, the place line, the two midday paragraphs, and a text-only Continue. |
 | 70_sarns_rest_locked.png | SampleScene | Sarn's Rest arrival card with two fragments held, the landing after the 12 hour fade. There is no travel scene. Embark is grey, and the card says Embark is locked until you hold every fragment of Sarn's map. You hold 2 of 5. Return later stays live. The dock seals are hidden. |
-| 71_tavern_zamath.png | SampleScene | Tavern at Zamath. Rest and Socialize sit side by side, then Wait an hour, Wait until dawn, and Wait until dusk. A small board shows Lothe's fragment of Sarn's map beside the quiet-trade sheet. The hire list stays off. The entry card is already closed. The Zamath location picture is the ground. The top bar names Zamath, centred in the bar, and shows two of four action pips. No rumour line sits on the bar. |
+| 71_tavern_zamath.png | SampleScene | Tavern at Zamath. Rest and Socialize sit side by side, then Wait an hour, Wait until dawn, and Wait until dusk. A small board shows Lothe's fragment of Sarn's map beside the quiet-trade sheet. The quiet-trade price and Buy sit at the bottom-left of that sheet, and the fragment Buy sits at the bottom-left of its board. The offer line and the caption end above those buttons. The hire list stays off. The entry card is already closed. The Zamath location picture is the ground. The top bar names Zamath, centred in the bar, and shows two of four action pips. No rumour line sits on the bar. |
 | 72_tavern_thalor.png | SampleScene | Tavern at Thalor. Rest and Socialize sit side by side, then Wait an hour, Wait until dawn, and Wait until dusk. A small board shows that city's fragment of Sarn's map. The hire list stays off. The entry card is already closed. The Thalor location picture is the ground. The top bar names Thalor and shows two of four action pips. |
 | 73_tavern_veythar.png | SampleScene | Tavern at Veythar. Rest and Socialize sit side by side, then Wait an hour, Wait until dawn, and Wait until dusk. A small board shows that city's fragment of Sarn's map. The hire list stays off. The entry card is already closed. The Veythar location picture is the ground. The top bar names Veythar and shows two of four action pips. |
 | 74_tavern_ghorath.png | SampleScene | Tavern at Ghorath. Rest and Socialize sit side by side, then Wait an hour, Wait until dawn, and Wait until dusk. A small board shows Nashak's fragment of Sarn's map. The hire list stays off. The entry card is already closed. The Ghorath location picture is the ground. The top bar names Ghorath and shows two of four action pips. |

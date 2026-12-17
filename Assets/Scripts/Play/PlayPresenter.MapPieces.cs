@@ -23,6 +23,7 @@ namespace Caravans.Play
         GameObject tavernBoard;
         RectTransform tavernRows;
         ScrollRect tavernScroll;
+        RectTransform mapFooter;
         readonly List<Button> tavernBuys = new List<Button>();
         string tavernCopy = string.Empty;
         bool tavernFocusMap;
@@ -185,6 +186,8 @@ namespace Caravans.Play
 
             tavernBuys.Clear();
             ClearChildren(tavernRows);
+            ClearMapFooter();
+            Canvas.ForceUpdateCanvases();
             var copy = new StringBuilder();
             bool kharun = session.Dock == PlaceId.Kharun;
             if (kharun)
@@ -260,41 +263,21 @@ namespace Caravans.Play
             cap.text = caption;
             cap.richText = false;
             cap.textWrappingMode = TextWrappingModes.Normal;
-            cap.overflowMode = TextOverflowModes.Overflow;
+            cap.overflowMode = TextOverflowModes.Ellipsis;
             cap.gameObject.AddComponent<LayoutElement>().preferredHeight = CaptionHeight(cap, caption);
             copy.Append('\n');
             copy.Append(caption);
             int shown = piece;
             if (owned && session.CanReadMapLeaf(shown))
             {
-                var readRow = Child(row, "ReadRow");
-                var readLayout = readRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-                readLayout.childAlignment = TextAnchor.MiddleLeft;
-                readLayout.childControlWidth = false;
-                readLayout.childControlHeight = false;
-                readLayout.childForceExpandWidth = false;
-                readLayout.childForceExpandHeight = false;
-                var readFit = readRow.gameObject.AddComponent<LayoutElement>();
-                readFit.preferredHeight = 64f;
-                readFit.minHeight = 64f;
-                Button read = StackButton(readRow, "Read the fragment", () => OpenMapLeaf(shown));
+                Button read = StackButton(MapFooter(), "Read the fragment", () => OpenMapLeaf(shown));
                 tavernBuys.Add(read);
                 copy.Append("Read the fragment");
             }
 
             if (onSale)
             {
-                var buyRow = Child(row, "BuyRow");
-                var buyLayout = buyRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-                buyLayout.childAlignment = TextAnchor.MiddleLeft;
-                buyLayout.childControlWidth = false;
-                buyLayout.childControlHeight = false;
-                buyLayout.childForceExpandWidth = false;
-                buyLayout.childForceExpandHeight = false;
-                var buyFit = buyRow.gameObject.AddComponent<LayoutElement>();
-                buyFit.preferredHeight = 64f;
-                buyFit.minHeight = 64f;
-                Button buy = TradeSeal(buyRow, "Buy", () => BuyShownPiece(shown));
+                Button buy = TradeSeal(MapFooter(), "Buy", () => BuyShownPiece(shown));
                 ResizePlate(buy, 130f, 64f);
                 LayoutElement buyPlate = buy.GetComponent<LayoutElement>();
                 buyPlate.minWidth = 130f;
@@ -310,6 +293,7 @@ namespace Caravans.Play
                 copy.Append(buy.interactable ? "\nBuy" : "\nBuy grey");
             }
 
+            FinishMapFooter();
             tavernCopy = copy.ToString();
             if (tavernRows != null)
                 LayoutRebuilder.ForceRebuildLayoutImmediate(tavernRows);
@@ -317,15 +301,70 @@ namespace Caravans.Play
             PlaceTavernScroll();
         }
 
-        static float CaptionHeight(TextMeshProUGUI label, string copy)
+        float CaptionHeight(TextMeshProUGUI label, string copy)
         {
-            const float width = 1280f;
+            float width = MapTextWidth();
             float line = UiType.Small * 1.3f;
             float height = label != null ? label.GetPreferredValues(copy, width, 0f).y : 0f;
-            float guess = Mathf.Max(line, Mathf.Ceil(Mathf.Max(copy == null ? 1 : copy.Length, 1) / 90f) * line);
+            float chars = Mathf.Max(width / (UiType.Small * 0.5f), 12f);
+            float guess = Mathf.Max(line, Mathf.Ceil(Mathf.Max(copy == null ? 1 : copy.Length, 1) / chars) * line);
             if (height < line)
                 height = guess;
             return height + 6f;
+        }
+
+        float MapTextWidth()
+        {
+            const float pad = 24f;
+            if (tavernRows != null && tavernRows.rect.width > 80f)
+                return tavernRows.rect.width - pad;
+            if (tavernBoard != null)
+            {
+                float width = tavernBoard.GetComponent<RectTransform>().rect.width - 16f - pad;
+                if (width > 80f)
+                    return width;
+            }
+
+            return 360f;
+        }
+
+        RectTransform MapFooter()
+        {
+            if (mapFooter != null)
+                return mapFooter;
+            var board = tavernBoard.GetComponent<RectTransform>();
+            mapFooter = Child(board, "MapAction");
+            var layout = mapFooter.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(12, 12, 8, 8);
+            layout.childAlignment = TextAnchor.LowerLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            return mapFooter;
+        }
+
+        void ClearMapFooter()
+        {
+            if (tavernBoard != null)
+                DropNamed(tavernBoard.transform, "MapAction");
+            mapFooter = null;
+            if (tavernScroll != null)
+                ResetScrollInset(tavernScroll.transform as RectTransform, 8f);
+        }
+
+        void FinishMapFooter()
+        {
+            if (mapFooter == null || tavernScroll == null || tavernBoard == null)
+                return;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(mapFooter);
+            float height = LayoutUtility.GetPreferredHeight(mapFooter);
+            if (height < 48f)
+                height = 80f;
+            SeatFooter(mapFooter, tavernScroll.transform as RectTransform, 8f, height);
+            Transform edge = tavernBoard.transform.Find("Edge");
+            if (edge != null)
+                edge.SetAsLastSibling();
         }
 
         void PlaceTavernScroll()
