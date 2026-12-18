@@ -6002,7 +6002,7 @@ namespace Caravans.Play
                     logbookOpen = true;
                     FinishShot();
                     return logbookOpen
-                        && session.MapLogbookBlock().Contains("Fragment of Sarn's map ·")
+                        && session.MapLogbookBlock().Contains("Sarn Heirloom ·")
                         && session.MessengerReportsBlock().Contains("Sand swift")
                         && !string.IsNullOrEmpty(session.RumoursHeardBlock());
                 case "lore-goods":
@@ -6475,10 +6475,10 @@ namespace Caravans.Play
             int price = piece > 0 ? session.MapPieceListPrice(piece) : 0;
             return session.Dock == place && !session.Traveling && plazaSpot == PlazaSpot.Tavern && !roadLit
                 && piece > 0
-                && tavernCopy.Contains("Fragment of Sarn's map")
+                && tavernCopy.Contains("Sarn Heirlooms")
                 && tavernCopy.Contains(seller)
                 && tavernCopy.Contains(price + " coin")
-                && CountCopies(tavernCopy, "Fragment of Sarn's map") == 1
+                && CountCopies(tavernCopy, "Sarn Heirloom  ·") == 1
                 && !tavernCopy.Contains("fragment 1 of")
                 && !tavernCopy.Contains("Needs Kharûn rank")
                 && !tavernCopy.Contains("Hire ·");

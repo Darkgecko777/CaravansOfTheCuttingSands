@@ -217,7 +217,7 @@ namespace Caravans.Play.Tests
             Assert.IsFalse(fresh.MapPieceOwned(1));
             Assert.IsFalse(fresh.AchievementUnlocked("ACH_FIRST_PIECE"));
             Assert.IsFalse(fresh.AchievementUnlocked("ACH_EMBARK"));
-            Assert.IsTrue(fresh.MapLogbookBlock().Contains("No fragments of Sarn's map yet."));
+            Assert.IsTrue(fresh.MapLogbookBlock().Contains("No Sarn Heirlooms yet."));
         }
 
         [Test]

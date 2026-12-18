@@ -141,7 +141,7 @@ namespace Caravans.Play
         {
             get
             {
-                return "Embark is locked until you hold every fragment of Sarn's map. You hold "
+                return "Embark is locked until you hold all five Sarn Heirlooms. You hold "
                     + OwnedMapPieces + " of " + PiecesRequired() + ".";
             }
         }
@@ -242,13 +242,13 @@ namespace Caravans.Play
         public string MapPieceName(int oneBased)
         {
             MapPieceFile.Piece row = PieceRow(oneBased - 1);
-            return row != null && !string.IsNullOrEmpty(row.name) ? row.name : "Fragment of Sarn's map";
+            return row != null && !string.IsNullOrEmpty(row.name) ? row.name : "Sarn Heirloom";
         }
 
         public string MapPieceBody()
         {
             MapPieceFile file = GameConfig.MapPieces;
-            return file != null && !string.IsNullOrEmpty(file.pieceText) ? file.pieceText : "A fragment of Sarn's map.";
+            return file != null && !string.IsNullOrEmpty(file.pieceText) ? file.pieceText : "A Sarn Heirloom.";
         }
 
         public string MapPieceCaption(int oneBased)
@@ -479,7 +479,7 @@ namespace Caravans.Play
                     continue;
                 owned++;
                 text.Append('\n');
-                text.Append("Fragment of Sarn's map · ");
+                text.Append("Sarn Heirloom · ");
                 text.Append(PlaceName(PieceSellerPlace(i)));
                 text.Append(" · ");
                 text.Append(WorldClock.Date(held[i].Day));
@@ -488,7 +488,7 @@ namespace Caravans.Play
             if (owned == 0)
             {
                 text.Append('\n');
-                text.Append("No fragments of Sarn's map yet.");
+                text.Append("No Sarn Heirlooms yet.");
             }
 
             return text.ToString();

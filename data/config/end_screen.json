@@ -65,13 +65,13 @@
     },
     {
       "key": "mapCoin",
-      "label": "Paid for Sarn's map",
+      "label": "Paid for Sarn Heirlooms",
       "format": "coin",
       "source": "sum of map-piece prices paid at the city taverns"
     },
     {
       "key": "mapDays",
-      "label": "Fragments, by date bought",
+      "label": "Sarn Heirlooms, by date bought",
       "format": "date list",
       "source": "WorldClock date of each map-piece purchase"
     },

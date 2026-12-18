@@ -210,7 +210,7 @@ namespace Caravans.Play
             TextMeshProUGUI header = Body(tavernRows, UiType.Body, TextAlignmentOptions.Center);
             header.gameObject.name = "MapHeader";
             header.color = FrontUi.Gold;
-            header.text = "Sarn's map";
+            header.text = "Sarn Heirlooms";
             header.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
             copy.Append('\n');
             copy.Append(header.text);
@@ -1184,14 +1184,14 @@ namespace Caravans.Play
             return plazaSpot == PlazaSpot.Tavern
                 && tavernTab != null
                 && tavernTab.gameObject.activeSelf
-                && tavernCopy.Contains("Fragment of Sarn's map")
+                && tavernCopy.Contains("Sarn Heirloom")
                 && tavernCopy.Contains("600 coin")
                 && tavernCopy.Contains("Tamsa, Kharûn tavern keeper")
                 && tavernCopy.Contains("fourth cave")
                 && tavernCopy.Contains("Buy grey")
                 && !tavernCopy.Contains("Needs Kharûn rank")
                 && !tavernCopy.Contains("fragment 1 of")
-                && !tavernCopy.Contains("A fragment of Sarn's map.")
+                && !tavernCopy.Contains("A Sarn Heirloom.")
                 && !tavernCopy.Contains("\nBuy\n")
                 && !tavernCopy.EndsWith("\nBuy");
         }
@@ -1209,7 +1209,7 @@ namespace Caravans.Play
             session.NoteTavernEntry();
             FinishShot();
             return tavernCopy.Contains("600 coin")
-                && tavernCopy.Contains("Fragment of Sarn's map")
+                && tavernCopy.Contains("Sarn Heirloom")
                 && tavernCopy.Contains("\nBuy")
                 && !tavernCopy.Contains("Buy grey")
                 && !tavernCopy.Contains("Needs Kharûn rank");
@@ -1230,7 +1230,7 @@ namespace Caravans.Play
             FinishShot();
             return session.MapPieceOwned(1)
                 && tavernCopy.Contains("Owned")
-                && tavernCopy.Contains("Fragment of Sarn's map")
+                && tavernCopy.Contains("Sarn Heirloom")
                 && tavernCopy.Contains("Tamsa, Kharûn tavern keeper")
                 && tavernCopy.Contains("fourth cave")
                 && tavernCopy.Contains("Read the fragment")
@@ -1341,8 +1341,8 @@ namespace Caravans.Play
                 && tavernCopy.Contains("\nHire")
                 && !tavernCopy.Contains("\nHire grey")
                 && !tavernCopy.Contains("\nDismiss")
-                && tavernCopy.Contains("Fragment of Sarn's map")
-                && !tavernCopy.Contains("A fragment of Sarn's map.");
+                && tavernCopy.Contains("Sarn Heirloom")
+                && !tavernCopy.Contains("A Sarn Heirloom.");
         }
 
         bool ShotTavernAgentsHired()
@@ -1405,7 +1405,7 @@ namespace Caravans.Play
                 && tavernCopy.Contains("\nPark grey")
                 && !tavernCopy.Contains("\nPark\n")
                 && !tavernCopy.EndsWith("\nPark")
-                && tavernCopy.Contains("Sarn's map");
+                && tavernCopy.Contains("Sarn Heirlooms");
         }
 
         bool ShotTavernEntry()
@@ -1447,7 +1447,7 @@ namespace Caravans.Play
                 && cardTitle.text == "Sarn's Rest"
                 && cardBody != null
                 && cardBody.text.Contains("Plain lilies grow at the water's edge")
-                && cardBody.text.Contains("Embark is locked until you hold every fragment of Sarn's map. You hold 2 of 5.")
+                && cardBody.text.Contains("Embark is locked until you hold all five Sarn Heirlooms. You hold 2 of 5.")
                 && encounterChoiceA != null
                 && !encounterChoiceA.interactable
                 && encounterChoiceB != null
