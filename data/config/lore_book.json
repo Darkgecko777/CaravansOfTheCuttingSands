@@ -7,17 +7,17 @@
     {
       "good": "ShimmersteelJars",
       "title": "Shimmersteel Jars",
-      "text": "Shimmersteel jars are plain, thick-walled jars made at Kharûn from the lowest grade of shimmersteel. They're built for sturdy, everyday storage and made to survive the road. A crate is a bit heavy for the space it takes up. Draven buys them from Kharûn."
+      "text": "Shimmersteel jars are plain, thick-walled jars made at Kharûn from the lowest grade of shimmersteel. They're built for sturdy, everyday storage and made to survive the road. A crate is a bit heavy for the space it takes up."
     },
     {
       "good": "FingerFungus",
       "title": "Finger Fungus",
-      "text": "Finger fungus is a cave growth from the hills around Draven, and it grows in clusters shaped like hands. It's edible and light, and it's sold by the cluster. The Ishka buy it at Highmark."
+      "text": "Finger fungus is a cave growth from the hills around Draven, and it grows in clusters shaped like hands. It's edible and light, and it's sold by the cluster."
     },
     {
       "good": "Water",
       "title": "Water",
-      "text": "Water is fresh drinking water, and every settlement has some to sell. Where water is plentiful it starts cheap, and where it's scarce it starts expensive. Ghorath and Rukh don't buy water as cargo. It's carried in whatever containers the selling town uses."
+      "text": "Water is fresh drinking water, and every settlement has some to sell. Where water is plentiful it starts cheap, and where it's scarce it starts expensive. It's carried in whatever containers the selling town uses."
     },
     {
       "good": "Rations",
@@ -67,7 +67,7 @@
     {
       "good": "WaterWitchingRods",
       "title": "Water Witching Rods",
-      "text": "Water witching rods are light rods used to find water. Zamath's workshop cuts each rod from one piece of Living Lumber. Draven buys them often."
+      "text": "Water witching rods are light rods used to find water. Zamath's workshop cuts each rod from one piece of Living Lumber."
     },
     {
       "good": "KhorCraftedTools",
@@ -167,7 +167,7 @@
     {
       "good": "SarnsBaneLiver",
       "title": "Sarn's Bane Liver",
-      "text": "Sarn's Bane liver is oil rendered from the organs of the Sarn's Bane, put into casks at Rukh. It's sold by the cask, fairly heavy, and kept in clay oil jars sealed with hide. Kharûn's markets buy it."
+      "text": "Sarn's Bane liver is oil rendered from the organs of the Sarn's Bane, put into casks at Rukh. It's sold by the cask, fairly heavy, and kept in clay oil jars sealed with hide."
     },
     {
       "good": "Numbspindle",
@@ -207,7 +207,7 @@
     {
       "good": "SeaWater",
       "title": "Sea Water",
-      "text": "Sea water is cargo drawn on the coast at seven places: Westmark, Neth, Sorel, Zamath, Ghûl, Kaleth and Brineford. It's priced like local fresh water. Those seven places don't buy it back, and neither do Ghorath or Rukh. Anywhere else, it sells as ordinary water. Your caravan can't take the salt out of it."
+      "text": "Sea water is cargo drawn on the coast at seven places: Westmark, Neth, Sorel, Zamath, Ghûl, Kaleth and Brineford. It's priced like local fresh water. Your caravan can't take the salt out of it."
     }
   ],
   "places": [
@@ -215,14 +215,14 @@
       "place": "Kharun",
       "title": "Kharûn",
       "tier1": "Kharûn is the mint city, a tawny, glittering scrubstone fortress and treasury with a double-towered gate. Scrubstone is dug out of the ground here and made into coin.",
-      "tier2": "The city works the lowest grade of shimmersteel into plain jars and buys organ oil from Rukh. It doesn't mine shimmersteel.",
+      "tier2": "The city works the lowest grade of shimmersteel into plain jars. It doesn't mine shimmersteel.",
       "tier3": "Spires of scrubstone grow up in the city like glinting crystal stalagmites."
     },
     {
       "place": "Draven",
       "title": "Draven",
       "tier1": "Draven is a highland village in the foothills of a small mountain range, with caves all around it. Its goods, Frost Iron and Finger Fungus, are found in those hills.",
-      "tier2": "It buys Water Witching Rods from Zamath and Shimmersteel Jars from Kharûn. The Ishka at Highmark buy its fungus.",
+      "tier2": "",
       "tier3": "Frost spreads out from the ore."
     },
     {
@@ -230,7 +230,7 @@
       "title": "Zamath",
       "tier1": "Zamath is a shore city of pale, whitewashed coral-stone houses built in tiers around ancient trees with eyes. It has stone terraces where the speakers talk, salt pans, and a red mud-brick Neth embassy.",
       "tier2": "The trees can think, and the speakers bargain with them for fruit and lumber. Cutting them down has gone badly in the past.",
-      "tier3": "You can reach Neth from here across the water, and the crossing takes no time. Draven often buys its witching rods."
+      "tier3": "You can reach Neth from here across the water, and the crossing takes no time."
     },
     {
       "place": "Thalor",
@@ -293,14 +293,14 @@
       "title": "Neth",
       "tier1": "Neth is a village by the sea with no road to it. You reach it by boat from Zamath.",
       "tier2": "The Neth embassy is in Zamath. Neth sells Eyes of Arkhul and Reth's Blood.",
-      "tier3": "Neth draws sea water and doesn't buy it back."
+      "tier3": "Neth draws sea water."
     },
     {
       "place": "Rukh",
       "title": "Rukh",
       "tier1": "Rukh is a village by the sea, reached by boat from Westmark, with a longhouse, a round watch-hut, eel racks, a rendering vat and clay oil jars sealed with hide. Its gate is made from the jawbone of a Sarn's Bane.",
-      "tier2": "It sells Sarn's Bane Liver, the organ oil that Kharûn's markets buy, and Kel Eel Flesh.",
-      "tier3": "Water is plentiful there, but Rukh buys neither fresh water nor sea water as cargo."
+      "tier2": "It sells Sarn's Bane Liver and Kel Eel Flesh.",
+      "tier3": "Water is plentiful there."
     },
     {
       "place": "Ghul",
@@ -313,7 +313,7 @@
       "place": "Westmark",
       "title": "Westmark",
       "tier1": "Westmark is one of the six posts. None of the posts makes a good of its own, though, like every settlement, they all sell water and rations.",
-      "tier2": "It draws sea water and doesn't buy it back. You can reach Rukh by boat from Westmark, and the crossing takes no time.",
+      "tier2": "It draws sea water. You can reach Rukh by boat from Westmark, and the crossing takes no time.",
       "tier3": "You can always take the road from Westmark to Sarn's Rest. At Sarn's Rest, you can Embark only once you hold all five Sarn Heirlooms."
     },
     {
@@ -321,7 +321,7 @@
       "title": "Kaleth",
       "tier1": "Kaleth is one of the six posts. None of the posts makes a good of its own, though, like every settlement, they all sell water and rations.",
       "tier2": "Its name is in the old tongue, which is allowed for a post. The other posts all have plain road names.",
-      "tier3": "Kaleth draws sea water and doesn't buy it back."
+      "tier3": "Kaleth draws sea water."
     },
     {
       "place": "Southmark",
@@ -334,14 +334,14 @@
       "place": "Highmark",
       "title": "Highmark",
       "tier1": "Highmark is one of the six posts. None of the posts makes a good of its own, though, like every settlement, they all sell water and rations.",
-      "tier2": "The Ishka come to Highmark for Draven's fungus, but Ishka goods aren't sold at Highmark.",
+      "tier2": "The Ishka come to Highmark for Draven's fungus.",
       "tier3": "Water is scarce there."
     },
     {
       "place": "Brineford",
       "title": "Brineford",
       "tier1": "Brineford is one of the six posts. None of the posts makes a good of its own, though, like every settlement, they all sell water and rations.",
-      "tier2": "It draws sea water and doesn't buy it back.",
+      "tier2": "It draws sea water.",
       "tier3": "Roads run from Brineford to Kharûn, Torvern and Moraq."
     },
     {

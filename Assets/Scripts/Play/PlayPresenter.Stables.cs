@@ -21,6 +21,7 @@ namespace Caravans.Play
         readonly List<Button> stablesBuys = new List<Button>();
         readonly List<Button> shedToggles = new List<Button>();
         string pendingMount;
+        string selectedMount;
         bool[] shedMarks;
         int shedCargo = -1;
 
@@ -201,6 +202,7 @@ namespace Caravans.Play
             if (page != Page.Plaza || plazaSpot != PlazaSpot.Stables)
             {
                 CloseShed();
+                selectedMount = null;
                 return;
             }
 
@@ -230,76 +232,91 @@ namespace Caravans.Play
             if (stablesOwned == null)
                 return;
             ClearChildren(stablesOwned);
-            MountCatalog.Row row = MountCatalog.Find(session.StableId);
+            bool picked = !string.IsNullOrEmpty(selectedMount);
+            MountCatalog.Row row = picked ? MountCatalog.Find(selectedMount) : MountCatalog.Find(session.StableId);
             if (row == null)
                 row = MountCatalog.Find(MountCatalog.StarterId);
             if (row == null)
                 return;
-            TextMeshProUGUI heading = Body(stablesOwned, UiType.Body, TextAlignmentOptions.Center);
-            heading.color = FrontUi.Gold;
-            heading.text = "Your mount";
-            heading.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
+            if (!picked)
+            {
+                TextMeshProUGUI heading = Body(stablesOwned, UiType.Body, TextAlignmentOptions.Center);
+                heading.color = FrontUi.Gold;
+                heading.text = "Your mount";
+                heading.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
+            }
+
             MountPicture(stablesOwned, row.id);
             TextMeshProUGUI title = Body(stablesOwned, UiType.Body, TextAlignmentOptions.Center);
             title.color = FrontUi.Gold;
             title.text = string.IsNullOrEmpty(row.name) ? "" : row.name;
             title.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
+            if (picked)
+            {
+                TextMeshProUGUI type = Body(stablesOwned, UiType.Small, TextAlignmentOptions.Center);
+                type.color = Ink;
+                type.text = MountTypeName(row.id);
+                type.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
+            }
+
             AddFacts(stablesOwned, row, true);
+            if (picked)
+                Fact(stablesOwned, TradeLine(session.TradeIn(), session.MountCost(row.id)), true);
         }
 
-        const float ColIcon = 40f;
-        const float ColName = 196f;
-        const float ColPrice = 58f;
-        const float ColSpeed = 66f;
-        const float ColSpace = 66f;
-        const float ColWeight = 72f;
-        const float ColRation = 90f;
-        const float ColWater = 90f;
-        const float ColDaily = 122f;
-        const float ColTrade = 360f;
+        const float ColName = 220f;
+        const float ColType = 140f;
+        const float ColPrice = 80f;
         const float ColBuy = 130f;
 
         void PaintMountHeader()
         {
             RectTransform row = MountLedgerRow(stablesRows, "Head", 64f);
-            MountIconSlot(row, null);
-            MountCell(row, "Name", Quiet, ColName, 0f, TextAlignmentOptions.MidlineLeft, false);
+            MountCell(row, "Name", Quiet, ColName, 1f, TextAlignmentOptions.MidlineLeft, false);
+            MountCell(row, "Type", Quiet, ColType, 0f, TextAlignmentOptions.MidlineLeft, false);
             MountCell(row, "Price", Quiet, ColPrice, 0f, TextAlignmentOptions.MidlineRight, false);
-            MountCell(row, "Speed", Quiet, ColSpeed, 0f, TextAlignmentOptions.MidlineRight, false);
-            MountCell(row, "Cargo\nspace", Quiet, ColSpace, 0f, TextAlignmentOptions.MidlineRight, true);
-            MountCell(row, "Cargo\nweight", Quiet, ColWeight, 0f, TextAlignmentOptions.MidlineRight, true);
-            MountCell(row, "Ration\ncapacity", Quiet, ColRation, 0f, TextAlignmentOptions.MidlineRight, true);
-            MountCell(row, "Water\ncapacity", Quiet, ColWater, 0f, TextAlignmentOptions.MidlineRight, true);
-            MountCell(row, "Daily water\nand rations", Quiet, ColDaily, 0f, TextAlignmentOptions.MidlineRight, true);
-            MountCell(row, "Trade-in", Quiet, ColTrade, 1f, TextAlignmentOptions.MidlineLeft, false);
             MountCell(row, "Buy", Quiet, ColBuy, 0f, TextAlignmentOptions.Center, false);
         }
 
         void PaintOffer(MountCatalog.Row row)
         {
             string id = row.id;
+            bool picked = selectedMount == id;
             RectTransform host = MountLedgerRow(stablesRows, id, 64f);
-            MountIconSlot(host, id);
-            string speed = row.speed.ToString("0.00", CultureInfo.InvariantCulture);
-            string rations = row.rationKg.ToString("0.#", CultureInfo.InvariantCulture);
-            string water = row.waterLitres.ToString("0.#", CultureInfo.InvariantCulture);
-            string food = row.dailyRations.ToString("0.#", CultureInfo.InvariantCulture);
-            string drink = row.dailyWater.ToString("0.#", CultureInfo.InvariantCulture);
+            var hit = host.gameObject.AddComponent<Image>();
+            hit.color = picked
+                ? new Color(FrontUi.Gold.r, FrontUi.Gold.g, FrontUi.Gold.b, 0.18f)
+                : new Color(1f, 1f, 1f, 0.01f);
+            hit.raycastTarget = true;
+            var select = host.gameObject.AddComponent<Button>();
+            select.targetGraphic = hit;
+            select.transition = Selectable.Transition.None;
+            select.onClick.AddListener(() => SelectMount(id));
             int price = row.price < 0 ? 0 : row.price;
-            MountCell(host, string.IsNullOrEmpty(row.name) ? "" : row.name, Ink, ColName, 0f, TextAlignmentOptions.MidlineLeft, false);
+            MountCell(host, string.IsNullOrEmpty(row.name) ? "" : row.name, picked ? FrontUi.Gold : Ink, ColName, 1f, TextAlignmentOptions.MidlineLeft, false);
+            MountCell(host, MountTypeName(id), Ink, ColType, 0f, TextAlignmentOptions.MidlineLeft, false);
             MountCell(host, price.ToString(CultureInfo.InvariantCulture), Ink, ColPrice, 0f, TextAlignmentOptions.MidlineRight, false);
-            MountCell(host, speed, Ink, ColSpeed, 0f, TextAlignmentOptions.MidlineRight, false);
-            MountCell(host, row.cargoSpace.ToString(CultureInfo.InvariantCulture), Ink, ColSpace, 0f, TextAlignmentOptions.MidlineRight, false);
-            MountCell(host, row.cargoWeight.ToString(CultureInfo.InvariantCulture), Ink, ColWeight, 0f, TextAlignmentOptions.MidlineRight, false);
-            MountCell(host, rations + " kg", Ink, ColRation, 0f, TextAlignmentOptions.MidlineRight, false);
-            MountCell(host, water + " L", Ink, ColWater, 0f, TextAlignmentOptions.MidlineRight, false);
-            MountCell(host, drink + " L\n" + food + " kg", Ink, ColDaily, 0f, TextAlignmentOptions.MidlineRight, true);
-            MountCell(host, TradeLine(session.TradeIn(), session.MountCost(id)), Ink, ColTrade, 1f, TextAlignmentOptions.MidlineLeft, true);
             Button buy = TradeSeal(host, "Buy", () => BuyStable(id));
             ResizePlate(buy, ColBuy, 64f);
             buy.interactable = session.CanPayForMount(id);
             PaintTrade(buy);
             stablesBuys.Add(buy);
+        }
+
+        void SelectMount(string id)
+        {
+            selectedMount = id;
+            PaintStables();
+        }
+
+        static string MountTypeName(string id)
+        {
+            int tier = MountCatalog.Tier(id);
+            if (tier >= 3)
+                return "Pincer beast";
+            if (tier == 2)
+                return "Duzhu";
+            return "Thrask";
         }
 
         RectTransform MountLedgerRow(RectTransform parent, string name, float height)
@@ -317,36 +334,6 @@ namespace Caravans.Play
             return row;
         }
 
-        void MountIconSlot(RectTransform row, string id)
-        {
-            RectTransform slot = Child(row, "Picture");
-            var fit = slot.gameObject.AddComponent<LayoutElement>();
-            fit.preferredWidth = ColIcon;
-            fit.minWidth = ColIcon;
-            fit.preferredHeight = 0f;
-            fit.flexibleWidth = 0f;
-            if (string.IsNullOrEmpty(id))
-                return;
-            Sprite sprite = Resources.Load<Sprite>(MapTokens.ResourcePath(MapTokens.BareSpriteName(id)));
-            if (sprite == null)
-                return;
-            RectTransform picture = Child(slot, "Art");
-            Stretch(picture);
-            var image = picture.gameObject.AddComponent<Image>();
-            image.sprite = sprite;
-            image.preserveAspect = true;
-            image.raycastTarget = false;
-            Sprite riderSprite = Resources.Load<Sprite>(MapTokens.ResourcePath(MapTokens.RiderSpriteName(id, "player")));
-            if (riderSprite == null)
-                return;
-            RectTransform rider = Child(picture, "Rider");
-            Stretch(rider);
-            var riderImage = rider.gameObject.AddComponent<Image>();
-            riderImage.sprite = riderSprite;
-            riderImage.preserveAspect = true;
-            riderImage.raycastTarget = false;
-        }
-
         void MountCell(RectTransform row, string value, Color color, float width, float flex, TextAlignmentOptions align, bool wrap)
         {
             RectTransform box = Child(row, "Cell");
@@ -361,6 +348,7 @@ namespace Caravans.Play
             Stretch(text.rectTransform);
             text.text = value ?? "";
             text.color = color;
+            text.raycastTarget = false;
             text.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
             text.overflowMode = TextOverflowModes.Overflow;
         }
@@ -371,6 +359,7 @@ namespace Caravans.Play
                 return;
             if (session.TryBuyMount(id))
             {
+                selectedMount = null;
                 if (travelDemo != null)
                     travelDemo.SetMountTier(session.MerchantMountTier);
                 Redraw();
@@ -457,6 +446,7 @@ namespace Caravans.Play
                 return;
             if (!session.TryCompleteMountBuy(pendingMount, shedMarks))
                 return;
+            selectedMount = null;
             CloseShed();
             if (travelDemo != null)
                 travelDemo.SetMountTier(session.MerchantMountTier);

@@ -62,6 +62,8 @@ namespace Caravans.Play
                 return false;
             if (CargoWeight() + EconomyCatalog.Weight(good) > CargoWeightCap)
                 return false;
+            if (StockOf(Dock, good) <= 0)
+                return false;
             return true;
         }
 
@@ -71,8 +73,7 @@ namespace Caravans.Play
                 return false;
             int price = TavernSellPrice(good);
             int stock = StockOf(Dock, good);
-            if (stock > 0)
-                PutStock(Dock, good, stock - 1);
+            PutStock(Dock, good, stock - 1);
             stacks.Add(new CargoUnit
             {
                 Good = good,

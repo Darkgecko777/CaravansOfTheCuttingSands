@@ -39,7 +39,6 @@ namespace Caravans.Play
         bool geshSwift;
         bool geshPush;
         bool geshForage;
-        bool geshSteady;
         bool geshHire;
         bool geshSarnFirst;
         bool geshSarnAll;
@@ -332,11 +331,7 @@ namespace Caravans.Play
             if (!string.IsNullOrEmpty(session.RankUpNotice) || StandingToastVisible())
                 return;
             if (session.EncounterPending)
-            {
-                if (session.EncounterWritten && !session.EncounterResolved && HintDue(FactorHintCopy.Steady) && geshSteady)
-                    ShowHint(FactorHintCopy.Steady);
                 return;
-            }
 
             string id = PickHint();
             if (string.IsNullOrEmpty(id))
@@ -449,28 +444,12 @@ namespace Caravans.Play
                 geshPush = true;
             if (session.CanForage())
                 geshForage = true;
-            if (SteadyOnCard())
-                geshSteady = true;
             if (HireBoardOpen())
                 geshHire = true;
             if (session.OwnedMapPieces >= 1)
                 geshSarnFirst = true;
             if (session.MapJourneyUnlocked)
                 geshSarnAll = true;
-        }
-
-        bool SteadyOnCard()
-        {
-            if (!session.EncounterPending || session.EncounterResolved || !session.EncounterWritten)
-                return false;
-            int count = session.EncounterChoiceCount;
-            for (int i = 0; i < count; i++)
-            {
-                if (session.SteadyVisible(i))
-                    return true;
-            }
-
-            return false;
         }
 
         bool HireBoardOpen()
@@ -513,8 +492,6 @@ namespace Caravans.Play
                 return FactorHintCopy.Push;
             if (GeshSlipReady(FactorHintCopy.Forage, geshForage))
                 return FactorHintCopy.Forage;
-            if (GeshSlipReady(FactorHintCopy.Steady, geshSteady))
-                return FactorHintCopy.Steady;
             if (GeshSlipReady(FactorHintCopy.Hire, geshHire))
                 return FactorHintCopy.Hire;
             if (GeshSlipReady(FactorHintCopy.SarnFirst, geshSarnFirst))

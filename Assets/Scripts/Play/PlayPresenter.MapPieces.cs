@@ -987,10 +987,8 @@ namespace Caravans.Play
                 return false;
             routeRoot.gameObject.SetActive(true);
             PlaceOnMap(routeMark.rectTransform, to, 72f);
-            EnsureRouteSegments(1);
-            routeSegments[0].gameObject.SetActive(true);
-            PlaceSegment(routeSegments[0].rectTransform, from, to, 8f);
-            for (int i = 1; i < routeSegments.Count; i++)
+            int count = DrawRouteTrail(new[] { from, to }, RouteInkAlpha());
+            for (int i = count; i < routeSegments.Count; i++)
                 routeSegments[i].gameObject.SetActive(false);
             return true;
         }

@@ -195,6 +195,17 @@ namespace Caravans.Play
             return eat[(int)place, (int)good];
         }
 
+        static float ProductionEat(PlaceId place, GoodId good)
+        {
+            if (!IsContraband(place, good))
+                return eat[(int)place, (int)good];
+            if (good == GoodId.DreamLotusNectar
+                && (place == PlaceId.Kharun || place == PlaceId.Zamath
+                    || place == PlaceId.Thalor || place == PlaceId.Veythar))
+                return 1f;
+            return 0f;
+        }
+
         public static float WorldEat(GoodId good)
         {
             EnsureLoaded();
@@ -600,7 +611,7 @@ namespace Caravans.Play
                 int makers = 0;
                 for (int place = 0; place < WorldIds.PlaceCount; place++)
                 {
-                    sum += eat[place, good];
+                    sum += ProductionEat((PlaceId)place, (GoodId)good);
                     if (producer[place, good])
                         makers += 1;
                 }

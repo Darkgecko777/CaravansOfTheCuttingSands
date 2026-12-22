@@ -96,6 +96,7 @@ namespace Caravans.Play
         public int mountStockMonth;
         public CityStock[] mountStock;
         public long mountRngState;
+        public int tavernStockWeek;
 
         public bool actionPointsKnown;
         public int actionPoints;
@@ -110,6 +111,8 @@ namespace Caravans.Play
         public int haggleDock;
         public float pushHours;
         public bool foragedThisCamp;
+        public bool townRestFilledActions;
+        public bool legCampFilledActions;
 
         public bool onRoad;
         public float roadEdge;

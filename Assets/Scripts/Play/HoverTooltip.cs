@@ -12,6 +12,7 @@ namespace Caravans.Play
         const float Width = 280f;
         const float PointerGap = 24f;
         const float PanelMargin = 12f;
+        const float HoverWait = 1f;
 
         // Screenshot capture leaves the pinned line up and ignores the pointer.
         public static bool SuppressPointer;
@@ -26,6 +27,8 @@ namespace Caravans.Play
         string body = "";
         bool pinned;
         bool over;
+        bool waiting;
+        float hoverAt;
 #if UNITY_EDITOR
         // Trailer remake, editor-only. Capture hides pointer tips. This one stays under the row.
         bool forceUnder;
@@ -58,18 +61,22 @@ namespace Caravans.Play
         public void OnPointerEnter(PointerEventData eventData)
         {
             over = true;
+            waiting = true;
+            hoverAt = Time.unscaledTime;
             Apply();
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
             over = false;
+            waiting = false;
             Apply();
         }
 
         void OnDisable()
         {
             over = false;
+            waiting = false;
 #if UNITY_EDITOR
             forceUnder = false;
 #endif
@@ -81,6 +88,16 @@ namespace Caravans.Play
         {
             if (tip != null)
                 Destroy(tip.gameObject);
+        }
+
+        void Update()
+        {
+            if (!waiting || !over)
+                return;
+            if (Time.unscaledTime - hoverAt < HoverWait)
+                return;
+            waiting = false;
+            Apply();
         }
 
         void LateUpdate()
@@ -106,7 +123,8 @@ namespace Caravans.Play
 #if UNITY_EDITOR
             held = held || forceUnder;
 #endif
-            bool show = isActiveAndEnabled && (held || (over && !SuppressPointer)) && !string.IsNullOrEmpty(body);
+            bool ready = held || (over && !waiting && !SuppressPointer);
+            bool show = isActiveAndEnabled && ready && !string.IsNullOrEmpty(body);
             if (!show)
             {
                 if (tip != null)

@@ -213,18 +213,7 @@ namespace Caravans.FrontDoor
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
 
-            var tickGo = Box(rect, "Tick", new Vector2(26f, 29f));
-            var tickFit = tickGo.gameObject.AddComponent<LayoutElement>();
-            tickFit.preferredWidth = 26f;
-            tickFit.preferredHeight = 29f;
-            var tick = tickGo.gameObject.AddComponent<Image>();
-            tick.sprite = Resources.Load<Sprite>("Ui/Locked/menu_tick_shimmer");
-            tick.type = Image.Type.Simple;
-            tick.preserveAspect = true;
-            tick.raycastTarget = false;
-            tick.color = new Color(1f, 1f, 1f, 0f);
-
-            var host = Box(rect, "Label", new Vector2(width - 56f, height));
+            var host = Box(rect, "Label", new Vector2(width - 20f, height));
             var hostFit = host.gameObject.AddComponent<LayoutElement>();
             hostFit.flexibleWidth = 1f;
             hostFit.preferredHeight = height;
@@ -251,7 +240,7 @@ namespace Caravans.FrontDoor
             nav.mode = Navigation.Mode.None;
             button.navigation = nav;
             var menu = rect.gameObject.AddComponent<MenuRow>();
-            menu.Bind(button, label, shadow, tick, strip, enabled);
+            menu.Bind(button, label, shadow, strip, enabled);
             if (click != null)
             {
                 button.onClick.AddListener(() =>
@@ -300,7 +289,6 @@ namespace Caravans.FrontDoor
     {
         TextMeshProUGUI label;
         TextMeshProUGUI shadow;
-        Image tick;
         Image strip;
         Button button;
         bool live;
@@ -311,12 +299,11 @@ namespace Caravans.FrontDoor
 
         public Button Button => button;
 
-        public void Bind(Button host, TextMeshProUGUI text, TextMeshProUGUI shade, Image bone, Image hover, bool enabled)
+        public void Bind(Button host, TextMeshProUGUI text, TextMeshProUGUI shade, Image hover, bool enabled)
         {
             button = host;
             label = text;
             shadow = shade;
-            tick = bone;
             strip = hover;
             live = enabled;
             Paint();
@@ -395,8 +382,6 @@ namespace Caravans.FrontDoor
         void Paint()
         {
             bool shown = live && (selected || marked);
-            if (tick != null)
-                tick.color = shown ? Color.white : new Color(1f, 1f, 1f, 0f);
             if (strip != null)
                 strip.color = live && over ? Color.white : new Color(1f, 1f, 1f, 0f);
             if (label == null)
@@ -621,7 +606,6 @@ namespace Caravans.FrontDoor
         public const string Swift = "gesh-swift";
         public const string Push = "gesh-push";
         public const string Forage = "gesh-forage";
-        public const string Steady = "gesh-steady";
         public const string Hire = "gesh-hire";
         public const string SarnFirst = "gesh-sarn-first";
         public const string SarnAll = "gesh-sarn-all";
@@ -630,15 +614,15 @@ namespace Caravans.FrontDoor
         {
             Intro, BuyGates, BuyMarket, Route, Depart, Pace, Supplies, Camp, Encounter, Arrive, Standing,
             Decay, TownGoods, Night, Weather, Stables, Tariff, Rank, Tavern, Contraband, Haggle, Actions,
-            Swift, Push, Forage, Steady, Hire, SarnFirst, SarnAll
+            Swift, Push, Forage, Hire, SarnFirst, SarnAll
         };
 
         public const string IntroSpoken = "I'm Gesh, and House Kharûn has assigned me to you. I'll look after your affairs while you're on the road, and when you're away from Kharûn I'll send letters ahead.";
         public const string IntroWritten = "Master, I'm Gesh. House Kharûn has assigned me to you. I'll look after your affairs, and I'll send letters ahead wherever you travel.\nGesh";
         public const string BuyGatesBody = "Master, your packs are empty. Start at the Market: click its seal below.";
         public const string BuyGatesLetter = "Master, your packs are empty when you start out. Start at the Market: click its seal below.\nGesh";
-        public const string BuyMarketBody = "Buy where goods are plentiful and prices are low. Your packs hold four units, up to ten weight. Selling back in the same market won't make you a profit.";
-        public const string BuyMarketLetter = "Buy where goods are plentiful and prices are low. Your packs hold four units, up to ten weight. Selling back in the same market won't make you a profit.\nGesh";
+        public const string BuyMarketBody = "Buy where goods are plentiful and prices are low. Your packs hold four units, up to ten weight.";
+        public const string BuyMarketLetter = "Buy where goods are plentiful and prices are low. Your packs hold four units, up to ten weight.\nGesh";
         public const string RouteBody = "Pick a road on the map to light it up. The hours shown are for Steady pace. Kaleth is the short hop from here, a little under half a day.";
         public const string RouteLetter = "Pick a road on the map to light it up. The hours shown are for Steady pace. The Kaleth road out of Kharûn is the short hop, a little under half a day.\nGesh";
         public const string DepartBody = "Top up your skins and ration bag here if they're low. When you press Embark, you leave straight away.";
@@ -675,16 +659,14 @@ namespace Caravans.FrontDoor
         public const string ContrabandLetter = "Some taverns sell banned goods quietly for more. If gate guards find them in your packs, they may take them or fine you.\nGesh";
         public const string HaggleBody = "Haggling costs an action point and gets you a better price on your next trade here.";
         public const string HaggleLetter = "Haggling costs an action point and gets you a better price on your next trade in that town.\nGesh";
-        public const string ActionsBody = "Action points pay for things like haggling, a sand swift and Push. Resting in a tavern, or camping on the road, fills them back up.";
-        public const string ActionsLetter = "Action points pay for things like haggling, a sand swift and Push. Resting in a tavern, or camping on the road, fills them back up.\nGesh";
+        public const string ActionsBody = "Action points pay for haggling, a sand swift and Push. Resting or camping fills them, once per town or road.";
+        public const string ActionsLetter = "Action points pay for haggling, a sand swift and Push. Resting or camping fills them, once per town or road.\nGesh";
         public const string SwiftBody = "A sand swift costs two action points. It brings back word of what a neighbouring town wants most and has the most of.";
         public const string SwiftLetter = "A sand swift costs two action points. It brings back word of what a neighbouring town wants most and has the most of.\nGesh";
         public const string PushBody = "Push costs an action point and moves you faster for a few hours.";
         public const string PushLetter = "Push costs an action point and moves you faster for a few hours.\nGesh";
         public const string ForageBody = "While you're camped, you can spend an action point to forage for a little water and food. It won't fill you up the way the Gates do.";
         public const string ForageLetter = "While you're camped, you can spend an action point to forage for a little water and food. It won't fill you up the way the Gates do.\nGesh";
-        public const string SteadyBody = "On the road, you can spend an action point to make sure a choice on the card turns out the milder way.";
-        public const string SteadyLetter = "On the road, you can spend an action point to make sure a choice on the card turns out the milder way.\nGesh";
         public const string HireBody = "Agents are hired in Kharûn, and they're paid a wage every day. If you can't pay it, they leave.";
         public const string HireLetter = "Agents are hired in Kharûn, and they're paid a wage every day. If you can't pay it, they leave.\nGesh";
         public const string SarnFirstBody = "That's an old fragment of Sarn's writing, Master. Nobody knows what it's for, but there may be others out there.";
@@ -837,11 +819,6 @@ namespace Caravans.FrontDoor
             {
                 spoken = ForageBody;
                 written = ForageLetter;
-            }
-            else if (id == Steady)
-            {
-                spoken = SteadyBody;
-                written = SteadyLetter;
             }
             else if (id == Hire)
             {

@@ -17,6 +17,7 @@ namespace Caravans.Play
         };
 
         int mountStockMonth = -1;
+        int tavernStockWeek = -1;
         RunSave.CityStock[] mountStock;
         RunRandom mountRandom;
 
@@ -193,6 +194,33 @@ namespace Caravans.Play
             if (StockFresh(month))
                 return;
             RollMountStock(month);
+        }
+
+        internal void EnsureTavernStock()
+        {
+            TavernStockFile stock = GameConfig.Prices.tavernStock;
+            int refillDays = stock != null && stock.refillDays > 0 ? stock.refillDays : 7;
+            int week = (Day - 1) / refillDays;
+            if (week <= tavernStockWeek)
+                return;
+
+            int cityCap = stock != null && stock.cityCap > 0 ? stock.cityCap : 4;
+            int villagePostCap = stock != null && stock.villagePostCap > 0 ? stock.villagePostCap : 2;
+            for (int place = 0; place < WorldIds.PlaceCount; place++)
+            {
+                var id = (PlaceId)place;
+                int cap = EconomyCatalog.IsCity(id) ? cityCap : villagePostCap;
+                for (int good = 0; good < WorldIds.GoodCount; good++)
+                {
+                    var item = (GoodId)good;
+                    if (!EconomyCatalog.IsContraband(id, item))
+                        continue;
+                    PutStock(id, item, cap);
+                    eatAcc[place, good] = 0f;
+                }
+            }
+
+            tavernStockWeek = week;
         }
 
         internal void CaptureMountStock(RunSave save)

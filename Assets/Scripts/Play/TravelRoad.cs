@@ -2019,6 +2019,8 @@ namespace Caravans.Play
         {
             const string Line = "Push: 1 action point. Travel faster for three hours.";
             GameObject tip;
+            bool waiting;
+            float hoverAt;
 
             void Awake()
             {
@@ -2040,12 +2042,31 @@ namespace Caravans.Play
 
             public void OnPointerEnter(PointerEventData eventData)
             {
-                if (tip != null)
-                    tip.SetActive(true);
+                waiting = true;
+                hoverAt = Time.unscaledTime;
             }
 
             public void OnPointerExit(PointerEventData eventData)
             {
+                waiting = false;
+                if (tip != null)
+                    tip.SetActive(false);
+            }
+
+            void Update()
+            {
+                if (!waiting)
+                    return;
+                if (Time.unscaledTime - hoverAt < 1f)
+                    return;
+                waiting = false;
+                if (tip != null)
+                    tip.SetActive(true);
+            }
+
+            void OnDisable()
+            {
+                waiting = false;
                 if (tip != null)
                     tip.SetActive(false);
             }

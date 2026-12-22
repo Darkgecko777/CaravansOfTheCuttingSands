@@ -1627,7 +1627,12 @@ namespace Caravans.Play
             }
 
             TravelHours = TravelScale.WindowHours;
-            RefillActions();
+            if (!legCampFilledActions)
+            {
+                RefillActions();
+                legCampFilledActions = true;
+            }
+
             foragedThisCamp = false;
             ResampleWeather();
             Spent = false;
@@ -1684,8 +1689,12 @@ namespace Caravans.Play
             DecayStillHours(TravelScale.TownRestHours, true);
             AdvanceClock(TravelScale.TownRestHours);
             TravelHours = TravelScale.WindowHours;
-            if (!deathPending)
+            if (!deathPending && !townRestFilledActions)
+            {
                 RefillActions();
+                townRestFilledActions = true;
+            }
+
             Touch();
             return true;
         }
@@ -1931,6 +1940,7 @@ namespace Caravans.Play
             criticalShown = false;
             criticalPending = false;
             ClearEncounter();
+            legCampFilledActions = false;
             if (edgeLength <= 0.000001f)
             {
                 Arrive(destination);
@@ -2345,6 +2355,7 @@ namespace Caravans.Play
             RememberTown(place);
             ClearHaggle();
             ClearPush();
+            townRestFilledActions = false;
             InspectOnArrival();
             MarkSaveDue();
             Touch();
@@ -2519,6 +2530,7 @@ namespace Caravans.Play
             }
 
             EnsureMountStock();
+            EnsureTavernStock();
         }
 
         static void Consider(ref float step, ref int hit, float threshold, int id)
@@ -3662,6 +3674,8 @@ namespace Caravans.Play
             ResetActions();
             ClearSpokenMemory();
             EnsureMountStock();
+            tavernStockWeek = -1;
+            EnsureTavernStock();
         }
 
         void SitAtKharun()

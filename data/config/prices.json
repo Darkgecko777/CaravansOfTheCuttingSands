@@ -17,5 +17,10 @@
   "standingCoinPerPointBase": 18,
   "standingCoinPerPointStep": 8,
   "standingFlipBonus": 15,
-  "influenceKeep": 0.75
+  "influenceKeep": 0.75,
+  "tavernStock": {
+    "cityCap": 4,
+    "villagePostCap": 2,
+    "refillDays": 7
+  }
 }

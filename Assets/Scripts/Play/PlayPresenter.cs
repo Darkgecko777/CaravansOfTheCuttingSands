@@ -232,9 +232,6 @@ namespace Caravans.Play
         Button haggleButton;
         Button scoutMarketButton;
         Button foragePaceButton;
-        Button steadyChoiceA;
-        Button steadyChoiceB;
-        Button steadyChoiceC;
         Image[] actionPips;
         RectTransform resourceCluster;
         Vector2 placeRestMin;
@@ -246,7 +243,6 @@ namespace Caravans.Play
         float barFitWidth = -1f;
         float barFitHeight = -1f;
         float barFitScale = -1f;
-        TextMeshProUGUI tavernBadge;
         Sprite actionPipFull;
         Sprite actionPipSpent;
         bool actionPipArt;
@@ -615,7 +611,6 @@ namespace Caravans.Play
             row.childForceExpandHeight = false;
             marketTab = DockSeal(tabs, "Market", "seal_market", OpenMarket);
             tavernTab = DockSeal(tabs, "Tavern", "seal_tavern", OpenTavern);
-            BuildRumourBadge();
             gatesTab = DockSeal(tabs, "Gates", "seal_gates", OpenGates);
             stablesTab = DockSeal(tabs, "Stables", "seal_stables", OpenStables);
             houseTab = DockSeal(tabs, "House", "seal_house", OpenHouse);
@@ -1556,17 +1551,11 @@ namespace Caravans.Play
             encounterChoiceA = ChoiceButton(panel, "ChoiceA", new Vector2(0f, -180f), () => PressRoadChoice(0));
             encounterChoiceB = ChoiceButton(panel, "ChoiceB", new Vector2(0f, -250f), () => PressRoadChoice(1));
             encounterChoiceC = ChoiceButton(panel, "ChoiceC", new Vector2(0f, -320f), () => PressRoadChoice(2));
-            steadyChoiceA = ChoiceButton(panel, "Steady", new Vector2(243f, -180f), () => PressSteady(0));
-            steadyChoiceB = ChoiceButton(panel, "Steady", new Vector2(243f, -250f), () => PressSteady(1));
-            steadyChoiceC = ChoiceButton(panel, "Steady", new Vector2(243f, -320f), () => PressSteady(2));
             foragePaceButton = ChoiceButton(panel, "Forage", new Vector2(-240f, 10f), PressForage);
             ResizePlate(foragePaceButton, 164f, 60f);
             encounterChoiceA.gameObject.SetActive(false);
             encounterChoiceB.gameObject.SetActive(false);
             encounterChoiceC.gameObject.SetActive(false);
-            steadyChoiceA.gameObject.SetActive(false);
-            steadyChoiceB.gameObject.SetActive(false);
-            steadyChoiceC.gameObject.SetActive(false);
             foragePaceButton.gameObject.SetActive(false);
             supplyGoButton = ChoiceButton(panel, "Take the road anyway", new Vector2(0f, -200f), ConfirmDeparture);
             supplyGoButton.gameObject.SetActive(false);
@@ -2097,7 +2086,6 @@ namespace Caravans.Play
                 || (ShowUnfinishedFeatures && EconomyCatalog.IsCity(session.Dock)));
             tavernTab.gameObject.SetActive(true);
             stablesTab.gameObject.SetActive(EconomyCatalog.IsCity(session.Dock));
-            PaintRumourBadge();
             TintPace(marketTab, page == Page.Market);
             TintPace(houseTab, page == Page.House);
             bool side = travelDemo != null || WantSideScroller();
@@ -2339,7 +2327,6 @@ namespace Caravans.Play
                 continueRt.pivot = new Vector2(0.5f, 0.5f);
                 continueRt.sizeDelta = new Vector2(280f, 56f);
                 continueRt.anchoredPosition = new Vector2(0f, -20f);
-                HideSteadyButtons();
                 return;
             }
 
@@ -2374,13 +2361,10 @@ namespace Caravans.Play
                 panelH = 520f;
             cardPanel.sizeDelta = new Vector2(860f, panelH);
             float top = -112f - textH - 24f;
-            bool steadyOk = encounter && choices && session.EncounterPending && !session.RestPending;
-            PlaceChoiceRow(encounterChoiceA, steadyChoiceA, top, rowH, steadyOk && session.SteadyVisible(0));
-            PlaceChoiceRow(encounterChoiceB, steadyChoiceB, top - step, rowH, steadyOk && session.SteadyVisible(1));
+            PlaceEncounterChoice(encounterChoiceA, top, rowH);
+            PlaceEncounterChoice(encounterChoiceB, top - step, rowH);
             if (third)
-                PlaceChoiceRow(encounterChoiceC, steadyChoiceC, top - step * 2f, rowH, steadyOk && session.SteadyVisible(2));
-            else if (steadyChoiceC != null)
-                steadyChoiceC.gameObject.SetActive(false);
+                PlaceEncounterChoice(encounterChoiceC, top - step * 2f, rowH);
             continueRt.anchorMin = continueRt.anchorMax = new Vector2(0.5f, 1f);
             continueRt.pivot = new Vector2(0.5f, 1f);
             continueRt.sizeDelta = new Vector2(320f, 56f);
@@ -2398,53 +2382,10 @@ namespace Caravans.Play
             rect.anchoredPosition = new Vector2(0f, top);
         }
 
-        static void PlaceChoiceRow(Button choice, Button steady, float top, float height, bool showSteady)
-        {
-            PlaceEncounterChoice(choice, top, height);
-            if (choice == null)
-                return;
-            var rect = choice.GetComponent<RectTransform>();
-            if (!showSteady || steady == null)
-            {
-                rect.sizeDelta = new Vector2(640f, height);
-                rect.anchoredPosition = new Vector2(0f, top);
-                if (steady != null)
-                    steady.gameObject.SetActive(false);
-                return;
-            }
-
-            steady.gameObject.SetActive(true);
-            rect.sizeDelta = new Vector2(470f, height);
-            rect.anchoredPosition = new Vector2(-83f, top);
-            var steadyRt = steady.GetComponent<RectTransform>();
-            steadyRt.anchorMin = steadyRt.anchorMax = new Vector2(0.5f, 1f);
-            steadyRt.pivot = new Vector2(0.5f, 1f);
-            steadyRt.sizeDelta = new Vector2(150f, height);
-            steadyRt.anchoredPosition = new Vector2(243f, top);
-            TextMeshProUGUI label = steady.GetComponentInChildren<TextMeshProUGUI>();
-            if (label != null)
-            {
-                label.text = "Steady";
-                label.alignment = TextAlignmentOptions.Center;
-                label.textWrappingMode = TextWrappingModes.NoWrap;
-            }
-        }
-
         void HideActionChoices()
         {
-            HideSteadyButtons();
             if (foragePaceButton != null)
                 foragePaceButton.gameObject.SetActive(false);
-        }
-
-        void HideSteadyButtons()
-        {
-            if (steadyChoiceA != null)
-                steadyChoiceA.gameObject.SetActive(false);
-            if (steadyChoiceB != null)
-                steadyChoiceB.gameObject.SetActive(false);
-            if (steadyChoiceC != null)
-                steadyChoiceC.gameObject.SetActive(false);
         }
 
         static void SetChoiceLabel(Button button, string label, string hint = null)
@@ -2531,12 +2472,6 @@ namespace Caravans.Play
                     encounterChoiceB.interactable = true;
                     if (encounterChoiceC != null)
                         encounterChoiceC.interactable = session.EncounterChoiceCount >= 3;
-                    if (steadyChoiceA != null && steadyChoiceA.gameObject.activeSelf)
-                        steadyChoiceA.interactable = true;
-                    if (steadyChoiceB != null && steadyChoiceB.gameObject.activeSelf)
-                        steadyChoiceB.interactable = true;
-                    if (steadyChoiceC != null && steadyChoiceC.gameObject.activeSelf)
-                        steadyChoiceC.interactable = true;
                 }
                 else
                     continueButton.interactable = true;
@@ -4210,27 +4145,80 @@ namespace Caravans.Play
             if (!RoadGraph.IsSea(session.Dock, dest))
             {
                 IReadOnlyList<Vector2> samples = RoadGraph.Samples(session.Dock, dest);
-                if (samples != null && samples.Count > 1)
-                    count = samples.Count - 1;
-                EnsureRouteSegments(count);
-                for (int i = 0; i < count; i++)
-                {
-                    routeSegments[i].gameObject.SetActive(true);
-                    PlaceSegment(routeSegments[i].rectTransform, samples[i], samples[i + 1], 8f);
-                }
+                count = DrawRouteTrail(samples, RouteInkAlpha());
             }
 
             for (int i = count; i < routeSegments.Count; i++)
                 routeSegments[i].gameObject.SetActive(false);
         }
 
+        float RouteInkAlpha()
+        {
+            if (session != null && (session.Traveling || session.CampPending || session.AwaitingPace || session.EncounterPending))
+                return 0.9f;
+            if (choosingRoad || roadLit || sarnRoadLit)
+                return 0.9f;
+            return 0.7f;
+        }
+
+        int DrawRouteTrail(IReadOnlyList<Vector2> samples, float alpha)
+        {
+            if (samples == null || samples.Count < 2 || routeRoot == null)
+                return 0;
+
+            Rect space = routeRoot.rect;
+            var ink = new Color(LoreEdgeInk.r, LoreEdgeInk.g, LoreEdgeInk.b, alpha);
+            const float step = 7f;
+            const float size = 2.5f;
+            int used = 0;
+            float carry = 0f;
+            for (int i = 0; i < samples.Count - 1; i++)
+            {
+                Vector2 from = samples[i];
+                Vector2 to = samples[i + 1];
+                var delta = new Vector2((to.x - from.x) * space.width, (to.y - from.y) * space.height);
+                float length = delta.magnitude;
+                if (length < 0.01f)
+                    continue;
+                float at = carry;
+                while (at <= length + 0.01f)
+                {
+                    float t = at / length;
+                    Vector2 point = Vector2.Lerp(from, to, t);
+                    EnsureRouteSegments(used + 1);
+                    Image dot = routeSegments[used];
+                    dot.gameObject.SetActive(true);
+                    dot.color = ink;
+                    PlaceDot(dot.rectTransform, point, size);
+                    used++;
+                    at += step;
+                }
+
+                carry = at - length;
+            }
+
+            return used;
+        }
+
         void EnsureRouteSegments(int count)
         {
             while (routeSegments.Count < count)
             {
-                Image segment = ImageOn(Child(routeRoot, "Leg"), new Color(FrontUi.Hours.r, FrontUi.Hours.g, FrontUi.Hours.b, 0.95f), false);
+                Image segment = ImageOn(Child(routeRoot, "Dot"), new Color(LoreEdgeInk.r, LoreEdgeInk.g, LoreEdgeInk.b, 0.7f), false);
                 routeSegments.Add(segment);
             }
+        }
+
+        void PlaceDot(RectTransform rect, Vector2 fromTop, float size)
+        {
+            var point = new Vector2(fromTop.x, 1f - fromTop.y);
+            rect.anchorMin = point;
+            rect.anchorMax = point;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(size, size);
+            rect.localRotation = Quaternion.identity;
+            rect.localScale = Vector3.one;
         }
 
         void PlaceSegment(RectTransform rect, Vector2 fromTop, Vector2 toTop, float thickness)
@@ -5083,46 +5071,6 @@ namespace Caravans.Play
             return button;
         }
 
-        void BuildRumourBadge()
-        {
-            if (tavernTab == null)
-                return;
-            Transform mark = tavernTab.transform.Find("Mark");
-            if (mark == null)
-                return;
-            var host = Child((RectTransform)mark, "Badge");
-            host.anchorMin = new Vector2(1f, 1f);
-            host.anchorMax = new Vector2(1f, 1f);
-            host.pivot = new Vector2(1f, 1f);
-            host.sizeDelta = new Vector2(32f, 32f);
-            host.anchoredPosition = new Vector2(6f, 6f);
-            host.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            var plate = host.gameObject.AddComponent<Image>();
-            plate.sprite = quad;
-            plate.color = new Color(0.16f, 0.10f, 0.06f, 0.92f);
-            plate.raycastTarget = false;
-            tavernBadge = Body(host, UiType.Small, TextAlignmentOptions.Center);
-            tavernBadge.color = FrontUi.Gold;
-            tavernBadge.textWrappingMode = TextWrappingModes.NoWrap;
-            var textRt = tavernBadge.rectTransform;
-            textRt.anchorMin = Vector2.zero;
-            textRt.anchorMax = Vector2.one;
-            textRt.offsetMin = Vector2.zero;
-            textRt.offsetMax = Vector2.zero;
-            host.gameObject.SetActive(false);
-        }
-
-        void PaintRumourBadge()
-        {
-            if (tavernBadge == null)
-                return;
-            int count = session != null ? session.ActiveRumourCount() : 0;
-            GameObject host = tavernBadge.transform.parent.gameObject;
-            host.SetActive(count > 0);
-            if (count > 0)
-                tavernBadge.text = count.ToString();
-        }
-
         static Image SealChrome(RectTransform parent, string name, string resource, Vector2 size, Vector2 position, Vector2 pivot, bool fillCenter)
         {
             var rect = Child(parent, name);
@@ -5235,13 +5183,6 @@ namespace Caravans.Play
         void PressForage()
         {
             session.TryForage();
-        }
-
-        void PressSteady(int index)
-        {
-            if (session.RestPending)
-                return;
-            session.TrySteady(index);
         }
 
         void BuildActionPips(RectTransform cluster)
@@ -6914,20 +6855,36 @@ namespace Caravans.Play
             goodsName = name;
         }
 
+        bool waiting;
+        float hoverAt;
+
         public void OnPointerEnter(PointerEventData eventData)
         {
-            if (owner != null)
-                owner.ShowCellName(goodsName, (RectTransform)transform);
+            waiting = true;
+            hoverAt = Time.unscaledTime;
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            waiting = false;
             if (owner != null)
                 owner.HideHoverFrom((RectTransform)transform);
         }
 
+        void Update()
+        {
+            if (!waiting)
+                return;
+            if (Time.unscaledTime - hoverAt < 1f)
+                return;
+            waiting = false;
+            if (owner != null)
+                owner.ShowCellName(goodsName, (RectTransform)transform);
+        }
+
         void OnDisable()
         {
+            waiting = false;
             if (owner != null)
                 owner.HideHoverFrom((RectTransform)transform);
         }
@@ -6937,6 +6894,8 @@ namespace Caravans.Play
     {
         PlayPresenter owner;
         bool water;
+        bool waiting;
+        float hoverAt;
 
         public void Bind(PlayPresenter host, bool isWater)
         {
@@ -6946,18 +6905,31 @@ namespace Caravans.Play
 
         public void OnPointerEnter(PointerEventData eventData)
         {
-            if (owner != null)
-                owner.ShowSupplyTip(water, (RectTransform)transform);
+            waiting = true;
+            hoverAt = Time.unscaledTime;
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
+            waiting = false;
             if (owner != null)
                 owner.HideSupplyTip((RectTransform)transform);
         }
 
+        void Update()
+        {
+            if (!waiting)
+                return;
+            if (Time.unscaledTime - hoverAt < 1f)
+                return;
+            waiting = false;
+            if (owner != null)
+                owner.ShowSupplyTip(water, (RectTransform)transform);
+        }
+
         void OnDisable()
         {
+            waiting = false;
             if (owner != null)
                 owner.HideSupplyTip((RectTransform)transform);
         }

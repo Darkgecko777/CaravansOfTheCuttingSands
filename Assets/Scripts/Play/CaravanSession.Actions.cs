@@ -32,6 +32,8 @@ namespace Caravans.Play
         string haggleSavedNotice = string.Empty;
         float pushHours;
         bool foragedThisCamp;
+        bool townRestFilledActions;
+        bool legCampFilledActions;
 
         internal static System.Action<CaravanSession> SaveNow;
         int socializeDraw;
@@ -268,27 +270,6 @@ namespace Caravans.Play
             return true;
         }
 
-        public bool SteadyVisible(int choice)
-        {
-            if (actionPoints < GameConfig.Actions.steady)
-                return false;
-            if (!EncounterPending || EncounterResolved || RestPending)
-                return false;
-            return Guarantee(choice) != null;
-        }
-
-        public bool TrySteady(int choice)
-        {
-            if (!SteadyVisible(choice))
-                return false;
-            EncounterOutcome target = Guarantee(choice);
-            if (target == null || !TrySpend(GameConfig.Actions.steady))
-                return false;
-            CommitOutcome(target);
-            NoteSpend();
-            return true;
-        }
-
         public int DealBuy(GoodId good)
         {
             return PricedBuy(Dock, good);
@@ -321,6 +302,8 @@ namespace Caravans.Play
             haggleSavedNotice = string.Empty;
             pushHours = 0f;
             foragedThisCamp = false;
+            townRestFilledActions = false;
+            legCampFilledActions = false;
             socializeDraw = 0;
         }
 
@@ -414,6 +397,8 @@ namespace Caravans.Play
             save.haggleDock = haggleDock;
             save.pushHours = pushHours;
             save.foragedThisCamp = foragedThisCamp;
+            save.townRestFilledActions = townRestFilledActions;
+            save.legCampFilledActions = legCampFilledActions;
         }
 
         void ApplyActions(RunSave save)
@@ -478,6 +463,8 @@ namespace Caravans.Play
             if (cap > 0f && pushHours > cap)
                 pushHours = cap;
             foragedThisCamp = save != null && save.foragedThisCamp;
+            townRestFilledActions = save != null && save.townRestFilledActions;
+            legCampFilledActions = save != null && save.legCampFilledActions;
         }
 
         int ActionMax()
@@ -594,100 +581,6 @@ namespace Caravans.Play
             if (biome == "Dune Sea" || biome == "Salt Flats")
                 return GameConfig.Actions.foragePoorer;
             return 1f;
-        }
-
-        EncounterOutcome Guarantee(int choice)
-        {
-            EncounterCard card = EncounterCards.Find(EncounterId);
-            if (card == null || card.choices == null || choice < 0 || choice >= card.choices.Length)
-                return null;
-            EncounterOutcome[] outcomes = card.choices[choice].outcomes;
-            if (outcomes == null)
-                return null;
-            int live = 0;
-            for (int i = 0; i < outcomes.Length; i++)
-            {
-                if (LiveWeight(outcomes[i]))
-                    live++;
-            }
-
-            if (live <= 1)
-                return null;
-            if (HasSkill("Guard") && BanditCard(card))
-            {
-                EncounterOutcome milderGood = null;
-                EncounterOutcome firstGood = null;
-                for (int i = 0; i < outcomes.Length; i++)
-                {
-                    EncounterOutcome outcome = outcomes[i];
-                    if (!LiveWeight(outcome) || !GoodTone(outcome))
-                        continue;
-                    if (firstGood == null)
-                        firstGood = outcome;
-                    if (outcome.milder && milderGood == null)
-                        milderGood = outcome;
-                }
-
-                return milderGood != null ? milderGood : firstGood;
-            }
-
-            EncounterOutcome milder = null;
-            EncounterOutcome onlyGood = null;
-            int goods = 0;
-            bool flagged = false;
-            for (int i = 0; i < outcomes.Length; i++)
-            {
-                EncounterOutcome outcome = outcomes[i];
-                if (!LiveWeight(outcome))
-                    continue;
-                if (outcome.milder)
-                {
-                    flagged = true;
-                    if (milder == null)
-                        milder = outcome;
-                }
-
-                if (!GoodTone(outcome))
-                    continue;
-                goods++;
-                if (onlyGood == null)
-                    onlyGood = outcome;
-            }
-
-            if (milder != null)
-                return milder;
-            if (!flagged && goods == 1)
-                return onlyGood;
-            return null;
-        }
-
-        static bool LiveWeight(EncounterOutcome outcome)
-        {
-            return outcome != null && outcome.weight > 0;
-        }
-
-        static bool GoodTone(EncounterOutcome outcome)
-        {
-            return outcome != null && string.Equals(outcome.tone, "good", StringComparison.OrdinalIgnoreCase);
-        }
-
-        static bool BanditCard(EncounterCard card)
-        {
-            if (card == null)
-                return false;
-            if (string.Equals(card.kind, "bandits", StringComparison.OrdinalIgnoreCase))
-                return true;
-            if (string.Equals(card.category, "Bandits", StringComparison.OrdinalIgnoreCase))
-                return true;
-            if (card.requireRoadTags == null)
-                return false;
-            for (int i = 0; i < card.requireRoadTags.Length; i++)
-            {
-                if (string.Equals(card.requireRoadTags[i], "bandits", StringComparison.OrdinalIgnoreCase))
-                    return true;
-            }
-
-            return false;
         }
 
         struct SwiftPick

@@ -300,7 +300,7 @@ namespace Caravans.Play
                 "rationBasePrice", "rationWeight", "rationSpace",
                 "tariffBase", "standingCap", "standingPointsPerRank",
                 "standingCoinPerPointBase", "standingCoinPerPointStep", "standingFlipBonus",
-                "influenceKeep");
+                "influenceKeep", "tavernStock", "cityCap", "villagePostCap", "refillDays");
             weather = Read<WeatherFile>("weather.json",
                 "heatStretch", "windStretch", "sandstormStretch",
                 "visionDay", "visionNight", "visionSandstorm");
@@ -334,7 +334,7 @@ namespace Caravans.Play
                 "scoutHire", "scoutWage", "hagglerHire", "hagglerWage",
                 "guardHire", "guardWage", "hagglerSpread", "rushCargoLossChance");
             actions = Read<ActionsFile>("actions.json",
-                "maxPoints", "socialize", "haggle", "scout", "forage", "steady",
+                "maxPoints", "socialize", "haggle", "scout", "forage",
                 "rumourDays", "rumourHops", "haggleSpread", "haggleTravellingSpread",
                 "forageWaterLitres", "forageRationKg", "forageBetter", "foragePoorer");
             mounts = Read<MountCatalog>("mounts.json", "rows", "id", "name", "cargoSpace", "cargoWeight", "rationKg", "waterLitres", "price", "rarity", "speed", "dailyWater", "dailyRations");
@@ -583,6 +583,15 @@ namespace Caravans.Play
         public int standingCoinPerPointStep;
         public int standingFlipBonus;
         public float influenceKeep;
+        public TavernStockFile tavernStock;
+    }
+
+    [Serializable]
+    public class TavernStockFile
+    {
+        public int cityCap;
+        public int villagePostCap;
+        public int refillDays;
     }
 
     [Serializable]
@@ -593,7 +602,6 @@ namespace Caravans.Play
         public int haggle;
         public int scout;
         public int forage;
-        public int steady;
         public int rumourDays;
         public int rumourHops;
         public float haggleSpread;
