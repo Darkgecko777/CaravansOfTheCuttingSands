@@ -119,6 +119,7 @@ namespace Caravans.Play
         Transform caravan;
         SpriteRenderer mountRenderer;
         SpriteRenderer passer;
+        SpriteRenderer passerRider;
         int passerIndex = -1;
         float passerT;
         bool passerOn;
@@ -545,9 +546,17 @@ namespace Caravans.Play
         void PlacePasser()
         {
             EnsurePasser();
-            string path = MapTokens.ResourcePath(MapTokens.NpcSpriteName(passerIndex));
-            Sprite sprite = Resources.Load<Sprite>(path);
+            string mount;
+            string rider;
+            MapTokens.RivalLook(passerIndex, out mount, out rider);
+            Sprite sprite = Resources.Load<Sprite>(MapTokens.ResourcePath(MapTokens.BareSpriteName(mount)));
+            Sprite riderSprite = Resources.Load<Sprite>(MapTokens.ResourcePath(MapTokens.RiderSpriteName(mount, rider)));
             passer.sprite = sprite;
+            if (passerRider != null)
+            {
+                passerRider.sprite = riderSprite;
+                passerRider.enabled = riderSprite != null;
+            }
             if (sprite == null)
             {
                 passer.gameObject.SetActive(false);
@@ -576,6 +585,8 @@ namespace Caravans.Play
             float face = passerFromAhead ? -1f : 1f;
             passer.transform.localScale = new Vector3(face * scale, scale, 1f);
             passer.sortingOrder = PasserOrder;
+            if (passerRider != null)
+                passerRider.sortingOrder = PasserOrder + 1;
             passer.gameObject.SetActive(true);
         }
 
@@ -603,6 +614,11 @@ namespace Caravans.Play
             passer = host.AddComponent<SpriteRenderer>();
             passer.sortingOrder = PasserOrder;
             UseSprite(passer);
+            var riderHost = new GameObject("Rider");
+            riderHost.transform.SetParent(host.transform, false);
+            passerRider = riderHost.AddComponent<SpriteRenderer>();
+            passerRider.sortingOrder = PasserOrder + 1;
+            UseSprite(passerRider);
         }
 
         static TravelDemoChart.Mix SolidMix(string terrain)

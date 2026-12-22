@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: e2eafbe72649d1c4ba921a2d203ea225
+guid: a86475e214fa48743aed288f20ba7e81
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 107496341806184088
-    second: player_pincer_beast_256_0
+      213: 3282033778769479409
+    second: duzhu_5_bare_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: player_pincer_beast_256_0
+      name: duzhu_5_bare_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 256
-        height: 256
+        x: 9
+        y: 6
+        width: 220
+        height: 135
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 896f2047a57ed7100800000000000000
-      internalID: 107496341806184088
+      spriteID: 1f6436435502c8d20800000000000000
+      internalID: 3282033778769479409
       vertices: []
       indices: 
       edges: []

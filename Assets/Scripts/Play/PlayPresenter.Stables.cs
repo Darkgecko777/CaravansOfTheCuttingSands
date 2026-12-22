@@ -327,7 +327,7 @@ namespace Caravans.Play
             fit.flexibleWidth = 0f;
             if (string.IsNullOrEmpty(id))
                 return;
-            Sprite sprite = TravelDemoSprites.LoadOrNull(MountCatalog.Picture(id));
+            Sprite sprite = Resources.Load<Sprite>(MapTokens.ResourcePath(MapTokens.BareSpriteName(id)));
             if (sprite == null)
                 return;
             RectTransform picture = Child(slot, "Art");
@@ -336,6 +336,15 @@ namespace Caravans.Play
             image.sprite = sprite;
             image.preserveAspect = true;
             image.raycastTarget = false;
+            Sprite riderSprite = Resources.Load<Sprite>(MapTokens.ResourcePath(MapTokens.RiderSpriteName(id, "player")));
+            if (riderSprite == null)
+                return;
+            RectTransform rider = Child(picture, "Rider");
+            Stretch(rider);
+            var riderImage = rider.gameObject.AddComponent<Image>();
+            riderImage.sprite = riderSprite;
+            riderImage.preserveAspect = true;
+            riderImage.raycastTarget = false;
         }
 
         void MountCell(RectTransform row, string value, Color color, float width, float flex, TextAlignmentOptions align, bool wrap)
@@ -479,7 +488,7 @@ namespace Caravans.Play
 
         void MountPicture(RectTransform parent, string id)
         {
-            Sprite sprite = TravelDemoSprites.LoadOrNull(MountCatalog.Picture(id));
+            Sprite sprite = Resources.Load<Sprite>(MapTokens.ResourcePath(MapTokens.BareSpriteName(id)));
             if (sprite == null)
                 return;
             var rect = Child(parent, "Picture");
@@ -492,6 +501,15 @@ namespace Caravans.Play
             element.preferredHeight = 112f;
             element.minWidth = 112f;
             element.minHeight = 112f;
+            Sprite riderSprite = Resources.Load<Sprite>(MapTokens.ResourcePath(MapTokens.RiderSpriteName(id, "player")));
+            if (riderSprite == null)
+                return;
+            RectTransform rider = Child(rect, "Rider");
+            Stretch(rider);
+            var riderImage = rider.gameObject.AddComponent<Image>();
+            riderImage.sprite = riderSprite;
+            riderImage.preserveAspect = true;
+            riderImage.raycastTarget = false;
         }
 
         void AddFacts(RectTransform parent, MountCatalog.Row row, bool wrap)

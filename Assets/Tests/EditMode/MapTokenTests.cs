@@ -7,23 +7,31 @@ namespace Caravans.Play.Tests
         [Test]
         public void PlayerTokenFollowsTheMount()
         {
-            Assert.AreEqual("player_thrask_256", MapTokens.PlayerSpriteName(1));
-            Assert.AreEqual("player_thrask_256", MapTokens.PlayerSpriteName(0));
-            Assert.AreEqual("player_thrask_256", MapTokens.PlayerSpriteName(-1));
-            Assert.AreEqual("player_thrask_256", MapTokens.PlayerSpriteName(4));
-            Assert.AreEqual("player_duzhu_256", MapTokens.PlayerSpriteName(2));
-            Assert.AreEqual("player_pincer_beast_256", MapTokens.PlayerSpriteName(3));
+            Assert.AreEqual("thrask_1_bare", MapTokens.BareSpriteName("thrask_1"));
+            Assert.AreEqual("thrask_rider_player", MapTokens.RiderSpriteName("thrask_1", "player"));
+            Assert.AreEqual("duzhu_3_bare", MapTokens.BareSpriteName("duzhu_3"));
+            Assert.AreEqual("duzhu_rider_player", MapTokens.RiderSpriteName("duzhu_3", "player"));
+            Assert.AreEqual("pincer_3_bare", MapTokens.BareSpriteName("pincer_3"));
+            Assert.AreEqual("pincer_beast_rider_player", MapTokens.RiderSpriteName("pincer_3", "player"));
         }
 
         [Test]
         public void NpcTokenCyclesPackColour()
         {
-            Assert.AreEqual("npc_duzhu_darkhide_256", MapTokens.NpcSpriteName(0));
-            Assert.AreEqual("npc_duzhu_rust_256", MapTokens.NpcSpriteName(1));
-            Assert.AreEqual("npc_duzhu_ivory_256", MapTokens.NpcSpriteName(2));
-            Assert.AreEqual("npc_duzhu_darkhide_256", MapTokens.NpcSpriteName(3));
-            Assert.AreEqual("npc_duzhu_rust_256", MapTokens.NpcSpriteName(4));
-            Assert.AreEqual("npc_duzhu_ivory_256", MapTokens.NpcSpriteName(8));
+            string mount;
+            string rider;
+            MapTokens.RivalLook(0, out mount, out rider);
+            Assert.AreEqual("duzhu_4", mount);
+            Assert.AreEqual("D", rider);
+            Assert.AreEqual("duzhu_4_bare", MapTokens.BareSpriteName(mount));
+            Assert.AreEqual("duzhu_rider_D", MapTokens.RiderSpriteName(mount, rider));
+            MapTokens.RivalLook(1, out mount, out rider);
+            Assert.AreEqual("thrask_5", mount);
+            Assert.AreEqual("A", rider);
+            MapTokens.RivalLook(2, out mount, out rider);
+            Assert.AreEqual("pincer_3", mount);
+            Assert.AreEqual("B", rider);
+            Assert.AreEqual("pincer_beast_rider_B", MapTokens.RiderSpriteName(mount, rider));
         }
 
         [Test]

@@ -23,25 +23,39 @@ namespace Caravans.Play
         }
         public static readonly Vector2 Pivot = new Vector2(0.5f, 0.0625f);
 
-        public static string PlayerSpriteName(int tier)
+        public static string BareSpriteName(string mountId)
         {
-            if (tier == 2)
-                return "player_duzhu_256";
-            if (tier == 3)
-                return "player_pincer_beast_256";
-            return "player_thrask_256";
+            if (string.IsNullOrEmpty(mountId))
+                mountId = "thrask_1";
+            return mountId + "_bare";
         }
 
-        public static string NpcSpriteName(int index)
+        public static string RiderType(string mountId)
         {
-            int slot = index % 3;
-            if (slot < 0)
-                slot += 3;
-            if (slot == 1)
-                return "npc_duzhu_rust_256";
-            if (slot == 2)
-                return "npc_duzhu_ivory_256";
-            return "npc_duzhu_darkhide_256";
+            if (!string.IsNullOrEmpty(mountId) && mountId.StartsWith("pincer"))
+                return "pincer_beast";
+            if (!string.IsNullOrEmpty(mountId) && mountId.StartsWith("duzhu"))
+                return "duzhu";
+            return "thrask";
+        }
+
+        public static string RiderSpriteName(string mountId, string rider)
+        {
+            string who = string.IsNullOrEmpty(rider) ? "player" : rider;
+            return RiderType(mountId) + "_rider_" + who;
+        }
+
+        public static void RivalLook(int index, out string mount, out string rider)
+        {
+            mount = "thrask_1";
+            rider = "A";
+            RivalMaster[] masters = GameConfig.Rivals != null ? GameConfig.Rivals.masters : null;
+            if (masters == null || index < 0 || index >= masters.Length || masters[index] == null)
+                return;
+            if (!string.IsNullOrEmpty(masters[index].mount))
+                mount = masters[index].mount;
+            if (!string.IsNullOrEmpty(masters[index].rider))
+                rider = masters[index].rider;
         }
 
         public static string ResourcePath(string spriteName)

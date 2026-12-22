@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 710f548a80471424bb96cc74718c9804
+guid: f89841ba89dab73418b53521761f972a
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7996058503365197205
-    second: npc_duzhu_darkhide_256_0
+      213: -4397580864445007656
+    second: thrask_3_bare_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: npc_duzhu_darkhide_256_0
+      name: thrask_3_bare_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 256
-        height: 256
+        x: 33
+        y: 6
+        width: 200
+        height: 205
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 59df25808d4b7fe60800000000000000
-      internalID: 7996058503365197205
+      spriteID: 8d833bfc087a8f2c0800000000000000
+      internalID: -4397580864445007656
       vertices: []
       indices: 
       edges: []

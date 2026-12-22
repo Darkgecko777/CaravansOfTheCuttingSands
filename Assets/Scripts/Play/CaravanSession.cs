@@ -43,6 +43,8 @@ namespace Caravans.Play
         public Vector2 Point;
         public HouseId House;
         public string Master;
+        public string Mount;
+        public string Rider;
         public bool Traveling;
         public float HeadingX;
     }
@@ -53,6 +55,8 @@ namespace Caravans.Play
         {
             public HouseId House;
             public string Master;
+            public string Mount;
+            public string Rider;
             public PlaceId Dock;
             public bool Traveling;
             public PlaceId From;
@@ -827,6 +831,8 @@ namespace Caravans.Play
                 Point = point,
                 House = npc.House,
                 Master = npc.Master,
+                Mount = npc.Mount,
+                Rider = npc.Rider,
                 Traveling = npc.Traveling,
                 HeadingX = heading
             };
@@ -2863,11 +2869,19 @@ namespace Caravans.Play
             for (int i = 0; i < npcs.Count; i++)
             {
                 string master = null;
+                string mount = null;
+                string rider = null;
                 if (masters != null && i < masters.Length && masters[i] != null)
+                {
                     master = masters[i].name;
+                    mount = masters[i].mount;
+                    rider = masters[i].rider;
+                }
                 if (string.IsNullOrEmpty(master))
                     master = HouseName(npcs[i].House);
                 npcs[i].Master = master;
+                npcs[i].Mount = mount;
+                npcs[i].Rider = rider;
             }
         }
 

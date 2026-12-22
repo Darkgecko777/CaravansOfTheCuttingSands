@@ -4063,7 +4063,7 @@ namespace Caravans.Play
             PlaceSheet(point, close, radius);
             UpdateRoute();
             Image caravanImage = token.GetComponent<Image>();
-            ApplyToken(caravanImage, MapTokens.PlayerSpriteName(session.MerchantMountTier));
+            ApplyLayeredToken(caravanImage, session.StableId, "player");
             caravanFacing = MapTokens.FacingSign(session.TravelHeadingX(), caravanFacing);
             PlaceToken(token, point, caravanFacing);
             int npcCount = session.NpcCount;
@@ -4078,7 +4078,7 @@ namespace Caravans.Play
                 Vector2 shifted = mark.Point;
                 shifted.x += Mathf.Cos(angle) * 0.008f;
                 shifted.y += Mathf.Sin(angle) * 0.008f;
-                ApplyToken(npcTokens[i], MapTokens.NpcSpriteName(i));
+                ApplyLayeredToken(npcTokens[i], mark.Mount, mark.Rider);
                 npcTokens[i].raycastTarget = true;
                 HoverTooltip npcTip = npcTokens[i].GetComponent<HoverTooltip>();
                 if (npcTip != null)
@@ -4295,6 +4295,33 @@ namespace Caravans.Play
             float fit = 1f / sheet;
             float sign = facing < 0f ? -1f : 1f;
             rect.localScale = new Vector3(sign * fit, fit, 1f);
+        }
+
+        void ApplyLayeredToken(Image image, string mountId, string rider)
+        {
+            if (image == null)
+                return;
+            ApplyToken(image, MapTokens.BareSpriteName(mountId));
+            Image riderImage = EnsureRider(image);
+            ApplyToken(riderImage, MapTokens.RiderSpriteName(mountId, rider));
+            riderImage.raycastTarget = false;
+        }
+
+        Image EnsureRider(Image host)
+        {
+            Transform existing = host.transform.Find("Rider");
+            if (existing != null)
+            {
+                Image found = existing.GetComponent<Image>();
+                if (found != null)
+                    return found;
+            }
+
+            Image rider = ImageOn(Child(host.rectTransform, "Rider"), Color.white, false);
+            Stretch(rider.rectTransform);
+            rider.preserveAspect = true;
+            rider.raycastTarget = false;
+            return rider;
         }
 
         void ApplyToken(Image image, string spriteName)

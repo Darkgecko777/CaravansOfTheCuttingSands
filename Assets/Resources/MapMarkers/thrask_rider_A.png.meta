@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 21ad0502b2fb51444a90422323ea604a
+guid: d48283d121870cd418c2012f98c8d697
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2205056818319061579
-    second: player_thrask_256_0
+      213: -5614328827226729566
+    second: thrask_rider_A_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: player_thrask_256_0
+      name: thrask_rider_A_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 256
-        height: 256
+        x: 108
+        y: 117
+        width: 93
+        height: 112
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b42f57d4e7fe99e10800000000000000
-      internalID: 2205056818319061579
+      spriteID: 2a35ae87da5e512b0800000000000000
+      internalID: -5614328827226729566
       vertices: []
       indices: 
       edges: []

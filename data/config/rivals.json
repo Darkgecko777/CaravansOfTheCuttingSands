@@ -1,14 +1,14 @@
 {
   "hopLimit": 2,
   "masters": [
-    { "name": "Sela", "house": "Kharun" },
-    { "name": "Dovan", "house": "Zamath" },
-    { "name": "Leshi", "house": "Zamath" },
-    { "name": "Gharm", "house": "Thalor" },
-    { "name": "Thema", "house": "Thalor" },
-    { "name": "Kolv", "house": "Veythar" },
-    { "name": "Desi", "house": "Veythar" },
-    { "name": "Ravik", "house": "Ghorath" },
-    { "name": "Shoma", "house": "Ghorath" }
+    { "name": "Sela", "house": "Kharun", "mount": "duzhu_4", "rider": "D" },
+    { "name": "Dovan", "house": "Zamath", "mount": "thrask_5", "rider": "A" },
+    { "name": "Leshi", "house": "Zamath", "mount": "pincer_3", "rider": "B" },
+    { "name": "Gharm", "house": "Thalor", "mount": "thrask_2", "rider": "C" },
+    { "name": "Thema", "house": "Thalor", "mount": "duzhu_2", "rider": "A" },
+    { "name": "Kolv", "house": "Veythar", "mount": "pincer_5", "rider": "D" },
+    { "name": "Desi", "house": "Veythar", "mount": "thrask_4", "rider": "B" },
+    { "name": "Ravik", "house": "Ghorath", "mount": "duzhu_6", "rider": "C" },
+    { "name": "Shoma", "house": "Ghorath", "mount": "pincer_2", "rider": "A" }
   ]
 }
