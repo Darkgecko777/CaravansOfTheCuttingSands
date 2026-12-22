@@ -515,6 +515,20 @@ namespace Caravans.Play
             get { return passerOn && passer != null && passer.gameObject.activeSelf && passer.sprite != null; }
         }
 
+        public bool PasserFullyInView
+        {
+            get
+            {
+                if (!PasserShown)
+                    return false;
+                if (passer.color.a < 0.99f)
+                    return false;
+                float half = ViewWidth() * 0.5f;
+                float x = passer.transform.position.x;
+                return x > -half + 0.6f && x < half - 0.6f;
+            }
+        }
+
         public void StartPasser(int index, bool fromAhead)
         {
             passerIndex = index;
@@ -2973,7 +2987,7 @@ namespace Caravans.Play
         void PlantMidProps(LayerStream stream, Piece piece)
         {
             ReturnRiders(piece);
-            string[] props = stream.midPaths != null && stream.midPaths.Length > 0 ? stream.midPaths : artProps;
+            string[] props = stream.midPaths;
             if (props == null || props.Length == 0 || piece.renderer == null)
                 return;
             Sprite dune = piece.renderer.sprite;
@@ -3031,9 +3045,13 @@ namespace Caravans.Play
 
         void PlaceMidProp(LayerStream stream, Piece piece, SurfaceProfile profile, float localX, float stripX, float parentScale, string[] props)
         {
+            if (props == null || props.Length == 0)
+                return;
             LayerStream owner = stream;
             if (owner != null && owner.midPaths != null && owner.midPaths.Length > 0)
                 props = owner.midPaths;
+            if (props == null || props.Length == 0)
+                return;
             float scaleMin = owner != null && owner.midPropMin > 0.01f ? owner.midPropMin : stream.midPropMin;
             float scaleMax = owner != null && owner.midPropMax > 0.01f ? owner.midPropMax : stream.midPropMax;
             int key = Mathf.RoundToInt(stripX * 10f);

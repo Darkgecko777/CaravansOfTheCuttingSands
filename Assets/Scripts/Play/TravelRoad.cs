@@ -744,6 +744,11 @@ namespace Caravans.Play
             get { return passHold && passSlip != null && passSlip.gameObject.activeSelf && view != null && view.PasserShown; }
         }
 
+        public bool PasserFullyInView
+        {
+            get { return view != null && view.PasserFullyInView; }
+        }
+
         void ShowPassSlip(string line, bool hold)
         {
             EnsurePassSlip();

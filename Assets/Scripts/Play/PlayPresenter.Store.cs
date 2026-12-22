@@ -104,15 +104,24 @@ namespace Caravans.Play
             ShotClearOverlays();
             if (session.Traveling || session.Dock != PlaceId.Kharun)
                 session.ShotDockAt(PlaceId.Kharun);
+            session.ShotPlantStoreRumours();
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
             session.NoteTavernEntry();
+            tavernFocusRumours = true;
             FinishShot();
+            RebuildTavernRows();
+            PlaceTavernScroll();
             QuietStoreTips();
             return plazaSpot == PlazaSpot.Tavern
                 && !session.Traveling
                 && session.Dock == PlaceId.Kharun
                 && session.ActiveRumourCount() > 0
+                && tavernCopy.Contains("Rumours")
+                && tavernCopy.Contains(session.RumourBoardLine(0))
+                && tavernCopy.Contains(session.RumourBoardLine(1))
+                && !tavernCopy.Contains("Hire")
+                && RumourHeaderOpen()
                 && (tavernEntryRoot == null || !tavernEntryRoot.gameObject.activeSelf);
         }
 
@@ -157,7 +166,8 @@ namespace Caravans.Play
             QuietStoreTips();
             return session.MerchantMountTier == 2
                 && travelDemo != null
-                && travelDemo.RivalPassShown;
+                && travelDemo.RivalPassShown
+                && travelDemo.PasserFullyInView;
         }
 
         bool ShotStoreStables()

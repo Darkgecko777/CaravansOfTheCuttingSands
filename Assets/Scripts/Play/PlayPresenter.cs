@@ -6285,7 +6285,7 @@ namespace Caravans.Play
                 return false;
             }
 
-            return travelDemo.RivalPassShown;
+            return travelDemo.RivalPassShown && travelDemo.PasserFullyInView;
         }
 
         bool ShotEventCard()
@@ -6549,6 +6549,7 @@ namespace Caravans.Play
             HideLoreNotice();
             leafOpen = false;
             tavernFocusMap = false;
+            tavernFocusRumours = false;
             if (session != null)
             {
                 session.ShotResetWeather();

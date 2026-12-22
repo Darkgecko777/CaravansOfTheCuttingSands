@@ -80,7 +80,7 @@ namespace Caravans.Play
                 if (propSpecs == null || propSpecs.Length == 0)
                 {
                     nearLane = props;
-                    midLane = props;
+                    midLane = new string[0];
                     return;
                 }
 
@@ -98,7 +98,7 @@ namespace Caravans.Play
                 }
 
                 nearLane = nearList.Count > 0 ? nearList.ToArray() : props;
-                midLane = midList.Count > 0 ? midList.ToArray() : props;
+                midLane = midList.Count > 0 ? midList.ToArray() : new string[0];
             }
         }
 

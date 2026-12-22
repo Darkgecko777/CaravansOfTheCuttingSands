@@ -27,6 +27,7 @@ namespace Caravans.Play
         readonly List<Button> tavernBuys = new List<Button>();
         string tavernCopy = string.Empty;
         bool tavernFocusMap;
+        bool tavernFocusRumours;
         bool leafOpen;
         int leafPiece;
         RectTransform leafRoot;
@@ -192,7 +193,8 @@ namespace Caravans.Play
             bool kharun = session.Dock == PlaceId.Kharun;
             if (kharun)
             {
-                AppendAgentRows(copy);
+                if (!tavernFocusRumours)
+                    AppendAgentRows(copy);
                 AppendRumourRows(copy);
             }
 
@@ -367,20 +369,37 @@ namespace Caravans.Play
                 edge.SetAsLastSibling();
         }
 
+#if UNITY_EDITOR
+        bool RumourHeaderOpen()
+        {
+            if (tavernRows == null)
+                return false;
+            for (int i = 0; i < tavernRows.childCount; i++)
+            {
+                Transform child = tavernRows.GetChild(i);
+                if (child.name == "RumourHeader")
+                    return child.gameObject.activeInHierarchy;
+            }
+
+            return false;
+        }
+#endif
+
         void PlaceTavernScroll()
         {
             if (tavernScroll == null)
                 return;
-            if (!tavernFocusMap || tavernRows == null)
+            if ((!tavernFocusMap && !tavernFocusRumours) || tavernRows == null)
             {
                 tavernScroll.verticalNormalizedPosition = 1f;
                 return;
             }
 
+            string headerName = tavernFocusRumours ? "RumourHeader" : "MapHeader";
             RectTransform header = null;
             for (int i = 0; i < tavernRows.childCount; i++)
             {
-                if (tavernRows.GetChild(i).name == "MapHeader")
+                if (tavernRows.GetChild(i).name == headerName)
                 {
                     header = tavernRows.GetChild(i) as RectTransform;
                     break;
@@ -603,6 +622,7 @@ namespace Caravans.Play
         void AppendRumourRows(StringBuilder copy)
         {
             TextMeshProUGUI header = Body(tavernRows, UiType.Body, TextAlignmentOptions.Center);
+            header.gameObject.name = "RumourHeader";
             header.color = FrontUi.Gold;
             header.text = "Rumours";
             header.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;

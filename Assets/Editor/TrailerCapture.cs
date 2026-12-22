@@ -21,6 +21,8 @@ public static class TrailerCapture
     const string RunKey = "Caravans.Trailer";
     const string SetKey = "Caravans.Trailer.Set";
     const string FolderRelKey = "Caravans.Trailer.Folder";
+    const string OnlyKey = "Caravans.Trailer.Only";
+    const string SkipPrepareKey = "Caravans.Trailer.SkipPrepare";
     const string SandboxKey = "Caravans.Trailer.SaveDir";
     const string PrevKey = "Caravans.Trailer.PrevSize";
     const string PrevOk = "Caravans.Trailer.PrevOk";
@@ -218,11 +220,29 @@ public static class TrailerCapture
 
     static Shot[] ActiveShots()
     {
-        return RemakeRun ? RemakeShots : StoreShots;
+        Shot[] source = RemakeRun ? RemakeShots : StoreShots;
+        string only = SessionState.GetString(OnlyKey, "");
+        if (string.IsNullOrEmpty(only))
+            return source;
+
+        var kept = new System.Collections.Generic.List<Shot>();
+        for (int i = 0; i < source.Length; i++)
+        {
+            if (only.IndexOf(source[i].Id, StringComparison.Ordinal) >= 0)
+                kept.Add(source[i]);
+        }
+
+        return kept.ToArray();
     }
 
     [MenuItem("Caravans/Trailer/Capture Trailer Remake Clips")]
     static void CaptureRemake()
+    {
+        CaptureRemakeSubset("");
+    }
+
+    // only is a comma-separated list of remake clip ids. Empty records the whole remake set.
+    public static void CaptureRemakeSubset(string only)
     {
         Hook();
         string key = SessionState.GetString(RunKey, "");
@@ -234,6 +254,8 @@ public static class TrailerCapture
 
         SessionState.SetString(SetKey, "remake");
         SessionState.SetString(FolderRelKey, "Recordings/Trailer_Dec22");
+        SessionState.SetString(OnlyKey, only ?? "");
+        SessionState.SetBool(SkipPrepareKey, !string.IsNullOrEmpty(only));
         if (EditorApplication.isPlaying)
         {
             SessionState.SetString(RunKey, "exit");
@@ -263,8 +285,14 @@ public static class TrailerCapture
         try
         {
             failed = false;
-            PrepareFolder();
-            manifest = new ManifestFile();
+            bool skipPrepare = SessionState.GetBool(SkipPrepareKey, false);
+            if (!skipPrepare)
+                PrepareFolder();
+            else
+                Directory.CreateDirectory(Folder());
+            manifest = skipPrepare ? LoadManifest() : new ManifestFile();
+            if (manifest == null)
+                manifest = new ManifestFile();
             manifest.unityVersion = Application.unityVersion;
             manifest.recorderVersion = "5.1.8";
             manifest.gitHead = GitHead();
@@ -274,7 +302,8 @@ public static class TrailerCapture
             manifest.fps = 60;
             manifest.width = Width;
             manifest.height = Height;
-            manifest.shots = new ManifestShot[0];
+            if (manifest.shots == null)
+                manifest.shots = new ManifestShot[0];
 
             BeginSaveSandbox();
             step = 0;
@@ -402,6 +431,8 @@ public static class TrailerCapture
         SessionState.SetString(RunKey, "");
         SessionState.SetString(SetKey, "");
         SessionState.SetString(FolderRelKey, "");
+        SessionState.SetString(OnlyKey, "");
+        SessionState.SetBool(SkipPrepareKey, false);
         Unhook();
     }
 
@@ -713,11 +744,7 @@ public static class TrailerCapture
             entry.events[i].t = play.TrailerEventFrame(i) / 60f;
         }
 
-        var list = new ManifestShot[manifest.shots.Length + 1];
-        for (int i = 0; i < manifest.shots.Length; i++)
-            list[i] = manifest.shots[i];
-        list[list.Length - 1] = entry;
-        manifest.shots = list;
+        UpsertManifestShot(entry);
 
         WriteManifest();
         phase = Phase.WaitFile;
@@ -952,6 +979,41 @@ public static class TrailerCapture
         if (manifest == null)
             return;
         File.WriteAllText(Path.Combine(Folder(), "shots.json"), JsonUtility.ToJson(manifest, true));
+    }
+
+    static ManifestFile LoadManifest()
+    {
+        string path = Path.Combine(Folder(), "shots.json");
+        if (!File.Exists(path))
+            return new ManifestFile();
+        try
+        {
+            return JsonUtility.FromJson<ManifestFile>(File.ReadAllText(path));
+        }
+        catch (Exception)
+        {
+            return new ManifestFile();
+        }
+    }
+
+    static void UpsertManifestShot(ManifestShot entry)
+    {
+        if (manifest.shots == null)
+            manifest.shots = new ManifestShot[0];
+        for (int i = 0; i < manifest.shots.Length; i++)
+        {
+            if (manifest.shots[i] != null && manifest.shots[i].file == entry.file)
+            {
+                manifest.shots[i] = entry;
+                return;
+            }
+        }
+
+        var list = new ManifestShot[manifest.shots.Length + 1];
+        for (int i = 0; i < manifest.shots.Length; i++)
+            list[i] = manifest.shots[i];
+        list[list.Length - 1] = entry;
+        manifest.shots = list;
     }
 
     static string GitHead()
