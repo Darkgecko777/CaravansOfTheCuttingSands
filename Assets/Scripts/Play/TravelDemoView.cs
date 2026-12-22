@@ -98,6 +98,25 @@ namespace Caravans.Play
         const int BackPropOrder = 40;
         // Behind the player and the near strip, so a pass never draws over the player's face.
         const int PasserOrder = 46;
+        // Map-token bare layers. Alpha bounds, feet on row 247 of a 256 px canvas at 100 px per unit.
+        const float PasserCanvasPx = 256f;
+        const float PasserPpu = 100f;
+        const float PasserFeetRow = 247f;
+        const float PasserFeetAboveBottom = 8f;
+        const float ThraskBareTop = 47f;
+        const float DuzhuBareTop = 117f;
+        const float PincerBareTop = 82f;
+        // Road avatars. Alpha bounds on a 512 px canvas at 195 px per unit.
+        const float AvatarCanvasPx = 512f;
+        const float AvatarPpu = 195f;
+        const float ThraskAvatarTop = 2f;
+        const float ThraskAvatarBottom = 501f;
+        const float DuzhuAvatarTop = 3f;
+        const float DuzhuAvatarBottom = 501f;
+        const float PincerAvatarTop = 1f;
+        const float PincerAvatarBottom = 500f;
+        const float PlayerFeetAboveBottom = 10f;
+        const float PincerFeetAboveBottom = 11f;
         const int MountOrder = 48;
         // Trailer remake, editor-only. Above the front props and the capture storm, under the sky haze.
         const int CaptureFrontOrder = 297;
@@ -567,22 +586,71 @@ namespace Caravans.Play
             float half = ViewWidth() * 0.5f;
             float span = half + 0.8f;
             float x = passerFromAhead ? Mathf.Lerp(span, -span, u) : Mathf.Lerp(-span, span, u);
-            float native = sprite.bounds.size.y;
-            if (native < 0.01f)
-                native = 1f;
+
+            int playerTier = mountTierShown < 1 ? 1 : mountTierShown;
+            int rivalTier = 1;
+            string rivalType = MapTokens.RiderType(mount);
+            if (rivalType == "duzhu")
+                rivalTier = 2;
+            else if (rivalType == "pincer_beast")
+                rivalTier = 3;
+
             float height = PlayerWorldHeight();
-            float scale = height / native;
-            float minY = sprite.bounds.min.y * scale;
+            float playerVisiblePx = playerTier >= 3
+                ? PincerAvatarBottom - PincerAvatarTop + 1f
+                : playerTier == 2
+                    ? DuzhuAvatarBottom - DuzhuAvatarTop + 1f
+                    : ThraskAvatarBottom - ThraskAvatarTop + 1f;
+            float rivalVisiblePx = rivalTier >= 3
+                ? PasserFeetRow - PincerBareTop + 1f
+                : rivalTier == 2
+                    ? PasserFeetRow - DuzhuBareTop + 1f
+                    : PasserFeetRow - ThraskBareTop + 1f;
+            float playerVisible = height * playerVisiblePx / AvatarCanvasPx;
+            float targetVisible = playerVisible * TierHeight(rivalTier) / TierHeight(playerTier);
+            float scale = rivalVisiblePx > 0.01f ? targetVisible * PasserPpu / rivalVisiblePx : 1f;
+
             float surface;
-            float feet;
+            float plant;
             if (TryCrest(x, out surface))
-                feet = surface - MountSink * height;
+                plant = surface - MountSink * height;
             else if (mountReady)
-                feet = mountFeetY;
+                plant = mountFeetY;
             else
-                feet = SandTop - MountSink * height;
-            passer.transform.position = new Vector3(x, feet - minY, 0f);
-            float face = passerFromAhead ? -1f : 1f;
+                plant = SandTop - MountSink * height;
+
+            float playerScale = height * AvatarPpu / AvatarCanvasPx;
+            float playerFeetPx = playerTier >= 3 ? PincerFeetAboveBottom : PlayerFeetAboveBottom;
+            float playerFeet = plant + playerFeetPx / AvatarPpu * playerScale;
+
+            // Shrink the way LimitMount does when the figure would rise past the road picture.
+            float viewH = cam != null && cam.orthographicSize > 0.01f ? cam.orthographicSize * 2f : MountViewHeight;
+            float halfH = cam != null ? cam.orthographicSize : viewH * 0.5f;
+            float camY = cam != null ? cam.transform.position.y : CameraY;
+            float ceiling = camY + halfH + NearLane;
+            float localH = sprite.bounds.size.y;
+            if (localH < 0.01f)
+                localH = PasserCanvasPx / PasserPpu;
+            float topPerScale = localH - PasserFeetAboveBottom / PasserPpu;
+            if (topPerScale > 0.0001f)
+            {
+                float room = ceiling - playerFeet;
+                if (room > 0.0001f)
+                {
+                    float limit = room / topPerScale;
+                    if (limit < scale)
+                        scale = limit;
+                }
+            }
+            if (scale < 0.01f)
+                scale = 0.01f;
+
+            float rivalFeetPad = PasserFeetAboveBottom / PasserPpu * scale;
+            float canvasBottom = playerFeet - rivalFeetPad;
+            float minY = sprite.bounds.min.y * scale;
+            passer.transform.position = new Vector3(x, canvasBottom - minY, 0f);
+            // Token art faces left. From ahead it stays unflipped; from behind it flips to face right.
+            float face = passerFromAhead ? 1f : -1f;
             passer.transform.localScale = new Vector3(face * scale, scale, 1f);
             passer.sortingOrder = PasserOrder;
             if (passerRider != null)
