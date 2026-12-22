@@ -3878,6 +3878,32 @@ namespace Caravans.Play
             ShotApplyStoreCapture();
         }
 
+        // Store capture, editor-only. Draven pays above the stored basis so the sell still is a profit.
+        internal int ShotStoreSellReady()
+        {
+            ShotDockAt(PlaceId.Draven);
+            int pick = -1;
+            for (int i = 0; i < CargoCount; i++)
+            {
+                if (!Sells(PlaceId.Draven, stacks[i].Good))
+                    continue;
+                int worth = SellValueAt(i);
+                if (worth <= 8)
+                    continue;
+                CargoUnit unit = stacks[i];
+                unit.Basis = worth - 8;
+                stacks[i] = unit;
+                if (pick < 0)
+                    pick = i;
+            }
+
+            RememberStorePacks();
+            Touch();
+            if (Dock != PlaceId.Draven || pick < 0 || SellValueAt(pick) <= stacks[pick].Basis)
+                return -1;
+            return pick;
+        }
+
         void ShotApplyStoreCapture()
         {
             RememberStable("duzhu_3");

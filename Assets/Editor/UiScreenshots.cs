@@ -45,10 +45,10 @@ public static class UiScreenshots
 
     static readonly Shot[] Shots =
     {
-        ShotOf("title", "01_title.png", "TitleScreen", "Compact wood panel under the tagline, desert around it. No save on disk, so the menu is text-only NEW GAME, OPTIONS, and EXIT, with NEW GAME selected. The selected row keeps a bright gold label. Options closed. The sand is blowing.", Kind.Title, Kind.Title),
-        ShotOf("title-options", "02_title_options.png", "TitleScreen", "Options open on the wood panel over the main menu. Master, music, and SFX sliders, then Display: Windowed and the resolution greyed out, the line Display settings apply in the built game, Show intro again, Show hints again, and Close. A checked row keeps a bright gold label. A hover strip is only for a hovered row. No bone frame.", Kind.Title, Kind.Title),
+        ShotOf("title", "01_title.png", "TitleScreen", "Compact wood panel under the tagline, desert around it. No save on disk, so the menu is text-only NEW GAME, OPTIONS, and EXIT, with NEW GAME selected. The selected row keeps a warm gold label, #E0B070. Options closed. The sand is blowing.", Kind.Title, Kind.Title),
+        ShotOf("title-options", "02_title_options.png", "TitleScreen", "Options open on the wood panel over the main menu. Master, music, and SFX sliders, then Display: Windowed and the resolution greyed out, the line Display settings apply in the built game, Show intro again, Show hints again, and Close. A checked row keeps a warm gold label, #E0B070. A hover strip is only for a hovered row. No bone frame.", Kind.Title, Kind.Title),
         ShotOf("title-continue", "04_title_continue.png", "TitleScreen", "A valid save exists. The wood panel grows to four text-only rows: CONTINUE, NEW GAME, OPTIONS, and EXIT. CONTINUE sits above NEW GAME in the same style, and that label brightens. Options closed.", Kind.Title, Kind.Title),
-        ShotOf("title-new-confirm", "05_title_new_confirm.png", "TitleScreen", "NEW GAME pressed with a save on disk. A wood confirmation over a dark backdrop reads 'Start a new run?' and 'This overwrites your saved run.', with text-only NEW GAME and BACK rows. BACK keeps a bright gold label. The title menu items are hidden.", Kind.Title, Kind.Title),
+        ShotOf("title-new-confirm", "05_title_new_confirm.png", "TitleScreen", "NEW GAME pressed with a save on disk. A wood confirmation over a dark backdrop reads 'Start a new run?' and 'This overwrites your saved run.', with text-only NEW GAME and BACK rows. BACK keeps a warm gold label, #E0B070. The title menu items are hidden.", Kind.Title, Kind.Title),
         ShotOf("show-play", null, null, null, Kind.Title, Kind.Play),
         ShotOf("intro", "03_intro_card.png", "SampleScene", "Intro card centred over the House at Kharûn, shown when Show intro again is on. Header, body, tagline, and BEGIN as a menu row. The body names the caravan and the purse of scrubstone. Play input is locked.", Kind.Play, Kind.Play),
         ShotOf("factor-hint", "68_factor_hint.png", "SampleScene", "First Gesh slip on the House at Kharûn. A hide slip with a shimmer edge shows his portrait, the header Gesh, your servant, and Master, your packs are empty. Start at the Market: click its seal below. His introduction sits above that line when it has not been seen. Continue and Skip the hints are text rows. The Market seal carries a shimmer edge. The packs are empty.", Kind.Play, Kind.Play),
@@ -61,7 +61,7 @@ public static class UiScreenshots
         ShotOf("inn", "20_plaza_inn.png", "SampleScene", "Tavern at Kharûn. Rest and Socialize sit side by side, then Wait an hour, Wait until dawn, and Wait until dusk. A quiet-trade sheet between the kit and the map board lists Dream Lotus Nectar, Sweet Bliss Pomegranates, and Eyes of Arkhul, each with an offer line and a Buy plate. Fill water and Fill food are on the Gates. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. The entry card is already closed.", Kind.Play, Kind.Play),
         ShotOf("gates", "21_plaza_gates.png", "SampleScene", "Plaza, Gates, at Kharûn. No road is lit. Neighbour road buttons sit inside the gates panel. Send a sand swift is grey and holds an open tooltip. Fill water and Fill food sit above Embark. There is no pace row. The House seal is on the dock. The place name is centred in the top bar. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. No empty strip sits under the bar. The three weather masses show as soft static haze patches where a new game places them. The painted map is the whole region, from Rukh and Sarn's Rest at the top down to Sorel, letterboxed above the band. The talk on the band fits on two lines and is not cut short.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("logbook", "40_logbook.png", "SampleScene", "Logbook open over the market at Kharûn, between the bars. The sheet has a warm stone rim and no teal. A Sarn Heirlooms block lists one Sarn Heirloom, its city, and the day it was bought. Messenger reports lists one sand swift from Draven. Rumours heard lists one line for Shimmersteel Jars in Zamath. Both sit above Road notes. Seeded buy and sale figures are on the rows. Good names are fully readable. An unseen price is a dash.", Kind.Play, Kind.Play),
-        ShotOf("options", "41_pause_menu.png", "SampleScene", "Pause menu open over the Kharûn market. Compact wood panel, text-only RESUME, OPTIONS, MAIN MENU, and QUIT. The selected row keeps a bright gold label. Options sits at the far right of the top bar, past a steel line.", Kind.Play, Kind.Play),
+        ShotOf("options", "41_pause_menu.png", "SampleScene", "Pause menu open over the Kharûn market. Compact wood panel, text-only RESUME, OPTIONS, MAIN MENU, and QUIT. The selected row keeps a warm gold label, #E0B070. Options sits at the far right of the top bar, past a steel line.", Kind.Play, Kind.Play),
         ShotOf("travel", "30_travel_map.png", "SampleScene", "Gates at Kharûn with the Draven road lit. A thin dotted dark-ink trail and the destination circle are up. The player token is the duzhu. NPC merchants are static duzhu tokens. Neighbour road buttons stay on the gates panel. Send a sand swift is live and holds an open tooltip. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("road", "31_road_choice.png", "SampleScene", "Gates at Kharûn with the Draven road lit. Send a sand swift is live. Fill water and Fill food sit above Embark. There is no pace row on this panel. Embark is live. The player token is the duzhu. No card covers the map.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("depart", "32_departure.png", "SampleScene", "En route to Draven, paused, opening on Highlands. The mount walks behind the near strip and in front of the mid layer. The side-scroller fills the band between the top bar and the travel panel. Camp is live. Steady, Push, and Fast are live. There is no Careful plate. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20.", Kind.PlayMap, Kind.PlayMap),
@@ -119,23 +119,23 @@ public static class UiScreenshots
     static readonly Shot[] StoreShots =
     {
         ShotOf("show-play", null, null, null, Kind.Title, Kind.Play),
-        ShotOf("store-market", "store_01_market_sadek.png", "SampleScene", "Kharûn market. Sadek in the band. Stocked caravan, no tooltip.", Kind.Play, Kind.Play),
-        ShotOf("store-gates", "store_02_gates_navi.png", "SampleScene", "Kharûn Gates, Draven lit, Navi in the band, the whole map, no tooltip.", Kind.PlayMap, Kind.PlayMap),
-        ShotOf("store-road-day", "store_03_road_day.png", "SampleScene", "Kaleth road at midday. The duzhu, the weather badge, and the cargo strip.", Kind.Play, Kind.Play),
-        ShotOf("store-road-night", "store_04_road_night.png", "SampleScene", "Kaleth road at night. The duzhu, the weather badge, and the cargo strip.", Kind.Play, Kind.Play),
-        ShotOf("store-event", "store_05_event_dagh.png", "SampleScene", "Dagh Counts Packs on the Draven road.", Kind.PlayMap, Kind.PlayMap),
-        ShotOf("store-rival", "store_06_rival_pass.png", "SampleScene", "A rival passing on the Kaleth road, slip up, no tooltip.", Kind.Play, Kind.Play),
-        ShotOf("store-swift", "store_07_sand_swift.png", "SampleScene", "Sand swift slip for Draven. No scout tooltip.", Kind.PlayMap, Kind.PlayMap),
-        ShotOf("store-tavern", "store_08_tavern_tolm_map.png", "SampleScene", "Kharûn tavern. Tolm in the band. One map piece owned.", Kind.Play, Kind.Play),
-        ShotOf("store-lore", "store_09_lore_goods.png", "SampleScene", "Lore Book, Goods, Living Lumber open, with the Zamath tag, the framed picture, and the trade facts.", Kind.Play, Kind.Play),
-        ShotOf("store-thalor", "store_10_thalor_tavern.png", "SampleScene", "Thalor tavern. The city picture and the tavern keeper.", Kind.Play, Kind.Play),
+        ShotOf("store-market-buy", "store_01_market_buy.png", "SampleScene", "Kharûn market, a shop row selected, the trade strip ready to buy, caravan partly loaded.", Kind.Play, Kind.Play),
+        ShotOf("store-market-sell", "store_02_market_sell.png", "SampleScene", "Draven market, a caravan row selected, ready to sell at a profit.", Kind.Play, Kind.Play),
+        ShotOf("store-living-lumber", "store_03_market_living_lumber.png", "SampleScene", "Zamath market, Living Lumber selected, its eyes clear.", Kind.Play, Kind.Play),
+        ShotOf("store-tavern-agents", "store_04_tavern_agents.png", "SampleScene", "Kharûn tavern hire board, no entry card.", Kind.Play, Kind.Play),
+        ShotOf("store-tavern-rumours", "store_05_tavern_rumours.png", "SampleScene", "Kharûn tavern with the rumours board, no entry card.", Kind.Play, Kind.Play),
+        ShotOf("store-gates-route", "store_06_gates_route.png", "SampleScene", "Kharûn Gates, the dotted ink route lit, rival tokens on the map.", Kind.PlayMap, Kind.PlayMap),
+        ShotOf("store-road-day-riders", "store_07_road_day_riders.png", "SampleScene", "Day road, the duzhu with its rider.", Kind.Play, Kind.Play),
+        ShotOf("store-rival-pass", "store_08_rival_pass.png", "SampleScene", "Rival passing, fully faded in, facing its way of travel.", Kind.Play, Kind.Play),
+        ShotOf("store-stables", "store_09_stables.png", "SampleScene", "Kharûn Stables, the owned duzhu and the monthly list.", Kind.Play, Kind.Play),
+        ShotOf("store-house-apartment", "store_10_house_apartment.png", "SampleScene", "House apartment at Kharûn, no Gesh slip over it.", Kind.Play, Kind.Play),
     };
 
     const string Notes =
         "The encounter card shows a title, a scene, and two or three choices. A hint can sit under a choice. 33_encounter.png is Soft Ground with hints under both choices. 33b_event_card.png is Dagh Counts Packs, mid-leg on the Draven road, with three choices and their hints. 34_camp.png is the Draven road, opening on Highlands, with Camp pressed on the travel panel and Forage visible. 35_resume_pace.png is that road after camp, opening on Highlands, with the clock advanced and Steady available on the panel. Forage is hidden there. Push sits on the travel panel. The capture holds two of four action pips until camp refills the pool to four. Hovering a good names it and how it fades. On a shop cell, a caravan cell, and the selected name, that line also names the town role in the role colour. On a travel-scene road the weather badge sits on the lower band of the taller top bar and reads Day or Night and the weather. Play has no separate dialog type.\n\n"
         + "21_plaza_gates.png is the gates with no road lit. The painted map is the whole region, from Rukh and Sarn's Rest at the top down to Sorel, letterboxed above the band. 30_travel_map.png is those same gates with the Kharûn to Draven road lit. That gates view is the travel map the player opens, and the neighbour road buttons stay on its panel.\n\n"
         + "31_road_choice.png is the gates panel with the Draven road lit. Fill water and Fill food sit above Embark. The pace plates are not on that panel. Embark leaves. No card covers the map. On a travel-scene road, Camp and the paces sit on the travel panel. On a painted-map leg Camp is on the pace bar, and the pace card opens after camp. The Make camp card stays off.\n\n"
-        + "The House seal shows at Kharûn and opens the apartment, the 1920 by 1080 picture for that rank, ranks 1 through 10, day art by day and dusk art at night, filling the screen under the top bar and behind the speaker band and the dock. Hovering a furnishing that is in the room at this rank names it and tells what it is. 44_house.png is that room in the morning at rank 4 with the packs empty, the combined first slip open over it, and the band names Gesh, your servant. The Stables seal shows at Kharûn, Zamath, Thalor, Veythar, and Ghorath. 75_stables.png is that room, with the duzhu owned. The right-hand list is the five mounts drawn for the month, each one short row under a column header, with the name, the type, the price, and Buy. All five rows show above the speaker band. The House seal at every other city stays off while ShowUnfinishedFeatures is off. The Tavern is on at every dock. Rest and Socialize sit side by side, then Wait an hour, Wait until dawn, and Wait until dusk. The first open in a visit shows a wood entry card for the hour, and the tavern shots here already have that card closed. Fill water and Fill food sit on the Gates. At Kharûn the hire board sits beside those waits, and Tamsa sells one Sarn Heirloom. Each of the five city taverns sells its own Sarn Heirloom, with no rank gate and no lead discount. The logbook lists owned fragments under Sarn Heirlooms. Westmark's Gates always offer the road to Sarn's Rest. Embark stays locked until all five fragments are held. The run ends on the Embarked ledger. Options stays on the top bar and opens the pause menu, which is part of play. The title menu is a compact wood panel under the tagline. The title, title Options, and the pause menu use that wood panel and text-only items, with a brighter label on a selected or checked row, and a hover strip only while a row is hovered. Title Options includes Show intro again and Show hints again. A click on the dimmer closes Options. Moving a volume slider leaves it open.\n\n"
+        + "The House seal shows at Kharûn and opens the apartment, the 1920 by 1080 picture for that rank, ranks 1 through 10, day art by day and dusk art at night, filling the screen under the top bar and behind the speaker band and the dock. Hovering a furnishing that is in the room at this rank names it and tells what it is. 44_house.png is that room in the morning at rank 4 with the packs empty, the combined first slip open over it, and the band names Gesh, your servant. The Stables seal shows at Kharûn, Zamath, Thalor, Veythar, and Ghorath. 75_stables.png is that room, with the duzhu owned. The right-hand list is the five mounts drawn for the month, each one short row under a column header, with the name, the type, the price, and Buy. All five rows show above the speaker band. The House seal at every other city stays off while ShowUnfinishedFeatures is off. The Tavern is on at every dock. Rest and Socialize sit side by side, then Wait an hour, Wait until dawn, and Wait until dusk. The first open in a visit shows a wood entry card for the hour, and the tavern shots here already have that card closed. Fill water and Fill food sit on the Gates. At Kharûn the hire board sits beside those waits, and Tamsa sells one Sarn Heirloom. Each of the five city taverns sells its own Sarn Heirloom, with no rank gate and no lead discount. The logbook lists owned fragments under Sarn Heirlooms. Westmark's Gates always offer the road to Sarn's Rest. Embark stays locked until all five fragments are held. The run ends on the Embarked ledger. Options stays on the top bar and opens the pause menu, which is part of play. The title menu is a compact wood panel under the tagline. The title, title Options, and the pause menu use that wood panel and text-only items, with a warm gold label, #E0B070, on a selected or checked row, and a hover strip only while a row is hovered. Title Options includes Show intro again and Show hints again. A click on the dimmer closes Options. Moving a volume slider leaves it open.\n\n"
         + "03_intro_card.png is the intro card, one wood panel over the House at Kharûn. It opens when Show intro again is on. It shows the header, the body, the tagline, and BEGIN as a menu row. The body names the caravan and the purse of scrubstone. Play input is locked.\n\n"
         + "68_factor_hint.png is the first Gesh slip, and a new game opens on it at the House. Hide with a shimmer edge, his portrait, header Gesh, your servant, and the line Master, your packs are empty. Start at the Market: click its seal below. His introduction sits above that line when it has not been seen. Continue and Skip the hints are text rows. The Market seal is marked. Away from Kharûn the same slip is the sealed letter, headed A letter from Gesh. The slips do not depend on the intro-seen flag. Show hints again starts off. Skip the hints ends them.\n\n"
         + "15_market_ridgewatch.png is the long dock name. Sarn's Rest is a landmark. House and Stables are off the bar in this capture. The Tavern is on at Ridgewatch, with Rest and Socialize side by side, then the waits, and without the Kharûn board. Fill water and Fill food are on the Gates.\n\n"
@@ -193,6 +193,13 @@ public static class UiScreenshots
         BeginCaptureRun("44_house.png");
     }
 
+    public static void CaptureTitleGold()
+    {
+        ClearStoreKeys();
+        SessionState.SetBool(SkipPrepareKey, true);
+        BeginCaptureRun("01_title.png,02_title_options.png");
+    }
+
     [MenuItem("Caravans/Store/Capture Store Screenshots")]
     public static void CaptureStore()
     {
@@ -203,7 +210,9 @@ public static class UiScreenshots
     public static void CaptureStoreSubset(string only)
     {
         SessionState.SetString(ListKey, "store");
-        SessionState.SetString(FolderKey, "Screenshots/Store_Dec10");
+        SessionState.SetString(FolderKey, "Screenshots/Store_Dec22");
+        SessionState.SetBool(SkipPrepareKey, true);
+        Directory.CreateDirectory(Path.Combine(ProjectRoot(), "Screenshots/Store_Dec22"));
         BeginCaptureRun(only ?? "");
     }
 
@@ -519,7 +528,8 @@ public static class UiScreenshots
             || shot.Apply == "travel-rival"
             || shot.Apply == "event-card"
             || shot.Apply == "store-road-day" || shot.Apply == "store-road-night"
-            || shot.Apply == "store-event" || shot.Apply == "store-rival";
+            || shot.Apply == "store-event" || shot.Apply == "store-rival"
+            || shot.Apply == "store-road-day-riders" || shot.Apply == "store-rival-pass";
     }
 
     static bool TimedOut(Shot shot)
@@ -543,7 +553,7 @@ public static class UiScreenshots
 
         if (!StoreList)
             WriteIndex();
-        UnityEngine.Debug.Log("Captured " + count + " screenshots to " + (StoreList ? "Screenshots/Store_Dec10/." : "Screenshots/."));
+        UnityEngine.Debug.Log("Captured " + count + " screenshots to " + (StoreList ? "Screenshots/Store_Dec22/." : "Screenshots/."));
         SessionState.SetString(OnlyKey, "");
         SessionState.SetBool(SkipPrepareKey, false);
         ClearStoreKeys();

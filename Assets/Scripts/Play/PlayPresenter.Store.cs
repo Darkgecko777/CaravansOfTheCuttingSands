@@ -25,88 +25,129 @@ namespace Caravans.Play
             HideHover();
         }
 
-        bool StoreStocked()
-        {
-            return session != null
-                && session.CargoCount >= 5
-                && session.MerchantMountTier == 2
-                && session.GetKharunRank() >= 3
-                && session.MapPieceOwned(1)
-                && session.LoreGoodOpen(GoodId.ShimmersteelJars);
-        }
-
-        bool ShotStoreMarket()
+        bool ShotStoreMarketBuy()
         {
             session.ShotArmStoreCapture();
-            session.ForgetCharacterSeen("kharun.market.sadek");
             ShotClearOverlays();
             if (session.Traveling || session.Dock != PlaceId.Kharun)
                 session.ShotDockAt(PlaceId.Kharun);
             page = Page.Market;
-            speakerVisit = "";
+            SelectShop(ShotStocked());
             FinishShot();
             QuietStoreTips();
-            return StoreStocked()
-                && !session.Traveling
+            return !session.Traveling
+                && session.Dock == PlaceId.Kharun
                 && page == Page.Market
-                && speakerRoot != null
-                && speakerRoot.gameObject.activeSelf
-                && speakerName != null
-                && speakerName.text == "Sadek"
-                && speakerRole != null
-                && speakerRole.gameObject.activeSelf
-                && speakerRole.text == "Market clerk";
+                && shopSelected
+                && session.CargoCount > 0
+                && session.CargoCount < session.CargoSpaceCap
+                && session.MerchantMountTier == 2;
         }
 
-        bool ShotStoreGates()
+        bool ShotStoreMarketSell()
         {
             session.ShotArmStoreCapture();
-            if (!ShotPlaza(PlazaSpot.Gates, false, false))
+            ShotClearOverlays();
+            int pick = session.ShotStoreSellReady();
+            if (pick < 0)
                 return false;
-            // The plaza paint marks Navi seen. Forget her after that so the still keeps the intro.
-            session.ForgetCharacterSeen("kharun.gates.navi");
-            speakerVisit = "";
-            AskRoad(PlaceId.Draven);
+            page = Page.Market;
+            SelectWagon(pick);
             FinishShot();
             QuietStoreTips();
-            return StoreStocked()
-                && roadLit
-                && pendingDest == PlaceId.Draven
-                && !lookingAtMap
-                && speakerRoot != null
-                && speakerRoot.gameObject.activeSelf
-                && speakerName != null
-                && speakerName.text == "Navi"
-                && speakerRole != null
-                && speakerRole.gameObject.activeSelf
-                && speakerRole.text == "Gate warden";
+            return !session.Traveling
+                && session.Dock == PlaceId.Draven
+                && page == Page.Market
+                && wagonPick == pick
+                && session.SellValueAt(pick) > 0;
         }
 
-        bool ShotStoreRoad(float hour)
+        bool ShotStoreLivingLumber()
+        {
+            session.ShotArmStoreCapture();
+            ShotClearOverlays();
+            if (session.Traveling || session.Dock != PlaceId.Zamath)
+                session.ShotDockAt(PlaceId.Zamath);
+            session.TrailerSetClock(session.Day < 1 ? 1 : session.Day, EconomyRates.MorningHour);
+            page = Page.Market;
+            SelectShop(GoodId.LivingLumber);
+            FinishShot();
+            QuietStoreTips();
+            return !session.Traveling
+                && session.Dock == PlaceId.Zamath
+                && page == Page.Market
+                && shopSelected
+                && pickedGood == GoodId.LivingLumber;
+        }
+
+        bool ShotStoreTavernAgents()
+        {
+            session.ShotArmStoreCapture();
+            ShotClearOverlays();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            session.ShotClearAgents();
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
+            FinishShot();
+            QuietStoreTips();
+            return plazaSpot == PlazaSpot.Tavern
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && (tavernEntryRoot == null || !tavernEntryRoot.gameObject.activeSelf);
+        }
+
+        bool ShotStoreTavernRumours()
+        {
+            session.ShotArmStoreCapture();
+            ShotClearOverlays();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
+            FinishShot();
+            QuietStoreTips();
+            return plazaSpot == PlazaSpot.Tavern
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && session.ActiveRumourCount() > 0
+                && (tavernEntryRoot == null || !tavernEntryRoot.gameObject.activeSelf);
+        }
+
+        bool ShotStoreGatesRoute()
+        {
+            session.ShotArmStoreCapture();
+            if (!ShotPlaza(PlazaSpot.Gates, true, false))
+                return false;
+            session.ShotShowNpcTokens();
+            FinishShot();
+            session.ShotShowNpcTokens();
+            QuietStoreTips();
+            return roadLit
+                && pendingDest == PlaceId.Draven
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && session.MerchantMountTier == 2;
+        }
+
+        bool ShotStoreRoadDayRiders()
         {
             session.ShotArmStoreCapture();
             if (!session.Traveling || session.LegDestination != PlaceId.Kaleth)
                 travelRoadShot = false;
-            if (!ShotTravelAt(hour))
+            if (!ShotTravelAt(13.5f))
                 return false;
             QuietStoreTips();
-            return StoreStocked()
-                && session.Traveling
+            return session.Traveling
                 && session.LegDestination == PlaceId.Kaleth
+                && session.MerchantMountTier == 2
                 && travelDemo != null
                 && travelDemo.SecondLegShown;
         }
 
-        bool ShotStoreEvent()
-        {
-            session.ShotArmStoreCapture();
-            if (!ShotEventCard())
-                return false;
-            QuietStoreTips();
-            return StoreStocked() && session.EncounterTitle == "Dagh Counts Packs";
-        }
-
-        bool ShotStoreRival()
+        bool ShotStoreRivalPass()
         {
             session.ShotArmStoreCapture();
             if (!session.Traveling || session.LegDestination != PlaceId.Kaleth)
@@ -114,68 +155,47 @@ namespace Caravans.Play
             if (!ShotRivalPass())
                 return false;
             QuietStoreTips();
-            return StoreStocked() && travelDemo != null && travelDemo.RivalPassShown;
+            return session.MerchantMountTier == 2
+                && travelDemo != null
+                && travelDemo.RivalPassShown;
         }
 
-        bool ShotStoreSwift()
-        {
-            session.ShotArmStoreCapture();
-            if (!ShotSandSwift())
-                return false;
-            QuietStoreTips();
-            return StoreStocked()
-                && swiftRoot != null
-                && swiftRoot.gameObject.activeSelf;
-        }
-
-        bool ShotStoreTavern()
+        bool ShotStoreStables()
         {
             session.ShotArmStoreCapture();
             ShotClearOverlays();
-            tavernFocusMap = true;
             if (session.Traveling || session.Dock != PlaceId.Kharun)
                 session.ShotDockAt(PlaceId.Kharun);
-            session.MarkCharacterSeen(CharacterLines.TamsaId);
-            session.ForgetCharacterSeen(CharacterLines.TolmId);
             page = Page.Plaza;
-            plazaSpot = PlazaSpot.Tavern;
-            session.NoteTavernEntry();
-            speakerVisit = "";
+            plazaSpot = PlazaSpot.Stables;
             FinishShot();
             QuietStoreTips();
-            return StoreStocked()
-                && plazaSpot == PlazaSpot.Tavern
-                && session.MapPieceOwned(1)
-                && tavernCopy != null
-                && tavernCopy.Contains("Owned")
-                && speakerRoot != null
-                && speakerRoot.gameObject.activeSelf
-                && speakerName != null
-                && speakerName.text == "Tolm"
-                && speakerRole != null
-                && speakerRole.gameObject.activeSelf
-                && speakerRole.text == "Guard for hire";
+            return plazaSpot == PlazaSpot.Stables
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && session.MountOwned("duzhu_3")
+                && session.MerchantMountTier == 2;
         }
 
-        bool ShotStoreLore()
+        bool ShotStoreHouseApartment()
         {
             session.ShotArmStoreCapture();
-            if (!ShotLoreBook(false))
-                return false;
+            ShotClearOverlays();
+            if (session.Dock != PlaceId.Kharun || session.Traveling)
+                session.ShotDockAt(PlaceId.Kharun);
+            session.TrailerSetClock(1, EconomyRates.MorningHour);
+            session.SetKharunPoints(6f * EconomyRates.StandingPointsPerRank);
+            page = Page.House;
+            introOpen = false;
+            DismissHintForShot();
+            FinishShot();
+            DismissHintForShot();
             QuietStoreTips();
-            return StoreStocked() && loreTitle != null && loreTitle.text == "Living Lumber";
-        }
-
-        bool ShotStoreThalor()
-        {
-            session.ShotArmStoreCapture();
-            if (!ShotSpeakerKeeper())
-                return false;
-            QuietStoreTips();
-            return StoreStocked()
-                && session.Dock == PlaceId.Thalor
-                && speakerName != null
-                && speakerName.text == "Thalor tavern keeper";
+            return page == Page.House
+                && session.Dock == PlaceId.Kharun
+                && !session.Traveling
+                && !hintOpen
+                && session.Hour < EconomyRates.NightHour;
         }
     }
 }

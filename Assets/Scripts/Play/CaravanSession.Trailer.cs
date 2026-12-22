@@ -374,14 +374,14 @@ namespace Caravans.Play
                 // Trailer remake, editor-only.
                 case "01_dawn_crossing":
                     SuppressEncounters = true;
-                    if (!TrailerThrask() || !TrailerHoldRoad(PlaceId.Kaleth, 1, 0.41f, 1, 5.5f, 1))
+                    if (!TrailerDuzhu() || !TrailerHoldRoad(PlaceId.Kaleth, 1, 0.40f, 1, 5.5f, 2))
                         return false;
-                    // The Dune Sea lasts about eight seconds at Steady on the thrask. This capture walks it more slowly so thirteen seconds stay inside it.
-                    TrailerPinMarch(0.42f);
+                    // The Dune Sea lasts about seven seconds at Steady on the duzhu. This capture walks it more slowly so eight seconds stay inside it.
+                    TrailerPinMarch(0.80f);
                     TrailerPinClock();
                     TrailerKeepPicture();
                     ClearPasses();
-                    return Traveling && Pace == 0 && LegDestination == PlaceId.Kaleth && MerchantMountTier == 1 && RoadBiome(LegProgress) == "Dune Sea";
+                    return Traveling && Pace == 0 && LegDestination == PlaceId.Kaleth && MerchantMountTier == 2 && RoadBiome(LegProgress) == "Dune Sea";
                 case "02_leave_kharun_gates":
                     TrailerSetClock(1, 8f);
                     FillKit();
@@ -392,8 +392,12 @@ namespace Caravans.Play
                     TrailerSetClock(1, EconomyRates.MorningHour);
                     ShotDockAt(PlaceId.Kharun);
                     return CargoCount == 0 && Coin == 600 && Dock == PlaceId.Kharun;
-                case "04_road_day_2x":
-                    return TrailerDuzhu() && TrailerHoldRoad(PlaceId.Draven, 2, 0.15f, 2, 10f);
+                case "04_road_day_rival_pass":
+                    if (!TrailerDuzhu() || !TrailerHoldRoad(PlaceId.Kaleth, 1, 0.40f, 1, 13.5f, 2))
+                        return false;
+                    ClearPasses();
+                    TrailerKeepPicture();
+                    return Traveling && Pace == 0 && LegDestination == PlaceId.Kaleth && MerchantMountTier == 2 && RoadBiome(LegProgress) == "Dune Sea";
                 case "05_sell_profit":
                     return TrailerGiveBought(PlaceId.Draven, 3, 20);
                 case "06_tavern_hire":
@@ -407,29 +411,29 @@ namespace Caravans.Play
                     ShotEnsureScoutPoints();
                     SetCoin(Mathf.Max(Coin, 200));
                     return !Traveling && Dock == PlaceId.Kharun && CanTakeRoad();
-                case "08_encounter_choice_result":
-                    return TrailerPauseOnRoad(PlaceId.Draven, 0.45f, 11f);
-                case "09_manifest_spoilage":
+                case "08_event_card_choice_result":
+                    return TrailerDuzhu() && TrailerPauseOnRoad(PlaceId.Draven, 0.45f, 11f);
+                case "09_manifest_condition":
                     return TrailerGiveSpoiled();
                 case "10_sandstorm_in":
-                    if (!TrailerOpenLeg(PlaceId.Draven, 2, 0.20f, 2, 11f))
+                    if (!TrailerDuzhu() || !TrailerOpenLeg(PlaceId.Draven, 1, 0.20f, 2, 11f))
                         return false;
                     if (!TrailerPlaceIncomingSandstorm())
                         return false;
-                    TrailerHoldDeparture(2);
+                    TrailerHoldDeparture(1);
                     TrailerKeepPicture();
-                    return Traveling && Pace == 0 && MerchantMountTier == 1 && WeatherAt(CaravanPoint) == WeatherKind.Clear;
+                    return Traveling && Pace == 0 && MerchantMountTier == 2 && WeatherAt(CaravanPoint) == WeatherKind.Clear;
                 case "11_night_road":
                     return TrailerDuzhu() && TrailerHoldRoad(PlaceId.Kaleth, 1, 0.42f, 2, 22f);
                 case "12_cargo_loss_result":
-                    return TrailerArmRushLoss(false);
+                    return TrailerDuzhu() && TrailerArmRushLoss(false);
                 case "13_living_lumber":
                     ShotDockAt(PlaceId.Zamath);
                     TrailerSetClock(1, EconomyRates.MorningHour);
                     return !Traveling && Dock == PlaceId.Zamath;
                 case "14_rank_up_toast":
                     return TrailerArmRank();
-                case "15_house":
+                case "15_house_apartment":
                     ShotDockAt(PlaceId.Kharun);
                     SetKharunPoints(6f * EconomyRates.StandingPointsPerRank);
                     TrailerSetClock(1, EconomyRates.MorningHour);
@@ -439,7 +443,7 @@ namespace Caravans.Play
                     SetCoin(2000);
                     TrailerSetClock(1, EconomyRates.MorningHour);
                     return !Traveling && Dock == PlaceId.Kharun && Coin >= 800 && !MountOwned("duzhu_3");
-                case "17_tavern_map_piece":
+                case "17_tavern_sarn_heirloom":
                     ShotDockAt(PlaceId.Kharun);
                     SetKharunPoints(100f);
                     SetCoin(2000);
@@ -451,9 +455,19 @@ namespace Caravans.Play
                     TrailerSetClock(1, EconomyRates.MorningHour);
                     return !Traveling && Dock == PlaceId.Thalor;
                 case "20_dusk_road":
-                    return TrailerDuzhu() && TrailerHoldRoad(PlaceId.Brineford, 2, 0.10f, 3, 17.5f);
-                case "21_westmark_gates":
-                    return TrailerArmWestmark();
+                    if (!TrailerDuzhu() || !TrailerHoldRoad(PlaceId.Kaleth, 1, 0.41f, 1, 17.5f, 2))
+                        return false;
+                    TrailerPinClock();
+                    TrailerKeepPicture();
+                    ClearPasses();
+                    return Traveling && Pace == 0 && LegDestination == PlaceId.Kaleth && MerchantMountTier == 2;
+                case "21_map_route_dotted":
+                    ShotDockAt(PlaceId.Kharun);
+                    TrailerDuzhu();
+                    FillKit();
+                    ShotShowNpcTokens();
+                    TrailerSetClock(1, EconomyRates.MorningHour);
+                    return !Traveling && Dock == PlaceId.Kharun && MerchantMountTier == 2 && CanTakeRoad();
                 // Trailer mount montage, editor-only.
                 case "m1_mount_thrask_dawn":
                     return TrailerThrask() && TrailerHoldRoad(PlaceId.Kaleth, 1, 0.41f, 1, 5.5f, 1);
@@ -794,7 +808,7 @@ namespace Caravans.Play
                 return false;
             ShotDockAt(PlaceId.Draven);
             stacks.Clear();
-            float[] integrity = { 0.25f, 0.96f, 0.98f, 0.99f, 1f };
+            float[] integrity = { 0.32f, 0.44f, 0.56f, 0.96f, 1f };
             int given = 0;
             for (int i = 0; i < WorldIds.GoodCount && given < integrity.Length; i++)
             {

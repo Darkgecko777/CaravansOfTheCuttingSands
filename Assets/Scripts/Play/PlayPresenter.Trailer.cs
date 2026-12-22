@@ -145,7 +145,8 @@ namespace Caravans.Play
             trailerFrame = 0;
             trailerLive = true;
             session.TrailerReleaseHold();
-            if (trailerShot == "01_dawn_crossing" || trailerShot == "03_road_day" || trailerShot == "04_road_dusk_to_night" || trailerShot == "06_rival_pass" || trailerShot == "10_sandstorm_in")
+            if (trailerShot == "01_dawn_crossing" || trailerShot == "03_road_day" || trailerShot == "04_road_dusk_to_night" || trailerShot == "06_rival_pass" || trailerShot == "10_sandstorm_in"
+                || trailerShot == "04_road_day_rival_pass" || trailerShot == "11_night_road" || trailerShot == "20_dusk_road")
                 session.TrailerKeepPicture();
             trailerSawNight = false;
             trailerSawVision = false;
@@ -258,7 +259,7 @@ namespace Caravans.Play
                     return true;
                 case "03_market_ledger_max_buy":
                 case "05_sell_profit":
-                case "09_manifest_spoilage":
+                case "09_manifest_condition":
                 case "14_rank_up_toast":
                 case "19_city_market":
                     page = Page.Market;
@@ -268,7 +269,7 @@ namespace Caravans.Play
                     SelectShop(GoodId.LivingLumber);
                     return true;
                 case "06_tavern_hire":
-                case "17_tavern_map_piece":
+                case "17_tavern_sarn_heirloom":
                     page = Page.Plaza;
                     plazaSpot = PlazaSpot.Tavern;
                     session.NoteTavernEntry();
@@ -278,7 +279,7 @@ namespace Caravans.Play
                     plazaSpot = PlazaSpot.Gates;
                     AskRoad(PlaceId.Draven);
                     return roadLit && pendingDest == PlaceId.Draven && session.CanScoutMarket(PlaceId.Draven);
-                case "15_house":
+                case "15_house_apartment":
                     page = Page.House;
                     return session.Dock == PlaceId.Kharun;
                 case "16_stables_mounts":
@@ -296,6 +297,12 @@ namespace Caravans.Play
                     plazaSpot = PlazaSpot.Gates;
                     TravelRoad.CaptureFrontCaravan = true;
                     return true;
+                case "21_map_route_dotted":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Gates;
+                    session.ShotShowNpcTokens();
+                    AskRoad(PlaceId.Draven);
+                    return roadLit && pendingDest == PlaceId.Draven;
                 default:
                     page = Page.Plaza;
                     plazaSpot = PlazaSpot.Gates;
@@ -444,7 +451,7 @@ namespace Caravans.Play
                     if (frame == TrailerAt(1.6d))
                         TrailerScout();
                     break;
-                case "08_encounter_choice_result":
+                case "08_event_card_choice_result":
                     if (frame == TrailerAt(1.0d))
                         TrailerOpenDagh();
                     else if (frame == TrailerAt(3.0d))
@@ -470,11 +477,11 @@ namespace Caravans.Play
                     if (frame == TrailerAt(1.6d))
                         TrailerBuyDuzhu();
                     break;
-                case "17_tavern_map_piece":
+                case "17_tavern_sarn_heirloom":
                     if (frame == TrailerAt(2.0d))
                         TrailerBuyPiece();
                     break;
-                case "15_house":
+                case "15_house_apartment":
                     if (frame == TrailerAt(1.0d))
                     {
                         session.SetKharunPoints(7f * EconomyRates.StandingPointsPerRank);
@@ -486,9 +493,12 @@ namespace Caravans.Play
                     if (frame == TrailerAt(2.0d))
                         TrailerEmbarkSarn();
                     break;
-                case "21_westmark_gates":
-                    if (frame == TrailerAt(1.6d))
-                        TrailerAskSarn();
+                case "04_road_day_rival_pass":
+                    if (frame == TrailerAt(1.0d))
+                    {
+                        session.ClearPasses();
+                        TrailerStartRival();
+                    }
                     break;
             }
         }
@@ -1023,24 +1033,24 @@ namespace Caravans.Play
                 case "m3_mount_pincer_dusk":
                 case "02_leave_kharun_gates":
                 case "03_market_ledger_max_buy":
-                case "04_road_day_2x":
+                case "04_road_day_rival_pass":
                 case "05_sell_profit":
                 case "06_tavern_hire":
                 case "07_gates_scout_report":
-                case "08_encounter_choice_result":
-                case "09_manifest_spoilage":
+                case "08_event_card_choice_result":
+                case "09_manifest_condition":
                 case "10_sandstorm_in":
                 case "11_night_road":
                 case "12_cargo_loss_result":
                 case "13_living_lumber":
                 case "14_rank_up_toast":
-                case "15_house":
+                case "15_house_apartment":
                 case "16_stables_mounts":
-                case "17_tavern_map_piece":
+                case "17_tavern_sarn_heirloom":
                 case "18_sarn_road_embark":
                 case "19_city_market":
                 case "20_dusk_road":
-                case "21_westmark_gates":
+                case "21_map_route_dotted":
                     return true;
                 default:
                     return false;
@@ -1129,7 +1139,7 @@ namespace Caravans.Play
                     return 300;
                 // Trailer remake, editor-only.
                 case "01_dawn_crossing":
-                    return 780;
+                    return 480;
                 case "20_dusk_road":
                     return 390;
                 case "m1_mount_thrask_dawn":
@@ -1138,26 +1148,26 @@ namespace Caravans.Play
                     return 300;
                 case "02_leave_kharun_gates":
                 case "03_market_ledger_max_buy":
-                case "04_road_day_2x":
+                case "04_road_day_rival_pass":
                 case "07_gates_scout_report":
-                case "08_encounter_choice_result":
+                case "08_event_card_choice_result":
                 case "11_night_road":
                 case "12_cargo_loss_result":
-                case "17_tavern_map_piece":
+                case "17_tavern_sarn_heirloom":
                     return 360;
                 case "05_sell_profit":
                 case "06_tavern_hire":
-                case "09_manifest_spoilage":
+                case "09_manifest_condition":
                 case "13_living_lumber":
                 case "14_rank_up_toast":
                 case "16_stables_mounts":
                 case "18_sarn_road_embark":
                 case "19_city_market":
-                case "21_westmark_gates":
+                case "21_map_route_dotted":
                     return 300;
                 case "10_sandstorm_in":
                     return 420;
-                case "15_house":
+                case "15_house_apartment":
                     return 240;
                 default:
                     return 0;

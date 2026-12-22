@@ -55,7 +55,7 @@ namespace Caravans.FrontDoor
         public static readonly Color LogSecondary = new Color32(0x60, 0x46, 0x2C, 0xFF);
         public static readonly Color LogHeader = new Color32(0x46, 0x2E, 0x1A, 0xFF);
         public static readonly Color Gold = Shimmer;
-        public static readonly Color GoldBright = Shimmer;
+        public static readonly Color GoldBright = new Color32(0xE0, 0xB0, 0x70, 0xFF);
         public static readonly Color GoldDim = new Color(0.75f, 0.62f, 0.32f, 1f);
         public static readonly Color TitleGold = Shimmer;
         public static readonly Color Subtitle = new Color(0.85f, 0.72f, 0.5f, 1f);
@@ -390,7 +390,7 @@ namespace Caravans.FrontDoor
                 label.color = FrontUi.Disabled;
             else if (pressed)
                 label.color = ButtonSkin.LabelPressed;
-            else if (over || shown)
+            else if (shown)
                 label.color = FrontUi.GoldBright;
             else
                 label.color = FrontUi.Gold;

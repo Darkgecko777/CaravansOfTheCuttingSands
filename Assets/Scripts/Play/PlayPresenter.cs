@@ -3464,7 +3464,7 @@ namespace Caravans.Play
         float ConditionSlotWidth()
         {
 #if UNITY_EDITOR
-            if (trailerShot == "09_manifest_spoilage")
+            if (trailerShot == "09_manifest_condition")
                 return 160f;
 #endif
             return 72f;
@@ -3473,7 +3473,7 @@ namespace Caravans.Play
         float ConditionBarHeight()
         {
 #if UNITY_EDITOR
-            if (trailerShot == "09_manifest_spoilage")
+            if (trailerShot == "09_manifest_condition")
                 return 18f;
 #endif
             return 6f;
@@ -6162,26 +6162,26 @@ namespace Caravans.Play
                     return ShotSpeakerRepeat();
                 case "speaker-tavern-keeper":
                     return ShotSpeakerKeeper();
-                case "store-market":
-                    return ShotStoreMarket();
-                case "store-gates":
-                    return ShotStoreGates();
-                case "store-road-day":
-                    return ShotStoreRoad(13.5f);
-                case "store-road-night":
-                    return ShotStoreRoad(21f);
-                case "store-event":
-                    return ShotStoreEvent();
-                case "store-rival":
-                    return ShotStoreRival();
-                case "store-swift":
-                    return ShotStoreSwift();
-                case "store-tavern":
-                    return ShotStoreTavern();
-                case "store-lore":
-                    return ShotStoreLore();
-                case "store-thalor":
-                    return ShotStoreThalor();
+                case "store-market-buy":
+                    return ShotStoreMarketBuy();
+                case "store-market-sell":
+                    return ShotStoreMarketSell();
+                case "store-living-lumber":
+                    return ShotStoreLivingLumber();
+                case "store-tavern-agents":
+                    return ShotStoreTavernAgents();
+                case "store-tavern-rumours":
+                    return ShotStoreTavernRumours();
+                case "store-gates-route":
+                    return ShotStoreGatesRoute();
+                case "store-road-day-riders":
+                    return ShotStoreRoadDayRiders();
+                case "store-rival-pass":
+                    return ShotStoreRivalPass();
+                case "store-stables":
+                    return ShotStoreStables();
+                case "store-house-apartment":
+                    return ShotStoreHouseApartment();
                 default:
                     return false;
             }
