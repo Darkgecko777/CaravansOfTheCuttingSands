@@ -6193,6 +6193,8 @@ namespace Caravans.Play
                     return ShotTravelAt(21f);
                 case "travel-rival":
                     return ShotRivalPass();
+                case "travel-draven":
+                    return ShotTravelDraven();
                 case "sand-swift":
                     return ShotSandSwift();
                 case "speaker-intro":
@@ -6278,7 +6280,7 @@ namespace Caravans.Play
         bool ShotTravelRoad()
         {
             // A later shot docks the caravan. The road pictures after that have to depart again.
-            if (!travelRoadShot || !session.Traveling)
+            if (!travelRoadShot || !session.Traveling || session.LegDestination != PlaceId.Kaleth)
             {
                 ShotClearOverlays();
                 if (session.Dock != PlaceId.Kharun || session.Traveling)
@@ -6315,6 +6317,31 @@ namespace Caravans.Play
             }
 
             return travelDemo != null && travelDemo.SecondLegShown;
+        }
+
+        bool ShotTravelDraven()
+        {
+            if (!travelRoadShot || !session.Traveling || session.LegDestination != PlaceId.Draven)
+            {
+                ShotClearOverlays();
+                if (session.Dock != PlaceId.Kharun || session.Traveling)
+                    session.ShotDockAt(PlaceId.Kharun);
+                session.ChooseRoadPace(RoadPace.Steady);
+                if (!session.DepartTo(PlaceId.Draven))
+                    return false;
+                session.ChoosePace(1);
+                page = Page.Plaza;
+                travelRoadShot = true;
+                roadPushed = false;
+                rivalPassHeld = false;
+                FinishShot();
+                return false;
+            }
+
+            if (travelDemo == null || !travelDemo.OpeningShown)
+                return false;
+            session.SetPaused(true);
+            return travelDemo.PictureShown;
         }
 
         bool ShotRivalPass()

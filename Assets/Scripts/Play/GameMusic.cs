@@ -5,16 +5,12 @@ using UnityEngine.SceneManagement;
 
 namespace Caravans.Play
 {
-    // Looping play music. Two voices crossfade. Night eases across the hour
-    // before dawn and the hour before dusk: open from 6 to 17, half volume
-    // and a low-pass from 18 to 5. A clock jump follows the new hour.
+    // Looping play music. Two voices crossfade. Volume is SessionSettings.Music
+    // at every hour. A sandstorm crossfades to the storm clip and back.
     public sealed class GameMusic : MonoBehaviour
     {
         public const float RoadFadeSeconds = 1.5f;
         public const float TownFadeSeconds = 0.8f;
-        const float NightVolume = 0.5f;
-        const float NightCutoff = 1000f;
-        const float OpenCutoff = 22000f;
         const string CreditsResource = "Audio/Music/CreditsTheme";
         const string TradePostResource = "Audio/Music/Trade Post (Silk Road)";
 
@@ -28,7 +24,6 @@ namespace Caravans.Play
         static GameMusic instance;
 
         AudioSource[] voices;
-        AudioLowPassFilter[] filters;
         AudioMixerGroup musicGroup;
         AudioMixerGroup sfxGroup;
         CaravanSession session;
@@ -113,7 +108,6 @@ namespace Caravans.Play
             DontDestroyOnLoad(gameObject);
             SceneManager.sceneLoaded += OnSceneLoaded;
             voices = new AudioSource[2];
-            filters = new AudioLowPassFilter[2];
             for (int i = 0; i < 2; i++)
             {
                 var child = new GameObject(i == 0 ? "MusicA" : "MusicB");
@@ -123,11 +117,7 @@ namespace Caravans.Play
                 source.loop = true;
                 source.spatialBlend = 0f;
                 source.dopplerLevel = 0f;
-                AudioLowPassFilter filter = child.AddComponent<AudioLowPassFilter>();
-                filter.enabled = false;
-                filter.cutoffFrequency = OpenCutoff;
                 voices[i] = source;
-                filters[i] = filter;
             }
 
             LoadMixer();
@@ -160,10 +150,9 @@ namespace Caravans.Play
 
             if (session == null || !session.Traveling)
                 tripTerrain = "";
-            float hour;
             string resource;
             float fade;
-            Pick pick = Choose(out resource, out fade, out hour);
+            Pick pick = Choose(out resource, out fade);
             if (pick == Pick.Silence)
             {
                 Silence();
@@ -173,17 +162,15 @@ namespace Caravans.Play
             if (pick == Pick.Play)
                 Play(resource, fade);
             TickFade(Step());
-            ApplyNight(hour);
+            ApplyGain();
         }
 
-        Pick Choose(out string resource, out float fade, out float hour)
+        Pick Choose(out string resource, out float fade)
         {
             resource = "";
             fade = TownFadeSeconds;
-            hour = 12f;
             if (session != null)
             {
-                hour = session.Hour;
                 if (session.EndScreenUp)
                 {
                     resource = CreditsResource;
@@ -312,31 +299,24 @@ namespace Caravans.Play
             blend = 0f;
         }
 
-        void ApplyNight(float hour)
+        void ApplyGain()
         {
-            float night = NightAmount(hour);
-            float gain = SessionSettings.Music * Mathf.Lerp(1f, NightVolume, night);
-            bool dull = night > 0.001f;
-            float cutoff = Mathf.Lerp(OpenCutoff, NightCutoff, night);
+            float gain = SessionSettings.Music;
             float outgoing = blendTo >= 0 ? 1f - blend : 1f;
-            SetVoice(front, gain * outgoing, dull, cutoff);
+            SetVoice(front, gain * outgoing);
             if (blendTo >= 0)
-                SetVoice(blendTo, gain * blend, dull, cutoff);
+                SetVoice(blendTo, gain * blend);
             else
-                SetVoice(1 - front, 0f, false, OpenCutoff);
+                SetVoice(1 - front, 0f);
         }
 
-        void SetVoice(int index, float volume, bool dull, float cutoff)
+        void SetVoice(int index, float volume)
         {
             AudioSource source = voices[index];
             source.loop = true;
             source.volume = volume;
             if (musicGroup != null && source.outputAudioMixerGroup != musicGroup)
                 source.outputAudioMixerGroup = musicGroup;
-            AudioLowPassFilter filter = filters[index];
-            filter.enabled = dull && volume > 0.0001f;
-            if (filter.enabled)
-                filter.cutoffFrequency = cutoff;
         }
 
         void Silence()
@@ -350,8 +330,6 @@ namespace Caravans.Play
                 voices[i].Stop();
                 voices[i].clip = null;
                 voices[i].volume = 0f;
-                if (filters[i] != null)
-                    filters[i].enabled = false;
             }
 
             targetResource = "";
@@ -385,20 +363,6 @@ namespace Caravans.Play
             }
 
             return null;
-        }
-
-        static float NightAmount(float hour)
-        {
-            float dawn = EconomyRates.MorningHour;
-            float dusk = EconomyRates.NightHour;
-            hour = Mathf.Repeat(hour, 24f);
-            if (hour >= dawn && hour < dusk - 1f)
-                return 0f;
-            if (hour >= dusk || hour < dawn - 1f)
-                return 1f;
-            if (hour < dawn)
-                return 1f - Mathf.SmoothStep(0f, 1f, hour - (dawn - 1f));
-            return Mathf.SmoothStep(0f, 1f, hour - (dusk - 1f));
         }
 
         static float Step()

@@ -139,6 +139,15 @@ public static class UiScreenshots
         ShotOf("juice-sale-loss", "juice_03_sale_loss.png", "SampleScene", "Draven sale with a loss line and a rising sale number.", Kind.Play, Kind.Play),
     };
 
+    static readonly Shot[] TravelShots =
+    {
+        ShotOf("show-play", null, null, null, Kind.Title, Kind.Play),
+        ShotOf("travel-midday", "travel_01_dune_day.png", "SampleScene", "Dune Sea road, day. The mount walks behind the near strip, legs whole above the crest, contact shadow visible.", Kind.Play, Kind.Play),
+        ShotOf("travel-night", "travel_02_dune_night.png", "SampleScene", "Dune Sea road, night. The mount walks behind the near strip, legs whole above the crest, contact shadow visible.", Kind.Play, Kind.Play),
+        ShotOf("travel-draven", "travel_03_draven.png", "SampleScene", "Draven road. The mount stands on the near ground behind that edge, legs whole, contact shadow visible.", Kind.Play, Kind.Play),
+        ShotOf("travel-rival", "travel_04_rival_pass.png", "SampleScene", "Rival pass. The rival is fully faded in and clear of the player.", Kind.Play, Kind.Play),
+    };
+
     const string Notes =
         "The encounter card shows a title, a scene, and two or three choices. A hint can sit under a choice. 33_encounter.png is Soft Ground with hints under both choices. 33b_event_card.png is Dagh Counts Packs, mid-leg on the Draven road, with three choices and their hints. 34_camp.png is the Draven road, opening on Highlands, with Camp pressed on the travel panel and Forage visible. 35_resume_pace.png is that road after camp, opening on Highlands, with the clock advanced and Steady available on the panel. Forage is hidden there. Push sits on the travel panel. The capture holds two of four action pips until camp refills the pool to four. Hovering a good names it and how it fades. On a shop cell, a caravan cell, and the selected name, that line also names the town role in the role colour. On a travel-scene road the weather badge sits on the lower band of the taller top bar and reads Day or Night and the weather. Play has no separate dialog type.\n\n"
         + "21_plaza_gates.png is the gates with no road lit. The painted map is the whole region, from Rukh and Sarn's Rest at the top down to Sorel, letterboxed above the band. 30_travel_map.png is those same gates with the Kharûn to Draven road lit. That gates view is the travel map the player opens, and the neighbour road buttons stay on its panel.\n\n"
@@ -234,6 +243,16 @@ public static class UiScreenshots
         BeginCaptureRun("");
     }
 
+    [MenuItem("Caravans/Capture Travel Screenshots")]
+    public static void CaptureTravel()
+    {
+        SessionState.SetString(ListKey, "travel");
+        SessionState.SetString(FolderKey, "Screenshots/Travel_Dec23");
+        SessionState.SetBool(SkipPrepareKey, true);
+        Directory.CreateDirectory(Path.Combine(ProjectRoot(), "Screenshots/Travel_Dec23"));
+        BeginCaptureRun("");
+    }
+
     static void ClearStoreKeys()
     {
         SessionState.SetString(ListKey, "");
@@ -250,8 +269,15 @@ public static class UiScreenshots
         get { return SessionState.GetString(ListKey, "") == "juice"; }
     }
 
+    static bool TravelList
+    {
+        get { return SessionState.GetString(ListKey, "") == "travel"; }
+    }
+
     static Shot[] ActiveShots()
     {
+        if (TravelList)
+            return TravelShots;
         if (JuiceList)
             return JuiceShots;
         return StoreList ? StoreShots : Shots;
@@ -551,6 +577,7 @@ public static class UiScreenshots
             || shot.Apply == "travel-dawn" || shot.Apply == "travel-midday"
             || shot.Apply == "travel-dusk" || shot.Apply == "travel-night"
             || shot.Apply == "travel-rival"
+            || shot.Apply == "travel-draven"
             || shot.Apply == "event-card"
             || shot.Apply == "store-road-day" || shot.Apply == "store-road-night"
             || shot.Apply == "store-event" || shot.Apply == "store-rival"
@@ -576,9 +603,9 @@ public static class UiScreenshots
                 count++;
         }
 
-        if (!StoreList && !JuiceList)
+        if (!StoreList && !JuiceList && !TravelList)
             WriteIndex();
-        string folder = JuiceList ? "Screenshots/Juice_Dec23/." : StoreList ? "Screenshots/Store_Dec22/." : "Screenshots/.";
+        string folder = TravelList ? "Screenshots/Travel_Dec23/." : JuiceList ? "Screenshots/Juice_Dec23/." : StoreList ? "Screenshots/Store_Dec22/." : "Screenshots/.";
         UnityEngine.Debug.Log("Captured " + count + " screenshots to " + folder);
         SessionState.SetString(OnlyKey, "");
         SessionState.SetBool(SkipPrepareKey, false);
