@@ -42,18 +42,58 @@ namespace Caravans.FrontDoor
         float macroLerpT;
 
         public SandBedSim(int seed)
+            : this(seed, false, false)
+        {
+        }
+
+        public static SandBedSim ForRoad(int seed)
+        {
+            return new SandBedSim(seed, true, false);
+        }
+
+        public static SandBedSim ForWind(int seed)
+        {
+            return new SandBedSim(seed, true, true);
+        }
+
+        SandBedSim(int seed, bool road, bool wind)
         {
             random = new System.Random(seed);
             microSeed = seed + 3;
             shimmerSeed = 91;
-            layers = new[]
+            if (wind)
             {
-                Layer.Make(180, 0.55f, 0.35f, 1.55f, 0.70f, 0.65f, 6.50f, new Color(1f, 0.92f, 0.35f, 1f), 0.18f, 0.75f, 80f, false, 820f, 1180f, seed + 11),
-                Layer.Make(170, 0.72f, 0.55f, 1.30f, 0.95f, 0.80f, 5.75f, new Color(1f, 0.93f, 0.38f, 1f), 0.14f, 0.55f, 40f, false, 620f, 1000f, seed + 19),
-                Layer.Make(220, 1.00f, 0.70f, 1.05f, 1.25f, 1.00f, 4.75f, new Color(1f, 0.94f, 0.40f, 1f), 0.11f, 0.40f, 0f, true, 400f, 860f, seed + 29),
-                Layer.Make(180, 1.10f, 0.90f, 0.90f, 1.55f, 1.05f, 4.25f, new Color(1f, 0.95f, 0.42f, 1f), 0.09f, 0.30f, -30f, false, 260f, 700f, seed + 37),
-                Layer.Make(190, 1.20f, 1.10f, 0.70f, 2.10f, 1.10f, 4.00f, new Color(1f, 0.96f, 0.45f, 1f), 0.07f, 0.18f, -50f, false, 100f, 580f, seed + 47),
-            };
+                layers = new[]
+                {
+                    Layer.Make(20, 1.15f, 0.20f, 0.35f, 1.40f, 1.05f, 2.40f, new Color(1f, 0.94f, 0.55f, 1f), 0.08f, 0f, 0f, false, 40f, 1040f, seed + 11),
+                    Layer.Make(18, 1.25f, 0.18f, 0.30f, 1.55f, 1.10f, 2.00f, new Color(1f, 0.95f, 0.58f, 1f), 0.07f, 0f, 0f, true, 40f, 1040f, seed + 19),
+                    Layer.Make(18, 1.35f, 0.16f, 0.28f, 1.70f, 1.15f, 1.70f, new Color(1f, 0.96f, 0.60f, 1f), 0.06f, 0f, 0f, false, 40f, 1040f, seed + 29),
+                    Layer.Make(20, 1.45f, 0.14f, 0.25f, 1.85f, 1.20f, 1.50f, new Color(1f, 0.96f, 0.62f, 1f), 0.05f, 0f, 0f, false, 40f, 1040f, seed + 37),
+                };
+            }
+            else if (road)
+            {
+                layers = new[]
+                {
+                    Layer.Make(800, 1.05f, 0.22f, 0.40f, 1.20f, 1.00f, 3.00f, new Color(1f, 0.92f, 0.38f, 1f), 0.08f, 0f, 0f, false, 40f, 1040f, seed + 11),
+                    Layer.Make(800, 1.15f, 0.20f, 0.36f, 1.35f, 1.05f, 2.60f, new Color(1f, 0.93f, 0.40f, 1f), 0.07f, 0f, 0f, false, 40f, 1040f, seed + 19),
+                    Layer.Make(800, 1.25f, 0.18f, 0.32f, 1.50f, 1.10f, 2.20f, new Color(1f, 0.94f, 0.42f, 1f), 0.06f, 0f, 0f, true, 40f, 1040f, seed + 29),
+                    Layer.Make(800, 1.35f, 0.16f, 0.28f, 1.65f, 1.15f, 1.80f, new Color(1f, 0.95f, 0.44f, 1f), 0.05f, 0f, 0f, false, 40f, 1040f, seed + 37),
+                    Layer.Make(800, 1.45f, 0.14f, 0.24f, 1.80f, 1.20f, 1.50f, new Color(1f, 0.96f, 0.46f, 1f), 0.05f, 0f, 0f, false, 40f, 1040f, seed + 47),
+                };
+            }
+            else
+            {
+                layers = new[]
+                {
+                    Layer.Make(180, 0.55f, 0.35f, 1.55f, 0.70f, 0.65f, 6.50f, new Color(1f, 0.92f, 0.35f, 1f), 0.18f, 0.75f, 80f, false, 820f, 1180f, seed + 11),
+                    Layer.Make(170, 0.72f, 0.55f, 1.30f, 0.95f, 0.80f, 5.75f, new Color(1f, 0.93f, 0.38f, 1f), 0.14f, 0.55f, 40f, false, 620f, 1000f, seed + 19),
+                    Layer.Make(220, 1.00f, 0.70f, 1.05f, 1.25f, 1.00f, 4.75f, new Color(1f, 0.94f, 0.40f, 1f), 0.11f, 0.40f, 0f, true, 400f, 860f, seed + 29),
+                    Layer.Make(180, 1.10f, 0.90f, 0.90f, 1.55f, 1.05f, 4.25f, new Color(1f, 0.95f, 0.42f, 1f), 0.09f, 0.30f, -30f, false, 260f, 700f, seed + 37),
+                    Layer.Make(190, 1.20f, 1.10f, 0.70f, 2.10f, 1.10f, 4.00f, new Color(1f, 0.96f, 0.45f, 1f), 0.07f, 0.18f, -50f, false, 100f, 580f, seed + 47),
+                };
+            }
+
             int count = 0;
             for (int i = 0; i < layers.Length; i++)
                 count += layers[i].Count;

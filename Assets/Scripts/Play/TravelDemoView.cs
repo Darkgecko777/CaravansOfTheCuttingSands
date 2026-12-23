@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Caravans.FrontDoor;
 using UnityEngine;
 
 namespace Caravans.Play
@@ -397,33 +398,51 @@ namespace Caravans.Play
                 Destroy(unlit);
             if (edge != null)
                 Destroy(edge);
-#if UNITY_EDITOR
             if (stormHazeTexture != null)
                 Destroy(stormHazeTexture);
-#endif
+            if (stormGrainMesh != null)
+                Destroy(stormGrainMesh);
+            if (windGrainMesh != null)
+                Destroy(windGrainMesh);
         }
 
-#if UNITY_EDITOR
         const int StormOrder = 200;
         const int StormStreakCount = 7;
         Transform stormRoot;
         SpriteRenderer stormHaze;
+        SpriteRenderer weatherTint;
         SpriteRenderer[] stormStreaks;
         Texture2D stormHazeTexture;
         float stormShift;
+        SandBedSim stormSim;
+        SandBedSim windSim;
+        Mesh stormGrainMesh;
+        Mesh windGrainMesh;
+        MeshRenderer stormGrains;
+        MeshRenderer windGrains;
+        Vector3[] stormGrainVerts;
+        Vector3[] windGrainVerts;
+        Color32[] stormGrainColors;
+        Color32[] windGrainColors;
 
-        // Trailer remake, editor-only. Sand haze and streaks for the sandstorm clip.
         public void ShowCaptureStorm(float weight)
         {
-            float storm = Mathf.Clamp01(weight);
-            if (storm <= 0.001f)
+            ShowRoadWeather(new WeatherLook.Weights { Sandstorm = Mathf.Clamp01(weight) }, Time.unscaledDeltaTime);
+        }
+
+        public void ShowRoadWeather(WeatherLook.Weights weights, float dt)
+        {
+            float storm = Mathf.Clamp01(weights.Sandstorm);
+            float heat = Mathf.Clamp01(weights.Heat);
+            float wind = Mathf.Clamp01(weights.Wind);
+            if (storm <= 0.001f && heat <= 0.001f && wind <= 0.001f)
             {
                 if (stormRoot != null)
                     stormRoot.gameObject.SetActive(false);
                 return;
             }
 
-            EnsureCaptureStorm();
+            EnsureRoadWeather();
             stormRoot.gameObject.SetActive(true);
             float width;
             float height;
@@ -431,18 +450,47 @@ namespace Caravans.Play
             float cy;
             VisibleSpan(out width, out height, out cx, out cy);
             Vector2 hazeSize = stormHaze.sprite != null ? stormHaze.sprite.bounds.size : Vector2.one;
-            stormHaze.transform.localScale = new Vector3(
+            Vector3 cover = new Vector3(
                 width * 1.04f / Mathf.Max(0.01f, hazeSize.x),
                 height * 1.04f / Mathf.Max(0.01f, hazeSize.y),
                 1f);
+            stormHaze.transform.localScale = cover;
             stormHaze.transform.position = new Vector3(cx, cy, 0f);
-            Color haze = WeatherLook.HazeColour(new WeatherLook.Weights { Sandstorm = storm });
+            weatherTint.transform.localScale = new Vector3(width * 1.04f, height * 1.04f, 1f);
+            weatherTint.transform.position = new Vector3(cx, cy, 0f);
+
+            Color haze = WeatherLook.HazeColour(weights);
             stormHaze.color = haze;
+            stormHaze.enabled = haze.a >= 0.002f && storm > 0.001f;
+
+            float tintAlpha = 0f;
+            Color tint = Color.white;
+            if (storm <= 0.001f)
+            {
+                if (heat >= wind)
+                {
+                    tint = new Color(1f, 0.86f, 0.55f, 1f);
+                    tintAlpha = Mathf.Min(0.12f, 0.12f * heat);
+                }
+                else
+                {
+                    tint = new Color(0.82f, 0.88f, 0.95f, 1f);
+                    tintAlpha = Mathf.Min(0.12f, 0.12f * wind);
+                }
+            }
+
+            weatherTint.color = new Color(tint.r, tint.g, tint.b, tintAlpha);
+            weatherTint.enabled = tintAlpha >= 0.002f;
+
             stormShift += 0.12f * Mathf.Max(storm, 0.15f);
             float span = width + 8f;
             for (int i = 0; i < stormStreaks.Length; i++)
             {
                 SpriteRenderer streak = stormStreaks[i];
+                bool show = storm > 0.001f;
+                streak.enabled = show;
+                if (!show)
+                    continue;
                 float band = (i + 0.5f) / stormStreaks.Length;
                 float y = cy + height * (0.42f + 0.50f * band) - height * 0.5f;
                 float speed = 1.1f + i * 0.16f;
@@ -451,13 +499,68 @@ namespace Caravans.Play
                 float alpha = haze.a * (0.28f + 0.12f * (i % 3));
                 streak.color = new Color(haze.r, haze.g, haze.b, alpha);
             }
+
+            float step = Mathf.Max(0f, dt);
+            if (storm > 0.001f)
+            {
+                TickRoadGrains(stormSim, step);
+                DrawRoadGrains(stormSim, stormGrainMesh, stormGrains, stormGrainVerts, stormGrainColors, storm, height);
+            }
+            else if (stormGrains != null)
+                stormGrains.enabled = false;
+
+            if (wind > 0.001f && storm <= 0.001f)
+            {
+                TickRoadGrains(windSim, step);
+                DrawRoadGrains(windSim, windGrainMesh, windGrains, windGrainVerts, windGrainColors, wind, height);
+            }
+            else if (windGrains != null)
+                windGrains.enabled = false;
         }
 
-        void EnsureCaptureStorm()
+        static void TickRoadGrains(SandBedSim sim, float dt)
+        {
+            if (sim == null)
+                return;
+            const float maxStep = 1f / 60f;
+            float left = Mathf.Min(dt, 2f);
+            while (left > 0.0001f)
+            {
+                float slice = left > maxStep ? maxStep : left;
+                sim.Tick(slice);
+                left -= slice;
+            }
+        }
+
+        void DrawRoadGrains(
+            SandBedSim sim,
+            Mesh mesh,
+            MeshRenderer renderer,
+            Vector3[] vertices,
+            Color32[] colors,
+            float fade,
+            float viewHeight)
+        {
+            if (sim == null || mesh == null || renderer == null || cam == null)
+                return;
+            float scale = viewHeight / SandBedSim.ViewH;
+            renderer.transform.SetParent(stormRoot, false);
+            renderer.transform.position = cam.transform.position;
+            renderer.transform.rotation = Quaternion.identity;
+            renderer.transform.localScale = new Vector3(scale, scale, 1f);
+            var origin = new Vector3(-SandBedSim.ViewW * 0.5f, -SandBedSim.ViewH * 0.5f, 1f);
+            sim.Write(vertices, colors, origin, SandBedSim.ViewW * 0.5f, SandBedSim.ViewH * 0.5f, fade);
+            mesh.vertices = vertices;
+            mesh.colors32 = colors;
+            mesh.RecalculateBounds();
+            renderer.enabled = fade >= 0.002f;
+        }
+
+        void EnsureRoadWeather()
         {
             if (stormRoot != null)
                 return;
-            var host = new GameObject("CaptureStorm");
+            var host = new GameObject("RoadWeather");
             host.transform.SetParent(transform, false);
             stormRoot = host.transform;
             stormHazeTexture = WeatherLook.BuildHazeTexture(4765690);
@@ -473,6 +576,14 @@ namespace Caravans.Play
             stormHaze.sprite = hazeSprite;
             stormHaze.sortingOrder = StormOrder;
             UseSprite(stormHaze);
+
+            var tintObject = new GameObject("Tint");
+            tintObject.transform.SetParent(stormRoot, false);
+            weatherTint = tintObject.AddComponent<SpriteRenderer>();
+            weatherTint.sprite = TravelDemoSprites.Solid();
+            weatherTint.sortingOrder = StormOrder - 1;
+            UseSprite(weatherTint);
+
             Sprite solid = TravelDemoSprites.Solid();
             stormStreaks = new SpriteRenderer[StormStreakCount];
             for (int i = 0; i < StormStreakCount; i++)
@@ -488,9 +599,61 @@ namespace Caravans.Play
                 stormStreaks[i] = streak;
             }
 
+            stormSim = SandBedSim.ForRoad(4765690);
+            windSim = SandBedSim.ForWind(4765691);
+            stormGrainMesh = BuildGrainMesh(stormSim.GrainCount, out stormGrainVerts, out stormGrainColors);
+            windGrainMesh = BuildGrainMesh(windSim.GrainCount, out windGrainVerts, out windGrainColors);
+            stormGrains = MakeGrainRenderer("StormGrains", stormGrainMesh, StormOrder + 2);
+            windGrains = MakeGrainRenderer("WindGrains", windGrainMesh, StormOrder + 2);
             stormRoot.gameObject.SetActive(false);
         }
-#endif
+
+        Mesh BuildGrainMesh(int quads, out Vector3[] vertices, out Color32[] colors)
+        {
+            vertices = new Vector3[quads * 4];
+            colors = new Color32[quads * 4];
+            var uvs = new Vector2[quads * 4];
+            var triangles = new int[quads * 6];
+            for (int i = 0; i < quads; i++)
+            {
+                int v = i * 4;
+                int t = i * 6;
+                uvs[v] = new Vector2(0f, 0f);
+                uvs[v + 1] = new Vector2(1f, 0f);
+                uvs[v + 2] = new Vector2(1f, 1f);
+                uvs[v + 3] = new Vector2(0f, 1f);
+                triangles[t] = v;
+                triangles[t + 1] = v + 1;
+                triangles[t + 2] = v + 2;
+                triangles[t + 3] = v;
+                triangles[t + 4] = v + 2;
+                triangles[t + 5] = v + 3;
+            }
+
+            var mesh = new Mesh();
+            mesh.name = "RoadSandGrains";
+            mesh.MarkDynamic();
+            mesh.vertices = vertices;
+            mesh.uv = uvs;
+            mesh.colors32 = colors;
+            mesh.triangles = triangles;
+            return mesh;
+        }
+
+        MeshRenderer MakeGrainRenderer(string name, Mesh mesh, int order)
+        {
+            var grainObject = new GameObject(name);
+            grainObject.transform.SetParent(stormRoot, false);
+            var filter = grainObject.AddComponent<MeshFilter>();
+            filter.sharedMesh = mesh;
+            var renderer = grainObject.AddComponent<MeshRenderer>();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.sharedMaterial = FrontArt.SandMaterial();
+            renderer.sortingOrder = order;
+            renderer.enabled = false;
+            return renderer;
+        }
 
         public void Show(TravelDemoChart chart, float distance, float hour, float scroll)
         {

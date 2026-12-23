@@ -169,6 +169,7 @@ namespace Caravans.Play
         int pinnedSeed;
         internal RunRandom encounterRandom;
         internal RunRandom npcRandom;
+        RunRandom weatherRandom;
 
         internal int RunSeed
         {
@@ -1917,12 +1918,26 @@ namespace Caravans.Play
                 return WeatherOnSegment(mapFrom, mapTo);
             if (Traveling)
                 return WeatherOn(travelFrom, travelTo);
-            return WeatherOn(PlaceId.Kharun, PlaceId.Draven);
+            return WeatherKind.Clear;
+        }
+
+        public WeatherKind WeatherForecast(PlaceId dest)
+        {
+            if (OnMapLeg())
+                return WeatherOnSegment(mapFrom, mapTo);
+            if (Traveling)
+                return WeatherOn(travelFrom, travelTo);
+            return WeatherOn(Dock, dest);
         }
 
         public string OutlookLine()
         {
             return Describe(WeatherAlongRoad(), "Ahead: ", "The leg takes longer.");
+        }
+
+        public string OutlookLine(PlaceId dest)
+        {
+            return Describe(WeatherForecast(dest), "Ahead: ", "The leg takes longer.");
         }
 
         public string LegWeatherLine()
@@ -3645,6 +3660,7 @@ namespace Caravans.Play
             encounterRandom = RunRandom.ForStream(seed, 0xE5C04111UL);
             rescueRandom = RunRandom.ForStream(seed, 0x5E5C0E01UL);
             npcRandom = RunRandom.ForStream(seed, 0x4E5C0DE5UL);
+            weatherRandom = RunRandom.ForStream(seed, 0x57EA7E12UL);
             BindMountStream(seed);
             lineRandom = null;
         }
@@ -3737,6 +3753,21 @@ namespace Caravans.Play
 
         void SeedWeather()
         {
+            GameConfig.EnsureLoaded();
+            if (weatherRandom == null)
+                weatherRandom = RunRandom.ForStream(runSeed == 0 ? 1 : runSeed, 0x57EA7E12UL);
+            masses.Clear();
+            WeatherFile weather = GameConfig.Weather;
+            bool stormNear = weatherRandom.NextDouble() < weather.sandstormNearStartChance;
+            bool heatNear = weatherRandom.NextDouble() < weather.mildNearStartChance;
+            bool windNear = weatherRandom.NextDouble() < weather.mildNearStartChance;
+            PlaceSeededMass(WeatherKind.Sandstorm, 0.16f, 0.00447f, stormNear, weather.sandstormNearHours, true);
+            PlaceSeededMass(WeatherKind.Heat, 0.18f, 0.00632f, heatNear, weather.mildNearHours, false);
+            PlaceSeededMass(WeatherKind.Wind, 0.14f, 0.005f, windNear, weather.mildNearHours, false);
+        }
+
+        void SeedFixedWeather()
+        {
             masses.Clear();
             masses.Add(new WeatherMass
             {
@@ -3759,6 +3790,209 @@ namespace Caravans.Play
                 Radius = 0.14f,
                 Velocity = new Vector2(-0.004f, 0.003f)
             });
+        }
+
+        void PlaceSeededMass(WeatherKind kind, float radius, float speed, bool near, float hours, bool sandstormStart)
+        {
+            const int retries = 48;
+            WeatherMass mass = new WeatherMass
+            {
+                Kind = kind,
+                Radius = radius,
+                Velocity = DriftVelocity(speed)
+            };
+            masses.Add(mass);
+            for (int attempt = 0; attempt < retries; attempt++)
+            {
+                mass.Center = new Vector2((float)weatherRandom.NextDouble(), (float)weatherRandom.NextDouble());
+                mass.Velocity = DriftVelocity(speed);
+                if (MassSeparated(mass) && MassMeetsReach(mass, near, hours, sandstormStart))
+                    return;
+            }
+
+            PlaceFallbackMass(mass, near, hours, sandstormStart);
+        }
+
+        Vector2 DriftVelocity(float speed)
+        {
+            float angle = (float)(weatherRandom.NextDouble() * Mathf.PI * 2.0);
+            return new Vector2(Mathf.Cos(angle) * speed, Mathf.Sin(angle) * speed);
+        }
+
+        bool MassSeparated(WeatherMass mass)
+        {
+            float gap = GameConfig.Weather.massMinSeparation;
+            for (int i = 0; i < masses.Count; i++)
+            {
+                WeatherMass other = masses[i];
+                if (other == mass)
+                    continue;
+                if (RoadPath.MapDistance(mass.Center, other.Center) < gap)
+                    return false;
+            }
+
+            return true;
+        }
+
+        bool MassMeetsReach(WeatherMass mass, bool near, float hours, bool sandstormStart)
+        {
+            bool hit = sandstormStart
+                ? MassHitsKharunStart(mass, hours)
+                : MassHitsNearRoads(mass, hours);
+            return near ? hit : !hit;
+        }
+
+        bool MassHitsKharunStart(WeatherMass mass, float hours)
+        {
+            Vector2[] saved = SaveMassCenters();
+            int steps = Mathf.Max(1, Mathf.CeilToInt(hours));
+            bool hit = false;
+            for (int step = 0; step <= steps && !hit; step++)
+            {
+                if (RoadPath.MapDistance(RoadGraph.DockPoint(PlaceId.Kharun), mass.Center) <= mass.Radius)
+                    hit = true;
+                IReadOnlyList<PlaceId> roads = RoadGraph.Neighbors(PlaceId.Kharun);
+                for (int i = 0; i < roads.Count && !hit; i++)
+                {
+                    if (RoadHitsMass(PlaceId.Kharun, roads[i], mass))
+                        hit = true;
+                }
+
+                if (step < steps)
+                    MoveWeather(1f);
+            }
+
+            RestoreMassCenters(saved);
+            return hit;
+        }
+
+        bool MassHitsNearRoads(WeatherMass mass, float hours)
+        {
+            Vector2[] saved = SaveMassCenters();
+            int steps = Mathf.Max(1, Mathf.CeilToInt(hours));
+            bool hit = false;
+            var from = new List<PlaceId>();
+            var to = new List<PlaceId>();
+            RoadGraph.CopyRoads(from, to);
+            for (int step = 0; step <= steps && !hit; step++)
+            {
+                for (int i = 0; i < from.Count && !hit; i++)
+                {
+                    int hopsA = RoadGraph.Hops(PlaceId.Kharun, from[i]);
+                    int hopsB = RoadGraph.Hops(PlaceId.Kharun, to[i]);
+                    if (hopsA > 2 && hopsB > 2)
+                        continue;
+                    if (RoadHitsMass(from[i], to[i], mass))
+                        hit = true;
+                }
+
+                if (step < steps)
+                    MoveWeather(1f);
+            }
+
+            RestoreMassCenters(saved);
+            return hit;
+        }
+
+        bool RoadHitsMass(PlaceId from, PlaceId to, WeatherMass mass)
+        {
+            IReadOnlyList<Vector2> samples = RoadGraph.Samples(from, to);
+            for (int i = 0; i < samples.Count; i++)
+            {
+                if (RoadPath.MapDistance(samples[i], mass.Center) <= mass.Radius)
+                    return true;
+            }
+
+            return false;
+        }
+
+        void PlaceFallbackMass(WeatherMass mass, bool near, float hours, bool sandstormStart)
+        {
+            Vector2[] spots = near
+                ? (sandstormStart ? KharunRoadSpots() : NearRoadSpots())
+                : FarMapSpots();
+            for (int i = 0; i < spots.Length; i++)
+            {
+                mass.Center = spots[i];
+                if (MassSeparated(mass) && MassMeetsReach(mass, near, hours, sandstormStart))
+                    return;
+            }
+
+            for (int i = 0; i < spots.Length; i++)
+            {
+                mass.Center = spots[i];
+                if (MassSeparated(mass))
+                    return;
+            }
+
+            mass.Center = spots[0];
+        }
+
+        Vector2[] KharunRoadSpots()
+        {
+            IReadOnlyList<PlaceId> roads = RoadGraph.Neighbors(PlaceId.Kharun);
+            var spots = new Vector2[roads.Count + 1];
+            spots[0] = RoadGraph.DockPoint(PlaceId.Kharun);
+            for (int i = 0; i < roads.Count; i++)
+            {
+                IReadOnlyList<Vector2> samples = RoadGraph.Samples(PlaceId.Kharun, roads[i]);
+                spots[i + 1] = samples[samples.Count / 2];
+            }
+
+            return spots;
+        }
+
+        Vector2[] NearRoadSpots()
+        {
+            var spots = new List<Vector2>();
+            var from = new List<PlaceId>();
+            var to = new List<PlaceId>();
+            RoadGraph.CopyRoads(from, to);
+            for (int i = 0; i < from.Count; i++)
+            {
+                int hopsA = RoadGraph.Hops(PlaceId.Kharun, from[i]);
+                int hopsB = RoadGraph.Hops(PlaceId.Kharun, to[i]);
+                if (hopsA > 2 && hopsB > 2)
+                    continue;
+                IReadOnlyList<Vector2> samples = RoadGraph.Samples(from[i], to[i]);
+                if (samples.Count == 0)
+                    continue;
+                spots.Add(samples[samples.Count / 2]);
+            }
+
+            if (spots.Count == 0)
+                spots.Add(RoadGraph.DockPoint(PlaceId.Kharun));
+            return spots.ToArray();
+        }
+
+        static Vector2[] FarMapSpots()
+        {
+            return new[]
+            {
+                new Vector2(0.08f, 0.08f),
+                new Vector2(0.92f, 0.08f),
+                new Vector2(0.08f, 0.92f),
+                new Vector2(0.92f, 0.92f),
+                new Vector2(0.50f, 0.08f),
+                new Vector2(0.50f, 0.92f),
+                new Vector2(0.08f, 0.50f),
+                new Vector2(0.92f, 0.50f)
+            };
+        }
+
+        Vector2[] SaveMassCenters()
+        {
+            var saved = new Vector2[masses.Count];
+            for (int i = 0; i < masses.Count; i++)
+                saved[i] = masses[i].Center;
+            return saved;
+        }
+
+        void RestoreMassCenters(Vector2[] saved)
+        {
+            int count = saved.Length < masses.Count ? saved.Length : masses.Count;
+            for (int i = 0; i < count; i++)
+                masses[i].Center = saved[i];
         }
 
         static string Describe(WeatherKind kind, string lead, string longer)
@@ -3784,6 +4018,7 @@ namespace Caravans.Play
             OpenShelves();
             BindStreams(EditorShotSeed);
             SpawnNpcs();
+            SeedFixedWeather();
         }
 
         PlaceId[] shotNpcDock;
@@ -4168,7 +4403,7 @@ namespace Caravans.Play
 
         internal void ShotResetWeather()
         {
-            SeedWeather();
+            SeedFixedWeather();
             Touch();
         }
 

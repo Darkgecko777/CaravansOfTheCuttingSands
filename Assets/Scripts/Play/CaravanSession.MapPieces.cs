@@ -919,6 +919,18 @@ namespace Caravans.Play
             return forecast;
         }
 
+        public WeatherKind ForecastSarnRoad()
+        {
+            if (RestPending)
+                return WeatherOnSegment(RestPoint(), RoadGraph.DockPoint(GatePlace()));
+            return WeatherOnSegment(RoadGraph.DockPoint(GatePlace()), RestPoint());
+        }
+
+        public string OutlookSarnLine()
+        {
+            return Describe(ForecastSarnRoad(), "Ahead: ", "The leg takes longer.");
+        }
+
         WeatherKind WeatherOnSegment(Vector2 from, Vector2 to)
         {
             WeatherKind worst = WeatherKind.Clear;

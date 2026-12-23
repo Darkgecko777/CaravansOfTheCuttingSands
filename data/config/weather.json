@@ -4,5 +4,10 @@
   "sandstormStretch": 1.4,
   "visionDay": 0.17,
   "visionNight": 0.09,
-  "visionSandstorm": 0.07
+  "visionSandstorm": 0.07,
+  "sandstormNearStartChance": 0.18,
+  "mildNearStartChance": 0.7,
+  "massMinSeparation": 0.22,
+  "sandstormNearHours": 24,
+  "mildNearHours": 48
 }

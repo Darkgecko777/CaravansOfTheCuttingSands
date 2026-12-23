@@ -24,7 +24,8 @@ namespace Caravans.Play.Tests
         public void TheRoadStartsClear()
         {
             var session = new CaravanSession();
-            Assert.AreEqual(WeatherKind.Clear, session.WeatherAlongRoad());
+            session.ShotResetWeather();
+            Assert.AreEqual(WeatherKind.Clear, session.WeatherForecast(PlaceId.Draven));
         }
 
         [Test]
@@ -463,6 +464,7 @@ namespace Caravans.Play.Tests
         public void AClearCrossingDrinksDayRoadHoursAtTheHigherRate()
         {
             var session = new CaravanSession();
+            session.ShotResetWeather();
             int day = session.Day;
             float hour = session.Hour;
             float water = session.WaterLitres;
@@ -750,6 +752,7 @@ namespace Caravans.Play.Tests
         public void CampRestoresTheWindowAfterNineTravelHours()
         {
             var session = new CaravanSession();
+            session.ShotResetWeather();
             float water = session.WaterLitres;
             int day = session.Day;
             float hour = session.Hour;
@@ -815,6 +818,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(5f, walkedNight, 0.001f);
 
             var session = new CaravanSession();
+            session.ShotResetWeather();
             Assert.IsFalse(session.CanWaitUntilDawn());
             session.SplitUntilStop(PlaceId.Draven, RoadPace.Steady, out float day, out float night);
             Assert.AreEqual(12f, day, 0.05f);
@@ -848,6 +852,7 @@ namespace Caravans.Play.Tests
         public void DayHoursOnTheRoadDrinkMoreThanNightHours()
         {
             var session = new CaravanSession();
+            session.ShotResetWeather();
             session.AdvanceHours(8f);
             float water = session.WaterLitres;
             float food = session.RationKg;
@@ -863,6 +868,7 @@ namespace Caravans.Play.Tests
         public void CampCanWaitUntilDawnWithoutSpendingTheTravelStore()
         {
             var session = new CaravanSession();
+            session.ShotResetWeather();
             float water = session.WaterLitres;
             float food = session.RationKg;
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
@@ -1696,6 +1702,7 @@ namespace Caravans.Play.Tests
         static float DistanceUntilCamp(RoadPace pace)
         {
             var session = new CaravanSession();
+            session.ShotResetWeather();
             session.ChooseRoadPace(pace);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             TickUntilCampPasses(session);
@@ -1705,6 +1712,7 @@ namespace Caravans.Play.Tests
         static float KitUntilCamp(RoadPace pace)
         {
             var session = new CaravanSession();
+            session.ShotResetWeather();
             float water = session.WaterLitres;
             session.ChooseRoadPace(pace);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));

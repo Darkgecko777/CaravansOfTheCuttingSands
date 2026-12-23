@@ -157,10 +157,7 @@ namespace Caravans.Play
 
         void PaintCaptureStorm()
         {
-            if (travelDemo == null)
-                return;
-            float weight = trailerShot == "10_sandstorm_in" ? SandstormLookWeight : 0f;
-            travelDemo.ShowCaptureStorm(weight);
+            PaintRoadWeather();
         }
 
         public void TrailerUpdate()

@@ -130,14 +130,17 @@ namespace Caravans.Play
             get { return live && view != null && !string.IsNullOrEmpty(view.ShownTerrain); }
         }
 
-#if UNITY_EDITOR
-        // Trailer remake, editor-only. Sand haze on the travel view for the sandstorm clip.
         public void ShowCaptureStorm(float weight)
         {
             if (view != null)
                 view.ShowCaptureStorm(weight);
         }
-#endif
+
+        public void ShowRoadWeather(WeatherLook.Weights weights, float dt)
+        {
+            if (view != null)
+                view.ShowRoadWeather(weights, dt);
+        }
 
         // The road picture is up, and the biome fade is not covering it.
         public bool PictureShown

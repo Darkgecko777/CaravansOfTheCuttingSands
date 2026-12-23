@@ -426,10 +426,10 @@ namespace Caravans.Play
             }
 #if UNITY_EDITOR
             StepWeatherLook(Caravans.FrontDoor.TrailerClock.Delta(Time.unscaledDeltaTime));
-            PaintCaptureStorm();
 #else
             StepWeatherLook(Time.unscaledDeltaTime);
 #endif
+            PaintRoadWeather();
             ConsiderHints();
             UpdateLive();
             FitTopBar();
@@ -2149,7 +2149,14 @@ namespace Caravans.Play
             PaintStanding();
             PaintHouseRoom();
             PollRankToast();
-            outlookText.text = session.OutlookLine();
+            if (session.Traveling)
+                outlookText.text = session.OutlookLine();
+            else if (sarnRoadLit)
+                outlookText.text = session.OutlookSarnLine();
+            else if (roadLit)
+                outlookText.text = session.OutlookLine(pendingDest);
+            else
+                outlookText.text = string.Empty;
             string campLine = NextCampLine();
             nextCampText.text = campLine;
             nextCampText.gameObject.SetActive(!string.IsNullOrEmpty(campLine));
@@ -6240,6 +6247,10 @@ namespace Caravans.Play
                     return ShotAgentEscorts(false);
                 case "agent-escorts-two":
                     return ShotAgentEscorts(true);
+                case "weather-storm-a":
+                    return ShotWeatherStorm(false);
+                case "weather-storm-b":
+                    return ShotWeatherStorm(true);
                 case "event-ap-paid":
                     return ShotEventApPaid();
                 case "event-ap-none":

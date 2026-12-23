@@ -18,6 +18,22 @@ namespace Caravans.Play
             get { return lookWeights.Sandstorm; }
         }
 
+        internal WeatherLook.Weights LookWeights
+        {
+            get { return lookWeights; }
+        }
+
+        void PaintRoadWeather()
+        {
+            if (travelDemo == null)
+                return;
+            float dt = Time.unscaledDeltaTime;
+#if UNITY_EDITOR
+            dt = Caravans.FrontDoor.TrailerClock.Delta(dt);
+#endif
+            travelDemo.ShowRoadWeather(lookWeights, dt);
+        }
+
         void BuildWeatherLook()
         {
             WeatherLookFile look = GameConfig.WeatherLook;
@@ -179,7 +195,25 @@ namespace Caravans.Play
                 return false;
             SnapWeatherLook();
             FinishShot();
-            return roadLit && pendingDest == PlaceId.Draven && session.WeatherAlongRoad() == WeatherKind.Sandstorm;
+            return roadLit && pendingDest == PlaceId.Draven && session.WeatherForecast(PlaceId.Draven) == WeatherKind.Sandstorm;
+        }
+
+        bool ShotWeatherStorm(bool later)
+        {
+            if (!ShotTravelRoad())
+                return false;
+            if (!session.ShotPlaceWeather(WeatherKind.Sandstorm, session.CaravanPoint, 0.12f))
+                return false;
+            SnapWeatherLook();
+            PaintRoadWeather();
+            if (later && travelDemo != null)
+                travelDemo.ShowRoadWeather(LookWeights, 1.6f);
+            FinishShot();
+            return travelDemo != null
+                && travelDemo.SecondLegShown
+                && session.Traveling
+                && session.WeatherAt(session.CaravanPoint) == WeatherKind.Sandstorm
+                && SandstormLookWeight >= 0.999f;
         }
 #endif
     }

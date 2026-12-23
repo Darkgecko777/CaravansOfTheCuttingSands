@@ -241,6 +241,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(0.07f, weather.visionSandstorm, 0.0001f);
 
             var session = new CaravanSession();
+            session.ShotResetWeather();
             Assert.AreEqual(3, session.Masses.Count);
             ExpectMass(session.Masses[0], WeatherKind.Sandstorm, new Vector2(0.82f, 0.72f), 0.16f, new Vector2(-0.004f, 0.002f));
             ExpectMass(session.Masses[1], WeatherKind.Heat, new Vector2(0.16f, 0.88f), 0.18f, new Vector2(0.006f, -0.002f));

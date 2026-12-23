@@ -157,6 +157,13 @@ public static class UiScreenshots
         ShotOf("agent-escorts-two", "agent_escorts_two.png", "SampleScene", "Dune Sea road with the Guard and the Haggler hired and travelling, two escort thrasks staggered behind the player.", Kind.Play, Kind.Play),
     };
 
+    static readonly Shot[] WeatherShots =
+    {
+        ShotOf("show-play", null, null, null, Kind.Title, Kind.Play),
+        ShotOf("weather-storm-a", "weather_01_storm.png", "SampleScene", "Dune Sea road inside a sandstorm. Fine blowing sand covers the travel view.", Kind.Play, Kind.Play),
+        ShotOf("weather-storm-b", "weather_02_storm.png", "SampleScene", "The same sandstorm a moment later, with the sand blown on.", Kind.Play, Kind.Play),
+    };
+
     static readonly Shot[] EventApShots =
     {
         ShotOf("show-play", null, null, null, Kind.Title, Kind.Play),
@@ -297,6 +304,15 @@ public static class UiScreenshots
         BeginCaptureRun(only ?? "");
     }
 
+    public static void CaptureWeatherSubset(string only)
+    {
+        SessionState.SetString(ListKey, "weather");
+        SessionState.SetString(FolderKey, "Screenshots/WeatherStart_Dec23");
+        SessionState.SetBool(SkipPrepareKey, true);
+        Directory.CreateDirectory(Path.Combine(ProjectRoot(), "Screenshots/WeatherStart_Dec23"));
+        BeginCaptureRun(only ?? "");
+    }
+
     public static void CaptureEventAP()
     {
         CaptureEventAPSubset("");
@@ -342,8 +358,15 @@ public static class UiScreenshots
         get { return SessionState.GetString(ListKey, "") == "agentescorts"; }
     }
 
+    static bool WeatherList
+    {
+        get { return SessionState.GetString(ListKey, "") == "weather"; }
+    }
+
     static Shot[] ActiveShots()
     {
+        if (WeatherList)
+            return WeatherShots;
         if (AgentEscortList)
             return AgentEscortShots;
         if (EventApList)
@@ -657,6 +680,8 @@ public static class UiScreenshots
             || shot.Apply == "travel-pace"
             || shot.Apply == "agent-escorts-one"
             || shot.Apply == "agent-escorts-two"
+            || shot.Apply == "weather-storm-a"
+            || shot.Apply == "weather-storm-b"
             || shot.Apply == "event-card"
             || shot.Apply == "event-ap-paid"
             || shot.Apply == "event-ap-none"
@@ -685,9 +710,9 @@ public static class UiScreenshots
                 count++;
         }
 
-        if (!StoreList && !JuiceList && !TravelList && !EventApList && !AgentEscortList)
+        if (!StoreList && !JuiceList && !TravelList && !EventApList && !AgentEscortList && !WeatherList)
             WriteIndex();
-        string folder = AgentEscortList ? "Screenshots/AgentEscorts_Dec23/." : EventApList ? "Screenshots/EventAP_Dec23/." : TravelList ? "Screenshots/Travel_Dec23/." : JuiceList ? "Screenshots/Juice_Dec23/." : StoreList ? "Screenshots/Store_Dec22/." : "Screenshots/.";
+        string folder = WeatherList ? "Screenshots/WeatherStart_Dec23/." : AgentEscortList ? "Screenshots/AgentEscorts_Dec23/." : EventApList ? "Screenshots/EventAP_Dec23/." : TravelList ? "Screenshots/Travel_Dec23/." : JuiceList ? "Screenshots/Juice_Dec23/." : StoreList ? "Screenshots/Store_Dec22/." : "Screenshots/.";
         UnityEngine.Debug.Log("Captured " + count + " screenshots to " + folder);
         SessionState.SetString(OnlyKey, "");
         SessionState.SetBool(SkipPrepareKey, false);
