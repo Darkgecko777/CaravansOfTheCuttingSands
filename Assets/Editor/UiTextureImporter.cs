@@ -252,6 +252,14 @@ public class UiTextureImporter : AssetPostprocessor
         return false;
     }
 
+    static bool HideRepeat(string path)
+    {
+        if (string.IsNullOrEmpty(path))
+            return false;
+        string name = Path.GetFileName(path);
+        return name == "ui_hide_bar.png" || name == "ui_hide_fill.png";
+    }
+
     static bool TravelArt(string path)
     {
         if (string.IsNullOrEmpty(path))
@@ -347,7 +355,7 @@ public class UiTextureImporter : AssetPostprocessor
         importer.streamingMipmaps = false;
         importer.filterMode = FilterMode.Trilinear;
         importer.anisoLevel = 1;
-        importer.wrapMode = TextureWrapMode.Clamp;
+        importer.wrapMode = HideRepeat(importer.assetPath) ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
         importer.npotScale = TextureImporterNPOTScale.None;
         importer.alphaIsTransparency = true;
         importer.isReadable = NeedsReadable(importer.assetPath);
@@ -363,7 +371,7 @@ public class UiTextureImporter : AssetPostprocessor
         settings.spriteMeshType = SpriteMeshType.FullRect;
         settings.mipmapEnabled = true;
         settings.filterMode = FilterMode.Trilinear;
-        settings.wrapMode = TextureWrapMode.Clamp;
+        settings.wrapMode = importer.wrapMode;
         settings.alphaIsTransparency = true;
         settings.readable = importer.isReadable;
         settings.npotScale = TextureImporterNPOTScale.None;
@@ -514,11 +522,11 @@ public class UiTextureImporter : AssetPostprocessor
             && !PortraitSprite(importer.assetPath) && !PortraitFrame(importer.assetPath)
             && (!importer.mipmapEnabled || importer.filterMode != FilterMode.Trilinear))
             return false;
-        if (importer.wrapMode != TextureWrapMode.Clamp)
-        {
-            if (!TravelRepeat(importer.assetPath) || importer.wrapMode != TextureWrapMode.Repeat)
-                return false;
-        }
+        TextureWrapMode wantWrap = HideRepeat(importer.assetPath) || TravelRepeat(importer.assetPath)
+            ? TextureWrapMode.Repeat
+            : TextureWrapMode.Clamp;
+        if (importer.wrapMode != wantWrap)
+            return false;
         if (importer.textureCompression != TextureImporterCompression.Uncompressed || importer.crunchedCompression)
             return false;
         if (importer.isReadable != NeedsReadable(importer.assetPath))

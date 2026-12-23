@@ -161,7 +161,7 @@ namespace Caravans.FrontDoor
             return image;
         }
 
-        // Bone caps stay in proportion when the bar is shorter than the source.
+        // Bone caps stay in proportion. The trim tiles along the width, and the bone shaft tiles down the height.
         public static void HideBar(Image image, float height)
         {
             if (image == null)
@@ -169,14 +169,17 @@ namespace Caravans.FrontDoor
             ApprovedArt art = ApprovedArt.Load();
             Sprite bar = art != null ? art.hideBar : null;
             image.sprite = bar;
-            image.type = bar != null ? Image.Type.Sliced : Image.Type.Simple;
+            image.type = bar != null ? Image.Type.Tiled : Image.Type.Simple;
+            image.fillCenter = false;
             image.color = Color.white;
             image.raycastTarget = false;
             if (bar == null || height <= 1f)
                 return;
             float unit = Mathf.Max(bar.pixelsPerUnit, 0.01f);
             float native = bar.rect.height * (100f / unit);
-            image.pixelsPerUnitMultiplier = native / height;
+            float multiplier = native / height;
+            image.pixelsPerUnitMultiplier = multiplier;
+            HideBarFill(image.rectTransform, height);
         }
 
         // Bone cap in reference pixels. HideBar maps the sprite height onto the bar, so the cap is that same fraction of the bar height.
@@ -189,6 +192,62 @@ namespace Caravans.FrontDoor
             if (bar == null || bar.rect.height <= 1f || bar.border.x <= 0f)
                 return UiType.BoneEdge;
             return bar.border.x / bar.rect.height * height;
+        }
+
+        // Inner leather, before the 8 px content pad. Top 40 and bottom 37 of the 187 px art.
+        public static void HideBarInner(float height, out float left, out float right, out float top, out float bottom)
+        {
+            float cap = HideBarCap(height);
+            left = cap;
+            right = cap;
+            top = 40f / 187f * height;
+            bottom = 37f / 187f * height;
+        }
+
+        public static void HideBarContent(float height, out float left, out float right, out float top, out float bottom)
+        {
+            HideBarInner(height, out left, out right, out top, out bottom);
+            left += 8f;
+            right += 8f;
+            top += 8f;
+            bottom += 8f;
+        }
+
+        static void HideBarFill(RectTransform frame, float height)
+        {
+            Transform existing = frame.Find("Fill");
+            RectTransform fillRt;
+            Image fill;
+            if (existing == null)
+            {
+                var go = new GameObject("Fill", typeof(RectTransform));
+                go.transform.SetParent(frame, false);
+                fillRt = go.GetComponent<RectTransform>();
+                fill = go.AddComponent<Image>();
+                var ignore = go.AddComponent<LayoutElement>();
+                ignore.ignoreLayout = true;
+            }
+            else
+            {
+                fillRt = existing as RectTransform;
+                fill = existing.GetComponent<Image>();
+                if (fillRt == null || fill == null)
+                    return;
+            }
+
+            fillRt.SetAsFirstSibling();
+            fillRt.anchorMin = Vector2.zero;
+            fillRt.anchorMax = Vector2.one;
+            HideBarInner(height, out float left, out float right, out float top, out float bottom);
+            fillRt.offsetMin = new Vector2(left, bottom);
+            fillRt.offsetMax = new Vector2(-right, -top);
+            Sprite hide = FrontArt.HideFill();
+            fill.sprite = hide;
+            fill.type = hide != null ? Image.Type.Tiled : Image.Type.Simple;
+            fill.fillCenter = true;
+            fill.color = Color.white;
+            fill.raycastTarget = false;
+            fill.pixelsPerUnitMultiplier = 1f;
         }
 
         public static MenuRow MenuItem(

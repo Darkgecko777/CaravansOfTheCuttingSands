@@ -33,8 +33,18 @@ namespace Caravans.Play
         public const float TravelBar = TownBar * 1.4f;
         public const float WeatherBadgeWidth = 252f;
         const float CameraBand = 152f;
-        const float PanelHeight = 180f;
+        const float RouteBand = 52f;
+        const float DividerBand = 6f;
+        const float RowBand = 102f;
         const float TopInset = TravelBar;
+        static float PanelHeight
+        {
+            get
+            {
+                FrontUi.HideBarContent(TravelBar, out _, out _, out float top, out float bottom);
+                return top + RouteBand + 2f + DividerBand + 4f + RowBand + bottom;
+            }
+        }
 
         // Trailer remake, editor-only. A full-frame picture hides this panel. No shot sets it.
         public static bool BarePicture;
@@ -923,28 +933,32 @@ namespace Caravans.Play
 
         void BuildPanel()
         {
-            panel = FrontUi.Box(canvas, "TravelPanel", new Vector2(1920f, PanelHeight));
+            float panelHeight = PanelHeight;
+            FrontUi.HideBarContent(TravelBar, out float side, out float sideRight, out float top, out float bottom);
+            panel = FrontUi.Box(canvas, "TravelPanel", new Vector2(1920f, panelHeight));
             panel.anchorMin = new Vector2(0f, 0f);
             panel.anchorMax = new Vector2(1f, 0f);
             panel.pivot = new Vector2(0.5f, 0f);
             panel.anchoredPosition = Vector2.zero;
-            panel.sizeDelta = new Vector2(0f, PanelHeight);
-            FrontUi.FrameSheet(panel);
+            panel.sizeDelta = new Vector2(0f, panelHeight);
+            var frame = panel.gameObject.AddComponent<Image>();
+            FrontUi.HideBar(frame, TravelBar);
+            frame.raycastTarget = true;
 
-            var route = FrontUi.Box(panel, "Route", new Vector2(0f, 52f));
+            var route = FrontUi.Box(panel, "Route", new Vector2(0f, RouteBand));
             route.anchorMin = new Vector2(0f, 1f);
             route.anchorMax = new Vector2(1f, 1f);
             route.pivot = new Vector2(0.5f, 1f);
-            route.anchoredPosition = new Vector2(0f, -8f);
-            route.sizeDelta = new Vector2(-36f, 52f);
+            route.anchoredPosition = new Vector2(0f, -top);
+            route.sizeDelta = new Vector2(-(side + sideRight), RouteBand);
             BuildRoute(route);
 
-            var rule = FrontUi.Box(panel, "Divider", new Vector2(0f, 6f));
+            var rule = FrontUi.Box(panel, "Divider", new Vector2(0f, DividerBand));
             rule.anchorMin = new Vector2(0f, 1f);
             rule.anchorMax = new Vector2(1f, 1f);
             rule.pivot = new Vector2(0.5f, 1f);
-            rule.anchoredPosition = new Vector2(0f, -62f);
-            rule.sizeDelta = new Vector2(-48f, 6f);
+            rule.anchoredPosition = new Vector2(0f, -(top + RouteBand + 2f));
+            rule.sizeDelta = new Vector2(-(side + sideRight + 12f), DividerBand);
             var ruleImage = rule.gameObject.AddComponent<Image>();
             Sprite divider = Resources.Load<Sprite>("Ui/Locked/ui_shimmer_divider");
             ruleImage.sprite = divider;
@@ -956,8 +970,8 @@ namespace Caravans.Play
             var row = FrontUi.Box(panel, "Row", Vector2.zero);
             row.anchorMin = Vector2.zero;
             row.anchorMax = Vector2.one;
-            row.offsetMin = new Vector2(16f, 6f);
-            row.offsetMax = new Vector2(-16f, -72f);
+            row.offsetMin = new Vector2(side, bottom);
+            row.offsetMax = new Vector2(-sideRight, -(top + RouteBand + 2f + DividerBand + 4f));
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 10f;
             layout.padding = new RectOffset(4, 4, 0, 0);
@@ -974,9 +988,9 @@ namespace Caravans.Play
             controls.GetComponent<LayoutElement>().flexibleWidth = 1f;
             BuildControls(controls);
 
-            Transform edge = panel.Find("Edge");
-            if (edge != null)
-                edge.SetAsLastSibling();
+            Transform fill = panel.Find("Fill");
+            if (fill != null)
+                fill.SetAsFirstSibling();
         }
 
         static RectTransform Column(RectTransform parent, string name, float width)
@@ -1340,7 +1354,10 @@ namespace Caravans.Play
             badge.anchorMin = new Vector2(1f, 1f);
             badge.anchorMax = new Vector2(1f, 1f);
             badge.pivot = new Vector2(1f, 1f);
-            badge.anchoredPosition = new Vector2(-16f, -(TravelBar - 36f));
+            FrontUi.HideBarContent(TravelBar, out _, out float badgeRight, out float badgeTop, out float badgeBottom);
+            float badgeBand = TravelBar - badgeTop - badgeBottom;
+            float badgeY = -(badgeTop + Mathf.Max(0f, (badgeBand - 30f) * 0.5f));
+            badge.anchoredPosition = new Vector2(-badgeRight, badgeY);
             badge.sizeDelta = new Vector2(WeatherBadgeWidth, 30f);
             FrontUi.FrameSheet(badge);
             var badgeCanvas = badge.gameObject.AddComponent<Canvas>();

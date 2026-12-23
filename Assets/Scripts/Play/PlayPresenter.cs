@@ -125,6 +125,7 @@ namespace Caravans.Play
         Canvas topBarCanvas;
         RectTransform topBar;
         Image topBarImage;
+        RectTransform barContent;
         bool roadBarOn;
         RectTransform optionsRoot;
         RectTransform pauseList;
@@ -1196,30 +1197,38 @@ namespace Caravans.Play
             topBarImage = hide.gameObject.AddComponent<Image>();
             FrontUi.HideBar(topBarImage, TopBarHeight);
 
-            placeText = Body(bar, UiType.Header, TextAlignmentOptions.MidlineLeft);
+            barContent = Child(bar, "Content");
+            FrontUi.HideBarContent(TopBarHeight, out float contentLeft, out float contentRight, out float contentTop, out float contentBottom);
+            barContent.anchorMin = Vector2.zero;
+            barContent.anchorMax = Vector2.one;
+            barContent.offsetMin = new Vector2(contentLeft, contentBottom);
+            barContent.offsetMax = new Vector2(-contentRight, -contentTop);
+
+            placeText = Body(barContent, UiType.Header, TextAlignmentOptions.MidlineLeft);
             placeText.color = FrontUi.Gold;
             FitLine(placeText, UiType.Header);
+            placeText.overflowMode = TextOverflowModes.Ellipsis;
             var placeRt = placeText.rectTransform;
             placeRt.anchorMin = Vector2.zero;
-            placeRt.anchorMax = new Vector2(0.18f, 1f);
-            placeRt.offsetMin = new Vector2(UiType.BoneEdge + UiType.Gap + 10f, 14f);
-            placeRt.offsetMax = new Vector2(-8f, -14f);
+            placeRt.anchorMax = new Vector2(0.22f, 1f);
+            placeRt.offsetMin = Vector2.zero;
+            placeRt.offsetMax = Vector2.zero;
 
-            clockText = Body(bar, UiType.Hud, TextAlignmentOptions.Center);
+            clockText = Body(barContent, UiType.Hud, TextAlignmentOptions.Center);
             clockText.color = Ink;
             FitLine(clockText, UiType.Hud);
             var clockRt = clockText.rectTransform;
-            clockRt.anchorMin = new Vector2(0.18f, 0f);
-            clockRt.anchorMax = new Vector2(0.36f, 1f);
+            clockRt.anchorMin = new Vector2(0.22f, 0f);
+            clockRt.anchorMax = new Vector2(0.42f, 1f);
             clockText.overflowMode = TextOverflowModes.Ellipsis;
-            clockRt.offsetMin = new Vector2(8f, 4f);
-            clockRt.offsetMax = new Vector2(-8f, -4f);
+            clockRt.offsetMin = Vector2.zero;
+            clockRt.offsetMax = Vector2.zero;
 
-            var cluster = Child(bar, "Resources");
-            cluster.anchorMin = new Vector2(0.36f, 0f);
+            var cluster = Child(barContent, "Resources");
+            cluster.anchorMin = new Vector2(0.42f, 0f);
             cluster.anchorMax = Vector2.one;
-            cluster.offsetMin = new Vector2(8f, 6f);
-            cluster.offsetMax = new Vector2(-UiType.Gap, -6f);
+            cluster.offsetMin = Vector2.zero;
+            cluster.offsetMax = Vector2.zero;
             var row = cluster.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.spacing = 2f;
             row.childAlignment = TextAnchor.MiddleRight;
@@ -5334,6 +5343,12 @@ namespace Caravans.Play
             TopStrip(topBar, height);
             if (topBarImage != null)
                 FrontUi.HideBar(topBarImage, height);
+            if (barContent != null)
+            {
+                FrontUi.HideBarContent(height, out float contentLeft, out float contentRight, out float contentTop, out float contentBottom);
+                barContent.offsetMin = new Vector2(contentLeft, contentBottom);
+                barContent.offsetMax = new Vector2(-contentRight, -contentTop);
+            }
             float below = -(height + UiType.Gap);
             if (logbookRoot != null)
                 logbookRoot.offsetMax = new Vector2(-UiType.Gap, below);
@@ -5350,24 +5365,20 @@ namespace Caravans.Play
         {
             if (placeText == null || clockText == null || resourceCluster == null)
                 return;
-            if (roadBarOn)
+            if (barContent != null && topBar != null)
             {
-                placeText.rectTransform.offsetMin = new Vector2(placeRestMin.x, 14f);
-                placeText.rectTransform.offsetMax = new Vector2(placeRestMax.x, -14f);
-                clockText.rectTransform.offsetMin = new Vector2(clockRestMin.x, 44f);
-                clockText.rectTransform.offsetMax = new Vector2(clockRestMax.x, -8f);
-                resourceCluster.offsetMin = new Vector2(clusterRestMin.x, 44f);
-                resourceCluster.offsetMax = new Vector2(clusterRestMax.x, -8f);
+                float height = topBar.rect.height > 8f ? topBar.rect.height : (roadBarOn ? TravelRoad.TravelBar : TopBarHeight);
+                FrontUi.HideBarContent(height, out float contentLeft, out float contentRight, out float contentTop, out float contentBottom);
+                barContent.offsetMin = new Vector2(contentLeft, contentBottom);
+                barContent.offsetMax = new Vector2(-contentRight, -contentTop);
             }
-            else
-            {
-                placeText.rectTransform.offsetMin = placeRestMin;
-                placeText.rectTransform.offsetMax = placeRestMax;
-                clockText.rectTransform.offsetMin = clockRestMin;
-                clockText.rectTransform.offsetMax = clockRestMax;
-                resourceCluster.offsetMin = clusterRestMin;
-                resourceCluster.offsetMax = clusterRestMax;
-            }
+
+            placeText.rectTransform.offsetMin = Vector2.zero;
+            placeText.rectTransform.offsetMax = Vector2.zero;
+            clockText.rectTransform.offsetMin = Vector2.zero;
+            clockText.rectTransform.offsetMax = Vector2.zero;
+            resourceCluster.offsetMin = Vector2.zero;
+            resourceCluster.offsetMax = new Vector2(roadBarOn ? -(TravelRoad.WeatherBadgeWidth + 8f) : 0f, 0f);
 
             barFitWidth = -1f;
             FitTopBar();
@@ -5378,27 +5389,10 @@ namespace Caravans.Play
         {
             if (topBar == null || resourceCluster == null || placeText == null)
                 return;
-            float width = topBar.rect.width;
-            float height = topBar.rect.height;
+            float width = barContent != null ? barContent.rect.width : topBar.rect.width;
+            float height = barContent != null ? barContent.rect.height : topBar.rect.height;
             if (width < 8f || height < 8f)
                 return;
-            float cap = FrontUi.HideBarCap(height);
-            float inset = cap + 8f;
-            float placeInset = Mathf.Max(placeRestMin.x, inset);
-            var place = placeText.rectTransform;
-            if (!Mathf.Approximately(place.offsetMin.x, placeInset))
-            {
-                var min = place.offsetMin;
-                min.x = placeInset;
-                place.offsetMin = min;
-            }
-
-            if (!Mathf.Approximately(resourceCluster.offsetMax.x, -inset))
-            {
-                var max = resourceCluster.offsetMax;
-                max.x = -inset;
-                resourceCluster.offsetMax = max;
-            }
 
             var row = resourceCluster.GetComponent<HorizontalLayoutGroup>();
             float items = 0f;
@@ -5414,14 +5408,25 @@ namespace Caravans.Play
 
             float chrome = 0f;
             if (row != null)
+            {
+                if (row.spacing > 2f)
+                    row.spacing = 2f;
                 chrome = row.padding.horizontal + row.spacing * Mathf.Max(0, count - 1);
+            }
+
             float available = width * (resourceCluster.anchorMax.x - resourceCluster.anchorMin.x)
-                - inset
+                + resourceCluster.offsetMax.x
                 - resourceCluster.offsetMin.x;
             float room = available - chrome - 2f;
             float scale = 1f;
             if (items > 1f && room < items)
-                scale = Mathf.Clamp(room / items, 0.72f, 1f);
+                scale = room / items;
+            if (height > 1f && height < 40f)
+                scale = Mathf.Min(scale, height / 40f);
+            if (scale > 1f)
+                scale = 1f;
+            if (scale < 0.5f)
+                scale = 0.5f;
             bool changed = Mathf.Abs(barFitWidth - width) > 0.5f
                 || Mathf.Abs(barFitHeight - height) > 0.5f
                 || Mathf.Abs(barFitScale - scale) > 0.002f;

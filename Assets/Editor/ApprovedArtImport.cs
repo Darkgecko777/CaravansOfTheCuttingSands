@@ -22,6 +22,8 @@ public class ApprovedArtImport : AssetPostprocessor
         var importer = (TextureImporter)assetImporter;
         importer.spritePixelsPerUnit = PixelsPerUnit(assetPath);
         importer.spriteBorder = Border(assetPath);
+        if (Path.GetFileName(assetPath) == "ui_hide_bar.png")
+            importer.wrapMode = TextureWrapMode.Repeat;
 
         var settings = new TextureImporterSettings();
         importer.ReadTextureSettings(settings);
@@ -29,6 +31,8 @@ public class ApprovedArtImport : AssetPostprocessor
         settings.spriteMode = (int)SpriteImportMode.Single;
         settings.spritePixelsPerUnit = importer.spritePixelsPerUnit;
         settings.spriteBorder = importer.spriteBorder;
+        if (Path.GetFileName(assetPath) == "ui_hide_bar.png")
+            settings.wrapMode = TextureWrapMode.Repeat;
         importer.SetTextureSettings(settings);
     }
 
@@ -52,7 +56,7 @@ public class ApprovedArtImport : AssetPostprocessor
         if (name == "ui_hide_panel.png")
             return new Vector4(150f, 150f, 150f, 150f);
         if (name == "ui_hide_bar.png")
-            return new Vector4(145f, 45f, 145f, 45f);
+            return new Vector4(140f, 83f, 140f, 85f);
         // Same screen width as the 175 px border on the full-size source.
         if (name == "ui_meter_frame.png")
             return new Vector4(79f, 0f, 79f, 0f);
