@@ -62,6 +62,71 @@ namespace Caravans.Play
                 && session.SellValueAt(pick) > 0;
         }
 
+        void RestoreJuiceStore()
+        {
+            ClearJuice();
+            if (session.ShotStoreDressed)
+                session.ShotHoldStore();
+            session.ShotPinRun();
+            session.ShotArmStoreCapture();
+        }
+
+        bool ShotJuiceBuyStack()
+        {
+            RestoreJuiceStore();
+            if (!ShotStoreMarketBuy())
+                return false;
+            tradeQty = 1;
+            int bought = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                int before = session.CargoCount;
+                PressBuy();
+                if (session.CargoCount > before)
+                    bought++;
+            }
+
+            FinishShot();
+            HoldJuice(0.25f);
+            QuietStoreTips();
+            return bought >= 2
+                && JuicePopCount >= 2
+                && page == Page.Market
+                && session.Dock == PlaceId.Kharun;
+        }
+
+        bool ShotJuiceSaleProfit()
+        {
+            return ShotJuiceSale(false);
+        }
+
+        bool ShotJuiceSaleLoss()
+        {
+            return ShotJuiceSale(true);
+        }
+
+        bool ShotJuiceSale(bool loss)
+        {
+            RestoreJuiceStore();
+            if (!ShotStoreMarketSell())
+                return false;
+            int pick = wagonPick;
+            if (pick < 0)
+                return false;
+            int worth = session.SellValueAt(pick);
+            session.ShotSetBasis(pick, loss ? worth + 12 : worth - 8);
+            FinishShot();
+            int before = session.Coin;
+            PressSell();
+            FinishShot();
+            HoldJuice(0.25f);
+            QuietStoreTips();
+            bool gained = session.Coin > before;
+            if (loss)
+                return gained && JuicePopCount >= 1 && ProfitLineUp && session.Dock == PlaceId.Draven;
+            return gained && JuicePopCount >= 1 && ProfitLineUp && session.Dock == PlaceId.Draven;
+        }
+
         bool ShotStoreLivingLumber()
         {
             session.ShotArmStoreCapture();

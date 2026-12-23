@@ -113,6 +113,8 @@ namespace Caravans.Play
 
         public int Revision { get; private set; }
         public int Coin { get; private set; }
+        public int LastSoldNet { get; private set; }
+        public int LastSoldBasis { get; private set; }
         public float WaterLitres { get; private set; }
         public float RationKg { get; private set; }
         public int Day { get; private set; }
@@ -1008,6 +1010,8 @@ namespace Caravans.Play
             float spread = deal ? DealSpread() : MerchantSpread();
             int gross = GrossAt(Dock, good, integrity, spread);
             int net = NetAt(Dock, good, integrity, TariffPercent(Dock), spread);
+            LastSoldNet = net;
+            LastSoldBasis = basis;
             int saved = 0;
             if (deal)
             {

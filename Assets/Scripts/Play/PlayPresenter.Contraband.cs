@@ -184,9 +184,10 @@ namespace Caravans.Play
                 priceFit.minWidth = priceFit.preferredWidth;
                 priceFit.preferredHeight = 44f;
                 priceFit.flexibleWidth = 0f;
-                AddQuietPlate(deal, "Buy", session.CanTavernBuy(id), () => session.TryTavernBuy(id));
+                TextMeshProUGUI priceLabel = price;
+                AddQuietPlate(deal, "Buy", session.CanTavernBuy(id), () => PressQuietBuy(id, priceLabel));
                 if (held)
-                    AddQuietPlate(deal, "Sell", session.CanTavernSell(id), () => session.TryTavernSell(id));
+                    AddQuietPlate(deal, "Sell", session.CanTavernSell(id), () => PressQuietSell(id, priceLabel));
             }
 
             if (offers == 0 && quietBoard != null)
@@ -215,6 +216,32 @@ namespace Caravans.Play
             if (height < line)
                 height = line;
             return height + 6f;
+        }
+
+        void PressQuietBuy(GoodId id, TextMeshProUGUI price)
+        {
+            Vector2 juiceAt = JuicePoint(price != null ? price.rectTransform : null, false);
+            int coinBefore = session.Coin;
+            if (!session.TryTavernBuy(id))
+                return;
+            ShowBuyJuice(coinBefore - session.Coin, juiceAt, 2);
+        }
+
+        void PressQuietSell(GoodId id, TextMeshProUGUI price)
+        {
+            Vector2 juiceAt = JuicePoint(price != null ? price.rectTransform : null, false);
+            Vector2 profitAt = JuiceAbove(price != null ? price.rectTransform : null);
+            int coinBefore = session.Coin;
+            if (!session.TryTavernSell(id))
+                return;
+            int gained = session.Coin - coinBefore;
+            int profit = 0;
+            bool known = true;
+            NoteSaleProfit(ref profit, ref known);
+            MarketSounds.PlaySale(gained);
+            ShowSaleJuice(gained, juiceAt, 3);
+            if (known)
+                ShowProfitLine(profit, profitAt);
         }
 
         void AddQuietPlate(RectTransform parent, string label, bool live, UnityEngine.Events.UnityAction action)

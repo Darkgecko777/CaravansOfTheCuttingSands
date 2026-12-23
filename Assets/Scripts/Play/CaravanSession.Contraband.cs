@@ -102,6 +102,8 @@ namespace Caravans.Play
             int index = WorstStack(good);
             float integrity = stacks[index].Integrity;
             int price = TavernPay(Dock, good, StockOf(Dock, good), integrity);
+            LastSoldNet = price;
+            LastSoldBasis = stacks[index].Basis;
             stacks.RemoveAt(index);
             PutStock(Dock, good, StockOf(Dock, good) + 1);
             Coin += price;

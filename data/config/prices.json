@@ -22,5 +22,9 @@
     "cityCap": 4,
     "villagePostCap": 2,
     "refillDays": 7
-  }
+  },
+  "salePitchLow": 0.9,
+  "salePitchHigh": 1.25,
+  "salePitchLowCoin": 10,
+  "salePitchHighCoin": 1000
 }

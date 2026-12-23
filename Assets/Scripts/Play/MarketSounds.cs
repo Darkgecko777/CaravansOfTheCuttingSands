@@ -7,6 +7,7 @@ namespace Caravans.Play
         public const string SaleResource = "Audio/sale-scrubstone";
 
         static AudioSource source;
+        static AudioSource saleSource;
 
         public static string BuyResource(GoodId good)
         {
@@ -19,34 +20,59 @@ namespace Caravans.Play
 
         public static void Bind(GameObject host)
         {
-            source = host.GetComponent<AudioSource>();
-            if (source == null)
-                source = host.AddComponent<AudioSource>();
-            source.playOnAwake = false;
-            source.loop = false;
-            source.spatialBlend = 0f;
-            GameMusic.RouteEffects(source);
+            AudioSource[] found = host.GetComponents<AudioSource>();
+            source = found.Length > 0 ? found[0] : host.AddComponent<AudioSource>();
+            saleSource = found.Length > 1 ? found[1] : host.AddComponent<AudioSource>();
+            Configure(source);
+            Configure(saleSource);
         }
 
         public static void PlayBuy(GoodId good)
         {
-            Play(BuyResource(good));
+            Play(source, BuyResource(good), 1f);
         }
 
-        public static void PlaySale()
+        public static void PlaySale(int coin)
         {
-            Play(SaleResource);
+            Play(saleSource, SaleResource, SalePitch(coin));
         }
 
-        static void Play(string resource)
+        static void Configure(AudioSource audio)
         {
-            if (source == null || string.IsNullOrEmpty(resource))
+            audio.playOnAwake = false;
+            audio.loop = false;
+            audio.spatialBlend = 0f;
+            audio.pitch = 1f;
+            GameMusic.RouteEffects(audio);
+        }
+
+        static float SalePitch(int coin)
+        {
+            GameConfig.EnsureLoaded();
+            float low = GameConfig.Prices.salePitchLow;
+            float high = GameConfig.Prices.salePitchHigh;
+            int lowCoin = GameConfig.Prices.salePitchLowCoin;
+            int highCoin = GameConfig.Prices.salePitchHighCoin;
+            if (lowCoin < 1)
+                lowCoin = 1;
+            if (highCoin <= lowCoin)
+                highCoin = lowCoin + 1;
+            if (coin < 1)
+                coin = 1;
+            float t = Mathf.Clamp01(Mathf.Log(coin / (float)lowCoin) / Mathf.Log(highCoin / (float)lowCoin));
+            return Mathf.Lerp(low, high, t);
+        }
+
+        static void Play(AudioSource audio, string resource, float pitch)
+        {
+            if (audio == null || string.IsNullOrEmpty(resource))
                 return;
             AudioClip clip = Resources.Load<AudioClip>(resource);
             if (clip == null)
                 return;
-            source.volume = Caravans.FrontDoor.SessionSettings.Sfx;
-            source.PlayOneShot(clip);
+            audio.volume = Caravans.FrontDoor.SessionSettings.Sfx;
+            audio.pitch = pitch;
+            audio.PlayOneShot(clip);
         }
     }
 }

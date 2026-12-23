@@ -131,6 +131,14 @@ public static class UiScreenshots
         ShotOf("store-house-apartment", "store_10_house_apartment.png", "SampleScene", "House apartment at Kharûn, no Gesh slip over it.", Kind.Play, Kind.Play),
     };
 
+    static readonly Shot[] JuiceShots =
+    {
+        ShotOf("show-play", null, null, null, Kind.Title, Kind.Play),
+        ShotOf("juice-buy-stack", "juice_01_buy_stack.png", "SampleScene", "Kharûn market after quick buys, rising coin numbers stacked.", Kind.Play, Kind.Play),
+        ShotOf("juice-sale-profit", "juice_02_sale_profit.png", "SampleScene", "Draven sale with a profit line and a rising sale number.", Kind.Play, Kind.Play),
+        ShotOf("juice-sale-loss", "juice_03_sale_loss.png", "SampleScene", "Draven sale with a loss line and a rising sale number.", Kind.Play, Kind.Play),
+    };
+
     const string Notes =
         "The encounter card shows a title, a scene, and two or three choices. A hint can sit under a choice. 33_encounter.png is Soft Ground with hints under both choices. 33b_event_card.png is Dagh Counts Packs, mid-leg on the Draven road, with three choices and their hints. 34_camp.png is the Draven road, opening on Highlands, with Camp pressed on the travel panel and Forage visible. 35_resume_pace.png is that road after camp, opening on Highlands, with the clock advanced and Steady available on the panel. Forage is hidden there. Push sits on the travel panel. The capture holds two of four action pips until camp refills the pool to four. Hovering a good names it and how it fades. On a shop cell, a caravan cell, and the selected name, that line also names the town role in the role colour. On a travel-scene road the weather badge sits on the lower band of the taller top bar and reads Day or Night and the weather. Play has no separate dialog type.\n\n"
         + "21_plaza_gates.png is the gates with no road lit. The painted map is the whole region, from Rukh and Sarn's Rest at the top down to Sorel, letterboxed above the band. 30_travel_map.png is those same gates with the Kharûn to Draven road lit. That gates view is the travel map the player opens, and the neighbour road buttons stay on its panel.\n\n"
@@ -216,6 +224,16 @@ public static class UiScreenshots
         BeginCaptureRun(only ?? "");
     }
 
+    [MenuItem("Caravans/Capture Juice Screenshots")]
+    public static void CaptureJuice()
+    {
+        SessionState.SetString(ListKey, "juice");
+        SessionState.SetString(FolderKey, "Screenshots/Juice_Dec23");
+        SessionState.SetBool(SkipPrepareKey, true);
+        Directory.CreateDirectory(Path.Combine(ProjectRoot(), "Screenshots/Juice_Dec23"));
+        BeginCaptureRun("");
+    }
+
     static void ClearStoreKeys()
     {
         SessionState.SetString(ListKey, "");
@@ -227,8 +245,15 @@ public static class UiScreenshots
         get { return SessionState.GetString(ListKey, "") == "store"; }
     }
 
+    static bool JuiceList
+    {
+        get { return SessionState.GetString(ListKey, "") == "juice"; }
+    }
+
     static Shot[] ActiveShots()
     {
+        if (JuiceList)
+            return JuiceShots;
         return StoreList ? StoreShots : Shots;
     }
 
@@ -551,9 +576,10 @@ public static class UiScreenshots
                 count++;
         }
 
-        if (!StoreList)
+        if (!StoreList && !JuiceList)
             WriteIndex();
-        UnityEngine.Debug.Log("Captured " + count + " screenshots to " + (StoreList ? "Screenshots/Store_Dec22/." : "Screenshots/."));
+        string folder = JuiceList ? "Screenshots/Juice_Dec23/." : StoreList ? "Screenshots/Store_Dec22/." : "Screenshots/.";
+        UnityEngine.Debug.Log("Captured " + count + " screenshots to " + folder);
         SessionState.SetString(OnlyKey, "");
         SessionState.SetBool(SkipPrepareKey, false);
         ClearStoreKeys();

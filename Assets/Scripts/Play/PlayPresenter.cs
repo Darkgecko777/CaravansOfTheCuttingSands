@@ -358,6 +358,7 @@ namespace Caravans.Play
 #if UNITY_EDITOR
             TrailerUpdate();
 #endif
+            TickJuice();
             if (TickJumpFade())
                 return;
             EnsureMap();
@@ -534,6 +535,7 @@ namespace Caravans.Play
             scaler.matchWidthOrHeight = 0.5f;
             canvasGo.AddComponent<GraphicRaycaster>();
             var root = canvasGo.GetComponent<RectTransform>();
+            playRoot = root;
             Stretch(root);
 
             var ground = Child(root, "Ground");
@@ -2646,6 +2648,8 @@ namespace Caravans.Play
             session.QuoteBuyRun(good, tradeQty, out taken);
             if (taken < 1)
                 return;
+            Vector2 juiceAt = JuicePoint(tradeBuyText != null ? tradeBuyText.rectTransform : null, false);
+            int coinBefore = session.Coin;
             bool moved = false;
             for (int i = 0; i < taken; i++)
             {
@@ -2655,7 +2659,10 @@ namespace Caravans.Play
             }
 
             if (moved)
+            {
                 MarketSounds.PlayBuy(good);
+                ShowBuyJuice(coinBefore - session.Coin, juiceAt, 0);
+            }
         }
 
         void PressSell()
@@ -2708,17 +2715,27 @@ namespace Caravans.Play
         {
             if (count < 1)
                 return;
+            Vector2 juiceAt = JuicePoint(tradeSellText != null ? tradeSellText.rectTransform : null, true);
+            Vector2 profitAt = JuiceAbove(tradeStripFit != null ? tradeStripFit.GetComponent<RectTransform>() : null);
+            int coinBefore = session.Coin;
+            int profit = 0;
+            bool known = true;
             bool moved = false;
             for (int i = 0; i < count; i++)
             {
                 if (!session.TrySell(good))
                     break;
                 moved = true;
+                NoteSaleProfit(ref profit, ref known);
             }
 
             if (!moved)
                 return;
-            MarketSounds.PlaySale();
+            int gained = session.Coin - coinBefore;
+            MarketSounds.PlaySale(gained);
+            ShowSaleJuice(gained, juiceAt, 1);
+            if (known)
+                ShowProfitLine(profit, profitAt);
             pickedGood = good;
             if (session.CargoOf(good) <= 0 || wagonPick < 0)
             {
@@ -5883,7 +5900,7 @@ namespace Caravans.Play
             shotPatronTip = id == "ridgewatch";
             shotScoutTip = id == "gates" || id == "travel";
             shotNpcTip = id == "travel-npcs" ? 0 : -1;
-            shotStore = id.StartsWith("store-");
+            shotStore = id.StartsWith("store-") || id.StartsWith("juice-");
             if (shotStore)
             {
                 shotGoodTip = false;
@@ -6188,6 +6205,12 @@ namespace Caravans.Play
                     return ShotStoreMarketBuy();
                 case "store-market-sell":
                     return ShotStoreMarketSell();
+                case "juice-buy-stack":
+                    return ShotJuiceBuyStack();
+                case "juice-sale-profit":
+                    return ShotJuiceSaleProfit();
+                case "juice-sale-loss":
+                    return ShotJuiceSaleLoss();
                 case "store-living-lumber":
                     return ShotStoreLivingLumber();
                 case "store-tavern-agents":
@@ -6572,6 +6595,7 @@ namespace Caravans.Play
             leafOpen = false;
             tavernFocusMap = false;
             tavernFocusRumours = false;
+            ClearJuice();
             if (session != null)
             {
                 session.ShotResetWeather();

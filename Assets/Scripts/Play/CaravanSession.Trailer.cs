@@ -128,6 +128,16 @@ namespace Caravans.Play
             return false;
         }
 
+        internal void ShotSetBasis(int index, int basis)
+        {
+            if (index < 0 || index >= stacks.Count)
+                return;
+            CargoUnit unit = stacks[index];
+            unit.Basis = basis;
+            stacks[index] = unit;
+            Touch();
+        }
+
         internal void TrailerGiveCargo(GoodId good, float integrity, int basis)
         {
             GiveCargo(good, integrity);

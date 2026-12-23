@@ -300,7 +300,8 @@ namespace Caravans.Play
                 "rationBasePrice", "rationWeight", "rationSpace",
                 "tariffBase", "standingCap", "standingPointsPerRank",
                 "standingCoinPerPointBase", "standingCoinPerPointStep", "standingFlipBonus",
-                "influenceKeep", "tavernStock", "cityCap", "villagePostCap", "refillDays");
+                "influenceKeep", "tavernStock", "cityCap", "villagePostCap", "refillDays",
+                "salePitchLow", "salePitchHigh", "salePitchLowCoin", "salePitchHighCoin");
             weather = Read<WeatherFile>("weather.json",
                 "heatStretch", "windStretch", "sandstormStretch",
                 "visionDay", "visionNight", "visionSandstorm");
@@ -584,6 +585,10 @@ namespace Caravans.Play
         public int standingFlipBonus;
         public float influenceKeep;
         public TavernStockFile tavernStock;
+        public float salePitchLow;
+        public float salePitchHigh;
+        public int salePitchLowCoin;
+        public int salePitchHighCoin;
     }
 
     [Serializable]
