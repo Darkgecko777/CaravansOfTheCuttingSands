@@ -192,7 +192,7 @@
      "id": "kharun.house.gesh.s7",
      "kind": "state",
      "weight": 3,
-     "text": "I hear you bought an old fragment of Sarn's writing, Master. Nobody I know can say what it's for.",
+     "text": "I hear you bought a Sarn Heirloom, Master. Nobody I know can say what it's for.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -240,7 +240,7 @@
    "portrait": "Portraits/kharun_tavern-leaf-rack_tamsa",
    "canonLocal": true,
    "introId": "kharun.tavern-leaf-rack.tamsa.intro",
-   "intro": "The map fragment's on the back wall. Ask before you touch it, it's older than I am.",
+   "intro": "The Sarn Heirloom's on the back wall. Ask before you touch it, it's older than I am.",
    "pools": [],
    "lines": [
     {
@@ -272,7 +272,7 @@
      "id": "kharun.tavern-leaf-rack.tamsa.s1",
      "kind": "state",
      "weight": 3,
-     "text": "You haven't bought a fragment yet. Mine's the cheapest, if you want somewhere to start.",
+     "text": "You haven't bought a Sarn Heirloom yet. Mine's the cheapest, if you want somewhere to start.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -372,7 +372,7 @@
      "id": "kharun.tavern-leaf-rack.tamsa.s5",
      "kind": "state",
      "weight": 3,
-     "text": "The fragments aren't cheap. Come back with more coin, they won't go anywhere.",
+     "text": "The heirlooms aren't cheap. Come back with more coin, they won't go anywhere.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -397,7 +397,7 @@
      "id": "kharun.tavern-leaf-rack.tamsa.s6",
      "kind": "state",
      "weight": 3,
-     "text": "I take the fragment down from the wall at dawn. Come back then if you want a close look.",
+     "text": "I take the heirloom down from the wall at dawn. Come back then if you want a close look.",
      "weather": [],
      "dayPart": [
       "night"

@@ -272,9 +272,9 @@ namespace Caravans.Play
             int shown = piece;
             if (owned && session.CanReadMapLeaf(shown))
             {
-                Button read = StackButton(MapFooter(), "Read the fragment", () => OpenMapLeaf(shown));
+                Button read = StackButton(MapFooter(), "Read the heirloom", () => OpenMapLeaf(shown));
                 tavernBuys.Add(read);
-                copy.Append("Read the fragment");
+                copy.Append("Read the heirloom");
             }
 
             if (onSale)
@@ -1250,7 +1250,7 @@ namespace Caravans.Play
                 && tavernCopy.Contains("Sarn Heirloom")
                 && tavernCopy.Contains("Tamsa, Kharûn tavern keeper")
                 && tavernCopy.Contains("fourth cave")
-                && tavernCopy.Contains("Read the fragment")
+                && tavernCopy.Contains("Read the heirloom")
                 && !tavernCopy.Contains("Needs Kharûn rank")
                 && !tavernCopy.Contains("\nBuy");
         }

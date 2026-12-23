@@ -666,10 +666,10 @@ namespace Caravans.FrontDoor
         public const string ForageLetter = "While you're camped, you can spend an action point to forage for a little water and food. It won't fill you up the way the Gates do.\nGesh";
         public const string HireBody = "Agents are hired in Kharûn, and they're paid a wage every day. If you can't pay it, they leave.";
         public const string HireLetter = "Agents are hired in Kharûn, and they're paid a wage every day. If you can't pay it, they leave.\nGesh";
-        public const string SarnFirstBody = "That's an old fragment of Sarn's writing, Master. Nobody knows what it's for, but there may be others out there.";
-        public const string SarnFirstLetter = "I hear you bought an old fragment of Sarn's writing. Nobody knows what it's for, but there may be others out there.\nGesh";
-        public const string SarnAllBody = "You have all five fragments of Sarn's writing, Master. Why not pay a visit to Sarn's Rest?";
-        public const string SarnAllLetter = "I hear you have all five fragments of Sarn's writing. Why not pay a visit to Sarn's Rest.\nGesh";
+        public const string SarnFirstBody = "That's a Sarn Heirloom, an old leaf of Sarn's writing, Master. Nobody knows what it's for, but there may be others out there.";
+        public const string SarnFirstLetter = "I hear you bought a Sarn Heirloom, an old leaf of Sarn's writing. Nobody knows what it's for, but there may be others out there.\nGesh";
+        public const string SarnAllBody = "You have all five Sarn Heirlooms, Master. Why not pay a visit to Sarn's Rest?";
+        public const string SarnAllLetter = "I hear you have all five Sarn Heirlooms. Why not pay a visit to Sarn's Rest.\nGesh";
 
         public static string HeaderFor(bool inKharun)
         {
