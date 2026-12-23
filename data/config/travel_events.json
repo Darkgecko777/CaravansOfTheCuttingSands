@@ -5395,7 +5395,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch2.json. {mount} = merchant's mount by tier. Fixes: standing Ghorath -5 removed (no rival standing; Kharûn points never fall). HELD: batch 2 is on hold; folded for review, not drawn.",
       "scope": "post",
       "see": "coming",
-      "tell": "A runner on a light mount, jars slung, trying not to be seen.",
+      "tell": "A runner on foot with a hooded lamp, trying not to be seen.",
       "tellVisual": "TBD: nectar-runner silhouette"
     },
     {

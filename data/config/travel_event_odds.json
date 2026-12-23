@@ -3,7 +3,7 @@
  "status": "Reshaped from Systems' travel_events_v2/travel_tuning.json (3 Dec). Arrays because JsonUtility has no dictionaries. Odds multiply; badShift adds.",
  "beatFirstHour": 4.5,
  "beatEveryHours": 9.0,
- "tellLeadHours": 1.0,
+ "tellLeadHours": 2.0,
  "oddsBase": 0.6,
  "oddsFloor": 0.15,
  "oddsCap": 0.9,

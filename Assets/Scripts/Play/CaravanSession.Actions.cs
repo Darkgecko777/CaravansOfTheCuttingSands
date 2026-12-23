@@ -13,7 +13,6 @@ namespace Caravans.Play
         public bool SpentActionPoint { get; private set; }
         public bool GeshSawTownGoods { get; private set; }
         public bool GeshSawTariff { get; private set; }
-        public bool GeshSawPush { get; private set; }
         public bool GeshSawTavern { get; private set; }
         bool rumourActive;
         int rumourGood;
@@ -30,7 +29,6 @@ namespace Caravans.Play
         bool hagglePending;
         int haggleDock;
         string haggleSavedNotice = string.Empty;
-        float pushHours;
         bool foragedThisCamp;
         bool townRestFilledActions;
         bool legCampFilledActions;
@@ -51,11 +49,6 @@ namespace Caravans.Play
         public bool HagglePending
         {
             get { return HaggleLive(); }
-        }
-
-        public float PushHours
-        {
-            get { return pushHours; }
         }
 
         public string RumourLine()
@@ -240,36 +233,6 @@ namespace Caravans.Play
             return line;
         }
 
-        public bool CanPush()
-        {
-            if (!Traveling || EncounterPending || DeathPending)
-                return false;
-            if (pushHours > 0.00001f)
-                return false;
-            return actionPoints >= PushCost();
-        }
-
-        public bool TryPush()
-        {
-            if (!CanPush())
-                return false;
-            if (!TrySpend(PushCost()))
-                return false;
-            pushHours = GameConfig.Travel.pushHours;
-            GeshSawPush = true;
-            if (pushHours < 0f)
-                pushHours = 0f;
-            ChosenPace = RoadPace.Steady;
-            AwaitingPace = false;
-            CampPending = false;
-            HoldTravel = false;
-            if (Pace <= 0)
-                Pace = 1;
-            Touch();
-            NoteSpend();
-            return true;
-        }
-
         public int DealBuy(GoodId good)
         {
             return PricedBuy(Dock, good);
@@ -300,7 +263,6 @@ namespace Caravans.Play
             hagglePending = false;
             haggleDock = 0;
             haggleSavedNotice = string.Empty;
-            pushHours = 0f;
             foragedThisCamp = false;
             townRestFilledActions = false;
             legCampFilledActions = false;
@@ -344,34 +306,11 @@ namespace Caravans.Play
             haggleSavedNotice = string.Empty;
         }
 
-        void ClearPush()
-        {
-            pushHours = 0f;
-        }
-
         string PaceForOdds()
         {
-            if (pushHours > 0.00001f)
-                return "Steady";
             if (ChosenPace == RoadPace.Rush)
                 return "Rush";
             return ChosenPace.ToString();
-        }
-
-        float PushMoveSpeed()
-        {
-            float speed = GameConfig.Travel.pushSpeed;
-            if (speed <= 0f)
-                speed = TravelScale.Speed(RoadPace.Rush);
-            return speed * MountPace();
-        }
-
-        static int PushCost()
-        {
-            int cost = GameConfig.Travel.pushCost;
-            if (cost < 1)
-                cost = 1;
-            return cost;
         }
 
         void NoteSpend()
@@ -395,7 +334,7 @@ namespace Caravans.Play
             save.rumours = RumourRows();
             save.hagglePending = hagglePending;
             save.haggleDock = haggleDock;
-            save.pushHours = pushHours;
+            save.pushHours = 0f;
             save.foragedThisCamp = foragedThisCamp;
             save.townRestFilledActions = townRestFilledActions;
             save.legCampFilledActions = legCampFilledActions;
@@ -456,12 +395,6 @@ namespace Caravans.Play
             if (haggleDock < 0 || haggleDock >= WorldIds.PlaceCount)
                 hagglePending = false;
 
-            pushHours = save == null ? 0f : save.pushHours;
-            if (float.IsNaN(pushHours) || float.IsInfinity(pushHours) || pushHours < 0f)
-                pushHours = 0f;
-            float cap = GameConfig.Travel.pushHours;
-            if (cap > 0f && pushHours > cap)
-                pushHours = cap;
             foragedThisCamp = save != null && save.foragedThisCamp;
             townRestFilledActions = save != null && save.townRestFilledActions;
             legCampFilledActions = save != null && save.legCampFilledActions;

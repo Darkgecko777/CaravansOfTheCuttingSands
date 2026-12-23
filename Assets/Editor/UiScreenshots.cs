@@ -146,6 +146,8 @@ public static class UiScreenshots
         ShotOf("travel-night", "travel_02_dune_night.png", "SampleScene", "Dune Sea road, night. The mount walks behind the near strip, lower quarter covered by the near ground, contact shadow visible.", Kind.Play, Kind.Play),
         ShotOf("travel-draven", "travel_03_draven.png", "SampleScene", "Draven road. The mount stands on the near ground behind that edge, lower quarter covered by the near ground, contact shadow visible.", Kind.Play, Kind.Play),
         ShotOf("travel-rival", "travel_04_rival_pass.png", "SampleScene", "Rival pass. The rival is fully faded in and clear of the player.", Kind.Play, Kind.Play),
+        ShotOf("travel-flag", "travel_05_flag.png", "SampleScene", "Dune Sea road with a gold flag ahead of the marker on the travel bar, and the tell line in the road log.", Kind.Play, Kind.Play),
+        ShotOf("travel-pace", "travel_06_pace.png", "SampleScene", "Travel panel showing Camp, Steady, and Fast, with no Push.", Kind.Play, Kind.Play),
     };
 
     const string Notes =
@@ -164,8 +166,8 @@ public static class UiScreenshots
         + "The run autosaves one slot on arrival in a town, at dawn, on the road, right after an action-point spend, and on quit. The title shows CONTINUE above NEW GAME only when a valid save exists. NEW GAME over a save asks first. The Embarked ending clears the save.\n\n"
         + "Weather is drawn statically. On a travel-scene road the side-scroller takes the band, and a sandstorm grades that view ochre while heat or wind pale it. On the gates map, a sea opening, or the final run, a sandstorm grades the painted map ochre and adds a dust haze darker at the edges, and heat or wind pale the map. The change fades in about 0.8 s. Each weather mass shows as a soft haze patch at its real place and size, under the roads and tokens, and the fog hides patches past the vision circle. Nothing on the map animates.\n\n"
         + "The travel map and the Gates map use static caravan tokens drawn as two layers, the bare mount underneath and the rider on top. The player token follows the owned mount variant and survives Continue. Each rival has a fixed mount variant and rider look. Hovering a token names its master and house. Tokens sit above weather mass patches and the sight circle, and remain readable under the view-space haze. 57_travel_duzhu.png, 58_travel_pincer.png, and 59_travel_npcs.png show the other mounts and the rival looks.\n\n"
-        + "62_travel_road.png is the Kharûn to Kaleth road in play. The side-scroller sits between the taller top bar and the 180 px travel panel, with the middle stretch, Dune Sea, in view between the Dry Scrub ends. The bar is 40 percent taller than in town, and that extra height is sky cropped from the top. The weather badge on the lower band of the bar reads Day or Night and the weather. Cargo on the panel is a strip of goods icons with a condition bar under each, or the words Packs empty. Camp is live. Steady, Push, and Fast are live. There is no Careful plate. The owned duzhu walks behind the near strip and in front of the mid layer, at full opacity, 1.1 times the thrask height. The top bar shows two of four action pips. The painted map and the pace bar stay hidden on that road.\n\n"
-        + "63_travel_dawn.png, 64_travel_midday.png, 65_travel_dusk.png, and 66_travel_night.png are that same road with the owned duzhu walking behind the near strip and in front of the mid layer, at 1.1 times the thrask height, and the clock pinned near 5.5, 13.5, 17.5, and 21. The weather badge reads Night at 5.5 and at 21, and Day at 13.5 and 17.5. The painted sky, the haze strip, and the ground tint follow the hour. At 21 the day-part is Night. Camp, Steady, Push, and Fast stay on the panel. Forage stays hidden. The top bar shows two of four action pips.\n\n"
+        + "62_travel_road.png is the Kharûn to Kaleth road in play. The side-scroller sits between the taller top bar and the 180 px travel panel, with the middle stretch, Dune Sea, in view between the Dry Scrub ends. The bar is 40 percent taller than in town, and that extra height is sky cropped from the top. The weather badge on the lower band of the bar reads Day or Night and the weather. Cargo on the panel is a strip of goods icons with a condition bar under each, or the words Packs empty. Camp is live. Steady and Fast are live. There is no Careful plate. The owned duzhu walks behind the near strip and in front of the mid layer, at full opacity, 1.1 times the thrask height. The top bar shows two of four action pips. The painted map and the pace bar stay hidden on that road.\n\n"
+        + "63_travel_dawn.png, 64_travel_midday.png, 65_travel_dusk.png, and 66_travel_night.png are that same road with the owned duzhu walking behind the near strip and in front of the mid layer, at 1.1 times the thrask height, and the clock pinned near 5.5, 13.5, 17.5, and 21. The weather badge reads Night at 5.5 and at 21, and Day at 13.5 and 17.5. The painted sky, the haze strip, and the ground tint follow the hour. At 21 the day-part is Night. Camp, Steady, and Fast stay on the panel. Forage stays hidden. The top bar shows two of four action pips.\n\n"
         + "80_travel_rival_pass.png is that same road with a slip for Sela, House Kharûn, naming Shimmersteel Jars and Lurkthorn Flesh, and Sela's sturdy duzhu with rider D held mid-slide in the opposite lane.\n\n"
         + "Lore Book sits on the top bar beside Logbook and opens the palestone face with one plain dark edge on all four sides. Goods and Places are the tabs on the left. A good's entry unlocks the first time that good is bought. A locked good reads Not yet bought in full ink, with a locked tint. The selected row is an amber highlight with an umber bar. An open good shows its name, the place that makes it when there is one, a framed picture filled by the artwork, the entry, and the trade facts in one tight block with dark labels. A city tag uses that house's dark colour. A village or a post stays in dark neutral ink. A place always lists its name. The entry shows Tier N of 3 once the tavern has been visited enough times, and a locked tier adds Visit the tavern here again to learn more. 78_lore_book_goods.png is the goods tab with Living Lumber open. 79_lore_book_places.png is Kharûn at Tier 2 of 3. 85_lore_notice.png is the New Lore Added notice for Living Lumber, a palestone card with one plain dark edge and an amber accent. A click opens that entry. It closes after a few seconds. Starting goods and a continued save do not raise it.\n\n"
         + "Market, Tavern, Gates, Stables, and the Kharûn House share a fixed bottom speaker band: a square bone frame, the name in gold caps, the role in cream, and one talk line of at most two lines, at 36 points, and the line is not cut short. It replaces the floating speaker panel. 82_speaker_intro.png is Sadek's intro at the Kharûn Market. 83_speaker_repeat.png is a later line from Lothe at the Zamath tavern. 84_speaker_tavern_keeper.png is the Thalor tavern, and the name line is Tavern keeper with no role. The band hides on the road and while the logbook, the Lore Book, or Options is open. A card or a slip may cover it.\n";
@@ -253,11 +255,16 @@ public static class UiScreenshots
     [MenuItem("Caravans/Capture Travel Screenshots")]
     public static void CaptureTravel()
     {
+        CaptureTravelSubset("");
+    }
+
+    public static void CaptureTravelSubset(string only)
+    {
         SessionState.SetString(ListKey, "travel");
         SessionState.SetString(FolderKey, "Screenshots/Travel_Dec23");
         SessionState.SetBool(SkipPrepareKey, true);
         Directory.CreateDirectory(Path.Combine(ProjectRoot(), "Screenshots/Travel_Dec23"));
-        BeginCaptureRun("");
+        BeginCaptureRun(only ?? "");
     }
 
     static void ClearStoreKeys()
@@ -588,6 +595,8 @@ public static class UiScreenshots
             || shot.Apply == "travel-dusk" || shot.Apply == "travel-night"
             || shot.Apply == "travel-rival"
             || shot.Apply == "travel-draven"
+            || shot.Apply == "travel-flag"
+            || shot.Apply == "travel-pace"
             || shot.Apply == "event-card"
             || shot.Apply == "store-road-day" || shot.Apply == "store-road-night"
             || shot.Apply == "store-event" || shot.Apply == "store-rival"

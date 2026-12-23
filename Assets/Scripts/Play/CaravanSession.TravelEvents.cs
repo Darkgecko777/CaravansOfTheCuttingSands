@@ -200,14 +200,64 @@ namespace Caravans.Play
 
             drawnThisLeg.Add(card.id);
             pendingBeatId = card.id;
-            if (card.see == "coming" && !string.IsNullOrEmpty(card.tell))
-                QueueRoadLine(FillTravelText(card.tell));
             float beat = TravelEvents.BeatHour(beatIndex);
             if (beat < LegTravelHours)
                 beat = LegTravelHours;
             EncounterHour = beat;
+            if (card.see == "coming" && !string.IsNullOrEmpty(card.tell) && TellReachesBeat())
+                QueueRoadLine(FillTravelText(card.tell));
             beatRolling = false;
             encounterArmed = true;
+        }
+
+        public bool TryComingRoadFlag(out float progress)
+        {
+            progress = 0f;
+            if (!Traveling)
+                return false;
+            string id = ComingFlagId();
+            EncounterCard card = EncounterCards.Find(id);
+            if (card == null || card.see != "coming" || string.IsNullOrEmpty(card.tell))
+                return false;
+            bool open = EncounterPending && EncounterId == id;
+            float hours = 0f;
+            if (!open)
+            {
+                hours = EncounterHour - LegTravelHours;
+                if (hours < 0f)
+                    hours = 0f;
+                if (!TellReachesBeat())
+                    return false;
+            }
+
+            progress = LegProgress;
+            if (edgeLength > 0.000001f)
+                progress += DistanceAt(hours, MoveSpeed(ChosenPace)) / edgeLength;
+            if (progress > 1f)
+                progress = 1f;
+            return true;
+        }
+
+        string ComingFlagId()
+        {
+            if (!string.IsNullOrEmpty(pendingBeatId))
+                return pendingBeatId;
+            if (!string.IsNullOrEmpty(heldArmId))
+                return heldArmId;
+            if (EncounterPending && !string.IsNullOrEmpty(EncounterId))
+                return EncounterId;
+            return null;
+        }
+
+        bool TellReachesBeat()
+        {
+            float hoursToBeat = EncounterHour - LegTravelHours;
+            if (hoursToBeat < 0f)
+                hoursToBeat = 0f;
+            float room = edgeLength - TravelDistance;
+            if (room < 0f)
+                room = 0f;
+            return HoursForDistance(room) + 0.00001f >= hoursToBeat;
         }
 
         void OpenPendingBeat()
@@ -319,5 +369,20 @@ namespace Caravans.Play
                     stacks[i] = unit;
             }
         }
+
+#if UNITY_EDITOR
+        internal void ShotPlantComingTell()
+        {
+            EncounterCard card = EncounterCards.Find("TE-DS-01");
+            if (card == null || string.IsNullOrEmpty(card.tell))
+                return;
+            pendingBeatId = card.id;
+            beatRolling = false;
+            beatSchedule = true;
+            encounterArmed = true;
+            EncounterHour = LegTravelHours + TravelEvents.TellLeadHours;
+            QueueRoadLine(FillTravelText(card.tell));
+        }
+#endif
     }
 }

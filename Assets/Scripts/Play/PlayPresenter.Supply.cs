@@ -91,7 +91,6 @@ namespace Caravans.Play
             cardBody.color = Ink;
             cardBody.textWrappingMode = TextWrappingModes.Normal;
             cardBody.alignment = TextAlignmentOptions.Center;
-            rushButton.gameObject.SetActive(false);
             steadyButton.gameObject.SetActive(false);
             carefulButton.gameObject.SetActive(false);
             dawnButton.gameObject.SetActive(false);

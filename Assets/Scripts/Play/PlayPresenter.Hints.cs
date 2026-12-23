@@ -37,7 +37,6 @@ namespace Caravans.Play
         bool geshHaggle;
         bool geshActions;
         bool geshSwift;
-        bool geshPush;
         bool geshForage;
         bool geshHire;
         bool geshSarnFirst;
@@ -440,8 +439,6 @@ namespace Caravans.Play
                 geshActions = true;
             if (!session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Gates && roadLit && !sarnRoadLit)
                 geshSwift = true;
-            if (session.GeshSawPush)
-                geshPush = true;
             if (session.CanForage())
                 geshForage = true;
             if (HireBoardOpen())
@@ -488,8 +485,6 @@ namespace Caravans.Play
                 return FactorHintCopy.Actions;
             if (GeshSlipReady(FactorHintCopy.Swift, geshSwift))
                 return FactorHintCopy.Swift;
-            if (GeshSlipReady(FactorHintCopy.Push, geshPush))
-                return FactorHintCopy.Push;
             if (GeshSlipReady(FactorHintCopy.Forage, geshForage))
                 return FactorHintCopy.Forage;
             if (GeshSlipReady(FactorHintCopy.Hire, geshHire))
@@ -658,12 +653,10 @@ namespace Caravans.Play
             if (WantSideScroller() && travelDemo != null)
             {
                 MarkHint(travelDemo.PacePlate(1));
-                MarkHint(travelDemo.PacePlate(2));
                 return;
             }
 
             MarkHint(steadyButton);
-            MarkHint(rushButton);
         }
 
         void MarkCamp()

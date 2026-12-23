@@ -226,7 +226,7 @@ namespace Caravans.Play
             travelFrom = (PlaceId)save.travelFrom;
             travelTo = (PlaceId)save.travelTo;
             ChosenPace = (RoadPace)save.chosenPace;
-            if (ChosenPace == RoadPace.Careful)
+            if (ChosenPace == RoadPace.Careful || ChosenPace == RoadPace.Rush)
                 ChosenPace = RoadPace.Steady;
             StretchChecks = save.stretchChecks;
             stacks.Clear();

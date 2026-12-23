@@ -111,7 +111,6 @@ namespace Caravans.Play
         RectTransform cardPanel;
         TextMeshProUGUI cardTitle;
         TextMeshProUGUI cardBody;
-        Button rushButton;
         Button steadyButton;
         Button carefulButton;
         Button confirmPaceButton;
@@ -1546,7 +1545,6 @@ namespace Caravans.Play
             carefulButton = ChoiceButton(panel, "Careful", new Vector2(-240f, 10f), () => PickPace(RoadPace.Careful));
             carefulButton.gameObject.SetActive(false);
             steadyButton = ChoiceButton(panel, "Steady", new Vector2(0f, 10f), () => PickPace(RoadPace.Steady));
-            rushButton = ChoiceButton(panel, "Push", new Vector2(240f, 10f), () => PickPace(RoadPace.Rush));
             dawnButton = ChoiceButton(panel, "Wait until dawn", new Vector2(-200f, -70f), () => session.WaitUntilDawn());
             duskButton = ChoiceButton(panel, "Wait until dusk", new Vector2(200f, -70f), () => session.WaitUntilDusk());
             confirmPaceButton = ChoiceButton(panel, "Take the road", new Vector2(0f, -165f), ConfirmPace);
@@ -1555,7 +1553,6 @@ namespace Caravans.Play
             backPaceButton = ChoiceButton(panel, "Back", new Vector2(300f, -120f), CloseRoadChoice);
             ResizePlate(carefulButton, 164f, 60f);
             ResizePlate(steadyButton, 164f, 60f);
-            ResizePlate(rushButton, 164f, 60f);
             ResizePlate(campButton, 164f, 60f);
             ResizePlate(dawnButton, 360f, 56f);
             ResizePlate(duskButton, 360f, 56f);
@@ -2282,7 +2279,6 @@ namespace Caravans.Play
 
             cardTitle.font = FrontArt.Display();
             cardBody.font = FrontArt.Regular();
-            rushButton.gameObject.SetActive(pace);
             steadyButton.gameObject.SetActive(pace);
             carefulButton.gameObject.SetActive(false);
             dawnButton.gameObject.SetActive(resume);
@@ -2314,7 +2310,6 @@ namespace Caravans.Play
                 return;
             if (draftPace == RoadPace.Careful)
                 draftPace = RoadPace.Steady;
-            TintPace(rushButton, draftPace == RoadPace.Rush);
             TintPace(steadyButton, draftPace == RoadPace.Steady);
             TintPace(carefulButton, false);
             string scoutLine = session.ScoutLine(draftPace, session.Traveling || session.AwaitingPace);
@@ -2500,7 +2495,6 @@ namespace Caravans.Play
                 return;
             }
 
-            rushButton.interactable = true;
             steadyButton.interactable = true;
             carefulButton.interactable = true;
             confirmPaceButton.interactable = true;
@@ -5893,6 +5887,7 @@ namespace Caravans.Play
         bool shotSeeded;
         bool travelRoadShot;
         bool roadPushed;
+        bool roadFlagPlanted;
         bool rivalPassHeld;
         bool eventCardShot;
         bool eventCardPushed;
@@ -6225,6 +6220,10 @@ namespace Caravans.Play
                     return ShotRivalPass();
                 case "travel-draven":
                     return ShotTravelDraven();
+                case "travel-flag":
+                    return ShotTravelFlag();
+                case "travel-pace":
+                    return ShotTravelPace();
                 case "sand-swift":
                     return ShotSandSwift();
                 case "speaker-intro":
@@ -6322,6 +6321,7 @@ namespace Caravans.Play
                 page = Page.Plaza;
                 travelRoadShot = true;
                 roadPushed = false;
+                roadFlagPlanted = false;
                 rivalPassHeld = false;
                 FinishShot();
                 return false;
@@ -6347,6 +6347,27 @@ namespace Caravans.Play
             }
 
             return travelDemo != null && travelDemo.SecondLegShown;
+        }
+
+        bool ShotTravelFlag()
+        {
+            if (!ShotTravelRoad())
+                return false;
+            if (!roadFlagPlanted)
+            {
+                session.ShotPlantComingTell();
+                session.SetPaused(true);
+                roadFlagPlanted = true;
+                FinishShot();
+                return false;
+            }
+
+            return travelDemo != null && travelDemo.SecondLegShown && session.Traveling;
+        }
+
+        bool ShotTravelPace()
+        {
+            return ShotTravelRoad();
         }
 
         bool ShotTravelDraven()

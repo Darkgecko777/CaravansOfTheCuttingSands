@@ -1521,39 +1521,15 @@ namespace Caravans.Play
         {
             if (hours <= 0.00001f)
                 return;
-            float march = 0f;
-            if (pushHours > 0.00001f)
-                march = hours < pushHours ? hours : pushHours;
-            if (march > 0.00001f)
-            {
-                DecayRoadHours(march, PushMoveSpeed());
-                float from = TravelDistance;
-                TravelDistance += DistanceAt(march, PushMoveSpeed());
-                if (TravelDistance > edgeLength)
-                    TravelDistance = edgeLength;
-                pushHours -= march;
-                if (pushHours < 0.00001f)
-                    pushHours = 0f;
-                WatchPass(from, TravelDistance, march);
-                SpendWindow(march, TravelScale.Kit(RoadPace.Steady), true);
-                EndPass();
-                LegTravelHours += march;
-                if (deathPending)
-                    return;
-            }
-
-            float rest = hours - march;
-            if (rest <= 0.00001f)
-                return;
-            DecayRoadHours(rest, MoveSpeed(ChosenPace));
-            float restFrom = TravelDistance;
-            TravelDistance += DistanceAt(rest, MoveSpeed(ChosenPace));
+            DecayRoadHours(hours, MoveSpeed(ChosenPace));
+            float from = TravelDistance;
+            TravelDistance += DistanceAt(hours, MoveSpeed(ChosenPace));
             if (TravelDistance > edgeLength)
                 TravelDistance = edgeLength;
-            WatchPass(restFrom, TravelDistance, rest);
-            SpendWindow(rest, TravelScale.Kit(ChosenPace), true);
+            WatchPass(from, TravelDistance, hours);
+            SpendWindow(hours, TravelScale.Kit(ChosenPace), true);
             EndPass();
-            LegTravelHours += rest;
+            LegTravelHours += hours;
         }
 
         void OpenScheduledEncounter()
@@ -2358,7 +2334,6 @@ namespace Caravans.Play
             ClearTavernEntry();
             RememberTown(place);
             ClearHaggle();
-            ClearPush();
             townRestFilledActions = false;
             InspectOnArrival();
             MarkSaveDue();
@@ -2448,13 +2423,7 @@ namespace Caravans.Play
             if (distance <= 0f)
                 return 0f;
             float chosen = Mathf.Max(0.01f, MoveSpeed(ChosenPace));
-            if (pushHours <= 0.00001f)
-                return HoursAt(distance, chosen);
-            float rush = Mathf.Max(0.01f, PushMoveSpeed());
-            float rushDist = DistanceAt(pushHours, rush);
-            if (rushDist >= distance)
-                return HoursAt(distance, rush);
-            return pushHours + HoursAt(distance - rushDist, chosen);
+            return HoursAt(distance, chosen);
         }
 
         float HoursAt(float distance, float speed)

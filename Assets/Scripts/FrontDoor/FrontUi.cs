@@ -604,7 +604,6 @@ namespace Caravans.FrontDoor
         public const string Haggle = "gesh-haggle";
         public const string Actions = "gesh-actions";
         public const string Swift = "gesh-swift";
-        public const string Push = "gesh-push";
         public const string Forage = "gesh-forage";
         public const string Hire = "gesh-hire";
         public const string SarnFirst = "gesh-sarn-first";
@@ -614,7 +613,7 @@ namespace Caravans.FrontDoor
         {
             Intro, BuyGates, BuyMarket, Route, Depart, Pace, Supplies, Camp, Encounter, Arrive, Standing,
             Decay, TownGoods, Night, Weather, Stables, Tariff, Rank, Tavern, Contraband, Haggle, Actions,
-            Swift, Push, Forage, Hire, SarnFirst, SarnAll
+            Swift, Forage, Hire, SarnFirst, SarnAll
         };
 
         public const string IntroSpoken = "I'm Gesh, and House Kharûn has assigned me to you. I'll look after your affairs while you're on the road, and when you're away from Kharûn I'll send letters ahead.";
@@ -627,8 +626,8 @@ namespace Caravans.FrontDoor
         public const string RouteLetter = "Pick a road on the map to light it up. The hours shown are for Steady pace. The Kaleth road out of Kharûn is the short hop, a little under half a day.\nGesh";
         public const string DepartBody = "Top up your skins and ration bag here if they're low. When you press Embark, you leave straight away.";
         public const string DepartLetter = "Top up your skins and ration bag at the Gates if they're low. When you press Embark, you leave straight away.\nGesh";
-        public const string PaceBody = "Steady is the normal pace. Push gets you there faster, but on a bad stretch of road you can lose a pack.";
-        public const string PaceLetter = "Steady is the normal pace. Push gets you there faster, but on a bad stretch of road you can lose a pack.\nGesh";
+        public const string PaceBody = "Steady is the normal pace.";
+        public const string PaceLetter = "Steady is the normal pace.\nGesh";
         public const string SuppliesBody = "The bar above shows how many days of water and food you have left in your skins and ration bag.";
         public const string SuppliesLetter = "The bar on the road screen shows how many days of water and food you have left in your skins and ration bag.\nGesh";
         public const string CampBody = "Make camp when your travel hours run low. Six hours of rest fill them back up. If they drop to three, the caravan is Spent, but you keep travelling anyway.";
@@ -659,12 +658,10 @@ namespace Caravans.FrontDoor
         public const string ContrabandLetter = "Some taverns sell banned goods quietly for more. If gate guards find them in your packs, they may take them or fine you.\nGesh";
         public const string HaggleBody = "Haggling costs an action point and gets you a better price on your next trade here.";
         public const string HaggleLetter = "Haggling costs an action point and gets you a better price on your next trade in that town.\nGesh";
-        public const string ActionsBody = "Action points pay for haggling, a sand swift and Push. Resting or camping fills them, once per town or road.";
-        public const string ActionsLetter = "Action points pay for haggling, a sand swift and Push. Resting or camping fills them, once per town or road.\nGesh";
+        public const string ActionsBody = "Action points pay for haggling and a sand swift. Resting or camping fills them, once per town or road.";
+        public const string ActionsLetter = "Action points pay for haggling and a sand swift. Resting or camping fills them, once per town or road.\nGesh";
         public const string SwiftBody = "A sand swift costs two action points. It brings back word of what a neighbouring town wants most and has the most of.";
         public const string SwiftLetter = "A sand swift costs two action points. It brings back word of what a neighbouring town wants most and has the most of.\nGesh";
-        public const string PushBody = "Push costs an action point and moves you faster for a few hours.";
-        public const string PushLetter = "Push costs an action point and moves you faster for a few hours.\nGesh";
         public const string ForageBody = "While you're camped, you can spend an action point to forage for a little water and food. It won't fill you up the way the Gates do.";
         public const string ForageLetter = "While you're camped, you can spend an action point to forage for a little water and food. It won't fill you up the way the Gates do.\nGesh";
         public const string HireBody = "Agents are hired in Kharûn, and they're paid a wage every day. If you can't pay it, they leave.";
@@ -809,11 +806,6 @@ namespace Caravans.FrontDoor
             {
                 spoken = SwiftBody;
                 written = SwiftLetter;
-            }
-            else if (id == Push)
-            {
-                spoken = PushBody;
-                written = PushLetter;
             }
             else if (id == Forage)
             {
