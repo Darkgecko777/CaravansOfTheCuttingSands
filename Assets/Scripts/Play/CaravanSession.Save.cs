@@ -391,6 +391,7 @@ namespace Caravans.Play
 
             NoteStandingAchievements();
             ApplyActions(save);
+            ApplyDeadEvents(save);
             if (save.onRoad)
                 ApplyRoad(save);
             Touch();
@@ -437,6 +438,91 @@ namespace Caravans.Play
             save.cardIndex = cardIndex;
             save.previewSteady = previewSteady;
             save.previewScale = previewScale;
+            save.priceTips = CaptureTips();
+            save.eventCooldowns = CaptureCooldowns();
+            save.rumourPicks = rumourPicks;
+            save.rumourPickPlace = (int)rumourPlace;
+            save.rumourPickGood = (int)rumourPickGood;
+            save.rumourPickGood2 = (int)rumourPickGood2;
+            save.cargoMostGood = (int)cargoMost;
+            save.campCardThisLeg = campCardThisLeg;
+        }
+
+        RunSave.PriceTipRow[] CaptureTips()
+        {
+            DropExpiredTips();
+            var rows = new RunSave.PriceTipRow[priceTips.Count];
+            for (int i = 0; i < priceTips.Count; i++)
+            {
+                rows[i] = new RunSave.PriceTipRow
+                {
+                    place = (int)priceTips[i].Place,
+                    good = (int)priceTips[i].Good,
+                    pct = priceTips[i].Pct,
+                    expiryDay = priceTips[i].ExpiryDay
+                };
+            }
+
+            return rows;
+        }
+
+        RunSave.CooldownRow[] CaptureCooldowns()
+        {
+            var rows = new RunSave.CooldownRow[eventCooldownLeg.Count];
+            int n = 0;
+            foreach (KeyValuePair<string, int> pair in eventCooldownLeg)
+            {
+                rows[n] = new RunSave.CooldownRow { id = pair.Key, leg = pair.Value };
+                n++;
+            }
+
+            return rows;
+        }
+
+        void ApplyDeadEvents(RunSave save)
+        {
+            priceTips.Clear();
+            if (save.priceTips != null)
+            {
+                for (int i = 0; i < save.priceTips.Length; i++)
+                {
+                    RunSave.PriceTipRow row = save.priceTips[i];
+                    if (row == null)
+                        continue;
+                    if (row.place < 0 || row.place >= WorldIds.PlaceCount || row.good < 0 || row.good >= WorldIds.GoodCount)
+                        continue;
+                    priceTips.Add(new PriceTip
+                    {
+                        Place = (PlaceId)row.place,
+                        Good = (GoodId)row.good,
+                        Pct = row.pct,
+                        ExpiryDay = row.expiryDay
+                    });
+                }
+            }
+
+            eventCooldownLeg.Clear();
+            if (save.eventCooldowns != null)
+            {
+                for (int i = 0; i < save.eventCooldowns.Length; i++)
+                {
+                    RunSave.CooldownRow row = save.eventCooldowns[i];
+                    if (row == null || string.IsNullOrEmpty(row.id))
+                        continue;
+                    eventCooldownLeg[row.id] = row.leg < 0 ? 0 : row.leg;
+                }
+            }
+
+            rumourPicks = save.rumourPicks;
+            if (save.rumourPickPlace >= 0 && save.rumourPickPlace < WorldIds.PlaceCount)
+                rumourPlace = (PlaceId)save.rumourPickPlace;
+            if (save.rumourPickGood >= 0 && save.rumourPickGood < WorldIds.GoodCount)
+                rumourPickGood = (GoodId)save.rumourPickGood;
+            if (save.rumourPickGood2 >= 0 && save.rumourPickGood2 < WorldIds.GoodCount)
+                rumourPickGood2 = (GoodId)save.rumourPickGood2;
+            if (save.cargoMostGood >= 0 && save.cargoMostGood < WorldIds.GoodCount)
+                cargoMost = (GoodId)save.cargoMostGood;
+            campCardThisLeg = save.campCardThisLeg;
         }
 
         static void CopyNotes(List<string> into, string[] source)

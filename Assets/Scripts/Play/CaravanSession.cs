@@ -1158,6 +1158,8 @@ namespace Caravans.Play
             int coin = EncounterCoinCost(row);
             if (coin > 0 && Coin < coin)
                 return false;
+            if (string.Equals(EncounterId, "TE-RU-01", System.StringComparison.Ordinal) && ChoiceTurnsBack(row) && !RumourQuickerViaOrigin())
+                return false;
             return true;
         }
 
@@ -1670,6 +1672,7 @@ namespace Caravans.Play
             AwaitingPace = true;
             HoldTravel = true;
             lastNotice = CampSentence(hours);
+            TryCampCard();
             Touch();
         }
 
@@ -1709,6 +1712,8 @@ namespace Caravans.Play
             HoldTravel = false;
             if (Pace <= 0)
                 Pace = 1;
+            if (AwaitingPace)
+                HoldTravel = true;
         }
 
         public bool TryRest()
@@ -1972,6 +1977,7 @@ namespace Caravans.Play
             criticalPending = false;
             ClearEncounter();
             legCampFilledActions = false;
+            campCardThisLeg = false;
             if (edgeLength <= 0.000001f)
             {
                 Arrive(destination);
@@ -2121,9 +2127,13 @@ namespace Caravans.Play
                     for (int i = 0; i < effects.clearFlags.Length; i++)
                         ClearRunFlag(effects.clearFlags[i]);
                 }
+
+                ApplyPriceMods(effects.priceMods);
             }
 
             EncounterResult = outcome == null ? null : FillTravelText(outcome.result);
+            if (effects != null && effects.turnBack)
+                TurnBack();
             if (cargoNoRoom)
                 EncounterResult = string.IsNullOrEmpty(EncounterResult) ? "You don't have room to carry it." : EncounterResult + "You don't have room to carry it.";
             EncounterResolved = true;
@@ -3251,7 +3261,11 @@ namespace Caravans.Play
                 stock = 0;
             good = ShelfGood(good);
             Shelf shelf = shelves[(int)place, (int)good];
-            return EconomyCatalog.ShelfPrice(shelf.BasePrice, stock, EconomyCatalog.DayUnit(place, good));
+            int quote = EconomyCatalog.ShelfPrice(shelf.BasePrice, stock, EconomyCatalog.DayUnit(place, good));
+            float tip = TipFactor(place, good);
+            if (tip != 1f)
+                quote = Mathf.RoundToInt(quote * tip);
+            return quote;
         }
 
         int Ask(PlaceId place, GoodId good)
@@ -3695,6 +3709,7 @@ namespace Caravans.Play
             SeedWeather();
             SpawnNpcs();
             ClearMapProgress();
+            ClearDeadEvents();
             ResetActions();
             ClearSpokenMemory();
             EnsureMountStock();

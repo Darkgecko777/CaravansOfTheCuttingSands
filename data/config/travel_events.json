@@ -3026,7 +3026,7 @@
               "key": "c1",
               "weight": 100,
               "tone": "good",
-              "result": "For ten coin, Kolv tells you just once: {place} is the opposite. They're short of {good}, and they're paying for it.",
+              "result": "For ten coin, Kolv tells you just once: {place} is the opposite. They're short of {good2}, and they're paying for it.",
               "effects": {
                 "coin": -10,
                 "priceMods": [

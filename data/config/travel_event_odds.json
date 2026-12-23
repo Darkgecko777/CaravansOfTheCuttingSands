@@ -8,6 +8,7 @@
  "oddsFloor": 0.15,
  "oddsCap": 0.9,
  "transitionOdds": 0.5,
+ "campOdds": 0.25,
  "badShiftCap": 90,
  "rows": [
   {

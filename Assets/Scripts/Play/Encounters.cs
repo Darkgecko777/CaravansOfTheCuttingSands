@@ -1062,6 +1062,7 @@ namespace Caravans.Play
         public string blockFlag;
         public string trigger;
         public float weight;
+        public int cooldownLegs;
         public string twilight;
         public TravelTransition[] transitions;
     }

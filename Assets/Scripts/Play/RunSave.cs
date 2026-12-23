@@ -151,6 +151,30 @@ namespace Caravans.Play
         public int cardIndex;
         public float previewSteady;
         public float previewScale;
+        public PriceTipRow[] priceTips;
+        public CooldownRow[] eventCooldowns;
+        public bool rumourPicks;
+        public int rumourPickPlace;
+        public int rumourPickGood;
+        public int rumourPickGood2;
+        public int cargoMostGood;
+        public bool campCardThisLeg;
+
+        [Serializable]
+        public class PriceTipRow
+        {
+            public int place;
+            public int good;
+            public float pct;
+            public int expiryDay;
+        }
+
+        [Serializable]
+        public class CooldownRow
+        {
+            public string id;
+            public int leg;
+        }
 
         [Serializable]
         public class CityStock

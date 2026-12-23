@@ -39,8 +39,6 @@ namespace Caravans.Play
                 if (card == null || string.IsNullOrEmpty(card.id))
                     continue;
                 CheckPaidChoices(card);
-                if (Skip(card))
-                    continue;
                 cards.Add(card);
             }
 
@@ -90,6 +88,15 @@ namespace Caravans.Play
             {
                 EnsureLoaded();
                 return odds.transitionOdds;
+            }
+        }
+
+        public static float CampOdds
+        {
+            get
+            {
+                EnsureLoaded();
+                return odds.campOdds;
             }
         }
 
@@ -274,6 +281,8 @@ namespace Caravans.Play
                         continue;
                     if (drawn != null && drawn.Contains(card.id))
                         continue;
+                    if (CampPace(draw.paces))
+                        continue;
                     if (!Listed(draw.biomes, biome))
                         continue;
                     if (!WhenOk(draw, hour))
@@ -347,38 +356,9 @@ namespace Caravans.Play
                 throw new InvalidOperationException(card.id + " has a paid choice and no free choice.");
         }
 
-        static bool Skip(EncounterCard card)
+        static bool CampPace(string[] paces)
         {
-            if (card.draw != null && Contains(card.draw.paces, "Camp"))
-                return true;
-            if (card.choices == null)
-                return false;
-            for (int c = 0; c < card.choices.Length; c++)
-            {
-                EncounterChoice choice = card.choices[c];
-                if (choice == null)
-                    continue;
-                if (Blocked(choice.traitOutcome))
-                    return true;
-                if (choice.outcomes == null)
-                    continue;
-                for (int o = 0; o < choice.outcomes.Length; o++)
-                {
-                    if (choice.outcomes[o] != null && Blocked(choice.outcomes[o]))
-                        return true;
-                }
-            }
-
-            return false;
-        }
-
-        static bool Blocked(EncounterOutcome outcome)
-        {
-            if (outcome == null || outcome.effects == null)
-                return false;
-            if (outcome.effects.turnBack)
-                return true;
-            return outcome.effects.priceMods != null && outcome.effects.priceMods.Length > 0;
+            return paces != null && paces.Length == 1 && string.Equals(paces[0], "Camp", StringComparison.OrdinalIgnoreCase);
         }
 
         static bool WhenOk(TravelDraw draw, float hour)
@@ -616,6 +596,7 @@ namespace Caravans.Play
             public float oddsFloor;
             public float oddsCap;
             public float transitionOdds;
+            public float campOdds;
             public int badShiftCap;
             public TravelOddsRow[] rows;
         }
