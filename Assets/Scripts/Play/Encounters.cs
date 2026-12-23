@@ -950,7 +950,7 @@ namespace Caravans.Play
                 return;
             if (tag == "Courier")
                 throw new InvalidOperationException(id + " rejects the Courier skill.");
-            if (tag != "Guard" && tag != "Scout" && tag != "Handler" && tag != "Haggler" && tag != "Gossip")
+            if (tag != "Guard" && tag != "Haggler")
                 throw new InvalidOperationException(id + " has an unknown skill " + tag + ".");
         }
 

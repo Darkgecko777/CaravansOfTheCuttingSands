@@ -79,6 +79,11 @@ namespace Caravans.Play
         const float MountScreenShare = 0.24f;
         const string ThraskSprite = "Art/Travel/Avatar/avatar_t1_bird_02";
         const string RivalThraskSprite = "Art/Travel/Avatar/avatar_t1_bird_01";
+        const string GuardEscortSprite = "Art/Travel/Avatar/avatar_agent_guard";
+        const string HagglerEscortSprite = "Art/Travel/Avatar/avatar_agent_haggler";
+        const float EscortHeightShare = 0.9f;
+        const float EscortGapShare = 0.6f;
+        const float EscortEdgePad = 0.25f;
         const string DuzhuSprite = "Art/Travel/Avatar/avatar_t1_duzhu_02";
         const string PincerSprite = "Art/Travel/Avatar/avatar_t1_pincer_01";
         const float MountViewHeight = 10.8f;
@@ -125,6 +130,16 @@ namespace Caravans.Play
         Transform caravan;
         SpriteRenderer mountRenderer;
         SpriteRenderer mountShadow;
+        SpriteRenderer escortGuard;
+        SpriteRenderer escortHaggler;
+        SpriteRenderer escortGuardShadow;
+        SpriteRenderer escortHagglerShadow;
+        bool escortGuardOn;
+        bool escortHagglerOn;
+        float escortGuardFeetY;
+        float escortHagglerFeetY;
+        bool escortGuardReady;
+        bool escortHagglerReady;
         SpriteRenderer passer;
         SpriteRenderer passerRider;
         SpriteRenderer passerShadow;
@@ -327,6 +342,12 @@ namespace Caravans.Play
             mountRenderer.sortingOrder = MountOrder;
             UseSprite(mountRenderer);
             mountShadow = MakeDisc("MountShadow", TravelDemoSprites.ContactShadow());
+            escortGuard = MakeEscort("EscortGuard");
+            escortHaggler = MakeEscort("EscortHaggler");
+            escortGuardShadow = MakeDisc("EscortGuardShadow", TravelDemoSprites.ContactShadow());
+            escortHagglerShadow = MakeDisc("EscortHagglerShadow", TravelDemoSprites.ContactShadow());
+            HideEscort(escortGuard, escortGuardShadow);
+            HideEscort(escortHaggler, escortHagglerShadow);
             PlantCaravan();
 
             hazeSprites = LoadSkySet("haze_strip_");
@@ -366,6 +387,8 @@ namespace Caravans.Play
             if (backFillRoot != null)
                 backFillRoot.gameObject.SetActive(false);
             PlantCaravan();
+            escortGuardReady = false;
+            escortHagglerReady = false;
         }
 
         void OnDestroy()
@@ -497,6 +520,7 @@ namespace Caravans.Play
             ShowHaze(hour);
             TintCaravan(day, distance, scroll, nearSpeed);
             TickPasser();
+            FadeEscorts();
             opened = true;
         }
 
@@ -2542,6 +2566,276 @@ namespace Caravans.Play
             sandFill.color = new Color(sand.r, sand.g, sand.b, alpha);
         }
 
+        SpriteRenderer MakeEscort(string name)
+        {
+            var host = new GameObject(name);
+            host.transform.SetParent(transform, false);
+            var renderer = host.AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = MountOrder;
+            renderer.color = Color.white;
+            UseSprite(renderer);
+            return renderer;
+        }
+
+        static void HideEscort(SpriteRenderer figure, SpriteRenderer shadow)
+        {
+            if (figure != null)
+                figure.gameObject.SetActive(false);
+            if (shadow != null)
+                shadow.gameObject.SetActive(false);
+        }
+
+        static Sprite EscortSprite(string path)
+        {
+            Sprite sprite = TravelDemoSprites.LoadOrNull(path);
+            if (sprite == null)
+                sprite = TravelDemoSprites.LoadOrNull(RivalThraskSprite);
+            return sprite;
+        }
+
+        void PlaceEscorts(float distance, float scroll, float nearSpeed, float bob)
+        {
+            SpriteRenderer first = null;
+            SpriteRenderer firstShadow = null;
+            SpriteRenderer second = null;
+            SpriteRenderer secondShadow = null;
+            string firstPath = null;
+            string secondPath = null;
+            bool firstGuard = false;
+            if (escortGuardOn)
+            {
+                first = escortGuard;
+                firstShadow = escortGuardShadow;
+                firstPath = GuardEscortSprite;
+                firstGuard = true;
+                if (escortHagglerOn)
+                {
+                    second = escortHaggler;
+                    secondShadow = escortHagglerShadow;
+                    secondPath = HagglerEscortSprite;
+                }
+            }
+            else if (escortHagglerOn)
+            {
+                first = escortHaggler;
+                firstShadow = escortHagglerShadow;
+                firstPath = HagglerEscortSprite;
+            }
+
+            if (first == null)
+            {
+                HideEscort(escortGuard, escortGuardShadow);
+                HideEscort(escortHaggler, escortHagglerShadow);
+                return;
+            }
+
+            Sprite firstSprite = EscortSprite(firstPath);
+            Sprite secondSprite = second != null ? EscortSprite(secondPath) : null;
+            if (firstSprite == null)
+            {
+                HideEscort(first, firstShadow);
+                HideEscort(second, secondShadow);
+                return;
+            }
+
+            float playerHeight = PlayerWorldHeight();
+            float playerWidth = MountWorldWidth();
+            float scale = EscortScale(firstSprite, playerHeight);
+            if (secondSprite != null)
+            {
+                float other = EscortScale(secondSprite, playerHeight);
+                if (other < scale)
+                    scale = other;
+            }
+
+            scale = FitEscortScale(scale, firstSprite, secondSprite, playerWidth);
+            float firstX = EscortX(firstSprite, scale, PlayerTail(), playerWidth);
+            PlaceOneEscort(first, firstShadow, firstSprite, firstX, scale, bob, firstGuard);
+            if (second != null && secondSprite != null)
+            {
+                float firstWidth = Mathf.Abs(firstSprite.bounds.size.x * scale);
+                float firstTail = firstX + firstSprite.bounds.min.x * scale;
+                float secondX = EscortX(secondSprite, scale, firstTail, firstWidth);
+                PlaceOneEscort(second, secondShadow, secondSprite, secondX, scale, bob, false);
+            }
+            else
+            {
+                HideEscort(escortGuardOn ? escortHaggler : escortGuard, escortGuardOn ? escortHagglerShadow : escortGuardShadow);
+            }
+
+            if (!escortGuardOn)
+                HideEscort(escortGuard, escortGuardShadow);
+            if (!escortHagglerOn)
+                HideEscort(escortHaggler, escortHagglerShadow);
+        }
+
+        float EscortScale(Sprite sprite, float playerHeight)
+        {
+            float localH = sprite != null ? sprite.bounds.size.y : 0f;
+            if (localH < 0.01f)
+                localH = AvatarCanvasPx / AvatarPpu;
+            float scale = playerHeight * EscortHeightShare / localH;
+            float viewH = cam != null && cam.orthographicSize > 0.01f ? cam.orthographicSize * 2f : MountViewHeight;
+            float halfH = cam != null ? cam.orthographicSize : viewH * 0.5f;
+            float camY = cam != null ? cam.transform.position.y : CameraY;
+            float rise = localH * (1f - MountSink);
+            if (rise > 0.0001f)
+            {
+                float room = camY + halfH - CrestOrSand(CaravanX);
+                if (room > 0.0001f)
+                {
+                    float limit = room / rise;
+                    if (limit < scale)
+                        scale = limit;
+                }
+            }
+
+            if (scale < 0.01f)
+                scale = 0.01f;
+            return scale;
+        }
+
+        float FitEscortScale(float scale, Sprite first, Sprite second, float playerWidth)
+        {
+            float left = ViewLeft() + EscortEdgePad;
+            for (int n = 0; n < 8; n++)
+            {
+                float firstX = EscortX(first, scale, PlayerTail(), playerWidth);
+                float firstLeft = firstX + first.bounds.min.x * scale;
+                float edge = firstLeft;
+                if (second != null)
+                {
+                    float firstWidth = Mathf.Abs(first.bounds.size.x * scale);
+                    float secondX = EscortX(second, scale, firstLeft, firstWidth);
+                    edge = secondX + second.bounds.min.x * scale;
+                }
+
+                if (edge >= left)
+                    return scale;
+                scale *= 0.92f;
+                if (scale < 0.01f)
+                    return 0.01f;
+            }
+
+            return scale;
+        }
+
+        float PlayerTail()
+        {
+            if (mountRenderer != null && mountRenderer.sprite != null && caravan != null)
+            {
+                float scale = Mathf.Abs(caravan.localScale.x);
+                return CaravanX + mountRenderer.sprite.bounds.min.x * scale;
+            }
+
+            return CaravanX - MountWorldWidth() * 0.5f;
+        }
+
+        static float EscortX(Sprite sprite, float scale, float leadTail, float leadWidth)
+        {
+            float gap = leadWidth * EscortGapShare;
+            float maxX = sprite != null ? sprite.bounds.max.x : 0.5f;
+            return leadTail - gap - maxX * scale;
+        }
+
+        float ViewLeft()
+        {
+            float half = ViewWidth() * 0.5f;
+            float centre = cam != null ? cam.transform.position.x : 0f;
+            return centre - half;
+        }
+
+        void PlaceOneEscort(SpriteRenderer figure, SpriteRenderer shadow, Sprite sprite, float x, float scale, float bob, bool guard)
+        {
+            if (figure == null || sprite == null)
+                return;
+            figure.sprite = sprite;
+            figure.color = Color.white;
+            figure.sortingOrder = MountOrder;
+            figure.transform.localScale = new Vector3(scale, scale, 1f);
+            float height = sprite.bounds.size.y * scale;
+            float minY = sprite.bounds.min.y * scale;
+            float surface = CrestOrSand(x);
+            float target = surface - MountSink * height;
+            float feet = guard ? escortGuardFeetY : escortHagglerFeetY;
+            bool ready = guard ? escortGuardReady : escortHagglerReady;
+            if (!ready || refill)
+                feet = target;
+            else
+            {
+                float blend = 1f - Mathf.Exp(-MountFollow * Time.deltaTime);
+                feet = Mathf.Lerp(feet, target, blend);
+            }
+
+            if (guard)
+            {
+                escortGuardFeetY = feet;
+                escortGuardReady = true;
+            }
+            else
+            {
+                escortHagglerFeetY = feet;
+                escortHagglerReady = true;
+            }
+
+            figure.transform.position = new Vector3(x, feet - minY + bob, 0f);
+            figure.gameObject.SetActive(true);
+            float width = Mathf.Abs(sprite.bounds.size.x * scale);
+            PlaceContactShadow(shadow, x, width, MountOrder, 1f);
+        }
+
+        void FadeEscorts()
+        {
+            FadeOneEscort(escortGuard, escortGuardShadow);
+            FadeOneEscort(escortHaggler, escortHagglerShadow);
+        }
+
+        void FadeOneEscort(SpriteRenderer figure, SpriteRenderer shadow)
+        {
+            if (figure == null || !figure.gameObject.activeSelf || figure.sprite == null)
+                return;
+            float fade = 1f;
+            if (PasserShown && passer != null && passer.sprite != null)
+            {
+                float escortWidth = Mathf.Abs(figure.sprite.bounds.size.x * figure.transform.localScale.x);
+                float rivalWidth = Mathf.Abs(passer.sprite.bounds.size.x * passer.transform.localScale.x);
+                fade = BodyFade(figure.transform.position.x, escortWidth, passer.transform.position.x, rivalWidth);
+            }
+
+            figure.color = new Color(1f, 1f, 1f, fade);
+            float width = Mathf.Abs(figure.sprite.bounds.size.x * figure.transform.localScale.x);
+            PlaceContactShadow(shadow, figure.transform.position.x, width, MountOrder, fade);
+        }
+
+        float BodyFade(float bodyX, float bodyWidth, float rivalX, float rivalWidth)
+        {
+            float touch = bodyWidth * 0.5f + rivalWidth * 0.5f;
+            float clear = touch + PasserGap;
+            float dx = Mathf.Abs(rivalX - bodyX);
+            if (dx >= clear)
+                return 1f;
+            if (dx <= touch)
+                return 0f;
+            return (dx - touch) / PasserGap;
+        }
+
+        public void SetEscorts(bool guard, bool haggler)
+        {
+            escortGuardOn = guard;
+            escortHagglerOn = haggler;
+            if (!guard)
+            {
+                escortGuardReady = false;
+                HideEscort(escortGuard, escortGuardShadow);
+            }
+
+            if (!haggler)
+            {
+                escortHagglerReady = false;
+                HideEscort(escortHaggler, escortHagglerShadow);
+            }
+        }
+
         public void SetMountTier(int tier)
         {
             if (mountRenderer == null)
@@ -2693,6 +2987,7 @@ namespace Caravans.Play
                 return;
             mountRenderer.color = Color.white;
             SortMount();
+            PlaceEscorts(distance, scroll, nearSpeed, bob);
         }
 
         void FollowCrest()

@@ -203,7 +203,6 @@ namespace Caravans.Play.Tests
         public void HelpersLeaveTheRatesAlone()
         {
             float rush = EconomyRates.RushCargoLossChance;
-            int scout = EconomyRates.ScoutWage;
             int haggler = EconomyRates.HagglerWage;
             int guard = EconomyRates.GuardWage;
             CaravanSession before = Pinned();
@@ -225,7 +224,6 @@ namespace Caravans.Play.Tests
             }
 
             Assert.AreEqual(rush, EconomyRates.RushCargoLossChance);
-            Assert.AreEqual(scout, EconomyRates.ScoutWage);
             Assert.AreEqual(haggler, EconomyRates.HagglerWage);
             Assert.AreEqual(guard, EconomyRates.GuardWage);
             CaravanSession after = Pinned();

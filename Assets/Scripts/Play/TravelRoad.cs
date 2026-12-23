@@ -161,6 +161,7 @@ namespace Caravans.Play
             ClearFade();
             view.ResetTo(chart.SegmentTerrain(distance));
             view.SetMountTier(boundSession.MerchantMountTier);
+            PassEscorts();
             FrameTravelCamera();
             view.Show(chart, distance, boundSession.Hour, 0f);
         }
@@ -220,6 +221,15 @@ namespace Caravans.Play
         {
             if (view != null)
                 view.SetMountTier(tier);
+        }
+
+        void PassEscorts()
+        {
+            if (view == null || boundSession == null)
+                return;
+            bool guard = boundSession.GuardHired && !boundSession.AgentParked("Guard");
+            bool haggler = boundSession.HagglerHired && !boundSession.AgentParked("Haggler");
+            view.SetEscorts(guard, haggler);
         }
 
         public void BindSession(CaravanSession session, TravelDemoChart bound)
@@ -605,6 +615,7 @@ namespace Caravans.Play
             {
                 distance = Mathf.Min(boundSession.LegProgress, 0.999f) * chart.WorldLength;
                 view.SetMountTier(boundSession.MerchantMountTier);
+                PassEscorts();
                 view.Show(chart, distance, boundSession.Hour, 0f);
             }
 
@@ -653,6 +664,7 @@ namespace Caravans.Play
             if (!FadeHoldsRoad())
                 WatchChart();
             view.SetMountTier(boundSession.MerchantMountTier);
+            PassEscorts();
             view.Show(chart, distance, boundSession.Hour, scroll);
             PullKit();
             RefreshHud();

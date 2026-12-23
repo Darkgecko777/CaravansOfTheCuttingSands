@@ -94,7 +94,6 @@ namespace Caravans.Play
             save.tavernStockWeek = tavernStockWeek;
             save.seenCharacters = ExportSeenCharacters();
             save.packBeasts = packBeasts == null ? new int[0] : (int[])packBeasts.Clone();
-            save.scoutHired = scoutHired;
             save.hagglerHired = hagglerHired;
             save.guardHired = guardHired;
             save.hagglerParked = hagglerParked;
@@ -246,7 +245,6 @@ namespace Caravans.Play
             stableId = save.stableId ?? "";
             ImportSeenCharacters(save.seenCharacters);
             packBeasts = (int[])save.packBeasts.Clone();
-            scoutHired = save.scoutHired;
             hagglerHired = save.hagglerHired;
             guardHired = save.guardHired;
             hagglerParked = save.hagglerParked && hagglerHired;

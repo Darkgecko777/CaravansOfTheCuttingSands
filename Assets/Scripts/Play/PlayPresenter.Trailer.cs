@@ -740,7 +740,7 @@ namespace Caravans.Play
         {
             HireShownAgent(role);
             FinishShot();
-            bool hired = role == "Guard" ? session.GuardHired : session.ScoutHired;
+            bool hired = role == "Guard" ? session.GuardHired : session.HagglerHired;
             if (!hired)
             {
                 FailTrailer(role + " was not hired.");

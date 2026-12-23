@@ -212,16 +212,6 @@ namespace Caravans.Play
             return table.WaterMake[(int)place];
         }
 
-        public static int ScoutHire
-        {
-            get { return GameConfig.Agents.scoutHire; }
-        }
-
-        public static int ScoutWage
-        {
-            get { return GameConfig.Agents.scoutWage; }
-        }
-
         public static int HagglerHire
         {
             get { return GameConfig.Agents.hagglerHire; }

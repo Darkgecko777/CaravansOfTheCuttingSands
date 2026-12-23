@@ -1117,7 +1117,7 @@ namespace Caravans.Play.Tests
             }
 
             string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "data", "config", "encounter_cards.json"));
-            string bad = File.ReadAllText(path).Replace("\"skillTag\": \"Scout\"", "\"skillTag\": \"Courier\"");
+            string bad = File.ReadAllText(path).Replace("\"skillTag\": \"Guard\"", "\"skillTag\": \"Courier\"");
             Assert.Throws<System.InvalidOperationException>(() => EncounterCards.LoadText(bad));
             Assert.AreEqual(16, EncounterCards.All.Count);
         }

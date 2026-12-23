@@ -332,7 +332,7 @@ namespace Caravans.Play
             endScreen = Read<EndScreenFile>("end_screen.json",
                 "schemaVersion", "title", "lines", "footer", "statsHeading", "stats", "key", "label", "buttons", "action");
             agents = Read<AgentFile>("agents.json",
-                "scoutHire", "scoutWage", "hagglerHire", "hagglerWage",
+                "hagglerHire", "hagglerWage",
                 "guardHire", "guardWage", "hagglerSpread", "rushCargoLossChance");
             actions = Read<ActionsFile>("actions.json",
                 "maxPoints", "socialize", "haggle", "scout", "forage",

@@ -1377,7 +1377,6 @@ namespace Caravans.Play
             FinishShot();
             return session.HagglerHired
                 && !session.GuardHired
-                && !session.ScoutHired
                 && session.AgentCount == 1
                 && tavernCopy.Contains("Wage 12 coin at dawn")
                 && tavernCopy.Contains("\nDismiss")

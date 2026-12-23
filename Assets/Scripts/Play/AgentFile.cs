@@ -5,8 +5,6 @@ namespace Caravans.Play
     [Serializable]
     public class AgentFile
     {
-        public int scoutHire;
-        public int scoutWage;
         public int hagglerHire;
         public int hagglerWage;
         public int guardHire;

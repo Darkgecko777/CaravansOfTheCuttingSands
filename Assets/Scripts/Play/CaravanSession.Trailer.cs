@@ -218,7 +218,6 @@ namespace Caravans.Play
             line.Append('|').Append(EncounterId ?? string.Empty);
             line.Append('|').Append(EncounterResult ?? string.Empty);
             line.Append('|').Append(RoadNoteCount);
-            line.Append('|').Append(ScoutHired);
             line.Append('|').Append(HagglerHired);
             line.Append('|').Append(GuardHired);
             line.Append('|').Append(WaterLitres.ToString("0.00", culture));
@@ -275,7 +274,7 @@ namespace Caravans.Play
                     ShotDockAt(PlaceId.Kharun);
                     SetKharunPoints(EconomyRates.StandingPointsPerRank);
                     SetCoin(400);
-                    return !ScoutHired && !GuardHired && !HagglerHired && Coin >= 100 && GetKharunRank() >= 1;
+                    return !GuardHired && !HagglerHired && Coin >= 100 && GetKharunRank() >= 1;
                 case "10_gates_scout_rush":
                     ShotDockAt(PlaceId.Kharun);
                     FillKit();
@@ -420,7 +419,7 @@ namespace Caravans.Play
                     ShotDockAt(PlaceId.Kharun);
                     SetKharunPoints(EconomyRates.StandingPointsPerRank);
                     SetCoin(400);
-                    return !ScoutHired && !GuardHired && !HagglerHired && Coin >= 100 && GetKharunRank() >= 1;
+                    return !GuardHired && !HagglerHired && Coin >= 100 && GetKharunRank() >= 1;
                 case "07_gates_scout_report":
                     ShotDockAt(PlaceId.Kharun);
                     FillKit();

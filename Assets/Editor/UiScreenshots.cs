@@ -150,6 +150,13 @@ public static class UiScreenshots
         ShotOf("travel-pace", "travel_06_pace.png", "SampleScene", "Travel panel showing Camp, Steady, and Fast, with no Push.", Kind.Play, Kind.Play),
     };
 
+    static readonly Shot[] AgentEscortShots =
+    {
+        ShotOf("show-play", null, null, null, Kind.Title, Kind.Play),
+        ShotOf("agent-escorts-one", "agent_escorts_one.png", "SampleScene", "Dune Sea road with the Guard hired and travelling, one escort thrask behind the player.", Kind.Play, Kind.Play),
+        ShotOf("agent-escorts-two", "agent_escorts_two.png", "SampleScene", "Dune Sea road with the Guard and the Haggler hired and travelling, two escort thrasks staggered behind the player.", Kind.Play, Kind.Play),
+    };
+
     static readonly Shot[] EventApShots =
     {
         ShotOf("show-play", null, null, null, Kind.Title, Kind.Play),
@@ -275,6 +282,21 @@ public static class UiScreenshots
         BeginCaptureRun(only ?? "");
     }
 
+    [MenuItem("Caravans/Capture Agent Escort Screenshots")]
+    public static void CaptureAgentEscorts()
+    {
+        CaptureAgentEscortSubset("");
+    }
+
+    public static void CaptureAgentEscortSubset(string only)
+    {
+        SessionState.SetString(ListKey, "agentescorts");
+        SessionState.SetString(FolderKey, "Screenshots/AgentEscorts_Dec23");
+        SessionState.SetBool(SkipPrepareKey, true);
+        Directory.CreateDirectory(Path.Combine(ProjectRoot(), "Screenshots/AgentEscorts_Dec23"));
+        BeginCaptureRun(only ?? "");
+    }
+
     public static void CaptureEventAP()
     {
         CaptureEventAPSubset("");
@@ -315,8 +337,15 @@ public static class UiScreenshots
         get { return SessionState.GetString(ListKey, "") == "eventap"; }
     }
 
+    static bool AgentEscortList
+    {
+        get { return SessionState.GetString(ListKey, "") == "agentescorts"; }
+    }
+
     static Shot[] ActiveShots()
     {
+        if (AgentEscortList)
+            return AgentEscortShots;
         if (EventApList)
             return EventApShots;
         if (TravelList)
@@ -626,6 +655,8 @@ public static class UiScreenshots
             || shot.Apply == "travel-draven"
             || shot.Apply == "travel-flag"
             || shot.Apply == "travel-pace"
+            || shot.Apply == "agent-escorts-one"
+            || shot.Apply == "agent-escorts-two"
             || shot.Apply == "event-card"
             || shot.Apply == "event-ap-paid"
             || shot.Apply == "event-ap-none"
@@ -654,9 +685,9 @@ public static class UiScreenshots
                 count++;
         }
 
-        if (!StoreList && !JuiceList && !TravelList && !EventApList)
+        if (!StoreList && !JuiceList && !TravelList && !EventApList && !AgentEscortList)
             WriteIndex();
-        string folder = EventApList ? "Screenshots/EventAP_Dec23/." : TravelList ? "Screenshots/Travel_Dec23/." : JuiceList ? "Screenshots/Juice_Dec23/." : StoreList ? "Screenshots/Store_Dec22/." : "Screenshots/.";
+        string folder = AgentEscortList ? "Screenshots/AgentEscorts_Dec23/." : EventApList ? "Screenshots/EventAP_Dec23/." : TravelList ? "Screenshots/Travel_Dec23/." : JuiceList ? "Screenshots/Juice_Dec23/." : StoreList ? "Screenshots/Store_Dec22/." : "Screenshots/.";
         UnityEngine.Debug.Log("Captured " + count + " screenshots to " + folder);
         SessionState.SetString(OnlyKey, "");
         SessionState.SetBool(SkipPrepareKey, false);

@@ -6,7 +6,6 @@ namespace Caravans.Play
 {
     public sealed partial class CaravanSession
     {
-        bool scoutHired;
         bool hagglerHired;
         bool guardHired;
         bool hagglerParked;
@@ -19,11 +18,6 @@ namespace Caravans.Play
         bool rushChanceForced;
         float rushChanceValue;
         int rushCargoIndex = -1;
-
-        public bool ScoutHired
-        {
-            get { return scoutHired; }
-        }
 
         public bool HagglerHired
         {
@@ -61,7 +55,7 @@ namespace Caravans.Play
 
         public bool TryHireAgent(string role)
         {
-            if (!TryRole(role, out int slot) || slot == 0)
+            if (!TryRole(role, out int slot))
                 return false;
             if (Dock != PlaceId.Kharun || Traveling || Hired(slot))
                 return false;
@@ -80,7 +74,7 @@ namespace Caravans.Play
 
         public bool CanHireAgent(string role)
         {
-            if (!TryRole(role, out int slot) || slot == 0)
+            if (!TryRole(role, out int slot))
                 return false;
             if (Dock != PlaceId.Kharun || Traveling || Hired(slot))
                 return false;
@@ -90,7 +84,7 @@ namespace Caravans.Play
 
         public bool TryDismissAgent(string role)
         {
-            if (!TryRole(role, out int slot) || slot == 0)
+            if (!TryRole(role, out int slot))
                 return false;
             if (Dock != PlaceId.Kharun || Traveling || !Hired(slot))
                 return false;
@@ -112,7 +106,7 @@ namespace Caravans.Play
 
         public bool CanParkAgent(string role)
         {
-            if (!TryRole(role, out int slot) || slot == 0)
+            if (!TryRole(role, out int slot))
                 return false;
             if (Traveling || !Hired(slot) || Parked(slot))
                 return false;
@@ -131,7 +125,7 @@ namespace Caravans.Play
 
         public bool CanRecallAgent(string role)
         {
-            if (!TryRole(role, out int slot) || slot == 0)
+            if (!TryRole(role, out int slot))
                 return false;
             if (Traveling || !Hired(slot) || !Parked(slot))
                 return false;
@@ -152,22 +146,17 @@ namespace Caravans.Play
 
         public int AgentHireCost(string role)
         {
-            return TryRole(role, out int slot) && slot != 0 ? HireCost(slot) : 0;
+            return TryRole(role, out int slot) ? HireCost(slot) : 0;
         }
 
         public int AgentWage(string role)
         {
-            return TryRole(role, out int slot) && slot != 0 ? Wage(slot) : 0;
+            return TryRole(role, out int slot) ? Wage(slot) : 0;
         }
 
         public bool AgentHired(string role)
         {
             return TryRole(role, out int slot) && Hired(slot);
-        }
-
-        public string ScoutLine(RoadPace pace, bool roadLit)
-        {
-            return string.Empty;
         }
 
         public void ClearAgentNotice()
@@ -211,11 +200,6 @@ namespace Caravans.Play
         internal void ForceRushCargoIndex(int index)
         {
             rushCargoIndex = index;
-        }
-
-        internal void KeepScout()
-        {
-            scoutHired = true;
         }
 
 #if UNITY_EDITOR
@@ -352,7 +336,6 @@ namespace Caravans.Play
 
         void ClearAgentRoles()
         {
-            scoutHired = false;
             hagglerHired = false;
             guardHired = false;
             hagglerParked = false;
@@ -385,8 +368,6 @@ namespace Caravans.Play
 
         bool Hired(int slot)
         {
-            if (slot == 0)
-                return scoutHired;
             if (slot == 1)
                 return hagglerHired;
             return guardHired;
@@ -394,9 +375,7 @@ namespace Caravans.Play
 
         void SetHired(int slot, bool hired)
         {
-            if (slot == 0)
-                scoutHired = hired;
-            else if (slot == 1)
+            if (slot == 1)
                 hagglerHired = hired;
             else
                 guardHired = hired;
@@ -458,8 +437,6 @@ namespace Caravans.Play
 
         static int HireCost(int slot)
         {
-            if (slot == 0)
-                return EconomyRates.ScoutHire;
             if (slot == 1)
                 return EconomyRates.HagglerHire;
             return EconomyRates.GuardHire;
@@ -467,8 +444,6 @@ namespace Caravans.Play
 
         static int Wage(int slot)
         {
-            if (slot == 0)
-                return EconomyRates.ScoutWage;
             if (slot == 1)
                 return EconomyRates.HagglerWage;
             return EconomyRates.GuardWage;
@@ -476,12 +451,6 @@ namespace Caravans.Play
 
         static bool TryRole(string role, out int slot)
         {
-            if (string.Equals(role, "Scout", System.StringComparison.OrdinalIgnoreCase))
-            {
-                slot = 0;
-                return true;
-            }
-
             if (string.Equals(role, "Haggler", System.StringComparison.OrdinalIgnoreCase))
             {
                 slot = 1;

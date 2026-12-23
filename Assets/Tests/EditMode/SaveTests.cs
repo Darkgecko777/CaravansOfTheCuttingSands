@@ -96,8 +96,6 @@ namespace Caravans.Play.Tests
             session.SetCoin(80000);
             session.SetKharunPoints(EconomyRates.StandingPointsPerRank);
             Assert.IsTrue(session.TryHireAgent("Guard"));
-            session.KeepScout();
-            Assert.IsTrue(session.ScoutHired);
             Assert.IsTrue(session.GuardHired);
             session.SetCaravan(2, session.AgentCount);
             session.SetPackBeasts(1, 2);
@@ -595,10 +593,9 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.AchievementUnlocked("ACH_FIRST_PIECE"));
             Assert.IsTrue(HasAchievement(save, "ACH_FIRST_PIECE"));
             Assert.AreEqual(1, session.AgentCount);
-            Assert.IsTrue(session.ScoutHired);
             Assert.IsFalse(session.HagglerHired);
             Assert.IsTrue(session.GuardHired);
-            Assert.IsTrue(save.scoutHired);
+            Assert.IsFalse(save.scoutHired);
             Assert.IsFalse(save.hagglerHired);
             Assert.IsTrue(save.guardHired);
             Assert.AreEqual(2, session.MerchantMountTier);

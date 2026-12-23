@@ -456,7 +456,7 @@
    "portrait": "Portraits/kharun_tavern-hire-board_tolm",
    "canonLocal": true,
    "introId": "kharun.tavern-hire-board.tolm.intro",
-   "intro": "I'm a guard for hire, eight coin a day, paid at dawn. There's a scout and a haggler too. A caravan can take two agents.",
+   "intro": "I'm a guard for hire, eight coin a day, paid at dawn. There's a haggler too. A caravan can take two agents.",
    "pools": [],
    "lines": [
     {
@@ -3784,7 +3784,7 @@
      "id": "tavern.city.02",
      "kind": "pool",
      "weight": 1,
-     "text": "Agents are hired in Kharûn, not here. You can take a scout, a haggler or a guard, two at most.",
+     "text": "Agents are hired in Kharûn, not here. You can take a haggler or a guard, two at most.",
      "weather": [],
      "dayPart": [],
      "month": [],
@@ -4792,7 +4792,7 @@
      "id": "tavern.state.19",
      "kind": "poolState",
      "weight": 3,
-     "text": "Haven't hired anyone yet? You do that at the hire board in the Kharûn tavern. A scout, a haggler or a guard.",
+     "text": "Haven't hired anyone yet? You do that at the hire board in the Kharûn tavern. A haggler or a guard.",
      "weather": [],
      "dayPart": [],
      "month": [],

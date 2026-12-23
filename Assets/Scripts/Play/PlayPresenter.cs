@@ -2316,14 +2316,6 @@ namespace Caravans.Play
                 draftPace = RoadPace.Steady;
             TintPace(steadyButton, draftPace == RoadPace.Steady);
             TintPace(carefulButton, false);
-            string scoutLine = session.ScoutLine(draftPace, session.Traveling || session.AwaitingPace);
-            if (scoutPaceText != null)
-            {
-                bool showLine = !string.IsNullOrEmpty(scoutLine);
-                scoutPaceText.gameObject.SetActive(showLine);
-                if (showLine)
-                    scoutPaceText.text = scoutLine;
-            }
         }
 
         void FitEncounterCard(bool encounter, bool choices)
@@ -6244,6 +6236,10 @@ namespace Caravans.Play
                     return ShotTravelFlag();
                 case "travel-pace":
                     return ShotTravelPace();
+                case "agent-escorts-one":
+                    return ShotAgentEscorts(false);
+                case "agent-escorts-two":
+                    return ShotAgentEscorts(true);
                 case "event-ap-paid":
                     return ShotEventApPaid();
                 case "event-ap-none":
@@ -6330,6 +6326,41 @@ namespace Caravans.Play
             if (resume)
                 return session.Traveling && !session.AwaitingPace && !session.CampPending && session.Pace == 0;
             return session.Traveling && session.AwaitingPace && !session.CampPending && !session.EncounterPending;
+        }
+
+        bool ShotAgentEscorts(bool two)
+        {
+            bool ready = session.GuardHired && !session.AgentParked("Guard")
+                && (!two || (session.HagglerHired && !session.AgentParked("Haggler")));
+            if (!ready || !travelRoadShot || !session.Traveling || session.LegDestination != PlaceId.Kaleth)
+            {
+                ShotClearOverlays();
+                if (session.Traveling || session.Dock != PlaceId.Kharun)
+                    session.ShotDockAt(PlaceId.Kharun);
+                session.SetKharunPoints((two ? 3 : 1) * EconomyRates.StandingPointsPerRank);
+                session.SetCoin(Mathf.Max(session.Coin, 400));
+                if (!session.GuardHired && !session.TryHireAgent("Guard"))
+                    return false;
+                if (two && !session.HagglerHired && !session.TryHireAgent("Haggler"))
+                    return false;
+                session.ChooseRoadPace(RoadPace.Steady);
+                if (!session.DepartTo(PlaceId.Kaleth))
+                    return false;
+                session.ChoosePace(1);
+                page = Page.Plaza;
+                travelRoadShot = true;
+                roadPushed = false;
+                roadFlagPlanted = false;
+                rivalPassHeld = false;
+                FinishShot();
+                return false;
+            }
+
+            if (!ShotTravelRoad())
+                return false;
+            return session.GuardHired
+                && !session.AgentParked("Guard")
+                && (!two || (session.HagglerHired && !session.AgentParked("Haggler")));
         }
 
         bool ShotTravelRoad()
