@@ -15,12 +15,22 @@ namespace Caravans.Play
     public sealed partial class PlayPresenter : MonoBehaviour
     {
         const float TopBarHeight = UiType.Bar;
-        const float DockHeight = 128f;
+        const float DockSealRow = 120f;
         const float GroundOverscan = 8f;
         // The hide bar's lower edge does not fill its rect. Scene art overlaps that edge; anything still beside it is dark ink.
         const float SceneTuck = 8f;
-        // Canvas y where sub-location sheets stop. The speaker band occupies 129–370, and the gap above it is the settlement ground.
-        const float ContentBottom = 382f;
+        // The dock grows so the seals stay 120 tall inside the hide-bar frame.
+        static float DockHeight
+        {
+            get
+            {
+                FrontUi.HideBarContent(TopBarHeight, out _, out _, out float top, out float bottom);
+                return top + DockSealRow + bottom;
+            }
+        }
+
+        // Canvas y where sub-location sheets stop. The speaker band sits on the dock, and the gap above it is the settlement ground.
+        static float ContentBottom => BandBottom + BandHeight + 12f;
         const float FrameGap = UiType.Gap;
         const float RoadPanelWidth = 540f;
         const float GatesPanelRight = UiType.Gap + RoadPanelWidth;
@@ -612,11 +622,18 @@ namespace Caravans.Play
             agentBar.gameObject.SetActive(false);
 
             var tabs = Child(dock, "Tabs");
-            FrameSheet(tabs, false);
             BottomStrip(tabs, DockHeight);
+            var tabsImage = tabs.gameObject.AddComponent<Image>();
+            FrontUi.HideBar(tabsImage, TopBarHeight);
+            tabsImage.raycastTarget = true;
             var row = tabs.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.spacing = UiType.Gap;
-            row.padding = new RectOffset(28, 28, 4, 8);
+            FrontUi.HideBarContent(TopBarHeight, out float dockLeft, out float dockRight, out float dockTop, out float dockBottom);
+            row.padding = new RectOffset(
+                Mathf.RoundToInt(dockLeft),
+                Mathf.RoundToInt(dockRight),
+                Mathf.RoundToInt(dockTop),
+                Mathf.RoundToInt(dockBottom));
             row.childAlignment = TextAnchor.MiddleCenter;
             row.childControlWidth = true;
             row.childControlHeight = true;

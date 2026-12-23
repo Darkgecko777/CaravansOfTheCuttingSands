@@ -8,8 +8,17 @@ namespace Caravans.Play
     public sealed partial class PlayPresenter
     {
         const float BandLeft = 24f;
-        const float BandBottom = 129f;
-        const float BandHeight = 241f;
+        const float BandInner = 241f;
+        // The band grows so the portrait, standing line, and greeting stay their size inside the hide-bar frame.
+        static float BandHeight
+        {
+            get
+            {
+                FrontUi.HideBarContent(TopBarHeight, out _, out _, out float top, out float bottom);
+                return BandInner + top + bottom;
+            }
+        }
+        static float BandBottom => DockHeight + 1f;
         const float FrameSize = 188f;
         const float FrameInset = 14f;
         const float FrameHole = 160f;
@@ -41,9 +50,18 @@ namespace Caravans.Play
             speakerRoot.pivot = new Vector2(0.5f, 0f);
             speakerRoot.anchoredPosition = new Vector2(0f, BandBottom);
             speakerRoot.sizeDelta = new Vector2(-BandLeft * 2f, BandHeight);
-            FrameSheet(speakerRoot, false);
+            var speakerImage = speakerRoot.gameObject.AddComponent<Image>();
+            FrontUi.HideBar(speakerImage, TopBarHeight);
+            speakerImage.raycastTarget = true;
 
-            var frame = Child(speakerRoot, "Frame");
+            var content = Child(speakerRoot, "Content");
+            FrontUi.HideBarContent(TopBarHeight, out float contentLeft, out float contentRight, out float contentTop, out float contentBottom);
+            content.anchorMin = Vector2.zero;
+            content.anchorMax = Vector2.one;
+            content.offsetMin = new Vector2(contentLeft, contentBottom);
+            content.offsetMax = new Vector2(-contentRight, -contentTop);
+
+            var frame = Child(content, "Frame");
             frame.anchorMin = new Vector2(0f, 0.5f);
             frame.anchorMax = new Vector2(0f, 0.5f);
             frame.pivot = new Vector2(0f, 0.5f);
@@ -74,7 +92,7 @@ namespace Caravans.Play
             bone.raycastTarget = false;
             bone.color = Color.white;
 
-            var names = Child(speakerRoot, "Names");
+            var names = Child(content, "Names");
             names.anchorMin = new Vector2(0f, 0.5f);
             names.anchorMax = new Vector2(0f, 0.5f);
             names.pivot = new Vector2(0f, 0.5f);
@@ -109,7 +127,7 @@ namespace Caravans.Play
             roleFit.minHeight = 40f;
             speakerRole.gameObject.SetActive(false);
 
-            speakerBody = Body(speakerRoot, TalkSize, TextAlignmentOptions.MidlineLeft);
+            speakerBody = Body(content, TalkSize, TextAlignmentOptions.MidlineLeft);
             speakerBody.color = Ink;
             speakerBody.textWrappingMode = TextWrappingModes.Normal;
             speakerBody.overflowMode = TextOverflowModes.Overflow;
@@ -121,7 +139,7 @@ namespace Caravans.Play
             talk.offsetMin = new Vector2(TalkLeft, -48f);
             talk.offsetMax = new Vector2(-TalkRight, 48f);
 
-            var standing = Child(speakerRoot, "Standing");
+            var standing = Child(content, "Standing");
             standing.anchorMin = new Vector2(0f, 1f);
             standing.anchorMax = new Vector2(1f, 1f);
             standing.pivot = new Vector2(0.5f, 1f);
