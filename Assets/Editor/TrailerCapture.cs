@@ -404,7 +404,6 @@ public static class TrailerCapture
         // Capture sets this and leaves Play mode. Domain reload may be off.
         HoverTooltip.SuppressPointer = false;
         TravelRoad.BarePicture = false;
-        TravelRoad.CaptureFrontCaravan = false;
 
         string key = SessionState.GetString(RunKey, "");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);

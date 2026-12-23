@@ -3105,8 +3105,8 @@ namespace Caravans.Play
         {
             var strip = Child(parent, "Trade");
             tradeStripFit = strip.gameObject.AddComponent<LayoutElement>();
-            tradeStripFit.preferredHeight = 112f;
-            tradeStripFit.minHeight = 112f;
+            tradeStripFit.preferredHeight = 140f;
+            tradeStripFit.minHeight = 140f;
             tradeStripFit.flexibleHeight = 0f;
             var column = strip.gameObject.AddComponent<VerticalLayoutGroup>();
             column.spacing = 4f;
@@ -3144,20 +3144,22 @@ namespace Caravans.Play
             detailName.textWrappingMode = TextWrappingModes.NoWrap;
             detailName.overflowMode = TextOverflowModes.Overflow;
             detailTip = nameBox.gameObject.AddComponent<HoverTooltip>();
-            tradeBuyText = Body(head, UiType.Small, TextAlignmentOptions.MidlineRight);
+
+            var prices = Child(strip, "Prices");
+            PinHeight(prices, 24f, 0f);
+            RowLayout(prices, 8f);
+            tradeBuyText = Body(prices, UiType.Small, TextAlignmentOptions.MidlineLeft);
             tradeBuyText.color = Ink;
             tradeBuyText.textWrappingMode = TextWrappingModes.NoWrap;
+            tradeBuyText.overflowMode = TextOverflowModes.Overflow;
             var buyFit = tradeBuyText.gameObject.AddComponent<LayoutElement>();
-            buyFit.preferredWidth = 120f;
-            buyFit.minWidth = 90f;
             buyFit.flexibleWidth = 0f;
-            tradeSellText = Body(head, UiType.Small, TextAlignmentOptions.MidlineRight);
+            tradeSellText = Body(prices, UiType.Small, TextAlignmentOptions.MidlineRight);
             tradeSellText.color = Ink;
             tradeSellText.textWrappingMode = TextWrappingModes.NoWrap;
+            tradeSellText.overflowMode = TextOverflowModes.Overflow;
             var sellFit = tradeSellText.gameObject.AddComponent<LayoutElement>();
-            sellFit.preferredWidth = 120f;
-            sellFit.minWidth = 90f;
-            sellFit.flexibleWidth = 0f;
+            sellFit.flexibleWidth = 1f;
 
             var step = Child(strip, "Step");
             PinHeight(step, 36f, 0f);
@@ -3284,9 +3286,15 @@ namespace Caravans.Play
             }
 
             if (tradeBuyText != null)
+            {
                 tradeBuyText.text = live ? "Buy " + session.DealBuy(good) : "Buy: none";
+                FitTradePrice(tradeBuyText);
+            }
             if (tradeSellText != null)
+            {
                 tradeSellText.text = live && oneTaken > 0 ? "Sell " + oneCoin : "Sell: none held";
+                FitTradePrice(tradeSellText);
+            }
             if (tradeQtyText != null)
                 tradeQtyText.text = tradeQty.ToString();
             PlateText(maxBuyButton, "Max buy " + maxBuy);
@@ -3353,13 +3361,27 @@ namespace Caravans.Play
         {
             if (tradeStripFit == null)
                 return;
-            float height = 112f;
+            float height = 140f;
             if (lastTradeLine != null && lastTradeLine.gameObject.activeSelf)
                 height += 26f;
             if (haggleNote != null && haggleNote.gameObject.activeSelf)
                 height += 32f;
             tradeStripFit.preferredHeight = height;
             tradeStripFit.minHeight = height;
+        }
+
+        static void FitTradePrice(TextMeshProUGUI label)
+        {
+            if (label == null)
+                return;
+            var fit = label.GetComponent<LayoutElement>();
+            if (fit == null)
+                return;
+            float width = label.GetPreferredValues(label.text, 480f, 0f).x;
+            if (width < 48f)
+                width = 48f;
+            fit.preferredWidth = Mathf.Ceil(width);
+            fit.minWidth = fit.preferredWidth;
         }
 
         static void RowLayout(RectTransform row, float spacing)

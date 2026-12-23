@@ -224,9 +224,9 @@ namespace Caravans.Play
                 sellerLine.color = Ink;
                 sellerLine.text = seller;
                 sellerLine.richText = false;
-                sellerLine.textWrappingMode = TextWrappingModes.NoWrap;
-                sellerLine.overflowMode = TextOverflowModes.Ellipsis;
-                sellerLine.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f;
+                sellerLine.textWrappingMode = TextWrappingModes.Normal;
+                sellerLine.overflowMode = TextOverflowModes.Overflow;
+                sellerLine.gameObject.AddComponent<LayoutElement>().preferredHeight = CaptionHeight(sellerLine, seller);
                 copy.Append('\n');
                 copy.Append(seller);
             }
@@ -253,9 +253,9 @@ namespace Caravans.Play
             line.color = Ink;
             string full = title + "  ·  " + status;
             line.text = full;
-            line.textWrappingMode = TextWrappingModes.NoWrap;
-            line.overflowMode = TextOverflowModes.Ellipsis;
-            line.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+            line.textWrappingMode = TextWrappingModes.Normal;
+            line.overflowMode = TextOverflowModes.Overflow;
+            line.gameObject.AddComponent<LayoutElement>().preferredHeight = CaptionHeight(line, full);
             copy.Append('\n');
             copy.Append(full);
             string caption = session.MapPieceCaption(piece);
@@ -634,9 +634,9 @@ namespace Caravans.Play
                 TextMeshProUGUI empty = Body(tavernRows, UiType.Small, TextAlignmentOptions.MidlineLeft);
                 empty.color = Ink;
                 empty.text = "No rumours yet. Socialise to hear one.";
-                empty.textWrappingMode = TextWrappingModes.NoWrap;
-                empty.overflowMode = TextOverflowModes.Ellipsis;
-                empty.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+                empty.textWrappingMode = TextWrappingModes.Normal;
+                empty.overflowMode = TextOverflowModes.Overflow;
+                empty.gameObject.AddComponent<LayoutElement>().preferredHeight = CaptionHeight(empty, empty.text);
                 copy.Append('\n');
                 copy.Append(empty.text);
                 return;
@@ -648,9 +648,9 @@ namespace Caravans.Play
                 TextMeshProUGUI text = Body(tavernRows, UiType.Small, TextAlignmentOptions.MidlineLeft);
                 text.color = Ink;
                 text.text = line;
-                text.textWrappingMode = TextWrappingModes.NoWrap;
-                text.overflowMode = TextOverflowModes.Ellipsis;
-                text.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+                text.textWrappingMode = TextWrappingModes.Normal;
+                text.overflowMode = TextOverflowModes.Overflow;
+                text.gameObject.AddComponent<LayoutElement>().preferredHeight = CaptionHeight(text, line);
                 copy.Append('\n');
                 copy.Append(line);
             }

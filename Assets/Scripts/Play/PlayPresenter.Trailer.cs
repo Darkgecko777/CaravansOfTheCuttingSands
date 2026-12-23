@@ -89,7 +89,6 @@ namespace Caravans.Play
         public bool TrailerBegin(string shotId)
         {
             TravelRoad.BarePicture = false;
-            TravelRoad.CaptureFrontCaravan = false;
             remakeQuietSpeaker = RemakeTrailerShot(shotId);
             remakeTipOn = false;
             trailerLive = false;
@@ -295,7 +294,6 @@ namespace Caravans.Play
                 case "10_sandstorm_in":
                     page = Page.Plaza;
                     plazaSpot = PlazaSpot.Gates;
-                    TravelRoad.CaptureFrontCaravan = true;
                     return true;
                 case "21_map_route_dotted":
                     page = Page.Plaza;

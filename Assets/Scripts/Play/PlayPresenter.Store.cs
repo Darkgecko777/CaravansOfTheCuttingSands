@@ -92,6 +92,8 @@ namespace Caravans.Play
             session.NoteTavernEntry();
             FinishShot();
             QuietStoreTips();
+            if (speakerRoot != null)
+                speakerRoot.gameObject.SetActive(false);
             return plazaSpot == PlazaSpot.Tavern
                 && !session.Traveling
                 && session.Dock == PlaceId.Kharun
@@ -113,6 +115,8 @@ namespace Caravans.Play
             RebuildTavernRows();
             PlaceTavernScroll();
             QuietStoreTips();
+            if (speakerRoot != null)
+                speakerRoot.gameObject.SetActive(false);
             return plazaSpot == PlazaSpot.Tavern
                 && !session.Traveling
                 && session.Dock == PlaceId.Kharun

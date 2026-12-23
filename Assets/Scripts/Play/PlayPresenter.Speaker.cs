@@ -154,7 +154,8 @@ namespace Caravans.Play
                 return;
 #if UNITY_EDITOR
             // Trailer remake, editor-only. A speaker band would cover the caravan or the ledger.
-            if (TravelRoad.BarePicture || remakeQuietSpeaker)
+            if (TravelRoad.BarePicture || remakeQuietSpeaker
+                || (shotStore && plazaSpot == PlazaSpot.Tavern))
             {
                 speakerRoot.gameObject.SetActive(false);
                 return;

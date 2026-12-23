@@ -13,8 +13,8 @@ namespace Caravans.Play
         // Contoured strips share an edge about 36px below that top. Feet follow the trace, not this line.
         const float NearCrest = 0.75f;
         public const float SandTop = GroundLine + NearCrest;
-        // PlantCaravan sinks a quarter of the thrask under that crest.
-        public static float WalkLane = SandTop - 0.66f;
+        // PlantCaravan sets the feet on open sand below that crest.
+        public static float WalkLane = SandTop - 1.3f;
         public const float CaravanX = -3.55f;
 
         const float FarParallax = 0.24f;
@@ -71,21 +71,18 @@ namespace Caravans.Play
         // A couple of pixels at 100 px per world unit. One cycle per stride of near ground.
         const float BobHeight = 0.025f;
         const float StrideLength = 0.9f;
-        const float MountSink = 0.25f;
+        // Feet sit this far below the near crest, on open sand in front of the ridge.
+        const float MountDrop = 1.3f;
+        // Rival feet sit a lane behind the player.
+        const float PasserDrop = 0.7f;
         // FitMount still measures the old foreground lane so the on-screen size stays put.
         const float NearLane = 1.6f;
-        // A fifth of the 10.8-unit view for the thrask. The duzhu is 1.1 and the pincer 1.3.
-        const float MountScreenShare = 0.20f;
+        // About a quarter of the 10.8-unit view for the thrask. The duzhu is 1.1 and the pincer 1.3.
+        const float MountScreenShare = 0.24f;
         const string ThraskSprite = "Art/Travel/Avatar/avatar_t1_bird_02";
+        const string RivalThraskSprite = "Art/Travel/Avatar/avatar_t1_bird_01";
         const string DuzhuSprite = "Art/Travel/Avatar/avatar_t1_duzhu_02";
         const string PincerSprite = "Art/Travel/Avatar/avatar_t1_pincer_01";
-        // The mount limiter still measures the uncropped picture under a 76 px bar.
-        // On the road the bar is taller, and TravelRoad crops that extra sky in the projection.
-        const float FrameTop = 76f;
-        const float FrameCamera = 152f;
-        const float FramePanel = 180f;
-        // Deepest opaque crest on the near strips, under the strip top.
-        const float LowCrestDrop = 0.7f;
         const float MountViewHeight = 10.8f;
         // sky is -100 and the back plain is -30, both below these.
         const int FillOrder = -20;
@@ -96,16 +93,8 @@ namespace Caravans.Play
         const int PlainOrder = 12;
         const int PropOrder = 16;
         const int BackPropOrder = 40;
-        // Behind the player and the near strip, so a pass never draws over the player's face.
+        // Behind the player, so a pass never draws over the player's face.
         const int PasserOrder = 46;
-        // Map-token bare layers. Alpha bounds, feet on row 247 of a 256 px canvas at 100 px per unit.
-        const float PasserCanvasPx = 256f;
-        const float PasserPpu = 100f;
-        const float PasserFeetRow = 247f;
-        const float PasserFeetAboveBottom = 8f;
-        const float ThraskBareTop = 47f;
-        const float DuzhuBareTop = 117f;
-        const float PincerBareTop = 82f;
         // Road avatars. Alpha bounds on a 512 px canvas at 195 px per unit.
         const float AvatarCanvasPx = 512f;
         const float AvatarPpu = 195f;
@@ -118,12 +107,12 @@ namespace Caravans.Play
         const float PlayerFeetAboveBottom = 10f;
         const float PincerFeetAboveBottom = 11f;
         const int MountOrder = 48;
-        // Trailer remake, editor-only. Above the front props and the capture storm, under the sky haze.
-        const int CaptureFrontOrder = 297;
         // Edge to edge. TravelRoad keeps the slip up for this same span.
         public const float PasserSeconds = 7f;
         const int GroundOrder = 50;
         const int NearOrder = 56;
+        // Sky haze sits above the back props and below the road figures.
+        const int SkyHazeOrder = 44;
         // Front-row Y-sort starts above the near strips. Haze stays above the deepest base.
         const int NearPropBase = 64;
         const int HazeOrder = 300;
@@ -137,8 +126,10 @@ namespace Caravans.Play
         Sprite[] skySprites;
         Transform caravan;
         SpriteRenderer mountRenderer;
+        SpriteRenderer mountShadow;
         SpriteRenderer passer;
         SpriteRenderer passerRider;
+        SpriteRenderer passerShadow;
         int passerIndex = -1;
         float passerT;
         bool passerOn;
@@ -337,14 +328,15 @@ namespace Caravans.Play
                 mountRenderer.sprite = TravelDemoSprites.Caravan();
             mountRenderer.sortingOrder = MountOrder;
             UseSprite(mountRenderer);
+            mountShadow = MakeDisc("MountShadow", TravelDemoSprites.ContactShadow());
             PlantCaravan();
 
             hazeSprites = LoadSkySet("haze_strip_");
             var hazeObject = new GameObject("Haze");
             hazeObject.transform.SetParent(transform, false);
             hazeRoot = hazeObject.transform;
-            hazeBack = MakeBand(hazeRoot, "Back", HazeOrder);
-            hazeFront = MakeBand(hazeRoot, "Front", HazeOrder + 1);
+            hazeBack = MakeBand(hazeRoot, "Back", SkyHazeOrder);
+            hazeFront = MakeBand(hazeRoot, "Front", SkyHazeOrder + 1);
         }
 
         public float Width
@@ -553,6 +545,8 @@ namespace Caravans.Play
             passerHold = false;
             if (passer != null)
                 passer.gameObject.SetActive(false);
+            if (passerShadow != null)
+                passerShadow.gameObject.SetActive(false);
         }
 
         void TickPasser()
@@ -580,19 +574,26 @@ namespace Caravans.Play
         {
             EnsurePasser();
             string mount;
-            string rider;
-            MapTokens.RivalLook(passerIndex, out mount, out rider);
-            Sprite sprite = Resources.Load<Sprite>(MapTokens.ResourcePath(MapTokens.BareSpriteName(mount)));
-            Sprite riderSprite = Resources.Load<Sprite>(MapTokens.ResourcePath(MapTokens.RiderSpriteName(mount, rider)));
+            MapTokens.RivalLook(passerIndex, out mount, out _);
+            int rivalTier = 1;
+            string rivalType = MapTokens.RiderType(mount);
+            if (rivalType == "duzhu")
+                rivalTier = 2;
+            else if (rivalType == "pincer_beast")
+                rivalTier = 3;
+            Sprite sprite = RivalSprite(rivalTier);
             passer.sprite = sprite;
+            passer.color = Color.white;
             if (passerRider != null)
             {
-                passerRider.sprite = riderSprite;
-                passerRider.enabled = riderSprite != null;
+                passerRider.sprite = null;
+                passerRider.enabled = false;
             }
             if (sprite == null)
             {
                 passer.gameObject.SetActive(false);
+                if (passerShadow != null)
+                    passerShadow.gameObject.SetActive(false);
                 return;
             }
 
@@ -600,15 +601,13 @@ namespace Caravans.Play
             float half = ViewWidth() * 0.5f;
             float span = half + 0.8f;
             float x = passerFromAhead ? Mathf.Lerp(span, -span, u) : Mathf.Lerp(-span, span, u);
+            if (passerHold)
+            {
+                float centre = cam != null ? cam.transform.position.x : 0f;
+                x = centre + 3f;
+            }
 
             int playerTier = mountTierShown < 1 ? 1 : mountTierShown;
-            int rivalTier = 1;
-            string rivalType = MapTokens.RiderType(mount);
-            if (rivalType == "duzhu")
-                rivalTier = 2;
-            else if (rivalType == "pincer_beast")
-                rivalTier = 3;
-
             float height = PlayerWorldHeight();
             float playerVisiblePx = playerTier >= 3
                 ? PincerAvatarBottom - PincerAvatarTop + 1f
@@ -616,22 +615,22 @@ namespace Caravans.Play
                     ? DuzhuAvatarBottom - DuzhuAvatarTop + 1f
                     : ThraskAvatarBottom - ThraskAvatarTop + 1f;
             float rivalVisiblePx = rivalTier >= 3
-                ? PasserFeetRow - PincerBareTop + 1f
+                ? PincerAvatarBottom - PincerAvatarTop + 1f
                 : rivalTier == 2
-                    ? PasserFeetRow - DuzhuBareTop + 1f
-                    : PasserFeetRow - ThraskBareTop + 1f;
+                    ? DuzhuAvatarBottom - DuzhuAvatarTop + 1f
+                    : ThraskAvatarBottom - ThraskAvatarTop + 1f;
             float playerVisible = height * playerVisiblePx / AvatarCanvasPx;
             float targetVisible = playerVisible * TierHeight(rivalTier) / TierHeight(playerTier);
-            float scale = rivalVisiblePx > 0.01f ? targetVisible * PasserPpu / rivalVisiblePx : 1f;
+            float scale = rivalVisiblePx > 0.01f ? targetVisible * AvatarPpu / rivalVisiblePx : 1f;
 
             float surface;
             float plant;
             if (TryCrest(x, out surface))
-                plant = surface - MountSink * height;
+                plant = surface - PasserDrop;
             else if (mountReady)
-                plant = mountFeetY;
+                plant = mountFeetY + MountDrop - PasserDrop;
             else
-                plant = SandTop - MountSink * height;
+                plant = SandTop - PasserDrop;
 
             float playerScale = height * AvatarPpu / AvatarCanvasPx;
             float playerFeetPx = playerTier >= 3 ? PincerFeetAboveBottom : PlayerFeetAboveBottom;
@@ -644,8 +643,9 @@ namespace Caravans.Play
             float ceiling = camY + halfH + NearLane;
             float localH = sprite.bounds.size.y;
             if (localH < 0.01f)
-                localH = PasserCanvasPx / PasserPpu;
-            float topPerScale = localH - PasserFeetAboveBottom / PasserPpu;
+                localH = AvatarCanvasPx / AvatarPpu;
+            float rivalFeetPx = rivalTier >= 3 ? PincerFeetAboveBottom : PlayerFeetAboveBottom;
+            float topPerScale = localH - rivalFeetPx / AvatarPpu;
             if (topPerScale > 0.0001f)
             {
                 float room = ceiling - playerFeet;
@@ -659,17 +659,35 @@ namespace Caravans.Play
             if (scale < 0.01f)
                 scale = 0.01f;
 
-            float rivalFeetPad = PasserFeetAboveBottom / PasserPpu * scale;
+            float rivalFeetPad = rivalFeetPx / AvatarPpu * scale;
             float canvasBottom = playerFeet - rivalFeetPad;
             float minY = sprite.bounds.min.y * scale;
             passer.transform.position = new Vector3(x, canvasBottom - minY, 0f);
-            // Token art faces left. From ahead it stays unflipped; from behind it flips to face right.
-            float face = passerFromAhead ? 1f : -1f;
+            // Avatar art faces right. From ahead it flips to face left; from behind it stays unflipped.
+            float face = passerFromAhead ? -1f : 1f;
             passer.transform.localScale = new Vector3(face * scale, scale, 1f);
-            passer.sortingOrder = PasserOrder;
-            if (passerRider != null)
-                passerRider.sortingOrder = PasserOrder + 1;
+            int order = FigureSort(x, plant);
+            int playerOrder = mountRenderer != null ? mountRenderer.sortingOrder : NearPropBase;
+            if (order >= playerOrder)
+                order = playerOrder - 2;
+            if (order < SkyHazeOrder + 2)
+                order = SkyHazeOrder + 2;
+            passer.sortingOrder = order;
             passer.gameObject.SetActive(true);
+            PlaceContactShadow(passerShadow, x, plant, Mathf.Abs(sprite.bounds.size.x * scale), order);
+        }
+
+        static Sprite RivalSprite(int tier)
+        {
+            string path = tier >= 3
+                ? PincerSprite
+                : tier == 2
+                    ? DuzhuSprite
+                    : RivalThraskSprite;
+            Sprite sprite = TravelDemoSprites.LoadOrNull(path);
+            if (sprite == null && path != RivalThraskSprite)
+                sprite = TravelDemoSprites.LoadOrNull(RivalThraskSprite);
+            return sprite;
         }
 
         // The rival matches the mount that is on the road. Same lane, same height.
@@ -695,12 +713,15 @@ namespace Caravans.Play
             host.transform.SetParent(transform, false);
             passer = host.AddComponent<SpriteRenderer>();
             passer.sortingOrder = PasserOrder;
+            passer.color = Color.white;
             UseSprite(passer);
             var riderHost = new GameObject("Rider");
             riderHost.transform.SetParent(host.transform, false);
             passerRider = riderHost.AddComponent<SpriteRenderer>();
             passerRider.sortingOrder = PasserOrder + 1;
+            passerRider.enabled = false;
             UseSprite(passerRider);
+            passerShadow = MakeDisc("PasserShadow", TravelDemoSprites.ContactShadow());
         }
 
         static TravelDemoChart.Mix SolidMix(string terrain)
@@ -2410,6 +2431,44 @@ namespace Caravans.Play
             return new Color(tint.r, tint.g, tint.b, alpha);
         }
 
+        void SortMount()
+        {
+            if (mountRenderer == null)
+                return;
+            int order = FigureSort(CaravanX, mountFeetY);
+            mountRenderer.sortingOrder = order;
+            float width = 1.2f;
+            if (mountRenderer.sprite != null && caravan != null)
+                width = Mathf.Abs(mountRenderer.sprite.bounds.size.x * caravan.localScale.x);
+            PlaceContactShadow(mountShadow, CaravanX, mountFeetY, width, order);
+        }
+
+        int FigureSort(float worldX, float feetY)
+        {
+            float surface;
+            float bottom;
+            if (SampleCrest(shownTerrain, worldX, out surface, out bottom) <= 0)
+                return NearPropBase;
+            float high = surface - FrontMargin;
+            float low = bottom + FrontBottomPad;
+            if (low > high)
+                low = high;
+            return FrontSort(Mathf.InverseLerp(high, low, feetY));
+        }
+
+        void PlaceContactShadow(SpriteRenderer shadow, float worldX, float feetY, float figureWidth, int figureOrder)
+        {
+            if (shadow == null)
+                return;
+            float width = Mathf.Max(0.35f, figureWidth * 0.42f);
+            float height = width * 0.28f;
+            FitDisc(shadow, width, height);
+            shadow.transform.position = new Vector3(worldX, feetY, 0f);
+            shadow.sortingOrder = figureOrder - 1;
+            shadow.color = new Color(0.30f, 0.18f, 0.08f, 0.32f);
+            shadow.gameObject.SetActive(true);
+        }
+
         static int FrontSort(float depth)
         {
             float t = Mathf.Clamp01(depth);
@@ -2550,28 +2609,14 @@ namespace Caravans.Play
 
             float halfH = cam != null ? cam.orthographicSize : viewH * 0.5f;
             float camY = cam != null ? cam.transform.position.y : CameraY;
-            float picture = FrameHeight - FrameCamera - FrameTop;
-            float covered = picture > 1f ? (FramePanel - FrameCamera) / picture : 0f;
-            if (covered < 0f)
-                covered = 0f;
-            float clearBottom = camY - halfH + viewH * covered;
             float localH = sprite.bounds.size.y;
             if (localH < 0.01f)
                 localH = 0.01f;
 
-            float rise = localH * (1f - MountSink);
-            if (rise > 0.0001f)
+            float riseRoom = camY + halfH - (SandTop - NearLane);
+            if (localH > 0.0001f)
             {
-                float limit = (camY + halfH - (SandTop - NearLane)) / rise;
-                if (limit < scale)
-                    scale = limit;
-            }
-
-            float sink = MountSink * localH;
-            if (sink > 0.0001f)
-            {
-                float lowFeet = SandTop - LowCrestDrop - NearLane;
-                float limit = (lowFeet - clearBottom) / sink;
+                float limit = (riseRoom + MountDrop) / localH;
                 if (limit < scale)
                     scale = limit;
             }
@@ -2601,12 +2646,12 @@ namespace Caravans.Play
             float height;
             float minY;
             MountSpan(out height, out minY);
-            mountFeetY = SandTop - MountSink * height;
+            mountFeetY = SandTop - MountDrop;
             WalkLane = mountFeetY;
             mountY = mountFeetY - minY;
             mountReady = false;
             caravan.position = new Vector3(CaravanX, mountY, 0f);
-            mountRenderer.sortingOrder = TravelRoad.CaptureFrontCaravan ? CaptureFrontOrder : MountOrder;
+            SortMount();
             mountRenderer.color = Color.white;
         }
 
@@ -2626,7 +2671,7 @@ namespace Caravans.Play
             if (mountRenderer == null)
                 return;
             mountRenderer.color = Color.white;
-            mountRenderer.sortingOrder = TravelRoad.CaptureFrontCaravan ? CaptureFrontOrder : MountOrder;
+            SortMount();
         }
 
         void FollowCrest()
@@ -2639,7 +2684,7 @@ namespace Caravans.Play
             float height;
             float minY;
             MountSpan(out height, out minY);
-            float target = surface - MountSink * height;
+            float target = surface - MountDrop;
             if (!mountReady || refill)
                 mountFeetY = target;
             else

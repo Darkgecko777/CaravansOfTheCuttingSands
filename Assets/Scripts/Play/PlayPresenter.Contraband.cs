@@ -121,7 +121,6 @@ namespace Caravans.Play
             header.text = "Quiet trade";
             header.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
             int offers = 0;
-            RectTransform footer = null;
             for (int i = 0; i < WorldIds.GoodCount; i++)
             {
                 var good = (GoodId)i;
@@ -141,34 +140,55 @@ namespace Caravans.Play
                 TextMeshProUGUI title = Body(host, UiType.Body, TextAlignmentOptions.MidlineLeft);
                 title.color = FrontUi.Gold;
                 title.text = EconomyCatalog.GoodName(id);
-                title.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+                title.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
                 TextMeshProUGUI offer = Body(host, UiType.Small, TextAlignmentOptions.TopLeft);
                 offer.color = Ink;
                 offer.text = CaravanSession.TavernOfferLine(id, sell);
                 offer.textWrappingMode = TextWrappingModes.Normal;
-                offer.overflowMode = TextOverflowModes.Ellipsis;
+                offer.overflowMode = TextOverflowModes.Overflow;
                 var offerFit = offer.gameObject.AddComponent<LayoutElement>();
                 offerFit.preferredHeight = WrappedLineHeight(offer, offer.text, textWidth);
-                if (footer == null)
-                    footer = BeginQuietFooter();
-                if (session.CargoOf(id) > 0)
+                bool held = session.CargoOf(id) > 0;
+                if (held)
                 {
                     int pay = session.TavernBuyPrice(id);
                     TextMeshProUGUI fromYou = Body(host, UiType.Small, TextAlignmentOptions.TopLeft);
                     fromYou.color = Ink;
                     fromYou.text = CaravanSession.TavernBuyLine(id, pay);
                     fromYou.textWrappingMode = TextWrappingModes.Normal;
-                    fromYou.overflowMode = TextOverflowModes.Ellipsis;
+                    fromYou.overflowMode = TextOverflowModes.Overflow;
                     var fromFit = fromYou.gameObject.AddComponent<LayoutElement>();
                     fromFit.preferredHeight = WrappedLineHeight(fromYou, fromYou.text, textWidth);
-                    AddQuietPlate(footer, "Sell", session.CanTavernSell(id), () => session.TryTavernSell(id));
                 }
 
-                AddQuietPriceBuy(footer, sell + " coin", session.CanTavernBuy(id), () => session.TryTavernBuy(id));
+                var deal = Child(host, "Deal");
+                var dealLayout = deal.gameObject.AddComponent<HorizontalLayoutGroup>();
+                dealLayout.spacing = 8f;
+                dealLayout.childAlignment = TextAnchor.MiddleLeft;
+                dealLayout.childControlWidth = true;
+                dealLayout.childControlHeight = true;
+                dealLayout.childForceExpandWidth = false;
+                dealLayout.childForceExpandHeight = false;
+                deal.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
+                string priceText = sell + " coin";
+                TextMeshProUGUI price = Body(deal, UiType.Small, TextAlignmentOptions.MidlineLeft);
+                price.color = Ink;
+                price.text = priceText;
+                price.textWrappingMode = TextWrappingModes.NoWrap;
+                price.overflowMode = TextOverflowModes.Overflow;
+                float priceWidth = price.GetPreferredValues(priceText, 240f, 0f).x;
+                if (priceWidth < 48f)
+                    priceWidth = 48f;
+                var priceFit = price.gameObject.AddComponent<LayoutElement>();
+                priceFit.preferredWidth = Mathf.Ceil(priceWidth);
+                priceFit.minWidth = priceFit.preferredWidth;
+                priceFit.preferredHeight = 44f;
+                priceFit.flexibleWidth = 0f;
+                AddQuietPlate(deal, "Buy", session.CanTavernBuy(id), () => session.TryTavernBuy(id));
+                if (held)
+                    AddQuietPlate(deal, "Sell", session.CanTavernSell(id), () => session.TryTavernSell(id));
             }
 
-            if (footer != null)
-                SeatQuietFooter(footer);
             if (offers == 0 && quietBoard != null)
                 quietBoard.SetActive(false);
         }
@@ -197,52 +217,10 @@ namespace Caravans.Play
             return height + 6f;
         }
 
-        RectTransform BeginQuietFooter()
-        {
-            var board = quietBoard.GetComponent<RectTransform>();
-            var footer = Child(board, "OfferBuys");
-            var layout = footer.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(16, 16, 8, 12);
-            layout.spacing = 8f;
-            layout.childAlignment = TextAnchor.LowerLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            return footer;
-        }
-
-        void AddQuietPriceBuy(RectTransform footer, string priceText, bool live, UnityEngine.Events.UnityAction action)
-        {
-            var row = Child(footer, "BuyRow");
-            var rowLayout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            rowLayout.spacing = 12f;
-            rowLayout.childAlignment = TextAnchor.MiddleLeft;
-            rowLayout.childControlWidth = true;
-            rowLayout.childControlHeight = true;
-            rowLayout.childForceExpandWidth = false;
-            rowLayout.childForceExpandHeight = false;
-            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
-            TextMeshProUGUI price = Body(row, UiType.Small, TextAlignmentOptions.MidlineLeft);
-            price.color = Ink;
-            price.text = priceText;
-            price.textWrappingMode = TextWrappingModes.NoWrap;
-            price.overflowMode = TextOverflowModes.Overflow;
-            float priceWidth = price.GetPreferredValues(priceText, 240f, 0f).x;
-            if (priceWidth < 48f)
-                priceWidth = 48f;
-            var priceFit = price.gameObject.AddComponent<LayoutElement>();
-            priceFit.preferredWidth = Mathf.Ceil(priceWidth);
-            priceFit.minWidth = priceFit.preferredWidth;
-            priceFit.preferredHeight = 64f;
-            priceFit.flexibleWidth = 0f;
-            AddQuietPlate(row, "Buy", live, action);
-        }
-
         void AddQuietPlate(RectTransform parent, string label, bool live, UnityEngine.Events.UnityAction action)
         {
             Button plate = TradeSeal(parent, label, action);
-            ResizePlate(plate, 130f, 64f);
+            ResizePlate(plate, 130f, 44f);
             plate.interactable = live;
             PaintTrade(plate);
             quietBuys.Add(plate);
@@ -253,20 +231,6 @@ namespace Caravans.Play
             if (quietBoard != null)
                 DropNamed(quietBoard.transform, "OfferBuys");
             ResetScrollInset(QuietScroll(), 8f);
-        }
-
-        void SeatQuietFooter(RectTransform footer)
-        {
-            LayoutRebuilder.ForceRebuildLayoutImmediate(footer);
-            float height = LayoutUtility.GetPreferredHeight(footer);
-            if (height < 64f)
-                height = 84f;
-            SeatFooter(footer, QuietScroll(), 8f, height);
-            if (quietBoard == null)
-                return;
-            Transform edge = quietBoard.transform.Find("Edge");
-            if (edge != null)
-                edge.SetAsLastSibling();
         }
 
         RectTransform QuietScroll()
