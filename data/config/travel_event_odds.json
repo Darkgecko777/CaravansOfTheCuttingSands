@@ -96,12 +96,6 @@
    "badShift": 0
   },
   {
-   "group": "spent",
-   "key": "Spent",
-   "odds": 1.2,
-   "badShift": 10
-  },
-  {
    "group": "nightCategory",
    "key": "Bandits",
    "odds": 1.5,

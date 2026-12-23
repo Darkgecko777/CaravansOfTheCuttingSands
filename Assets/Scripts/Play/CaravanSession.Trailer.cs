@@ -73,7 +73,6 @@ namespace Caravans.Play
         {
             Day = day;
             Hour = hour;
-            TravelHours = TravelScale.WindowHours;
             Touch();
         }
 
@@ -85,7 +84,6 @@ namespace Caravans.Play
                 EncounterHour = -1f;
             }
 
-            TravelHours = TravelScale.WindowHours;
             bool held = TrailerQuietHeld;
             TrailerQuietHeld = true;
             if (!held)

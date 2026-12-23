@@ -446,11 +446,9 @@ namespace Caravans.Play
             Traveling = false;
             HoldTravel = false;
             CampPending = false;
-            Spent = false;
             AwaitingPace = false;
             Pace = 1;
             TravelDistance = 0f;
-            TravelHours = TravelScale.WindowHours;
             LegTravelHours = 0f;
             travelFrom = home;
             ClearEncounter();
@@ -699,18 +697,6 @@ namespace Caravans.Play
                 return 0f;
             float scale = TravelScale.TimeScale(WeatherOn(Dock, destination));
             return RoadGraph.Hours(Dock, destination) * Mathf.Max(0.01f, scale) / speed;
-        }
-
-        void CampNeed(ref float water, ref float food, ref float hour, ref float store)
-        {
-            float camp = TravelScale.CampHours;
-            float day = EconomyRates.DayHours;
-            if (day <= 0f)
-                day = 24f;
-            water += camp / day * DailyWater;
-            food += camp / day * DailyRations;
-            hour = AdvanceForecastHour(hour, camp);
-            store = TravelScale.WindowHours;
         }
 
         static float RoadNeed(float dayHours, float nightHours, float paceKit, float dayKit, float daily)

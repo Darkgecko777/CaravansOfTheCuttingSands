@@ -69,7 +69,6 @@ namespace Caravans.Play
             save.rationKg = RationKg;
             save.day = Day;
             save.hour = Hour;
-            save.travelHours = TravelHours;
             save.dock = (int)Dock;
             save.travelFrom = (int)travelFrom;
             save.travelTo = (int)travelTo;
@@ -220,7 +219,6 @@ namespace Caravans.Play
             RationKg = save.rationKg;
             Day = save.day;
             Hour = save.hour;
-            TravelHours = save.travelHours;
             Dock = (PlaceId)save.dock;
             travelFrom = (PlaceId)save.travelFrom;
             travelTo = (PlaceId)save.travelTo;
@@ -403,7 +401,6 @@ namespace Caravans.Play
             save.legTravelHours = LegTravelHours;
             save.legWeather = (int)LegWeather;
             save.legScale = LegScale;
-            save.spent = Spent;
             save.awaitingPace = AwaitingPace;
             save.campPending = CampPending;
             save.playbackPace = Pace;
@@ -552,7 +549,6 @@ namespace Caravans.Play
                 weather = 0;
             LegWeather = (WeatherKind)weather;
             LegScale = save.legScale > 0.000001f ? save.legScale : 1f;
-            Spent = save.spent;
             AwaitingPace = save.awaitingPace;
             CampPending = save.campPending;
             Pace = save.playbackPace;

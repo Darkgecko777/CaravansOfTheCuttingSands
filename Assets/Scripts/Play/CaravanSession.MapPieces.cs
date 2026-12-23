@@ -1096,11 +1096,9 @@ namespace Caravans.Play
             Traveling = false;
             HoldTravel = false;
             CampPending = false;
-            Spent = false;
             AwaitingPace = false;
             Pace = 1;
             TravelDistance = 0f;
-            TravelHours = TravelScale.WindowHours;
         }
 
         internal void ShotShowEnd()

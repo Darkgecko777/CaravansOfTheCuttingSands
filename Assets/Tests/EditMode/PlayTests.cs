@@ -412,7 +412,6 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(HouseId.Kharun, session.House.Value);
             Assert.AreEqual(PlaceId.Kharun, session.Dock);
             Assert.IsFalse(session.Traveling);
-            Assert.AreEqual(TravelScale.WindowHours, session.TravelHours, 0.001f);
             Assert.AreEqual(RoadPace.Steady, session.ChosenPace);
         }
 
@@ -728,57 +727,6 @@ namespace Caravans.Play.Tests
         }
 
         [Test]
-        public void TheTravelWindowStopsAtThreeHours()
-        {
-            var session = new CaravanSession();
-            Assert.IsTrue(session.CanWait());
-            for (int i = 0; i < 9; i++)
-                session.WaitOneHour();
-            Assert.AreEqual(TravelScale.ReserveHours, session.TravelHours, 0.001f);
-            Assert.IsFalse(session.CanWait());
-            Assert.IsFalse(session.CanTakeRoad());
-            float hour = session.Hour;
-            session.WaitOneHour();
-            Assert.AreEqual(hour, session.Hour, 0.001f);
-
-            float water = session.WaterLitres;
-            Assert.IsTrue(session.TryRest());
-            Assert.AreEqual(TravelScale.WindowHours, session.TravelHours, 0.001f);
-            Assert.AreEqual(water - TravelScale.TownRestHours / EconomyRates.DayHours * session.DailyWater, session.WaterLitres, 0.02f);
-            Assert.IsTrue(session.CanTakeRoad());
-        }
-
-        [Test]
-        public void CampRestoresTheWindowAfterNineTravelHours()
-        {
-            var session = new CaravanSession();
-            session.ShotResetWeather();
-            float water = session.WaterLitres;
-            int day = session.Day;
-            float hour = session.Hour;
-            Assert.IsTrue(session.DepartTo(PlaceId.Draven));
-            TickUntilCampPasses(session);
-            Assert.IsTrue(session.Spent);
-            Assert.IsFalse(session.CampPending);
-            Assert.IsFalse(session.AwaitingPace);
-            Assert.IsFalse(session.HoldTravel);
-            Assert.LessOrEqual(session.TravelHours, TravelScale.ReserveHours + 0.001f);
-            Assert.Greater(session.TravelHours, TravelScale.ReserveHours - 0.2f);
-            float elapsed = Elapsed(session, day, hour);
-            float spent = TravelScale.WindowHours - TravelScale.ReserveHours;
-            Assert.AreEqual(spent, elapsed, 0.2f);
-            Assert.AreEqual(water, session.WaterLitres, 0.05f);
-            float covered = session.TravelDistance / RoadGraph.Length(PlaceId.Kharun, PlaceId.Draven);
-            Assert.AreEqual(spent / RoadGraph.Hours(PlaceId.Kharun, PlaceId.Draven), covered, 0.02f);
-            session.MakeCamp();
-            Assert.IsFalse(session.Spent);
-            Assert.IsTrue(session.AwaitingPace);
-            Assert.IsTrue(session.HoldTravel);
-            Assert.AreEqual(TravelScale.WindowHours, session.TravelHours, 0.001f);
-            Assert.AreEqual(spent + TravelScale.CampHours, Elapsed(session, day, hour), 0.2f);
-        }
-
-        [Test]
         public void RushCoversMoreRoadAndCarefulDrinksLess()
         {
             float steady = DistanceUntilCamp(RoadPace.Steady);
@@ -800,14 +748,12 @@ namespace Caravans.Play.Tests
         {
             var session = new CaravanSession();
             session.ShotDockAt(PlaceId.Zamath);
-            float hours = session.TravelHours;
             session.SplitUntilStop(PlaceId.Neth, RoadPace.Steady, out float day, out float night);
             Assert.AreEqual(0f, day, 0.001f);
             Assert.AreEqual(0f, night, 0.001f);
             Assert.IsTrue(session.DepartTo(PlaceId.Neth));
             Assert.IsFalse(session.Traveling);
             Assert.AreEqual(PlaceId.Neth, session.Dock);
-            Assert.AreEqual(hours, session.TravelHours, 0.001f);
         }
 
         [Test]
@@ -874,21 +820,17 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             TickUntilCampPasses(session);
             Assert.AreEqual(15f, session.Hour, 0.2f);
-            Assert.IsTrue(session.Spent);
             Assert.IsFalse(session.CampPending);
             Assert.IsFalse(session.AwaitingPace);
             Assert.IsTrue(session.Traveling);
-            Assert.LessOrEqual(session.TravelHours, TravelScale.ReserveHours + 0.001f);
             Assert.AreEqual(water, session.WaterLitres, 0.05f);
             Assert.AreEqual(food, session.RationKg, 0.05f);
             Assert.IsFalse(session.CanWaitUntilDawn());
             Assert.IsFalse(session.CanWaitUntilDusk());
             float hour = session.Hour;
-            float stored = session.TravelHours;
             session.WaitUntilDawn();
             session.WaitUntilDusk();
             Assert.AreEqual(hour, session.Hour, 0.05f);
-            Assert.AreEqual(stored, session.TravelHours, 0.001f);
         }
 
         [Test]
@@ -897,12 +839,10 @@ namespace Caravans.Play.Tests
             var session = new CaravanSession();
             Assert.IsFalse(session.CanWaitUntilDawn());
             Assert.IsTrue(session.CanWaitUntilDusk());
-            float travel = session.TravelHours;
             float water = session.WaterLitres;
             session.WaitUntilDusk();
             Assert.IsFalse(session.Traveling);
             Assert.AreEqual(EconomyRates.NightHour, session.Hour, 0.001f);
-            Assert.AreEqual(travel, session.TravelHours, 0.001f);
             float waited = 12f / EconomyRates.DayHours;
             Assert.AreEqual(water - waited * session.DailyWater, session.WaterLitres, 0.05f);
             Assert.IsFalse(session.CanWaitUntilDusk());
@@ -1060,7 +1000,6 @@ namespace Caravans.Play.Tests
                 Assert.AreEqual(2, session.EncounterChoiceCount);
                 Assert.IsFalse(session.EncounterResolved);
                 int coin = session.Coin;
-                float travel = session.TravelHours;
                 float water = session.WaterLitres;
                 float food = session.RationKg;
                 float hour = session.Hour;
@@ -1069,7 +1008,6 @@ namespace Caravans.Play.Tests
                 session.ContinueEncounter();
                 Assert.IsTrue(session.EncounterPending);
                 Assert.AreEqual(coin, session.Coin);
-                Assert.AreEqual(travel, session.TravelHours, 0.001f);
                 Assert.AreEqual(water, session.WaterLitres, 0.001f);
                 Assert.AreEqual(food, session.RationKg, 0.001f);
                 Assert.AreEqual(hour, session.Hour, 0.001f);
@@ -1539,7 +1477,6 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(session.DailyWater, session.WaterLitres, 0.01f);
             Assert.AreEqual(session.DailyRations, session.RationKg, 0.01f);
             Assert.AreEqual(PlaceId.Kharun, session.Dock);
-            Assert.AreEqual(TravelScale.WindowHours, session.TravelHours, 0.001f);
             Assert.AreEqual(HouseId.Kharun, session.House.Value);
             Assert.AreEqual(1, session.MerchantMountTier);
             Assert.AreEqual(3, session.Day);
@@ -1690,13 +1627,13 @@ namespace Caravans.Play.Tests
 
         static void TickUntilCampPasses(CaravanSession session)
         {
-            for (int i = 0; i < 8000 && session.Traveling && !session.Spent; i++)
+            for (int i = 0; i < 8000 && session.Traveling && session.LegTravelHours < 9f; i++)
             {
                 Release(session);
                 session.Tick(0.05f);
             }
 
-            Assert.IsTrue(session.Spent, "The road did not mark Spent.");
+            Assert.GreaterOrEqual(session.LegTravelHours, 9f - 0.2f, "The road did not cover nine leg hours.");
         }
 
         static float DistanceUntilCamp(RoadPace pace)
@@ -1994,11 +1931,6 @@ namespace Caravans.Play.Tests
                 : 0f;
             Assert.AreEqual(before + added + flip, session.KharunPoints, 0.02f);
             return added;
-        }
-
-        static float Elapsed(CaravanSession session, int day, float hour)
-        {
-            return (session.Day - day) * EconomyRates.DayHours + (session.Hour - hour);
         }
 
     }

@@ -122,12 +122,10 @@ namespace Caravans.Play
         public PlaceId Dock { get; private set; }
         public bool Traveling { get; private set; }
         public float TravelDistance { get; private set; }
-        public float TravelHours { get; private set; }
         public int Pace { get; private set; }
         public bool HoldTravel { get; private set; }
         public RoadPace ChosenPace { get; private set; }
         public bool CampPending { get; private set; }
-        public bool Spent { get; private set; }
         public bool AwaitingPace { get; private set; }
         public bool EncounterPending { get; private set; }
         public string EncounterId { get; private set; }
@@ -1093,17 +1091,17 @@ namespace Caravans.Play
 
         public bool CanTakeRoad()
         {
-            return !Traveling && TravelHours > TravelScale.ReserveHours + 0.0001f;
+            return !Traveling;
         }
 
         public bool CanWait()
         {
-            return !Traveling && TravelHours - 1f >= TravelScale.ReserveHours - 0.0001f;
+            return !Traveling;
         }
 
         public bool CanRest()
         {
-            return !Traveling && TravelHours < TravelScale.WindowHours - 0.001f;
+            return !Traveling && !townRestFilledActions;
         }
 
         public bool DepartTo(PlaceId destination)
@@ -1660,7 +1658,6 @@ namespace Caravans.Play
                 return;
             }
 
-            TravelHours = TravelScale.WindowHours;
             if (!legCampFilledActions)
             {
                 RefillActions();
@@ -1669,7 +1666,6 @@ namespace Caravans.Play
 
             foragedThisCamp = false;
             ResampleWeather();
-            Spent = false;
             AwaitingPace = true;
             HoldTravel = true;
             lastNotice = CampSentence(hours);
@@ -1725,7 +1721,6 @@ namespace Caravans.Play
             kitFactor = 1f;
             DecayStillHours(TravelScale.TownRestHours, true);
             AdvanceClock(TravelScale.TownRestHours);
-            TravelHours = TravelScale.WindowHours;
             if (!deathPending && !townRestFilledActions)
             {
                 RefillActions();
@@ -1981,7 +1976,6 @@ namespace Caravans.Play
             TravelDistance = 0f;
             Traveling = true;
             CampPending = false;
-            Spent = false;
             AwaitingPace = false;
             LegWeather = WeatherOn(travelFrom, travelTo);
             LegScale = TravelScale.TimeScale(LegWeather);
@@ -2086,18 +2080,7 @@ namespace Caravans.Play
                     effects.waterLitres + effects.waterDays * DailyWater,
                     effects.rationKg + effects.rationDays * DailyRations);
                 if (effects.delayHours > 0f)
-                {
-                    float room = TravelHours - TravelScale.ReserveHours;
-                    if (room < 0f)
-                        room = 0f;
-                    float spend = effects.delayHours;
-                    if (spend > room)
-                        spend = room;
-                    if (spend > 0f)
-                        SpendWindow(spend, TravelScale.Kit(ChosenPace), true);
-                    if (TravelHours <= TravelScale.ReserveHours + 0.001f)
-                        camp = true;
-                }
+                    SpendWindow(effects.delayHours, TravelScale.Kit(ChosenPace), true);
 
                 HoldKitFloor(waterBefore, foodBefore, waterPacks, foodPacks);
                 if (effects.shortcutHours > 0f && Traveling && edgeLength > 0.000001f)
@@ -2399,7 +2382,6 @@ namespace Caravans.Play
             Traveling = false;
             HoldTravel = false;
             CampPending = false;
-            Spent = false;
             AwaitingPace = false;
             Pace = 1;
             TravelDistance = 0f;
@@ -2416,7 +2398,7 @@ namespace Caravans.Play
             Touch();
         }
 
-        // An encounter outcome can still open camp. The reserve does not.
+        // An encounter outcome can still open camp.
         void OpenCamp()
         {
             HoldTravel = true;
@@ -2429,23 +2411,11 @@ namespace Caravans.Play
         {
             if (hours <= 0f)
                 return;
-            bool aboveReserve = TravelHours > TravelScale.ReserveHours;
             kitFactor = kit;
             roadDrink = onRoad;
             AdvanceClock(hours);
             kitFactor = 1f;
             roadDrink = false;
-            TravelHours -= hours;
-            if (TravelHours < 0f)
-                TravelHours = 0f;
-            if (onRoad && aboveReserve && TravelHours <= TravelScale.ReserveHours)
-                MarkSpent();
-        }
-
-        void MarkSpent()
-        {
-            if (!Spent)
-                Spent = true;
         }
 
         float ClockHoursUntilStop(PlaceId destination, RoadPace pace)
@@ -3690,7 +3660,6 @@ namespace Caravans.Play
             rescueCount = 0;
             Day = 1;
             Hour = EconomyRates.MorningHour;
-            TravelHours = TravelScale.WindowHours;
             Dock = PlaceId.Kharun;
             Traveling = false;
             TravelDistance = 0f;
@@ -3701,7 +3670,6 @@ namespace Caravans.Play
             HoldTravel = false;
             ChosenPace = RoadPace.Steady;
             CampPending = false;
-            Spent = false;
             AwaitingPace = false;
             EncounterPending = false;
             EncounterResolved = false;

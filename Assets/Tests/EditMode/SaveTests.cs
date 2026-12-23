@@ -109,11 +109,11 @@ namespace Caravans.Play.Tests
             session.TickMorning();
             session.TickMorning();
             Refill(session);
-            float beforeWait = session.TravelHours;
+            float beforeWait = session.Hour;
             Assert.IsTrue(session.CanWait());
             session.WaitOneHour();
             Assert.IsFalse(session.DeathPending);
-            Assert.AreEqual(beforeWait - 1f, session.TravelHours, 0.05f);
+            Assert.AreEqual(beforeWait + 1f, session.Hour, 0.05f);
             session.AddPresence(PlaceId.Draven, HouseId.Kharun, 500);
             session.SetShelf(PlaceId.Kharun, GoodId.FrostIron, 7);
             session.SetShelf(PlaceId.Draven, GoodId.MorRoot, 3);
@@ -183,7 +183,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(riding.Day, ridingLoaded.Day);
             Assert.AreEqual(riding.WaterLitres, ridingLoaded.WaterLitres);
             Assert.AreEqual(riding.RationKg, ridingLoaded.RationKg);
-            Assert.AreEqual(riding.TravelHours, ridingLoaded.TravelHours);
+            Assert.AreEqual(riding.LegTravelHours, ridingLoaded.LegTravelHours);
             Assert.AreEqual(riding.ActionPoints, ridingLoaded.ActionPoints);
             Assert.AreEqual(riding.Pace, ridingLoaded.Pace);
             Assert.AreEqual(riding.AwaitingPace, ridingLoaded.AwaitingPace);

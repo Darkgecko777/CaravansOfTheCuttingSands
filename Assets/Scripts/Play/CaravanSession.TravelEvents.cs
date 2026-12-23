@@ -574,7 +574,7 @@ namespace Caravans.Play
             string pace = PaceForOdds();
             string time = TravelScale.IsDayHour(Hour) ? "day" : "night";
             string weather = WeatherAt(CaravanPoint).ToString().ToLowerInvariant();
-            return TravelEvents.BadShift(pace, time, weather, Spent);
+            return TravelEvents.BadShift(pace, time, weather);
         }
 
         void BeginBeats()
@@ -685,7 +685,7 @@ namespace Caravans.Play
             string time = TravelScale.IsDayHour(Hour) ? "day" : "night";
             WeatherKind weather = WeatherAt(CaravanPoint);
             string biome = RoadBiome(LegProgress);
-            float odds = TravelEvents.Odds(pace, time, weather.ToString().ToLowerInvariant(), biome, Spent);
+            float odds = TravelEvents.Odds(pace, time, weather.ToString().ToLowerInvariant(), biome);
             bool hit = encounterRandom.NextDouble() < odds;
             EncounterCard card = null;
             if (hit)

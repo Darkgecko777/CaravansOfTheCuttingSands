@@ -7,8 +7,6 @@
   "nightHour": 18,
   "realSeconds": 90,
   "seaHourFloor": 1,
-  "travelWindowHours": 12,
-  "reserveHours": 3,
   "townRestHours": 4,
   "campHours": 6,
   "rushSpeed": 1.5,

@@ -113,7 +113,6 @@ namespace Caravans.Play
         bool live;
         bool liveChrome;
         bool platesSynced;
-        bool spentSeen;
         static bool pendingLive;
         CaravanSession boundSession;
         int liveUsed;
@@ -821,7 +820,6 @@ namespace Caravans.Play
             }
 
             PaintSessionPace();
-            WatchSpent();
         }
 
         internal Button PacePlate(int index)
@@ -838,21 +836,6 @@ namespace Caravans.Play
             BindPlate(forageButton, Forage);
             BindPlate(fastButton, ToggleFast);
             PaintSpeed();
-        }
-
-        void WatchSpent()
-        {
-            if (boundSession == null)
-                return;
-            bool spent = boundSession.Spent;
-            if (spent && !spentSeen)
-            {
-                LogRoad("Your hours are used up.");
-                if (timeIndex == 2)
-                    SetTimeIndex(0);
-            }
-
-            spentSeen = spent;
         }
 
         static void BindPlate(Button button, UnityEngine.Events.UnityAction action)

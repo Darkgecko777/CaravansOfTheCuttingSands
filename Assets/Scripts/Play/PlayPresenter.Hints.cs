@@ -544,7 +544,7 @@ namespace Caravans.Play
         {
             if (!session.Traveling || session.HoldTravel)
                 return false;
-            if (session.LegTravelHours <= 0.001f && session.TravelHours >= TravelScale.WindowHours - 0.001f)
+            if (session.LegTravelHours <= 0.001f)
                 return false;
             if (WantSideScroller())
                 return travelDemo != null;
@@ -558,16 +558,7 @@ namespace Caravans.Play
 
         bool CampMoment()
         {
-            if (!session.Traveling || session.EncounterPending)
-                return false;
-            if (!SessionSettings.HintMarked(FactorHintCopy.Pace) || !SessionSettings.HintMarked(FactorHintCopy.Supplies))
-                return false;
-            if (session.TravelHours < TravelScale.WindowHours - 0.001f)
-                return true;
-            float day;
-            float night;
-            session.SplitUntilStop(session.LegDestination, session.ChosenPace, out day, out night);
-            return session.TravelHours - (day + night) <= TravelScale.ReserveHours + 0.001f;
+            return false;
         }
 
         bool ArriveMoment()

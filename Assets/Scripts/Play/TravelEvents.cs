@@ -221,7 +221,7 @@ namespace Caravans.Play
             return false;
         }
 
-        public static float Odds(string pace, string time, string weather, string biome, bool spent)
+        public static float Odds(string pace, string time, string weather, string biome)
         {
             EnsureLoaded();
             float value = odds.oddsBase;
@@ -229,8 +229,6 @@ namespace Caravans.Play
             value *= RowOdds("time", time);
             value *= RowOdds("weather", weather);
             value *= RowOdds("biome", biome);
-            if (spent)
-                value *= RowOdds("spent", "Spent");
             if (value < odds.oddsFloor)
                 value = odds.oddsFloor;
             if (value > odds.oddsCap)
@@ -238,12 +236,10 @@ namespace Caravans.Play
             return value;
         }
 
-        public static int BadShift(string pace, string time, string weather, bool spent)
+        public static int BadShift(string pace, string time, string weather)
         {
             EnsureLoaded();
             int shift = RowShift("pace", pace) + RowShift("time", time) + RowShift("weather", weather);
-            if (spent)
-                shift += RowShift("spent", "Spent");
             if (shift < 0)
                 shift = 0;
             return shift;

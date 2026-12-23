@@ -310,7 +310,7 @@ namespace Caravans.Play
             travel = Read<TravelFile>("travel.json",
                 "startingCoin", "wagonSpace", "wagonWeight",
                 "dayHours", "morningHour", "nightHour", "realSeconds", "seaHourFloor",
-                "travelWindowHours", "reserveHours", "townRestHours", "campHours",
+                "townRestHours", "campHours",
                 "rushSpeed", "rushKit", "steadySpeed", "steadyKit", "carefulSpeed", "carefulKit",
                 "dayKit", "pushCost", "pushHours", "pushSpeed");
             rivals = Read<RivalFile>("rivals.json", "hopLimit", "masters", "name", "house", "mount", "rider");
@@ -646,8 +646,6 @@ namespace Caravans.Play
         public int nightHour;
         public float realSeconds;
         public float seaHourFloor;
-        public float travelWindowHours;
-        public float reserveHours;
         public float townRestHours;
         public float campHours;
         public float rushSpeed;

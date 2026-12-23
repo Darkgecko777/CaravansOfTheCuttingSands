@@ -21,16 +21,6 @@ namespace Caravans.Play
             get { return GameConfig.Travel.realSeconds; }
         }
 
-        public static float WindowHours
-        {
-            get { return GameConfig.Travel.travelWindowHours; }
-        }
-
-        public static float ReserveHours
-        {
-            get { return GameConfig.Travel.reserveHours; }
-        }
-
         public static float TownRestHours
         {
             get { return GameConfig.Travel.townRestHours; }

@@ -2281,7 +2281,7 @@ namespace Caravans.Play
             else
             {
                 cardTitle.text = camp ? "Make camp" : "The road";
-                cardBody.text = camp ? "Your travel hours are used up." : "Choose a pace.";
+                cardBody.text = camp ? "Camp here." : "Choose a pace.";
             }
 
             cardTitle.font = FrontArt.Display();
