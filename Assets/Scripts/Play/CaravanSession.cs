@@ -1143,6 +1143,24 @@ namespace Caravans.Play
             DismissEncounter();
         }
 
+        public bool CanChooseEncounter(int choice)
+        {
+            if (!EncounterPending || EncounterResolved)
+                return false;
+            EncounterCard card = EncounterCards.Find(EncounterId);
+            if (card == null || card.choices == null || choice < 0 || choice >= card.choices.Length)
+                return false;
+            EncounterChoice row = card.choices[choice];
+            if (row == null)
+                return false;
+            if (EncounterApCost(row) > 0 && ActionPoints <= 0)
+                return false;
+            int coin = EncounterCoinCost(row);
+            if (coin > 0 && Coin < coin)
+                return false;
+            return true;
+        }
+
         public void ChooseEncounter(int choice)
         {
             if (!EncounterPending || EncounterResolved)
@@ -1150,11 +1168,44 @@ namespace Caravans.Play
             EncounterCard card = EncounterCards.Find(EncounterId);
             if (card == null || card.choices == null || choice < 0 || choice >= card.choices.Length)
                 return;
+            if (!CanChooseEncounter(choice))
+                return;
             EncounterOutcome[] outcomes = EncounterCards.Adjust(card, card.choices[choice], HasTrait(card.traitTag), HasSkill(card.skillTag), BadShiftNow());
             EncounterOutcome picked = EncounterCards.Roll(outcomes, encounterRandom);
             if (picked == null)
                 return;
+            int cost = EncounterApCost(card.choices[choice]);
+            if (!TrySpend(cost))
+                return;
             CommitOutcome(picked);
+            NoteSpend();
+        }
+
+        int EncounterApCost(EncounterChoice choice)
+        {
+            if (choice == null || choice.apCost <= 0)
+                return 0;
+            if (!string.IsNullOrEmpty(choice.waivedBy) && HasSkill(choice.waivedBy))
+                return 0;
+            return choice.apCost;
+        }
+
+        static int EncounterCoinCost(EncounterChoice choice)
+        {
+            if (choice == null || choice.outcomes == null || choice.outcomes.Length == 0)
+                return 0;
+            int cost = 0;
+            for (int i = 0; i < choice.outcomes.Length; i++)
+            {
+                EncounterOutcome outcome = choice.outcomes[i];
+                if (outcome == null || outcome.effects == null || outcome.effects.coin >= 0)
+                    return 0;
+                int pay = -outcome.effects.coin;
+                if (pay > cost)
+                    cost = pay;
+            }
+
+            return cost;
         }
 
         internal string ResolveOutcome(int choice, string key)
@@ -4043,6 +4094,25 @@ namespace Caravans.Play
         public void ShotEncounter(string id)
         {
             OpenEncounter(id);
+        }
+
+        internal void ShotSetActionPoints(int value)
+        {
+            if (value < 0)
+                value = 0;
+            int max = ActionMax();
+            if (value > max)
+                value = max;
+            actionPoints = value;
+            Touch();
+        }
+
+        internal void ShotHireGuardTravelling()
+        {
+            SetHired(2, true);
+            SetParked(2, false, Dock);
+            SyncHiredCount();
+            Touch();
         }
 
         public void ShotCamp()

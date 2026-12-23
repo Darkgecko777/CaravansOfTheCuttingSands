@@ -811,7 +811,7 @@ namespace Caravans.Play
 
             if (trailerShot == "13_guard_save")
             {
-                if (result != "It takes three hours with your bare hands and a pack board before every foot is on rock. Your nails stay full of sand for days."
+                if (result != "You strip the packs off, haul your thrask out onto rock and load up again. It takes an hour, and nothing is lost."
                     || result.IndexOf("rush cost", System.StringComparison.Ordinal) >= 0
                     || session.CargoCount != before)
                 {

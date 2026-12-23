@@ -39,16 +39,17 @@
       "choices": [
         {
           "label": "Climb over the crest",
-          "hint": "-2 h, safe",
+          "hint": "-1 h, safe",
           "skillMode": "none",
+          "apCost": 1,
           "outcomes": [
             {
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "It's two hours up loose sand, and your {mount} is foaming at the mouth with every step. From the top you can see the crest still leaning out.",
+              "result": "You climb the loose sand on a slant, leading your {mount} by the short rope. In an hour you're over, and the crest hasn't moved.",
               "effects": {
-                "delayHours": 2
+                "delayHours": 1
               }
             }
           ]
@@ -89,7 +90,8 @@
       "scope": "launch",
       "see": "coming",
       "tell": "Sand slides down the dune face in a slow sheet.",
-      "tellVisual": "none"
+      "tellVisual": "none",
+      "ffDefault": 1
     },
     {
       "id": "TE-DS-02",
@@ -158,6 +160,40 @@
               "weight": 100,
               "tone": "neutral",
               "result": "You ride on. Behind you, the frames tick in the heat."
+            }
+          ]
+        },
+        {
+          "label": "Probe the wreck and pull the sack clear",
+          "hint": "-1 h, maybe goods",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 45,
+              "tone": "good",
+              "result": "You probe around the frames with a tent pole and drag the sack out in one piece. Inside are some Kharûn shimmersteel jars, scratched but whole.",
+              "effects": {
+                "delayHours": 1,
+                "cargo": [
+                  {
+                    "select": "good",
+                    "good": "ShimmersteelJars",
+                    "units": 1,
+                    "whenFull": "swap"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "c2",
+              "weight": 55,
+              "tone": "bad",
+              "result": "You probe around the frames and drag the sack out. There's nothing in it but sand and a sour smell. It cost you an hour.",
+              "effects": {
+                "delayHours": 1
+              }
             }
           ]
         }
@@ -230,6 +266,24 @@
               "result": "The lead rope splits your palms. Back on the track, the beasts drink from your skins with their eyes still on the blue.",
               "effects": {
                 "waterDays": -0.15
+              }
+            }
+          ]
+        },
+        {
+          "label": "Dig beside the witching rod",
+          "hint": "-1 h, +water",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You dig at the foot of the witching rod. After an hour there's a little grey water in the hole, and you scoop it into a skin.",
+              "effects": {
+                "delayHours": 1,
+                "waterDays": 0.25
               }
             }
           ]
@@ -354,16 +408,17 @@
       "choices": [
         {
           "label": "Test every step",
-          "hint": "-2 h, safe",
+          "hint": "-1 h, safe",
           "skillMode": "none",
+          "apCost": 1,
           "outcomes": [
             {
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You tap ahead with your tent pole: hollow, hollow, solid. It takes two hours.",
+              "result": "You tap ahead with your tent pole and mark the solid patches. It takes an hour, and nothing breaks through.",
               "effects": {
-                "delayHours": 2
+                "delayHours": 1
               }
             }
           ]
@@ -400,7 +455,8 @@
       "scope": "launch",
       "see": "coming",
       "tell": "The white crust sounds hollow under your {mount}'s feet.",
-      "tellVisual": "none"
+      "tellVisual": "none",
+      "ffDefault": 1
     },
     {
       "id": "TE-SF-02",
@@ -595,17 +651,18 @@
       },
       "choices": [
         {
-          "label": "Drink what you need",
-          "hint": "-water",
+          "label": "Pour measured cups at set stops",
+          "hint": "a little water",
           "skillMode": "none",
+          "apCost": 1,
           "outcomes": [
             {
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You drink deeply. Within the hour you're thirsty again, but the beasts keep walking.",
+              "result": "You stop at set times and pour one cup for each of you. The beasts grumble, but the skins stay heavy.",
               "effects": {
-                "waterDays": -0.4
+                "waterDays": -0.1
               }
             }
           ]
@@ -641,7 +698,8 @@
       "scope": "launch",
       "see": "happens",
       "tell": "Salt dust cakes every mouth, and the skins are emptying fast.",
-      "tellVisual": "heat-haze (WeatherLook)"
+      "tellVisual": "heat-haze (WeatherLook)",
+      "ffDefault": 1
     },
     {
       "id": "TE-BL-01",
@@ -718,6 +776,23 @@
               }
             }
           ]
+        },
+        {
+          "label": "Walk the wash on foot first",
+          "hint": "save 1 h, safe",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You walk the wash first and find the narrow slot. You shift the loads high before leading them in, and you still come out an hour early.",
+              "effects": {
+                "shortcutHours": 1
+              }
+            }
+          ]
         }
       ],
       "notes": "",
@@ -772,17 +847,19 @@
           ]
         },
         {
-          "label": "Leave fifteen coin on a rock",
-          "hint": "-15 coin",
+          "label": "Talk him down to five coin",
+          "hint": "-5 coin",
           "skillMode": "none",
+          "apCost": 1,
+          "waivedBy": "Haggler",
           "outcomes": [
             {
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You stack fifteen coin on a flat rock. A boy scrambles down for it before you're out of sight, shouting, \"Dagh says twenty next time.\"",
+              "result": "You shout five up at the rocks. After a long wait, one knock comes back. You leave the coin on a flat stone and ride on.",
               "effects": {
-                "coin": -15
+                "coin": -5
               }
             }
           ]
@@ -893,6 +970,20 @@
               }
             }
           ]
+        },
+        {
+          "label": "Bind the foot before you go on",
+          "hint": "no delay, safe",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You find a small stone wedged in the foot, pry it out and bind the foot with a strip of hide. Your {mount} walks on without a limp."
+            }
+          ]
         }
       ],
       "notes": "",
@@ -966,6 +1057,24 @@
               "result": "You ride past running water with dry mouths. Velka's terrace keeps its water for itself."
             }
           ]
+        },
+        {
+          "label": "Ask at the first terrace for leave",
+          "hint": "+water, no fee",
+          "skillMode": "none",
+          "apCost": 1,
+          "waivedBy": "Haggler",
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You find the terrace guard up in the rocks and ask before you touch the water. He looks at your empty skins, then nods. There's no fee.",
+              "effects": {
+                "waterDays": 0.75
+              }
+            }
+          ]
         }
       ],
       "notes": "Canon: Veythar is militant, terraced spring farms. The guard is people, not a creature.",
@@ -1033,17 +1142,18 @@
           ]
         },
         {
-          "label": "Go the long way round",
-          "hint": "-2 h",
+          "label": "Cut a narrow gap and lead them through",
+          "hint": "-1 h",
           "skillMode": "none",
+          "apCost": 1,
           "outcomes": [
             {
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "The long way round takes two hours. From the rise, you can see the bed has crept a step closer to the road.",
+              "result": "You clear a narrow gap, then hold the ration bag high and lead the beasts through. It takes an hour, and the lurkthorn get nothing.",
               "effects": {
-                "delayHours": 2
+                "delayHours": 1
               }
             }
           ]
@@ -1114,6 +1224,24 @@
               "weight": 100,
               "tone": "neutral",
               "result": "You leave the rope swinging against the stones."
+            }
+          ]
+        },
+        {
+          "label": "Find the damp side before you dig",
+          "hint": "-1 h, +water",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You feel around the stones for the dampest side and dig there. After an hour, brown water seeps in, and you get half a day's worth.",
+              "effects": {
+                "delayHours": 1,
+                "waterDays": 0.5
+              }
             }
           ]
         }
@@ -1194,6 +1322,23 @@
               "result": "You ride around. The bog belches once as you pass, and the wick on the first plank turns in the steam."
             }
           ]
+        },
+        {
+          "label": "Sound each plank before loading it",
+          "hint": "save 1 h, safe",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You test each plank with a pack pole and step over the soft ones. It's slow going, but you still save an hour, and nothing sinks.",
+              "effects": {
+                "shortcutHours": 1
+              }
+            }
+          ]
         }
       ],
       "notes": "Planks are Living Lumber (canon: ordinary wood is Living Lumber).",
@@ -1265,6 +1410,23 @@
               "effects": {
                 "waterDays": -0.3,
                 "ageDays": 1
+              }
+            }
+          ]
+        },
+        {
+          "label": "Rig hides for shade and keep moving",
+          "hint": "a little water",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You rig hides over the loads and walk the beasts in their shade. You drink a little extra, but the food stays good.",
+              "effects": {
+                "waterDays": -0.15
               }
             }
           ]
@@ -1354,6 +1516,31 @@
               "result": "You feel the cave's cold air on your back for a long way down the road."
             }
           ]
+        },
+        {
+          "label": "Settle a count with Durn's cutters",
+          "hint": "fungus, no fee",
+          "skillMode": "none",
+          "apCost": 1,
+          "waivedBy": "Haggler",
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You call out before you cut. A Draven cutter steps out, counts your people and your packs, and lets you take one cluster for nothing.",
+              "effects": {
+                "cargo": [
+                  {
+                    "select": "good",
+                    "good": "FingerFungus",
+                    "units": 1,
+                    "whenFull": "swap"
+                  }
+                ]
+              }
+            }
+          ]
         }
       ],
       "notes": "Canon: finger fungus is cave growth around Draven; Ishka at Highmark buy it. Base 26. Paid outcome nets ~0.",
@@ -1389,18 +1576,17 @@
       },
       "choices": [
         {
-          "label": "Fall in behind them",
-          "hint": "-2 h",
+          "label": "Call up for room to get past",
+          "hint": "no delay, safe",
           "skillMode": "none",
+          "apCost": 1,
+          "waivedBy": "Haggler",
           "outcomes": [
             {
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You spend two hours at a hauler's crawl. Violet grit gets in your teeth and the creases of your knuckles.",
-              "effects": {
-                "delayHours": 2
-              }
+              "result": "You call up that you're light and can pass on a wide turn. The lead hauler thinks about it, then holds his people against the rock while you go by."
             }
           ]
         },
@@ -1461,7 +1647,8 @@
       "scope": "launch",
       "see": "coming",
       "tell": "Ore haulers grind up the switchbacks. Violet grit drifts down the slope.",
-      "tellVisual": "shimmersteel_mine"
+      "tellVisual": "shimmersteel_mine",
+      "ffDefault": 1
     },
     {
       "id": "TE-HL-03",
@@ -1515,17 +1702,19 @@
           ]
         },
         {
-          "label": "Go back around",
-          "hint": "-4 h",
+          "label": "Rope the beasts across one at a time",
+          "hint": "-2 h, safe",
           "skillMode": "none",
+          "apCost": 1,
+          "waivedBy": "Guard",
           "outcomes": [
             {
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "It takes four hours to go down and around by the old road. Everything arrives late, but in one piece.",
+              "result": "You rope each beast to the rock side and take them across one at a time. It takes two hours, and every pack makes it over.",
               "effects": {
-                "delayHours": 4
+                "delayHours": 2
               }
             }
           ]
@@ -1614,6 +1803,32 @@
               "result": "You don't look up until the ridge is behind you."
             }
           ]
+        },
+        {
+          "label": "Post a watch and pry it loose",
+          "hint": "talon, -1 h",
+          "skillMode": "none",
+          "apCost": 1,
+          "waivedBy": "Guard",
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "One of you watches the sky while you work the talon out of the rib. It takes an hour, and nothing comes down at you.",
+              "effects": {
+                "delayHours": 1,
+                "cargo": [
+                  {
+                    "select": "good",
+                    "good": "TerrorshriekTalons",
+                    "units": 1,
+                    "whenFull": "swap"
+                  }
+                ]
+              }
+            }
+          ]
         }
       ],
       "notes": "Remains prop only; the live terrorshriek is text. Talons base 48, Basis -1.",
@@ -1688,6 +1903,23 @@
               "result": "It's a slow hour in soft sand. Below you, the sea covers the shore road, and Drok wades out into it with his sack.",
               "effects": {
                 "delayHours": 1
+              }
+            }
+          ]
+        },
+        {
+          "label": "Ask Drok how long you've got",
+          "hint": "save 1 h, safe",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "Drok squints at the water and tells you where to leave the wet sand. You ride it until then, and gain an hour with dry packs.",
+              "effects": {
+                "shortcutHours": 1
               }
             }
           ]
@@ -1798,17 +2030,18 @@
       },
       "choices": [
         {
-          "label": "Unpack and dry everything",
-          "hint": "-2 h",
+          "label": "Dry only the packs that need it",
+          "hint": "-1 h",
           "skillMode": "none",
+          "apCost": 1,
           "outcomes": [
             {
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You take everything out and lay it on the hot sand for two hours. It dries, and most of it smells fine.",
+              "result": "You open the wettest packs on the hot sand and leave the rest wrapped. After an hour, it's all dry enough to travel.",
               "effects": {
-                "delayHours": 2
+                "delayHours": 1
               }
             }
           ]
@@ -1825,7 +2058,9 @@
               "result": "The wet salt soaks into the wrappings. By dusk, the damp goods have aged half a day.",
               "effects": {
                 "ageDays": 0.5,
-                "ageTypes": ["damp"]
+                "ageTypes": [
+                  "damp"
+                ]
               }
             },
             {
@@ -1841,7 +2076,8 @@
       "scope": "launch",
       "see": "coming",
       "tell": "Fog rolls in off the water and settles on the packs, wet and salty.",
-      "tellVisual": "TBD: sea-fog veil (or reuse WeatherLook haze)"
+      "tellVisual": "TBD: sea-fog veil (or reuse WeatherLook haze)",
+      "ffDefault": 1
     },
     {
       "id": "TE-CO-04",
@@ -1914,6 +2150,31 @@
               "weight": 100,
               "tone": "neutral",
               "result": "You hold your breath as you pass. The beasts don't bother."
+            }
+          ]
+        },
+        {
+          "label": "Cut only from the clean side",
+          "hint": "-2 h, sinew",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You work from the upwind side and cut only where the flesh is still firm. After two hours you have a clean length of sinew.",
+              "effects": {
+                "delayHours": 2,
+                "cargo": [
+                  {
+                    "select": "good",
+                    "good": "ZarKunSinew",
+                    "units": 1,
+                    "whenFull": "swap"
+                  }
+                ]
+              }
             }
           ]
         }
@@ -2140,6 +2401,21 @@
               }
             }
           ]
+        },
+        {
+          "label": "Catch their wrist before they see you're awake",
+          "hint": "no loss",
+          "skillMode": "none",
+          "apCost": 1,
+          "waivedBy": "Guard",
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You grab the wrist inside your pack and shout. The thief drops the knife, twists free and runs off with nothing."
+            }
+          ]
         }
       ],
       "notes": "Camp-only. The cost of camping at night: smaller than riding at night, but not zero.",
@@ -2207,6 +2483,20 @@
                 "camp": true,
                 "rationDays": -0.25
               }
+            }
+          ]
+        },
+        {
+          "label": "Wrap the skins and walk to stay warm",
+          "hint": "no delay, safe",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You wrap the water skins in hides and walk beside the beasts all night. Your feet ache, but you lose no time and eat nothing extra."
             }
           ]
         }
@@ -2285,6 +2575,25 @@
               "result": "With your lamp out, you give them a wide berth. You can hear their low voices for a while, then nothing."
             }
           ]
+        },
+        {
+          "label": "Share their fire and set a watch",
+          "hint": "camp, +water",
+          "skillMode": "none",
+          "apCost": 1,
+          "waivedBy": "Guard",
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You share the fire and take turns sleeping beside the packs. Ravik pours you water from his own skin, and in the morning nothing is missing.",
+              "effects": {
+                "camp": true,
+                "waterDays": 0.25
+              }
+            }
+          ]
         }
       ],
       "notes": "",
@@ -2317,17 +2626,18 @@
       },
       "choices": [
         {
-          "label": "Stop and cover the food",
-          "hint": "-2 h",
+          "label": "Stop and cover just the food",
+          "hint": "-1 h",
           "skillMode": "none",
+          "apCost": 1,
           "outcomes": [
             {
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You crouch for two hours with the food packs held against your chest. When the storm passes, the food is clean.",
+              "result": "You find the torn wrapping by the sound, tie it shut and cover that side of the load. It takes an hour, and the food stays clean.",
               "effects": {
-                "delayHours": 2
+                "delayHours": 1
               }
             }
           ]
@@ -2364,7 +2674,8 @@
       "scope": "launch",
       "see": "happens",
       "tell": "The storm gets into your eyes, your teeth, the seams and the food.",
-      "tellVisual": "sandstorm (WeatherLook + music)"
+      "tellVisual": "sandstorm (WeatherLook + music)",
+      "ffDefault": 1
     },
     {
       "id": "TE-ST-02",
@@ -2425,17 +2736,19 @@
           ]
         },
         {
-          "label": "Circle up and wait it out",
-          "hint": "-3 h",
+          "label": "Rope up and go after it",
+          "hint": "-1 h, keep the pack",
           "skillMode": "none",
+          "apCost": 1,
+          "waivedBy": "Guard",
           "outcomes": [
             {
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You spend three hours huddled together while the wind howls. When it drops, you find the pack a stone's throw away, half buried.",
+              "result": "You tie yourself to your {mount} with a long rope and go after it. Within the hour you're back, with the pack in your arms.",
               "effects": {
-                "delayHours": 3
+                "delayHours": 1
               }
             }
           ]
@@ -2929,25 +3242,19 @@
       },
       "choices": [
         {
-          "label": "Cover the lamp and creep on",
-          "hint": "-2 h",
-          "skillMode": "guarantee",
+          "label": "Keep watch with the lamps up",
+          "hint": "-1 h, safe",
+          "skillMode": "none",
+          "apCost": 1,
+          "waivedBy": "Guard",
           "outcomes": [
             {
               "key": "a1",
-              "weight": 50,
-              "tone": "good",
-              "result": "They're kelkris, come for scraps. In the dark they lose your scent and drift away, clicking.",
-              "milder": true
-            },
-            {
-              "key": "a2",
-              "weight": 50,
-              "tone": "bad",
-              "result": "It's blind going. You lose the track, and it takes two hours of reading the stars to find it again.",
-              "milder": false,
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You keep every lamp high and walk the edge of the light in turns. The eyes hang back, clicking. Going carefully costs you an hour.",
               "effects": {
-                "delayHours": 2
+                "delayHours": 1
               }
             }
           ]
@@ -2985,7 +3292,8 @@
       "scope": "launch",
       "see": "coming",
       "tell": "Green eyes shine beyond the lamplight, low to the sand.",
-      "tellVisual": "TBD: eye-glints (road creature tell)"
+      "tellVisual": "TBD: eye-glints (road creature tell)",
+      "ffDefault": 1
     },
     {
       "id": "CA-03",
@@ -3013,26 +3321,17 @@
       },
       "choices": [
         {
-          "label": "Dig it free",
-          "hint": "-1 to -3 h",
-          "skillMode": "guarantee",
+          "label": "Unload it, haul it out, load up again",
+          "hint": "-1 h",
+          "skillMode": "none",
+          "apCost": 1,
+          "waivedBy": "Guard",
           "outcomes": [
             {
               "key": "a1",
-              "weight": 60,
-              "tone": "bad",
-              "result": "It takes three hours with your bare hands and a pack board before every foot is on rock. Your nails stay full of sand for days.",
-              "milder": false,
-              "effects": {
-                "delayHours": 3
-              }
-            },
-            {
-              "key": "a2",
-              "weight": 40,
-              "tone": "good",
-              "result": "It's firmer than it looked. After an hour and one torn nail, you're moving again.",
-              "milder": true,
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You strip the packs off, haul your {mount} out onto rock and load up again. It takes an hour, and nothing is lost.",
               "effects": {
                 "delayHours": 1
               }
@@ -3069,7 +3368,8 @@
       "scope": "launch",
       "see": "happens",
       "tell": "The crust breaks, and your {mount} sinks to the knee.",
-      "tellVisual": "none"
+      "tellVisual": "none",
+      "ffDefault": 1
     },
     {
       "id": "CA-04",
@@ -3130,26 +3430,19 @@
           ]
         },
         {
-          "label": "Go around it",
-          "hint": "-2 h",
-          "skillMode": "guarantee",
+          "label": "Wrap the load and go around",
+          "hint": "-1 h, safe",
+          "skillMode": "none",
+          "apCost": 1,
           "outcomes": [
             {
               "key": "b1",
-              "weight": 60,
-              "tone": "bad",
-              "result": "The patch goes on and on, glittering. You spend two hours going around it under a white sun.",
-              "milder": false,
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You tie hides over the load and your own face, and take the long way round. It costs an hour, and no slivers get in.",
               "effects": {
-                "delayHours": 2
+                "delayHours": 1
               }
-            },
-            {
-              "key": "b2",
-              "weight": 40,
-              "tone": "good",
-              "result": "You find a gap where something big broke through before you. The thorns along it are flattened and stained dark.",
-              "milder": true
             }
           ]
         }
@@ -3189,29 +3482,18 @@
       },
       "choices": [
         {
-          "label": "Trust the stars",
-          "hint": "-2 h",
-          "skillMode": "shift",
+          "label": "Take a proper reading off the stars",
+          "hint": "no delay, safe",
+          "skillMode": "none",
+          "apCost": 1,
           "outcomes": [
             {
               "key": "a1",
-              "weight": 55,
-              "tone": "good",
-              "result": "You hold your course. The false light fades and dies, and the real dawn comes up where it should.",
-              "milder": true
-            },
-            {
-              "key": "a2",
-              "weight": 45,
-              "tone": "bad",
-              "result": "Twice you stop to check the sky again. You lose two hours to second-guessing.",
-              "milder": false,
-              "effects": {
-                "delayHours": 2
-              }
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You wait and take your bearing from three stars the false light hasn't washed out. You set off on the right line and lose no time."
             }
-          ],
-          "skillShift": 25
+          ]
         },
         {
           "label": "Let the beasts lead",
@@ -3247,7 +3529,8 @@
       "scope": "launch",
       "see": "coming",
       "tell": "Light grows in the wrong part of the sky.",
-      "tellVisual": "sky tint (existing twilight)"
+      "tellVisual": "sky tint (existing twilight)",
+      "ffDefault": 1
     },
     {
       "id": "CA-06",
@@ -3304,32 +3587,18 @@
           "skillShift": 25
         },
         {
-          "label": "Stop and read the stars",
-          "hint": "-1 to -2 h",
-          "skillMode": "shift",
+          "label": "Stop and mark out the real track",
+          "hint": "no delay, safe",
+          "skillMode": "none",
+          "apCost": 1,
           "outcomes": [
             {
               "key": "b1",
-              "weight": 55,
-              "tone": "good",
-              "result": "You spend a slow hour reading the sky, then find a sure way out of the glowing seams.",
-              "milder": true,
-              "effects": {
-                "delayHours": 1
-              }
-            },
-            {
-              "key": "b2",
-              "weight": 45,
-              "tone": "bad",
-              "result": "The seams glare and the stars swim. Two hours pass before you trust your own eyes.",
-              "milder": false,
-              "effects": {
-                "delayHours": 2
-              }
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You pick two stars, line them up and drop a stone every few paces. The seams lead off everywhere, but you stay on the track."
             }
-          ],
-          "skillShift": 25
+          ]
         }
       ],
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
@@ -3393,32 +3662,21 @@
           "skillShift": 20
         },
         {
-          "label": "Stop until it cools",
-          "hint": "-1 to -2 h",
-          "skillMode": "shift",
+          "label": "Unload them and rest them a while",
+          "hint": "-1 h",
+          "skillMode": "none",
+          "apCost": 1,
           "outcomes": [
             {
               "key": "b1",
-              "weight": 50,
-              "tone": "bad",
-              "result": "It doesn't cool. You spend two hours sweating, like sitting in an oven with no fire under it.",
-              "milder": false,
-              "effects": {
-                "delayHours": 2
-              }
-            },
-            {
-              "key": "b2",
-              "weight": 50,
-              "tone": "good",
-              "result": "A wind comes off the dunes, and the heat lifts. After an hour you move on.",
-              "milder": true,
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You pull the loads off and rest the beasts on a rise where the air moves. In an hour their breathing eases and you go on.",
               "effects": {
                 "delayHours": 1
               }
             }
-          ],
-          "skillShift": 20
+          ]
         }
       ],
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
@@ -3455,29 +3713,16 @@
       },
       "choices": [
         {
-          "label": "Cover the food and wait",
-          "hint": "-1 h, -water and food",
-          "skillMode": "guarantee",
+          "label": "Seal the food packs with resin",
+          "hint": "no loss",
+          "skillMode": "none",
+          "apCost": 1,
           "outcomes": [
             {
               "key": "a1",
-              "weight": 50,
-              "tone": "good",
-              "result": "You spend an hour under hides with the food. The moths pass and leave grey dust on everything you own.",
-              "milder": true,
-              "effects": {
-                "delayHours": 1
-              }
-            },
-            {
-              "key": "a2",
-              "weight": 50,
-              "tone": "bad",
-              "result": "They find the ration bag anyway. You shake out the moths and crumbs, and it's a lot lighter than it was.",
-              "milder": false,
-              "effects": {
-                "rationKg": -4
-              }
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You smear fresh resin over every seam in the food packs. The moths crawl over them for a while, find no way in and drift off."
             }
           ]
         },
@@ -3515,7 +3760,8 @@
       "scope": "launch",
       "see": "coming",
       "tell": "The ground shivers, then a grey cloud lifts off the sand.",
-      "tellVisual": "TBD: dust-moth cloud (or dust puff)"
+      "tellVisual": "TBD: dust-moth cloud (or dust puff)",
+      "ffDefault": 1
     },
     {
       "id": "CA-09",
@@ -3571,29 +3817,18 @@
           "skillShift": 20
         },
         {
-          "label": "Steer well clear of it",
-          "hint": "-water and food",
-          "skillMode": "shift",
+          "label": "Stop and pick a clear way round",
+          "hint": "safe",
+          "skillMode": "none",
+          "apCost": 1,
           "outcomes": [
             {
               "key": "b1",
-              "weight": 55,
-              "tone": "good",
-              "result": "The rattle falls behind you, then stops all at once.",
-              "milder": true
-            },
-            {
-              "key": "b2",
-              "weight": 45,
-              "tone": "bad",
-              "result": "For hours the rattle seems to come from every side. The beasts shy and pull, and drink hard every time you stop.",
-              "milder": false,
-              "effects": {
-                "waterLitres": -8
-              }
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You stand still until you can tell where the rattle comes from, then lead the beasts well around it. Nothing else happens."
             }
-          ],
-          "skillShift": 20
+          ]
         }
       ],
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
@@ -3627,29 +3862,16 @@
       },
       "choices": [
         {
-          "label": "Wait it out",
-          "hint": "-1 to -3 h",
-          "skillMode": "guarantee",
+          "label": "Sit with it until the bond settles",
+          "hint": "no delay, safe",
+          "skillMode": "none",
+          "apCost": 1,
           "outcomes": [
             {
               "key": "a1",
-              "weight": 55,
-              "tone": "bad",
-              "result": "It's three hours before it walks on. When it does, it looks at you as if you were the one who stopped.",
-              "milder": false,
-              "effects": {
-                "delayHours": 3
-              }
-            },
-            {
-              "key": "a2",
-              "weight": 45,
-              "tone": "good",
-              "result": "After an hour it moves on. You check the ground ahead and find nothing.",
-              "milder": true,
-              "effects": {
-                "delayHours": 1
-              }
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You stop pulling and put your hand on its neck until your own nerves settle. The bond warms, and your {mount} walks on."
             }
           ]
         },
@@ -3687,7 +3909,8 @@
       "scope": "launch",
       "see": "happens",
       "tell": "Your {mount} stops dead. Through your bond, you feel only a flat, stubborn mood.",
-      "tellVisual": "none"
+      "tellVisual": "none",
+      "ffDefault": 1
     },
     {
       "id": "BA-01",
@@ -3795,6 +4018,25 @@
                     "fallbackCoin": 25
                   }
                 ]
+              }
+            }
+          ]
+        },
+        {
+          "label": "Offer coin for a turn at the spring",
+          "hint": "-20 coin, -1 h",
+          "skillMode": "none",
+          "apCost": 1,
+          "waivedBy": "Haggler",
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You hold out twenty coin. Sova's crew talk it over for an hour while you wait, then take the coin and let you fill up and leave.",
+              "effects": {
+                "coin": -20,
+                "delayHours": 1
               }
             }
           ]
@@ -3917,6 +4159,25 @@
               }
             }
           ]
+        },
+        {
+          "label": "Offer Sova coin instead of goods",
+          "hint": "-20 coin, -1 h",
+          "skillMode": "none",
+          "apCost": 1,
+          "waivedBy": "Haggler",
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You offer twenty coin before anyone touches a pack. The woman counts it by the fire, makes you wait an hour, and waves you past the well.",
+              "effects": {
+                "coin": -20,
+                "delayHours": 1
+              }
+            }
+          ]
         }
       ],
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
@@ -4030,6 +4291,25 @@
                     "fallbackCoin": 25
                   }
                 ]
+              }
+            }
+          ]
+        },
+        {
+          "label": "Offer Dagh a price in coin",
+          "hint": "-20 coin, -1 h",
+          "skillMode": "none",
+          "apCost": 1,
+          "waivedBy": "Haggler",
+          "outcomes": [
+            {
+              "key": "c1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You name twenty coin. Dagh makes you say it again, louder, for the men above. It takes an hour, but your packs stay shut.",
+              "effects": {
+                "coin": -20,
+                "delayHours": 1
               }
             }
           ]

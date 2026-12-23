@@ -178,6 +178,12 @@ namespace Caravans.Play
                 return EncounterResult;
             }
 
+            if (outcomes.Length == 1 && outcomes[0] != null)
+            {
+                ResolveOutcome(choice, outcomes[0].key);
+                return EncounterResult;
+            }
+
             return null;
         }
 

@@ -1393,34 +1393,43 @@ namespace Caravans.Play
         {
             if (routeTrack == null)
                 return;
-            routeFlag = FrontUi.Box(routeTrack, "Flag", new Vector2(12f, 22f));
+            routeFlag = FrontUi.Box(routeTrack, "Flag", new Vector2(24f, 48f));
             routeFlag.anchorMin = new Vector2(0f, 0.5f);
             routeFlag.anchorMax = new Vector2(0f, 0.5f);
             routeFlag.pivot = new Vector2(0.15f, 0f);
             routeFlag.anchoredPosition = new Vector2(0f, 2f);
-            routeFlag.sizeDelta = new Vector2(12f, 22f);
+            routeFlag.sizeDelta = new Vector2(24f, 48f);
             var ignore = routeFlag.gameObject.AddComponent<LayoutElement>();
             ignore.ignoreLayout = true;
 
-            RectTransform pole = FrontUi.Box(routeFlag, "Pole", new Vector2(2f, 20f));
+            Color flagGold = new Color(1f, 200f / 255f, 60f / 255f, 1f);
+            Color flagEdge = new Color(0.08f, 0.06f, 0.04f, 1f);
+
+            RectTransform pole = FrontUi.Box(routeFlag, "Pole", new Vector2(3f, 48f));
             pole.anchorMin = new Vector2(0f, 0f);
             pole.anchorMax = new Vector2(0f, 0f);
             pole.pivot = new Vector2(0.5f, 0f);
-            pole.anchoredPosition = new Vector2(1f, 0f);
-            pole.sizeDelta = new Vector2(2f, 20f);
+            pole.anchoredPosition = new Vector2(1.5f, 0f);
+            pole.sizeDelta = new Vector2(3f, 48f);
             var poleImage = pole.gameObject.AddComponent<Image>();
-            poleImage.color = FrontUi.Gold;
+            poleImage.color = flagGold;
             poleImage.raycastTarget = false;
+            var poleEdge = pole.gameObject.AddComponent<Outline>();
+            poleEdge.effectColor = flagEdge;
+            poleEdge.effectDistance = new Vector2(1f, -1f);
 
-            RectTransform pennant = FrontUi.Box(routeFlag, "Pennant", new Vector2(8f, 6f));
+            RectTransform pennant = FrontUi.Box(routeFlag, "Pennant", new Vector2(20f, 14f));
             pennant.anchorMin = new Vector2(0f, 1f);
             pennant.anchorMax = new Vector2(0f, 1f);
             pennant.pivot = new Vector2(0f, 1f);
-            pennant.anchoredPosition = new Vector2(2f, 0f);
-            pennant.sizeDelta = new Vector2(8f, 6f);
+            pennant.anchoredPosition = new Vector2(3f, 0f);
+            pennant.sizeDelta = new Vector2(20f, 14f);
             var pennantImage = pennant.gameObject.AddComponent<Image>();
-            pennantImage.color = FrontUi.Gold;
+            pennantImage.color = flagGold;
             pennantImage.raycastTarget = false;
+            var pennantEdge = pennant.gameObject.AddComponent<Outline>();
+            pennantEdge.effectColor = flagEdge;
+            pennantEdge.effectDistance = new Vector2(1f, -1f);
             routeFlag.gameObject.SetActive(false);
         }
 
@@ -1522,10 +1531,13 @@ namespace Caravans.Play
         static TextMeshProUGUI RoadLine(RectTransform parent, string name)
         {
             TextMeshProUGUI text = Plain(parent, name, "", UiType.LogRow, UiType.Cream, TextAlignmentOptions.MidlineLeft);
-            text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.overflowMode = TextOverflowModes.Truncate;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 16f;
+            text.fontSizeMax = UiType.LogRow;
             var fit = text.gameObject.AddComponent<LayoutElement>();
-            fit.preferredHeight = 40f;
+            fit.preferredHeight = 48f;
             fit.flexibleWidth = 1f;
             return text;
         }
@@ -1680,6 +1692,14 @@ namespace Caravans.Play
         static string Amount(float value)
         {
             return value.ToString("0.#", CultureInfo.InvariantCulture);
+        }
+
+        internal void ClearRoadLog()
+        {
+            roadLines[0] = "";
+            roadLines[1] = "";
+            roadCount = 0;
+            PaintRoadLog();
         }
 
         internal void LogRoad(string line)

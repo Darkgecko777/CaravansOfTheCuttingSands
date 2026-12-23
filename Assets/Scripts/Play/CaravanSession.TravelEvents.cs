@@ -36,10 +36,45 @@ namespace Caravans.Play
             EncounterCard card = EncounterCards.Find(EncounterId);
             if (card == null || card.choices == null || index < 0 || index >= card.choices.Length)
                 return "";
-            string hint = card.choices[index].hint;
+            EncounterChoice choice = card.choices[index];
+            string cost = EncounterChoiceCostLine(choice);
+            string hint = choice == null ? "" : choice.hint;
+            if (!string.IsNullOrEmpty(hint))
+                hint = FillTravelText(hint);
+            if (string.IsNullOrEmpty(cost))
+                return hint ?? "";
             if (string.IsNullOrEmpty(hint))
+                return cost;
+            return cost + " · " + hint;
+        }
+
+        string EncounterChoiceCostLine(EncounterChoice choice)
+        {
+            if (choice == null)
                 return "";
-            return FillTravelText(hint);
+            string line = "";
+            if (choice.apCost > 0)
+            {
+                bool waived = !string.IsNullOrEmpty(choice.waivedBy) && HasSkill(choice.waivedBy);
+                if (waived)
+                    line = string.Equals(choice.waivedBy, "Haggler", System.StringComparison.Ordinal)
+                        ? "Free with your haggler"
+                        : "Free with your guard";
+                else if (ActionPoints > 0)
+                    line = "1 action point";
+                else
+                    line = "1 action point. You have none.";
+            }
+
+            int coin = EncounterCoinCost(choice);
+            if (coin > 0 && Coin < coin)
+            {
+                if (line.Length > 0)
+                    line += " · ";
+                line += "You don't have enough coin.";
+            }
+
+            return line;
         }
 
         public string FillTravelText(string text)
@@ -382,6 +417,14 @@ namespace Caravans.Play
             encounterArmed = true;
             EncounterHour = LegTravelHours + TravelEvents.TellLeadHours;
             QueueRoadLine(FillTravelText(card.tell));
+        }
+
+        internal void ShotClearComingTell()
+        {
+            pendingBeatId = null;
+            encounterArmed = false;
+            beatRolling = false;
+            roadLineQueue.Clear();
         }
 #endif
     }

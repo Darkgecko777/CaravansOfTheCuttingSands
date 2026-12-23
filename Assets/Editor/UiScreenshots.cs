@@ -150,6 +150,14 @@ public static class UiScreenshots
         ShotOf("travel-pace", "travel_06_pace.png", "SampleScene", "Travel panel showing Camp, Steady, and Fast, with no Push.", Kind.Play, Kind.Play),
     };
 
+    static readonly Shot[] EventApShots =
+    {
+        ShotOf("show-play", null, null, null, Kind.Title, Kind.Play),
+        ShotOf("event-ap-paid", "event_ap_01_paid.png", "SampleScene", "Slipface on the Draven road with a paid choice showing 1 action point, and action points above 0.", Kind.PlayMap, Kind.PlayMap),
+        ShotOf("event-ap-none", "event_ap_02_none.png", "SampleScene", "Slipface on the Draven road at 0 action points. The paid choice is greyed and reads 1 action point. You have none.", Kind.PlayMap, Kind.PlayMap),
+        ShotOf("event-ap-guard", "event_ap_03_guard.png", "SampleScene", "Eyes at Night on the Draven road with the Guard hired and travelling. The waived choice reads Free with your guard.", Kind.PlayMap, Kind.PlayMap),
+    };
+
     const string Notes =
         "The encounter card shows a title, a scene, and two or three choices. A hint can sit under a choice. 33_encounter.png is Soft Ground with hints under both choices. 33b_event_card.png is Dagh Counts Packs, mid-leg on the Draven road, with three choices and their hints. 34_camp.png is the Draven road, opening on Highlands, with Camp pressed on the travel panel and Forage visible. 35_resume_pace.png is that road after camp, opening on Highlands, with the clock advanced and Steady available on the panel. Forage is hidden there. Push sits on the travel panel. The capture holds two of four action pips until camp refills the pool to four. Hovering a good names it and how it fades. On a shop cell, a caravan cell, and the selected name, that line also names the town role in the role colour. On a travel-scene road the weather badge sits on the lower band of the taller top bar and reads Day or Night and the weather. Play has no separate dialog type.\n\n"
         + "21_plaza_gates.png is the gates with no road lit. The painted map is the whole region, from Rukh and Sarn's Rest at the top down to Sorel, letterboxed above the band. 30_travel_map.png is those same gates with the Kharûn to Draven road lit. That gates view is the travel map the player opens, and the neighbour road buttons stay on its panel.\n\n"
@@ -162,7 +170,7 @@ public static class UiScreenshots
         + "36_supplies_hud.png is the market with one water skin aboard, so the top bar reads 1/4. Water and rations sit side by side, and the pack count is the water hover. 37_skins_low.png is The Skins Run Low. 38_departure_short.png is You will run dry before Brineford. 39_rescue.png is Dry and the first highlands line. Each of those cards is one frame.\n\n"
         + "The market panel shows standing with House Kharûn and progress to the next rank, and beside it Patron: with the house, or Patron: none. That line stays off the top bar. Hovering the patron line explains a city seat, or a rival patron's cut on a village or a post. 42_standing_ranks.png is Rank 5 with 40 / 100 still to go inside the rank. 43_standing_rankup.png is the short toast, Your standing with House Kharûn has risen to rank 1. A rank-up fires that toast. It is not the wood pause panel.\n\n"
         + "45_tavern_locked.png shows Tamsa's Sarn Heirloom at 600 coin with Buy grey. Tamsa, Kharûn tavern keeper, is named under Sarn Heirlooms. 46_tavern_buy.png shows 600 coin with a live Buy. 47_tavern_owned.png shows that Sarn Heirloom owned, its caption, and Read the fragment. 77_tavern_leaf.png is that leaf open on a hide sheet, titled Fragment, torn at the fold, with the last line unfinished at At forty paces the. 48_westmark_gate.png is the Westmark road to Sarn's Rest, offered with or without the five fragments. Leaving is a 12 hour fade, with no travel scene. 49_sarns_rest.png is the arrival card after that fade, with all five held, so Embark is live and the ready line is on the card. There is no travel scene. 69_tavern_entry.png is the Kharûn tavern at midday with the entry card still up. The card shows the place line under Kharûn Tavern, then the two midday paragraphs. 70_sarns_rest_locked.png is the arrival card after the fade with two fragments, Embark greyed, and the locked line. There is no travel scene. 50_end_screen.png is the Embarked ledger. 71_tavern_zamath.png, 72_tavern_thalor.png, 73_tavern_veythar.png, and 74_tavern_ghorath.png are the tavern at those cities, with the entry card already closed, the hire list off, and that city's Sarn Heirloom on a small board. Each uses that city's location picture. Khârûn, the villages, the posts, and Sarn's Rest keep the generic settlement picture, so 20_plaza_inn.png stays the Kharûn tavern on that picture.\n\n"
-        + "Kharûn's Tavern hires a haggler and a guard. 51_tavern_agents.png lists them unhired at rank 1, with Hire live. 52_tavern_agents_hired.png shows the haggler's dawn wage, Dismiss, and Park, and the guard still on Hire. 67_tavern_park.png shows the haggler parked here, with Recall, and the guard's Park grey. Push takes a cargo unit about one time in four on a bad encounter unless a travelling guard is along.\n\n"
+        + "Kharûn's Tavern hires a haggler and a guard. 51_tavern_agents.png lists them unhired at rank 1, with Hire live. 52_tavern_agents_hired.png shows the haggler's dawn wage, Dismiss, and Park, and the guard still on Hire. 67_tavern_park.png shows the haggler parked here, with Recall, and the guard's Park grey.\n\n"
         + "The run autosaves one slot on arrival in a town, at dawn, on the road, right after an action-point spend, and on quit. The title shows CONTINUE above NEW GAME only when a valid save exists. NEW GAME over a save asks first. The Embarked ending clears the save.\n\n"
         + "Weather is drawn statically. On a travel-scene road the side-scroller takes the band, and a sandstorm grades that view ochre while heat or wind pale it. On the gates map, a sea opening, or the final run, a sandstorm grades the painted map ochre and adds a dust haze darker at the edges, and heat or wind pale the map. The change fades in about 0.8 s. Each weather mass shows as a soft haze patch at its real place and size, under the roads and tokens, and the fog hides patches past the vision circle. Nothing on the map animates.\n\n"
         + "The travel map and the Gates map use static caravan tokens drawn as two layers, the bare mount underneath and the rider on top. The player token follows the owned mount variant and survives Continue. Each rival has a fixed mount variant and rider look. Hovering a token names its master and house. Tokens sit above weather mass patches and the sight circle, and remain readable under the view-space haze. 57_travel_duzhu.png, 58_travel_pincer.png, and 59_travel_npcs.png show the other mounts and the rival looks.\n\n"
@@ -267,6 +275,20 @@ public static class UiScreenshots
         BeginCaptureRun(only ?? "");
     }
 
+    public static void CaptureEventAP()
+    {
+        CaptureEventAPSubset("");
+    }
+
+    public static void CaptureEventAPSubset(string only)
+    {
+        SessionState.SetString(ListKey, "eventap");
+        SessionState.SetString(FolderKey, "Screenshots/EventAP_Dec23");
+        SessionState.SetBool(SkipPrepareKey, true);
+        Directory.CreateDirectory(Path.Combine(ProjectRoot(), "Screenshots/EventAP_Dec23"));
+        BeginCaptureRun(only ?? "");
+    }
+
     static void ClearStoreKeys()
     {
         SessionState.SetString(ListKey, "");
@@ -288,8 +310,15 @@ public static class UiScreenshots
         get { return SessionState.GetString(ListKey, "") == "travel"; }
     }
 
+    static bool EventApList
+    {
+        get { return SessionState.GetString(ListKey, "") == "eventap"; }
+    }
+
     static Shot[] ActiveShots()
     {
+        if (EventApList)
+            return EventApShots;
         if (TravelList)
             return TravelShots;
         if (JuiceList)
@@ -598,6 +627,9 @@ public static class UiScreenshots
             || shot.Apply == "travel-flag"
             || shot.Apply == "travel-pace"
             || shot.Apply == "event-card"
+            || shot.Apply == "event-ap-paid"
+            || shot.Apply == "event-ap-none"
+            || shot.Apply == "event-ap-guard"
             || shot.Apply == "store-road-day" || shot.Apply == "store-road-night"
             || shot.Apply == "store-event" || shot.Apply == "store-rival"
             || shot.Apply == "store-road-day-riders" || shot.Apply == "store-rival-pass";
@@ -622,9 +654,9 @@ public static class UiScreenshots
                 count++;
         }
 
-        if (!StoreList && !JuiceList && !TravelList)
+        if (!StoreList && !JuiceList && !TravelList && !EventApList)
             WriteIndex();
-        string folder = TravelList ? "Screenshots/Travel_Dec23/." : JuiceList ? "Screenshots/Juice_Dec23/." : StoreList ? "Screenshots/Store_Dec22/." : "Screenshots/.";
+        string folder = EventApList ? "Screenshots/EventAP_Dec23/." : TravelList ? "Screenshots/Travel_Dec23/." : JuiceList ? "Screenshots/Juice_Dec23/." : StoreList ? "Screenshots/Store_Dec22/." : "Screenshots/.";
         UnityEngine.Debug.Log("Captured " + count + " screenshots to " + folder);
         SessionState.SetString(OnlyKey, "");
         SessionState.SetBool(SkipPrepareKey, false);

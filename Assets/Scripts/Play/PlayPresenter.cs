@@ -2302,6 +2302,10 @@ namespace Caravans.Play
                 SetChoiceLabel(encounterChoiceB, session.EncounterChoiceLabel(1), session.EncounterChoiceHint(1));
                 if (third)
                     SetChoiceLabel(encounterChoiceC, session.EncounterChoiceLabel(2), session.EncounterChoiceHint(2));
+                PaintEncounterChoice(encounterChoiceA, 0);
+                PaintEncounterChoice(encounterChoiceB, 1);
+                if (third)
+                    PaintEncounterChoice(encounterChoiceC, 2);
             }
 
             FitEncounterCard(encounter, choices);
@@ -2421,6 +2425,17 @@ namespace Caravans.Play
             text.text = label + "\n<size=70%>" + hint + "</size>";
         }
 
+        void PaintEncounterChoice(Button button, int index)
+        {
+            if (button == null || session == null)
+                return;
+            bool on = session.CanChooseEncounter(index);
+            button.interactable = on;
+            var text = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (text != null)
+                text.color = on ? ButtonSkin.LabelNormal : ButtonSkin.LabelDisabled;
+        }
+
         void ShowDeparture(bool pace)
         {
             var label = confirmPaceButton.GetComponentInChildren<TextMeshProUGUI>();
@@ -2479,10 +2494,12 @@ namespace Caravans.Play
                 bool choices = session.EncounterWritten && !session.EncounterResolved && session.EncounterChoiceCount >= 2;
                 if (choices)
                 {
-                    encounterChoiceA.interactable = true;
-                    encounterChoiceB.interactable = true;
-                    if (encounterChoiceC != null)
-                        encounterChoiceC.interactable = session.EncounterChoiceCount >= 3;
+                    PaintEncounterChoice(encounterChoiceA, 0);
+                    PaintEncounterChoice(encounterChoiceB, 1);
+                    if (encounterChoiceC != null && session.EncounterChoiceCount >= 3)
+                        PaintEncounterChoice(encounterChoiceC, 2);
+                    else if (encounterChoiceC != null)
+                        encounterChoiceC.interactable = false;
                 }
                 else
                     continueButton.interactable = true;
@@ -5891,6 +5908,9 @@ namespace Caravans.Play
         bool rivalPassHeld;
         bool eventCardShot;
         bool eventCardPushed;
+        bool eventApShot;
+        bool eventApPushed;
+        string eventApId;
         bool campShotReady;
         bool resumeShotReady;
         bool roadPictureSnap;
@@ -6224,6 +6244,12 @@ namespace Caravans.Play
                     return ShotTravelFlag();
                 case "travel-pace":
                     return ShotTravelPace();
+                case "event-ap-paid":
+                    return ShotEventApPaid();
+                case "event-ap-none":
+                    return ShotEventApNone();
+                case "event-ap-guard":
+                    return ShotEventApGuard();
                 case "sand-swift":
                     return ShotSandSwift();
                 case "speaker-intro":
@@ -6367,7 +6393,19 @@ namespace Caravans.Play
 
         bool ShotTravelPace()
         {
-            return ShotTravelRoad();
+            if (!ShotTravelRoad())
+                return false;
+            if (roadFlagPlanted)
+            {
+                session.ShotClearComingTell();
+                if (travelDemo != null)
+                    travelDemo.ClearRoadLog();
+                roadFlagPlanted = false;
+                FinishShot();
+                return false;
+            }
+
+            return travelDemo != null && travelDemo.SecondLegShown;
         }
 
         bool ShotTravelDraven()
@@ -6459,6 +6497,78 @@ namespace Caravans.Play
                 && session.EncounterId == "TE-BL-02"
                 && session.EncounterTitle == "Dagh Counts Packs"
                 && session.EncounterChoiceCount >= 3;
+        }
+
+        bool ShotEventApPaid()
+        {
+            return ShotEventAp("TE-DS-01", 2, false);
+        }
+
+        bool ShotEventApNone()
+        {
+            return ShotEventAp("TE-DS-01", 0, false);
+        }
+
+        bool ShotEventApGuard()
+        {
+            return ShotEventAp("CA-02", 2, true);
+        }
+
+        bool ShotEventAp(string id, int ap, bool hireGuard)
+        {
+            if (!eventApShot)
+            {
+                ShotClearOverlays();
+                if (session.Dock != PlaceId.Kharun || session.Traveling)
+                    session.ShotDockAt(PlaceId.Kharun);
+                session.ChooseRoadPace(RoadPace.Steady);
+                if (!session.DepartTo(PlaceId.Draven))
+                    return false;
+                session.ChoosePace(1);
+                page = Page.Plaza;
+                plazaSpot = PlazaSpot.Gates;
+                eventApShot = true;
+                eventApPushed = false;
+                eventApId = null;
+                FinishShot();
+                return false;
+            }
+
+            if (travelDemo == null || !travelDemo.OpeningShown)
+                return false;
+            if (!eventApPushed || eventApId != id)
+            {
+                int guard = 0;
+                while (session.Traveling && !session.HoldTravel && session.LegProgress < 0.5f && guard < 8000)
+                {
+                    session.Tick(0.5f);
+                    guard++;
+                }
+
+                session.SetPaused(true);
+                if (hireGuard)
+                    session.ShotHireGuardTravelling();
+                session.ShotSetActionPoints(ap);
+                session.ShotEncounter(id);
+                eventApPushed = true;
+                eventApId = id;
+                page = Page.Plaza;
+                plazaSpot = PlazaSpot.Gates;
+                FinishShot();
+            }
+            else
+            {
+                if (hireGuard)
+                    session.ShotHireGuardTravelling();
+                session.ShotSetActionPoints(ap);
+                FinishShot();
+            }
+
+            return session.EncounterPending
+                && !session.EncounterResolved
+                && session.EncounterId == id
+                && session.ActionPoints == ap
+                && (!hireGuard || session.HasSkill("Guard"));
         }
 
         bool ShotTravelAt(float hour)

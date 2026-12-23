@@ -1094,6 +1094,8 @@ namespace Caravans.Play
         public string traitReplaces;
         public EncounterOutcome traitOutcome;
         public EncounterOutcome[] outcomes;
+        public int apCost;
+        public string waivedBy;
     }
 
     [Serializable]

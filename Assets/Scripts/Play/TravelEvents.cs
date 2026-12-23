@@ -36,7 +36,10 @@ namespace Caravans.Play
             for (int i = 0; i < file.events.Length; i++)
             {
                 EncounterCard card = file.events[i];
-                if (card == null || string.IsNullOrEmpty(card.id) || Skip(card))
+                if (card == null || string.IsNullOrEmpty(card.id))
+                    continue;
+                CheckPaidChoices(card);
+                if (Skip(card))
                     continue;
                 cards.Add(card);
             }
@@ -314,6 +317,34 @@ namespace Caravans.Play
             }
 
             return ready[ready.Count - 1];
+        }
+
+        static void CheckPaidChoices(EncounterCard card)
+        {
+            if (card.choices == null)
+                return;
+            bool paid = false;
+            bool free = false;
+            for (int c = 0; c < card.choices.Length; c++)
+            {
+                EncounterChoice choice = card.choices[c];
+                if (choice == null)
+                    continue;
+                if (choice.apCost != 0 && choice.apCost != 1)
+                    throw new InvalidOperationException(card.id + " apCost must be 0 or 1.");
+                string waived = choice.waivedBy ?? "";
+                if (waived.Length > 0
+                    && !string.Equals(waived, "Guard", StringComparison.Ordinal)
+                    && !string.Equals(waived, "Haggler", StringComparison.Ordinal))
+                    throw new InvalidOperationException(card.id + " waivedBy must be empty, Guard, or Haggler.");
+                if (choice.apCost > 0)
+                    paid = true;
+                else
+                    free = true;
+            }
+
+            if (paid && !free)
+                throw new InvalidOperationException(card.id + " has a paid choice and no free choice.");
         }
 
         static bool Skip(EncounterCard card)
