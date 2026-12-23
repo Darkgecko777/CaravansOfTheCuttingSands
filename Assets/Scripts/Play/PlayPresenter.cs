@@ -152,6 +152,8 @@ namespace Caravans.Play
         RectTransform shopLeft;
         RectTransform shopRight;
         RectTransform wagonHost;
+        RectTransform wagonColumn;
+        TextMeshProUGUI wagonTitle;
         RectTransform sortMenu;
         RectTransform hoverChip;
         RectTransform hoverSource;
@@ -358,7 +360,6 @@ namespace Caravans.Play
 #if UNITY_EDITOR
             TrailerUpdate();
 #endif
-            TickJuice();
             if (TickJumpFade())
                 return;
             EnsureMap();
@@ -435,6 +436,11 @@ namespace Caravans.Play
 #if UNITY_EDITOR
             TrailerSample();
 #endif
+        }
+
+        void LateUpdate()
+        {
+            TickJuice();
         }
 
         void FlushAutosave()
@@ -760,6 +766,7 @@ namespace Caravans.Play
             ColumnRule(columns);
 
             var wagon = Child(columns, "Caravan");
+            wagonColumn = wagon;
             var wagonFit = wagon.gameObject.AddComponent<LayoutElement>();
             wagonFit.minWidth = 520f;
             wagonFit.preferredWidth = 560f;
@@ -772,7 +779,7 @@ namespace Caravans.Play
             wagonCol.childControlHeight = true;
             wagonCol.childForceExpandWidth = true;
             wagonCol.childForceExpandHeight = false;
-            var wagonTitle = Body(wagon, UiType.Hud, TextAlignmentOptions.MidlineRight);
+            wagonTitle = Body(wagon, UiType.Hud, TextAlignmentOptions.MidlineRight);
             wagonTitle.color = FrontUi.Gold;
             wagonTitle.text = "Your Caravan";
             wagonTitle.textWrappingMode = TextWrappingModes.NoWrap;
@@ -2648,7 +2655,6 @@ namespace Caravans.Play
             session.QuoteBuyRun(good, tradeQty, out taken);
             if (taken < 1)
                 return;
-            Vector2 juiceAt = JuicePoint(tradeBuyText != null ? tradeBuyText.rectTransform : null, false);
             int coinBefore = session.Coin;
             bool moved = false;
             for (int i = 0; i < taken; i++)
@@ -2661,7 +2667,7 @@ namespace Caravans.Play
             if (moved)
             {
                 MarketSounds.PlayBuy(good);
-                ShowBuyJuice(coinBefore - session.Coin, juiceAt, 0);
+                ShowBuyJuice(coinBefore - session.Coin);
             }
         }
 
@@ -2715,8 +2721,6 @@ namespace Caravans.Play
         {
             if (count < 1)
                 return;
-            Vector2 juiceAt = JuicePoint(tradeSellText != null ? tradeSellText.rectTransform : null, true);
-            Vector2 profitAt = JuiceAbove(tradeStripFit != null ? tradeStripFit.GetComponent<RectTransform>() : null);
             int coinBefore = session.Coin;
             int profit = 0;
             bool known = true;
@@ -2733,9 +2737,9 @@ namespace Caravans.Play
                 return;
             int gained = session.Coin - coinBefore;
             MarketSounds.PlaySale(gained);
-            ShowSaleJuice(gained, juiceAt, 1);
+            ShowSaleJuice(gained);
             if (known)
-                ShowProfitLine(profit, profitAt);
+                ShowProfitLine(profit);
             pickedGood = good;
             if (session.CargoOf(good) <= 0 || wagonPick < 0)
             {
@@ -6341,6 +6345,8 @@ namespace Caravans.Play
             if (travelDemo == null || !travelDemo.OpeningShown)
                 return false;
             session.SetPaused(true);
+            int day = session.Day < 1 ? 1 : session.Day;
+            session.TrailerSetClock(day, 13.5f);
             return travelDemo.PictureShown;
         }
 
@@ -6357,6 +6363,9 @@ namespace Caravans.Play
                 return false;
             }
 
+            int day = session.Day < 1 ? 1 : session.Day;
+            session.TrailerSetClock(day, 13.5f);
+            session.SetPaused(true);
             return travelDemo.RivalPassShown && travelDemo.PasserFullyInView;
         }
 

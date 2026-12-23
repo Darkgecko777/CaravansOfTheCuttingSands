@@ -13,8 +13,8 @@ namespace Caravans.Play
         // Contoured strips share an edge about 36px below that top. Feet follow the trace, not this line.
         const float NearCrest = 0.75f;
         public const float SandTop = GroundLine + NearCrest;
-        // PlantCaravan sets the visible feet just above the crest, behind the near strip.
-        public static float WalkLane = SandTop;
+        // PlantCaravan sinks a quarter of the figure under the crest, behind the near strip.
+        public static float WalkLane = SandTop - 0.66f;
         public const float CaravanX = -3.55f;
 
         const float FarParallax = 0.24f;
@@ -71,11 +71,10 @@ namespace Caravans.Play
         // A couple of pixels at 100 px per world unit. One cycle per stride of near ground.
         const float BobHeight = 0.025f;
         const float StrideLength = 0.9f;
-        // Visible feet sit this far above the highest crest under the feet, bob included.
-        const float MountLift = 0.08f;
+        // The near ground covers this share of the figure.
+        const float MountSink = 0.25f;
         // Rival fade uses both visible widths plus this gap.
         const float PasserGap = 0.3f;
-        const int CrestFootSamples = 5;
         // About a quarter of the 10.8-unit view for the thrask. The duzhu is 1.1 and the pincer 1.3.
         const float MountScreenShare = 0.24f;
         const string ThraskSprite = "Art/Travel/Avatar/avatar_t1_bird_02";
@@ -105,8 +104,6 @@ namespace Caravans.Play
         const float DuzhuAvatarBottom = 501f;
         const float PincerAvatarTop = 1f;
         const float PincerAvatarBottom = 500f;
-        const float PlayerFeetAboveBottom = 10f;
-        const float PincerFeetAboveBottom = 11f;
         const int MountOrder = 48;
         // Edge to edge. TravelRoad keeps the slip up for this same span.
         public const float PasserSeconds = 7f;
@@ -139,7 +136,6 @@ namespace Caravans.Play
         int mountTierShown = -1;
         float mountY;
         float mountFeetY;
-        float mountVisibleY;
         bool mountReady;
         string shownTerrain;
         string[] artProps;
@@ -625,11 +621,9 @@ namespace Caravans.Play
             float targetVisible = playerVisible * TierHeight(rivalTier) / TierHeight(playerTier);
             float scale = rivalVisiblePx > 0.01f ? targetVisible * AvatarPpu / rivalVisiblePx : 1f;
 
-            float rivalFeetPx = rivalTier >= 3 ? PincerFeetAboveBottom : PlayerFeetAboveBottom;
             float rivalWidth = Mathf.Abs(sprite.bounds.size.x * scale);
-            float plant;
-            float visible;
-            PlantFeet(x, rivalWidth * 0.5f, rivalFeetPx, scale, out plant, out visible);
+            float rivalHeight = sprite.bounds.size.y * scale;
+            float plant = CrestOrSand(x) - MountSink * rivalHeight;
 
             // Shrink the way LimitMount does when the figure would rise past the road picture.
             float viewH = cam != null && cam.orthographicSize > 0.01f ? cam.orthographicSize * 2f : MountViewHeight;
@@ -639,18 +633,19 @@ namespace Caravans.Play
             float localH = sprite.bounds.size.y;
             if (localH < 0.01f)
                 localH = AvatarCanvasPx / AvatarPpu;
-            float topPerScale = localH - rivalFeetPx / AvatarPpu;
-            if (topPerScale > 0.0001f)
+            float rise = localH * (1f - MountSink);
+            if (rise > 0.0001f)
             {
-                float room = ceiling - visible;
+                float room = ceiling - CrestOrSand(x);
                 if (room > 0.0001f)
                 {
-                    float limit = room / topPerScale;
+                    float limit = room / rise;
                     if (limit < scale)
                     {
                         scale = limit;
                         rivalWidth = Mathf.Abs(sprite.bounds.size.x * scale);
-                        PlantFeet(x, rivalWidth * 0.5f, rivalFeetPx, scale, out plant, out visible);
+                        rivalHeight = sprite.bounds.size.y * scale;
+                        plant = CrestOrSand(x) - MountSink * rivalHeight;
                     }
                 }
             }
@@ -660,7 +655,8 @@ namespace Caravans.Play
             if (passerHold)
             {
                 x = ClearHoldX(x, rivalWidth);
-                PlantFeet(x, rivalWidth * 0.5f, rivalFeetPx, scale, out plant, out visible);
+                rivalHeight = sprite.bounds.size.y * scale;
+                plant = CrestOrSand(x) - MountSink * rivalHeight;
             }
 
             float canvasBottom = plant;
@@ -673,7 +669,7 @@ namespace Caravans.Play
             passer.color = new Color(1f, 1f, 1f, fade);
             passer.sortingOrder = PasserOrder;
             passer.gameObject.SetActive(true);
-            PlaceContactShadow(passerShadow, x, visible, rivalWidth, PasserOrder, fade);
+            PlaceContactShadow(passerShadow, x, rivalWidth, PasserOrder, fade);
         }
 
         float ClearHoldX(float holdX, float rivalWidth)
@@ -2474,16 +2470,17 @@ namespace Caravans.Play
             if (mountRenderer == null)
                 return;
             mountRenderer.sortingOrder = MountOrder;
-            PlaceContactShadow(mountShadow, CaravanX, mountVisibleY, MountWorldWidth(), MountOrder, 1f);
+            PlaceContactShadow(mountShadow, CaravanX, MountWorldWidth(), MountOrder, 1f);
         }
 
-        void PlaceContactShadow(SpriteRenderer shadow, float worldX, float feetY, float figureWidth, int figureOrder, float fade)
+        void PlaceContactShadow(SpriteRenderer shadow, float worldX, float figureWidth, int figureOrder, float fade)
         {
             if (shadow == null)
                 return;
             float width = Mathf.Max(0.35f, figureWidth * 0.45f);
             FitDisc(shadow, width, 0.16f);
-            shadow.transform.position = new Vector3(worldX, feetY, 0f);
+            float shadowY = LowestCrest(worldX, width * 0.5f) - 0.08f;
+            shadow.transform.position = new Vector3(worldX, shadowY, 0f);
             shadow.sortingOrder = figureOrder - 1;
             shadow.color = new Color(0.08f, 0.05f, 0.04f, 0.6f * Mathf.Clamp01(fade));
             shadow.gameObject.SetActive(fade > 0.001f);
@@ -2604,7 +2601,7 @@ namespace Caravans.Play
             caravan.localScale = new Vector3(scale, scale, 1f);
         }
 
-        // Shrink uniformly when the figure would leave the picture. Feet stay on the crest.
+        // Shrink uniformly when the figure would leave the picture. The hidden quarter stays sunk.
         float LimitMount(float scale, Sprite sprite, float viewH)
         {
             if (sprite == null || scale <= 0.0001f)
@@ -2633,16 +2630,13 @@ namespace Caravans.Play
             if (localH < 0.01f)
                 localH = 0.01f;
 
-            int tier = mountTierShown < 1 ? 1 : mountTierShown;
-            float feetPx = tier >= 3 ? PincerFeetAboveBottom : PlayerFeetAboveBottom;
-            float topPerScale = localH - feetPx / AvatarPpu;
-            float highestFeet = SandTop + MountLift + BobHeight;
-            if (topPerScale > 0.0001f)
+            float rise = localH * (1f - MountSink);
+            if (rise > 0.0001f)
             {
-                float room = camY + halfH - highestFeet;
+                float room = camY + halfH - CrestOrSand(CaravanX);
                 if (room > 0.0001f)
                 {
-                    float limit = room / topPerScale;
+                    float limit = room / rise;
                     if (limit < scale)
                         scale = limit;
                 }
@@ -2673,11 +2667,8 @@ namespace Caravans.Play
             float height;
             float minY;
             MountSpan(out height, out minY);
-            float scale = caravan != null ? Mathf.Abs(caravan.localScale.y) : 1f;
-            int tier = mountTierShown < 1 ? 1 : mountTierShown;
-            float feetPx = tier >= 3 ? PincerFeetAboveBottom : PlayerFeetAboveBottom;
-            PlantFeet(CaravanX, MountWorldWidth() * 0.5f, feetPx, scale, out mountFeetY, out mountVisibleY);
-            WalkLane = mountVisibleY;
+            mountFeetY = SandTop - MountSink * height;
+            WalkLane = mountFeetY;
             mountY = mountFeetY - minY;
             mountReady = false;
             caravan.position = new Vector3(CaravanX, mountY, 0f);
@@ -2711,13 +2702,9 @@ namespace Caravans.Play
             float height;
             float minY;
             MountSpan(out height, out minY);
-            float scale = caravan != null ? Mathf.Abs(caravan.localScale.y) : 1f;
-            int tier = mountTierShown < 1 ? 1 : mountTierShown;
-            float feetPx = tier >= 3 ? PincerFeetAboveBottom : PlayerFeetAboveBottom;
-            float target;
-            float visible;
-            PlantFeet(CaravanX, MountWorldWidth() * 0.5f, feetPx, scale, out target, out visible);
-            if (!mountReady || refill || target > mountFeetY)
+            float surface = CrestOrSand(CaravanX);
+            float target = surface - MountSink * height;
+            if (!mountReady || refill)
                 mountFeetY = target;
             else
             {
@@ -2726,39 +2713,38 @@ namespace Caravans.Play
             }
 
             mountReady = true;
-            float pad = feetPx / AvatarPpu * scale;
-            mountVisibleY = mountFeetY + pad;
-            WalkLane = mountVisibleY;
+            WalkLane = mountFeetY;
             mountY = mountFeetY - minY;
         }
 
-        void PlantFeet(float worldX, float halfWidth, float feetPx, float scale, out float canvasBottom, out float visibleFeet)
+        float CrestOrSand(float worldX)
         {
-            float crest = HighestCrest(worldX, halfWidth);
-            float pad = feetPx / AvatarPpu * Mathf.Max(scale, 0.0001f);
-            visibleFeet = crest + MountLift + BobHeight;
-            canvasBottom = visibleFeet - pad;
+            float surface;
+            if (TryCrest(worldX, out surface))
+                return surface;
+            return SandTop;
         }
 
-        float HighestCrest(float worldX, float halfWidth)
+        float LowestCrest(float worldX, float halfWidth)
         {
             float span = Mathf.Max(0.08f, halfWidth);
-            float highest = float.NegativeInfinity;
+            float lowest = float.PositiveInfinity;
             bool any = false;
-            for (int i = 0; i < CrestFootSamples; i++)
+            const int samples = 5;
+            for (int i = 0; i < samples; i++)
             {
-                float t = CrestFootSamples == 1 ? 0.5f : i / (float)(CrestFootSamples - 1);
+                float t = samples == 1 ? 0.5f : i / (float)(samples - 1);
                 float x = worldX - span + t * span * 2f;
                 float surface;
                 if (!TryCrest(x, out surface))
                     continue;
-                if (!any || surface > highest)
-                    highest = surface;
+                if (!any || surface < lowest)
+                    lowest = surface;
                 any = true;
             }
 
             if (any)
-                return highest;
+                return lowest;
             return SandTop;
         }
 

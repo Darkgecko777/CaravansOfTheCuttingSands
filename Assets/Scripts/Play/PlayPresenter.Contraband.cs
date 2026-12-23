@@ -188,6 +188,11 @@ namespace Caravans.Play
                 AddQuietPlate(deal, "Buy", session.CanTavernBuy(id), () => PressQuietBuy(id, priceLabel));
                 if (held)
                     AddQuietPlate(deal, "Sell", session.CanTavernSell(id), () => PressQuietSell(id, priceLabel));
+                var juice = Child(host, "Juice");
+                var juiceFit = juice.gameObject.AddComponent<LayoutElement>();
+                juiceFit.preferredHeight = 56f;
+                juiceFit.minHeight = 56f;
+                juiceFit.flexibleHeight = 0f;
             }
 
             if (offers == 0 && quietBoard != null)
@@ -220,17 +225,14 @@ namespace Caravans.Play
 
         void PressQuietBuy(GoodId id, TextMeshProUGUI price)
         {
-            Vector2 juiceAt = JuicePoint(price != null ? price.rectTransform : null, false);
             int coinBefore = session.Coin;
             if (!session.TryTavernBuy(id))
                 return;
-            ShowBuyJuice(coinBefore - session.Coin, juiceAt, 2);
+            ShowBuyJuice(coinBefore - session.Coin, id);
         }
 
         void PressQuietSell(GoodId id, TextMeshProUGUI price)
         {
-            Vector2 juiceAt = JuicePoint(price != null ? price.rectTransform : null, false);
-            Vector2 profitAt = JuiceAbove(price != null ? price.rectTransform : null);
             int coinBefore = session.Coin;
             if (!session.TryTavernSell(id))
                 return;
@@ -239,9 +241,9 @@ namespace Caravans.Play
             bool known = true;
             NoteSaleProfit(ref profit, ref known);
             MarketSounds.PlaySale(gained);
-            ShowSaleJuice(gained, juiceAt, 3);
+            ShowSaleJuice(gained, id);
             if (known)
-                ShowProfitLine(profit, profitAt);
+                ShowProfitLine(profit, id);
         }
 
         void AddQuietPlate(RectTransform parent, string label, bool live, UnityEngine.Events.UnityAction action)

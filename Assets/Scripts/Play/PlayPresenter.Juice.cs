@@ -9,20 +9,27 @@ namespace Caravans.Play
     public sealed partial class PlayPresenter
     {
         const float JuiceLife = 0.9f;
-        const float JuiceRise = 48f;
-        const float JuiceStack = 40f;
-        const int JuiceCap = 5;
+        const float JuiceRise = 16f;
+        const float QuietJuiceRise = 8f;
+        const float JuiceGap = 8f;
+        const float JuiceBackHigh = 34f;
+        const float JuiceBandNeed = 56f;
+        const int JuiceCap = 3;
         const float ProfitLife = 1.4f;
+        const float ProfitHigh = 52f;
         static readonly Color JuiceBuy = new Color32(0xCC, 0x6B, 0x5C, 0xFF);
+        static readonly Color JuiceBack = new Color(0.08f, 0.06f, 0.04f, 0.88f);
 
         sealed class JuicePop
         {
             public RectTransform Rect;
+            public Image Back;
             public TextMeshProUGUI Text;
-            public Vector2 Base;
-            public int Anchor;
             public int Stack;
+            public float Width;
             public float Age;
+            public bool Quiet;
+            public GoodId QuietGood;
         }
 
         readonly List<JuicePop> juicePops = new List<JuicePop>();
@@ -32,6 +39,8 @@ namespace Caravans.Play
         TextMeshProUGUI profitText;
         float profitAge;
         bool profitLive;
+        bool profitQuiet;
+        GoodId profitQuietGood;
         Page juicePage = Page.None;
         PlazaSpot juiceSpot = PlazaSpot.Gates;
         bool juiceTraveling;
@@ -116,21 +125,51 @@ namespace Caravans.Play
 #endif
         }
 
-        void ShowBuyJuice(int coin, Vector2 anchor, int anchorId)
+        void ShowBuyJuice(int coin)
+        {
+            ShowBuyJuice(coin, false, default);
+        }
+
+        void ShowBuyJuice(int coin, GoodId quietGood)
+        {
+            ShowBuyJuice(coin, true, quietGood);
+        }
+
+        void ShowBuyJuice(int coin, bool quiet, GoodId quietGood)
         {
             if (coin <= 0)
                 return;
-            SpawnJuice("\u2212" + coin, JuiceBuy, anchor, anchorId, false);
+            SpawnJuice("\u2212" + coin, JuiceBuy, quiet, quietGood);
         }
 
-        void ShowSaleJuice(int coin, Vector2 anchor, int anchorId)
+        void ShowSaleJuice(int coin)
+        {
+            ShowSaleJuice(coin, false, default);
+        }
+
+        void ShowSaleJuice(int coin, GoodId quietGood)
+        {
+            ShowSaleJuice(coin, true, quietGood);
+        }
+
+        void ShowSaleJuice(int coin, bool quiet, GoodId quietGood)
         {
             if (coin <= 0)
                 return;
-            SpawnJuice("+" + coin, FrontUi.GoldBright, anchor, anchorId, true);
+            SpawnJuice("+" + coin, FrontUi.GoldBright, quiet, quietGood);
         }
 
-        void ShowProfitLine(int profit, Vector2 anchor)
+        void ShowProfitLine(int profit)
+        {
+            ShowProfitLine(profit, false, default);
+        }
+
+        void ShowProfitLine(int profit, GoodId quietGood)
+        {
+            ShowProfitLine(profit, true, quietGood);
+        }
+
+        void ShowProfitLine(int profit, bool quiet, GoodId quietGood)
         {
             EnsureProfit();
             if (profitRoot == null)
@@ -155,9 +194,11 @@ namespace Caravans.Play
 
             profitText.text = line;
             profitText.color = color;
-            profitRoot.anchoredPosition = anchor;
+            FitProfitPlate();
             profitAge = 0f;
             profitLive = true;
+            profitQuiet = quiet;
+            profitQuietGood = quietGood;
             juicePage = page;
             juiceSpot = plazaSpot;
             juiceTraveling = session != null && session.Traveling;
@@ -174,7 +215,7 @@ namespace Caravans.Play
             return safe != null ? safe : playRoot;
         }
 
-        void SpawnJuice(string label, Color color, Vector2 anchor, int anchorId, bool rightEnd)
+        void SpawnJuice(string label, Color color, bool quiet, GoodId quietGood)
         {
             RectTransform host = JuiceHost();
             if (host == null)
@@ -182,7 +223,7 @@ namespace Caravans.Play
             int live = 0;
             for (int i = 0; i < juicePops.Count; i++)
             {
-                if (juicePops[i].Anchor == anchorId)
+                if (SameJuiceLane(juicePops[i], quiet, quietGood))
                     live++;
             }
 
@@ -191,7 +232,7 @@ namespace Caravans.Play
                 int oldest = -1;
                 for (int i = 0; i < juicePops.Count; i++)
                 {
-                    if (juicePops[i].Anchor != anchorId)
+                    if (!SameJuiceLane(juicePops[i], quiet, quietGood))
                         continue;
                     oldest = i;
                     break;
@@ -207,31 +248,42 @@ namespace Caravans.Play
 
             for (int i = 0; i < juicePops.Count; i++)
             {
-                if (juicePops[i].Anchor == anchorId)
+                if (SameJuiceLane(juicePops[i], quiet, quietGood))
                     juicePops[i].Stack++;
             }
 
-            TextMeshProUGUI text = Body(host, UiType.Header, rightEnd ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.Center);
+            var root = Child(host, "JuicePop");
+            root.anchorMin = new Vector2(0.5f, 0.5f);
+            root.anchorMax = new Vector2(0.5f, 0.5f);
+            root.pivot = new Vector2(0f, 0f);
+            var backRect = Child(root, "Back");
+            Image back = ImageOn(backRect, JuiceBack, false);
+            Stretch(backRect);
+            TextMeshProUGUI text = Body(root, UiType.Header, TextAlignmentOptions.Center);
             text.font = FrontArt.Bold();
             text.fontSize = UiType.Header - 8f;
             text.color = color;
             text.text = label;
             text.raycastTarget = false;
             text.textWrappingMode = TextWrappingModes.NoWrap;
-            var rect = text.rectTransform;
-            rect.anchorMin = new Vector2(0.5f, 0.5f);
-            rect.anchorMax = new Vector2(0.5f, 0.5f);
-            rect.pivot = rightEnd ? new Vector2(1f, 0.5f) : new Vector2(0.5f, 0.5f);
-            rect.sizeDelta = new Vector2(180f, 40f);
-            rect.SetAsLastSibling();
+            Stretch(text.rectTransform);
+            text.rectTransform.offsetMin = new Vector2(8f, 0f);
+            text.rectTransform.offsetMax = new Vector2(-8f, 0f);
+            float width = text.GetPreferredValues(label, 240f, 0f).x + 16f;
+            if (width < 48f)
+                width = 48f;
+            root.sizeDelta = new Vector2(width, JuiceBackHigh);
+            root.SetAsLastSibling();
             var pop = new JuicePop
             {
-                Rect = rect,
+                Rect = root,
+                Back = back,
                 Text = text,
-                Base = anchor,
-                Anchor = anchorId,
                 Stack = 0,
-                Age = 0f
+                Width = width,
+                Age = 0f,
+                Quiet = quiet,
+                QuietGood = quietGood
             };
             juicePops.Add(pop);
             juicePage = page;
@@ -240,12 +292,25 @@ namespace Caravans.Play
             PaintJuicePop(pop);
         }
 
+        static bool SameJuiceLane(JuicePop pop, bool quiet, GoodId quietGood)
+        {
+            if (pop.Quiet != quiet)
+                return false;
+            return !quiet || pop.QuietGood == quietGood;
+        }
+
         void PaintJuicePop(JuicePop pop)
         {
             float t = Mathf.Clamp01(pop.Age / JuiceLife);
             float ease = 1f - (1f - t) * (1f - t);
-            float y = pop.Base.y + pop.Stack * JuiceStack + ease * JuiceRise;
-            pop.Rect.anchoredPosition = new Vector2(pop.Base.x, y);
+            Vector2 origin;
+            float rise;
+            bool placed = JuiceOrigin(pop.Quiet, pop.QuietGood, out origin, out rise);
+            if (!placed)
+                origin = Vector2.zero;
+            float x = origin.x + JuiceShift(pop);
+            float y = origin.y + ease * rise;
+            pop.Rect.anchoredPosition = new Vector2(x, y);
             float fadeStart = JuiceLife * 0.6f;
             float alpha = 1f;
             if (pop.Age > fadeStart)
@@ -253,7 +318,29 @@ namespace Caravans.Play
             Color color = pop.Text.color;
             color.a = alpha;
             pop.Text.color = color;
+            if (pop.Back != null)
+            {
+                Color back = JuiceBack;
+                back.a = JuiceBack.a * alpha;
+                pop.Back.color = back;
+            }
+
             pop.Rect.SetAsLastSibling();
+        }
+
+        float JuiceShift(JuicePop pop)
+        {
+            float shift = 0f;
+            for (int i = 0; i < juicePops.Count; i++)
+            {
+                JuicePop other = juicePops[i];
+                if (other == pop || !SameJuiceLane(other, pop.Quiet, pop.QuietGood))
+                    continue;
+                if (other.Stack < pop.Stack)
+                    shift += other.Width + JuiceGap;
+            }
+
+            return shift;
         }
 
         void EnsureProfit()
@@ -264,32 +351,80 @@ namespace Caravans.Play
             profitRoot = Child(host, "ProfitReadout");
             profitRoot.anchorMin = new Vector2(0.5f, 0.5f);
             profitRoot.anchorMax = new Vector2(0.5f, 0.5f);
-            profitRoot.pivot = new Vector2(0.5f, 0f);
-            profitRoot.sizeDelta = new Vector2(360f, 52f);
+            profitRoot.pivot = new Vector2(1f, 0f);
+            profitRoot.sizeDelta = new Vector2(360f, ProfitHigh);
             var back = Child(profitRoot, "Back");
-            profitBack = ImageOn(back, new Color(0.08f, 0.06f, 0.04f, 0.88f), false);
+            profitBack = ImageOn(back, JuiceBack, false);
             Stretch(back);
-            profitText = Body(profitRoot, UiType.Header, TextAlignmentOptions.Center);
+            profitText = Body(profitRoot, UiType.Header + 8f, TextAlignmentOptions.Center);
             Stretch(profitText.rectTransform);
             profitText.raycastTarget = false;
             profitText.textWrappingMode = TextWrappingModes.NoWrap;
             profitRoot.gameObject.SetActive(false);
         }
 
+        void FitProfitPlate()
+        {
+            if (profitRoot == null || profitText == null)
+                return;
+            float width = profitText.GetPreferredValues(profitText.text, 480f, 0f).x + 24f;
+            if (width < 120f)
+                width = 120f;
+            profitRoot.sizeDelta = new Vector2(width, ProfitHigh);
+        }
+
         void PaintProfit()
         {
             if (profitRoot == null)
                 return;
-            float t = Mathf.Clamp01(profitAge / ProfitLife);
             float scale = 1f;
             if (profitAge < 0.18f)
             {
                 float u = profitAge / 0.18f;
-                scale = Mathf.Lerp(1.25f, 1f, u);
+                scale = Mathf.Lerp(1.1f, 1f, u);
             }
 
-            if (page == Page.Market && tradeStripFit != null)
-                profitRoot.anchoredPosition = JuiceAbove(tradeStripFit.GetComponent<RectTransform>());
+            Vector2 origin;
+            float rise;
+            if (JuiceOrigin(profitQuiet, profitQuietGood, out origin, out rise))
+            {
+                if (profitQuiet)
+                {
+                    RectTransform row = QuietJuiceRow(profitQuietGood);
+                    if (row != null)
+                    {
+                        Vector2 right;
+                        HostCorner(row, 3, out right);
+                        profitRoot.anchoredPosition = new Vector2(right.x, origin.y);
+                    }
+                    else
+                        profitRoot.anchoredPosition = origin;
+                }
+                else if (MarketJuiceTight())
+                {
+                    float left = origin.x;
+                    for (int i = 0; i < juicePops.Count; i++)
+                    {
+                        if (!juicePops[i].Quiet)
+                            left += juicePops[i].Width + JuiceGap;
+                    }
+
+                    profitRoot.pivot = new Vector2(0f, 0f);
+                    profitRoot.anchoredPosition = new Vector2(left, origin.y);
+                }
+                else
+                {
+                    Vector2 right;
+                    Vector2 stripBottom;
+                    var strip = tradeStripFit != null ? tradeStripFit.GetComponent<RectTransform>() : null;
+                    if (strip != null && HostCorner(strip, 3, out right) && HostCorner(strip, 0, out stripBottom))
+                        profitRoot.anchoredPosition = new Vector2(right.x, stripBottom.y - ProfitHigh);
+                    else
+                        profitRoot.anchoredPosition = origin;
+                    profitRoot.pivot = new Vector2(1f, 0f);
+                }
+            }
+
             profitRoot.localScale = new Vector3(scale, scale, 1f);
             float fadeStart = ProfitLife * 0.7f;
             float alpha = 1f;
@@ -304,40 +439,88 @@ namespace Caravans.Play
             profitRoot.SetAsLastSibling();
         }
 
-        Vector2 JuicePoint(RectTransform rect, bool rightEnd)
+        bool JuiceOrigin(bool quiet, GoodId quietGood, out Vector2 origin, out float rise)
         {
-            RectTransform host = JuiceHost();
-            if (rect == null || host == null)
-                return Vector2.zero;
-            Vector3 world;
-            if (rightEnd)
+            origin = Vector2.zero;
+            rise = 0f;
+            if (quiet)
             {
-                var corners = new Vector3[4];
-                rect.GetWorldCorners(corners);
-                world = (corners[2] + corners[3]) * 0.5f;
+                RectTransform row = QuietJuiceRow(quietGood);
+                if (row == null)
+                    return false;
+                if (quietRows != null)
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(quietRows);
+                Vector2 left;
+                if (!HostCorner(row, 0, out left))
+                    return false;
+                origin = left;
+                rise = QuietJuiceRise;
+                return true;
             }
-            else
-                world = rect.TransformPoint(rect.rect.center);
 
-            Vector2 screen = RectTransformUtility.WorldToScreenPoint(null, world);
-            Vector2 local;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(host, screen, null, out local);
-            return local;
+            if (page != Page.Market || wagonColumn == null || tradeStripFit == null)
+                return false;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(wagonColumn);
+            var strip = tradeStripFit.GetComponent<RectTransform>();
+            if (MarketJuiceTight())
+            {
+                Vector2 titleLeft;
+                if (wagonTitle != null && HostCorner(wagonTitle.rectTransform, 1, out titleLeft))
+                {
+                    origin = titleLeft;
+                    rise = 0f;
+                    return true;
+                }
+
+                Vector2 columnLeft;
+                if (!HostCorner(wagonColumn, 1, out columnLeft))
+                    return false;
+                origin = columnLeft;
+                rise = 0f;
+                return true;
+            }
+
+            Vector2 stripLeft;
+            if (!HostCorner(strip, 0, out stripLeft))
+                return false;
+            origin = new Vector2(stripLeft.x, stripLeft.y - JuiceBackHigh - JuiceRise);
+            rise = JuiceRise;
+            return true;
         }
 
-        Vector2 JuiceAbove(RectTransform rect)
+        bool MarketJuiceTight()
         {
+            if (wagonColumn == null || tradeStripFit == null)
+                return false;
+            var strip = tradeStripFit.GetComponent<RectTransform>();
+            Vector2 stripBottom;
+            Vector2 wagonBottom;
+            if (!HostCorner(strip, 0, out stripBottom) || !HostCorner(wagonColumn, 0, out wagonBottom))
+                return false;
+            return stripBottom.y - wagonBottom.y < JuiceBandNeed;
+        }
+
+        RectTransform QuietJuiceRow(GoodId id)
+        {
+            if (quietRows == null)
+                return null;
+            Transform host = quietRows.Find(id.ToString());
+            if (host == null)
+                return null;
+            return host.Find("Juice") as RectTransform;
+        }
+
+        bool HostCorner(RectTransform rect, int corner, out Vector2 local)
+        {
+            local = Vector2.zero;
             RectTransform host = JuiceHost();
             if (rect == null || host == null)
-                return Vector2.zero;
+                return false;
             var corners = new Vector3[4];
             rect.GetWorldCorners(corners);
-            Vector3 world = (corners[1] + corners[2]) * 0.5f;
+            Vector3 world = corners[corner];
             Vector2 screen = RectTransformUtility.WorldToScreenPoint(null, world);
-            Vector2 local;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(host, screen, null, out local);
-            local.y += 8f;
-            return local;
+            return RectTransformUtility.ScreenPointToLocalPointInRectangle(host, screen, null, out local);
         }
 
         void NoteSaleProfit(ref int profit, ref bool known)

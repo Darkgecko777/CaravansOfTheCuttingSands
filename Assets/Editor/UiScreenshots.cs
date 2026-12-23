@@ -142,9 +142,9 @@ public static class UiScreenshots
     static readonly Shot[] TravelShots =
     {
         ShotOf("show-play", null, null, null, Kind.Title, Kind.Play),
-        ShotOf("travel-midday", "travel_01_dune_day.png", "SampleScene", "Dune Sea road, day. The mount walks behind the near strip, legs whole above the crest, contact shadow visible.", Kind.Play, Kind.Play),
-        ShotOf("travel-night", "travel_02_dune_night.png", "SampleScene", "Dune Sea road, night. The mount walks behind the near strip, legs whole above the crest, contact shadow visible.", Kind.Play, Kind.Play),
-        ShotOf("travel-draven", "travel_03_draven.png", "SampleScene", "Draven road. The mount stands on the near ground behind that edge, legs whole, contact shadow visible.", Kind.Play, Kind.Play),
+        ShotOf("travel-midday", "travel_01_dune_day.png", "SampleScene", "Dune Sea road, day. The mount walks behind the near strip, lower quarter covered by the near ground, contact shadow visible.", Kind.Play, Kind.Play),
+        ShotOf("travel-night", "travel_02_dune_night.png", "SampleScene", "Dune Sea road, night. The mount walks behind the near strip, lower quarter covered by the near ground, contact shadow visible.", Kind.Play, Kind.Play),
+        ShotOf("travel-draven", "travel_03_draven.png", "SampleScene", "Draven road. The mount stands on the near ground behind that edge, lower quarter covered by the near ground, contact shadow visible.", Kind.Play, Kind.Play),
         ShotOf("travel-rival", "travel_04_rival_pass.png", "SampleScene", "Rival pass. The rival is fully faded in and clear of the player.", Kind.Play, Kind.Play),
     };
 
