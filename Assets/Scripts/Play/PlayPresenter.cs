@@ -96,6 +96,11 @@ namespace Caravans.Play
         RectTransform routeRoot;
         Image routeMark;
         readonly List<Image> routeSegments = new List<Image>();
+        readonly List<Image> routeEdges = new List<Image>();
+        RectTransform placeLabelRoot;
+        readonly List<Image> placeLabelBacks = new List<Image>();
+        readonly List<TextMeshProUGUI> placeLabels = new List<TextMeshProUGUI>();
+        readonly List<TextMeshProUGUI> placeLabelGlows = new List<TextMeshProUGUI>();
         Sprite ring;
         RawImage mapImage;
         RawImage fogImage;
@@ -1089,6 +1094,7 @@ namespace Caravans.Play
             routeMark = ImageOn(Child(routeRoot, "Destination"), new Color(FrontUi.Hours.r, FrontUi.Hours.g, FrontUi.Hours.b, 0.95f), false);
             routeMark.sprite = ring;
             routeMark.rectTransform.sizeDelta = new Vector2(72f, 72f);
+            routeMark.gameObject.SetActive(false);
             routeRoot.gameObject.SetActive(false);
 
             var tokenImage = ImageOn(Child(mapSheet, "Caravan"), Color.white, false);
@@ -1171,6 +1177,7 @@ namespace Caravans.Play
             backRt.anchoredPosition = new Vector2(0f, 24f);
             backRt.sizeDelta = new Vector2(280f, 52f);
             BuildWeatherLook();
+            BuildMapLabels();
         }
 
         void BuildTopBar(RectTransform root)
@@ -4040,6 +4047,7 @@ namespace Caravans.Play
             float radius = session.VisionRadius();
             PlaceSheet(point, close, radius);
             UpdateRoute();
+            UpdateMapLabels();
             Image caravanImage = token.GetComponent<Image>();
             ApplyLayeredToken(caravanImage, session.StableId, "player");
             caravanFacing = MapTokens.FacingSign(session.TravelHeadingX(), caravanFacing);
@@ -4183,7 +4191,8 @@ namespace Caravans.Play
                 return;
 
             routeRoot.gameObject.SetActive(true);
-            PlaceOnMap(routeMark.rectTransform, RoadGraph.DockPoint(dest), 72f);
+            if (routeMark != null)
+                routeMark.gameObject.SetActive(false);
             int count = 0;
             if (!RoadGraph.IsSea(session.Dock, dest))
             {
@@ -4191,8 +4200,7 @@ namespace Caravans.Play
                 count = DrawRouteTrail(samples, RouteInkAlpha());
             }
 
-            for (int i = count; i < routeSegments.Count; i++)
-                routeSegments[i].gameObject.SetActive(false);
+            HideRouteDotsFrom(count);
         }
 
         float RouteInkAlpha()
@@ -4210,9 +4218,11 @@ namespace Caravans.Play
                 return 0;
 
             Rect space = routeRoot.rect;
-            var ink = new Color(LoreEdgeInk.r, LoreEdgeInk.g, LoreEdgeInk.b, alpha);
+            var gold = new Color(RouteGold.r, RouteGold.g, RouteGold.b, alpha);
+            var edge = new Color(RouteEdge.r, RouteEdge.g, RouteEdge.b, alpha);
             const float step = 7f;
             const float size = 2.5f;
+            const float edgeSize = 3.6f;
             int used = 0;
             float carry = 0f;
             for (int i = 0; i < samples.Count - 1; i++)
@@ -4229,9 +4239,13 @@ namespace Caravans.Play
                     float t = at / length;
                     Vector2 point = Vector2.Lerp(from, to, t);
                     EnsureRouteSegments(used + 1);
+                    Image rim = routeEdges[used];
+                    rim.gameObject.SetActive(true);
+                    rim.color = edge;
+                    PlaceDot(rim.rectTransform, point, edgeSize);
                     Image dot = routeSegments[used];
                     dot.gameObject.SetActive(true);
-                    dot.color = ink;
+                    dot.color = gold;
                     PlaceDot(dot.rectTransform, point, size);
                     used++;
                     at += step;
@@ -4247,8 +4261,20 @@ namespace Caravans.Play
         {
             while (routeSegments.Count < count)
             {
-                Image segment = ImageOn(Child(routeRoot, "Dot"), new Color(LoreEdgeInk.r, LoreEdgeInk.g, LoreEdgeInk.b, 0.7f), false);
+                Image rim = ImageOn(Child(routeRoot, "DotEdge"), new Color(RouteEdge.r, RouteEdge.g, RouteEdge.b, 0.7f), false);
+                Image segment = ImageOn(Child(routeRoot, "Dot"), new Color(RouteGold.r, RouteGold.g, RouteGold.b, 0.7f), false);
+                routeEdges.Add(rim);
                 routeSegments.Add(segment);
+            }
+        }
+
+        void HideRouteDotsFrom(int count)
+        {
+            for (int i = count; i < routeSegments.Count; i++)
+            {
+                routeSegments[i].gameObject.SetActive(false);
+                if (i < routeEdges.Count)
+                    routeEdges[i].gameObject.SetActive(false);
             }
         }
 

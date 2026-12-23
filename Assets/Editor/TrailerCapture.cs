@@ -369,7 +369,10 @@ public static class TrailerCapture
                 return;
             string folder = SessionState.GetString(SandboxKey, "");
             if (!string.IsNullOrEmpty(folder))
+            {
                 SaveSlot.DirectoryOverride = folder;
+                SaveSlot.FileNameOverride = SaveSlot.CaptureFileName;
+            }
             if (SteamManager.Initialized || UnityEngine.Object.FindAnyObjectByType<SteamManager>() != null)
             {
                 Abort("Steam started during the trailer capture.");
@@ -907,6 +910,7 @@ public static class TrailerCapture
         if (string.IsNullOrEmpty(folder))
             return;
         SaveSlot.DirectoryOverride = folder;
+        SaveSlot.FileNameOverride = SaveSlot.CaptureFileName;
     }
 
     static void BeginSaveSandbox()
@@ -915,12 +919,14 @@ public static class TrailerCapture
         Directory.CreateDirectory(folder);
         SessionState.SetString(SandboxKey, folder);
         SaveSlot.DirectoryOverride = folder;
+        SaveSlot.FileNameOverride = SaveSlot.CaptureFileName;
     }
 
     static void EndSaveSandbox()
     {
         string folder = SessionState.GetString(SandboxKey, "");
         SaveSlot.DirectoryOverride = null;
+        SaveSlot.FileNameOverride = null;
         SessionState.SetString(SandboxKey, "");
         if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
             return;

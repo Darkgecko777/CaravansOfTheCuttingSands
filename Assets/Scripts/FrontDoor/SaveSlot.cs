@@ -8,8 +8,15 @@ namespace Caravans.FrontDoor
     public static class SaveSlot
     {
         public const string FileName = "caravans_save.json";
+        public const string CaptureFileName = "caravans_save_capture.json";
 
         public static string DirectoryOverride;
+        public static string FileNameOverride;
+
+        public static string SlotFileName
+        {
+            get { return string.IsNullOrEmpty(FileNameOverride) ? FileName : FileNameOverride; }
+        }
 
         public static Func<string, bool> Validator;
 
@@ -25,7 +32,7 @@ namespace Caravans.FrontDoor
 
         public static string MainPath
         {
-            get { return Path.Combine(Directory, FileName); }
+            get { return Path.Combine(Directory, SlotFileName); }
         }
 
         public static string BackupPath

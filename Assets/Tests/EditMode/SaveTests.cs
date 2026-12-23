@@ -335,11 +335,11 @@ namespace Caravans.Play.Tests
             string good = File.ReadAllText(SaveSlot.BackupPath);
 
             File.WriteAllText(SaveSlot.MainPath, "this is not a save");
-            ExpectSkip("caravans_save.json");
+            ExpectSkip("caravans_save_capture.json");
             LoadsBackup();
 
             File.WriteAllText(SaveSlot.MainPath, "");
-            ExpectSkip("caravans_save.json");
+            ExpectSkip("caravans_save_capture.json");
             LoadsBackup();
 
             File.WriteAllText(SaveSlot.MainPath, good);
@@ -350,17 +350,17 @@ namespace Caravans.Play.Tests
                 cut = 1;
             File.WriteAllText(SaveSlot.MainPath, latest.Substring(0, cut));
             File.WriteAllText(SaveSlot.BackupPath, good);
-            ExpectSkip("caravans_save.json");
+            ExpectSkip("caravans_save_capture.json");
             LoadsBackup();
 
             File.WriteAllText(SaveSlot.MainPath, "%%%");
             File.WriteAllText(SaveSlot.BackupPath, "");
-            ExpectSkip("caravans_save.json");
-            ExpectSkip("caravans_save.json.bak");
+            ExpectSkip("caravans_save_capture.json");
+            ExpectSkip("caravans_save_capture.json.bak");
             CaravanSession none;
             Assert.IsFalse(RunSaveStore.TryLoad(out none));
-            ExpectSkip("caravans_save.json");
-            ExpectSkip("caravans_save.json.bak");
+            ExpectSkip("caravans_save_capture.json");
+            ExpectSkip("caravans_save_capture.json.bak");
             Assert.IsFalse(SaveSlot.HasValidSave());
             LogAssert.NoUnexpectedReceived();
         }
@@ -378,9 +378,9 @@ namespace Caravans.Play.Tests
             File.Delete(SaveSlot.BackupPath);
             File.WriteAllText(SaveSlot.MainPath, shelf);
             CaravanSession ignored;
-            ExpectSkip("caravans_save.json");
+            ExpectSkip("caravans_save_capture.json");
             Assert.IsFalse(RunSaveStore.TryLoad(out ignored));
-            ExpectSkip("caravans_save.json");
+            ExpectSkip("caravans_save_capture.json");
             Assert.IsFalse(SaveSlot.HasValidSave());
 
             broken = session.CaptureSave();
@@ -388,9 +388,9 @@ namespace Caravans.Play.Tests
             string dock = JsonUtility.ToJson(broken);
             Assert.IsFalse(RunSaveStore.Validate(dock));
             File.WriteAllText(SaveSlot.MainPath, dock);
-            ExpectSkip("caravans_save.json");
+            ExpectSkip("caravans_save_capture.json");
             Assert.IsFalse(RunSaveStore.TryLoad(out ignored));
-            ExpectSkip("caravans_save.json");
+            ExpectSkip("caravans_save_capture.json");
             Assert.IsFalse(SaveSlot.HasValidSave());
             LogAssert.NoUnexpectedReceived();
         }
@@ -405,15 +405,15 @@ namespace Caravans.Play.Tests
             File.WriteAllText(SaveSlot.MainPath, "{}");
             Assert.IsFalse(RunSaveStore.Validate("{}"));
             CaravanSession ignored;
-            ExpectSkip("caravans_save.json");
+            ExpectSkip("caravans_save_capture.json");
             Assert.IsFalse(RunSaveStore.TryLoad(out ignored));
-            ExpectSkip("caravans_save.json");
+            ExpectSkip("caravans_save_capture.json");
             Assert.IsFalse(SaveSlot.HasValidSave());
 
             string zero = WithVersion(good, 0);
             File.WriteAllText(SaveSlot.MainPath, zero);
             Assert.IsFalse(RunSaveStore.Validate(zero));
-            ExpectSkip("caravans_save.json");
+            ExpectSkip("caravans_save_capture.json");
             Assert.IsFalse(RunSaveStore.TryLoad(out ignored));
 
             File.WriteAllText(SaveSlot.BackupPath, good);
@@ -421,10 +421,10 @@ namespace Caravans.Play.Tests
             File.WriteAllText(SaveSlot.MainPath, newer);
             Assert.IsFalse(RunSaveStore.Validate(newer));
             CaravanSession fromBak;
-            ExpectSkip("caravans_save.json");
+            ExpectSkip("caravans_save_capture.json");
             Assert.IsTrue(RunSaveStore.TryLoad(out fromBak));
             Assert.AreEqual(111, fromBak.Coin);
-            ExpectSkip("caravans_save.json");
+            ExpectSkip("caravans_save_capture.json");
             Assert.IsTrue(SaveSlot.HasValidSave());
 
             File.WriteAllText(SaveSlot.MainPath, good);
@@ -832,7 +832,7 @@ namespace Caravans.Play.Tests
             CaravanSession loaded;
             Assert.IsTrue(RunSaveStore.TryLoad(out loaded));
             Assert.AreEqual(111, loaded.Coin);
-            ExpectSkip("caravans_save.json");
+            ExpectSkip("caravans_save_capture.json");
             Assert.IsTrue(SaveSlot.HasValidSave());
         }
 

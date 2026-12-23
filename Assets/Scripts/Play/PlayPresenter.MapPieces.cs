@@ -1006,10 +1006,10 @@ namespace Caravans.Play
             if (!show)
                 return false;
             routeRoot.gameObject.SetActive(true);
-            PlaceOnMap(routeMark.rectTransform, to, 72f);
+            if (routeMark != null)
+                routeMark.gameObject.SetActive(false);
             int count = DrawRouteTrail(new[] { from, to }, RouteInkAlpha());
-            for (int i = count; i < routeSegments.Count; i++)
-                routeSegments[i].gameObject.SetActive(false);
+            HideRouteDotsFrom(count);
             return true;
         }
 

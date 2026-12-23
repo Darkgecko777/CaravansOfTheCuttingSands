@@ -59,10 +59,10 @@ public static class UiScreenshots
         ShotOf("market-wagon", "13_market_selected_caravan.png", "SampleScene", "Market at Kharûn. A caravan cell is selected, and the selected frame still reads over its role border. Shop and caravan cells use the same amber, sage, and rust-red borders. The town panel shows House Kharûn, Rank 0, and progress 0 / 100. The top bar shows water and rations, and the cargo cap is 8/20.", Kind.Play, Kind.Play),
         ShotOf("ridgewatch", "15_market_ridgewatch.png", "SampleScene", "Market parked at Ridgewatch, so the top bar shows that longer name beside the water and rations readout. Dream lotus nectar carries the rust-red contraband border. The town panel shows House Kharûn, Rank 0, and progress 0 / 100, and beside it Patron: none. That patron line holds an open tooltip about a rival patron's cut, and the rank line does not clip the Ridgewatch name. The cargo cap is 8/20. The caravan still holds the seeded cargo.", Kind.Play, Kind.Play),
         ShotOf("inn", "20_plaza_inn.png", "SampleScene", "Tavern at Kharûn. Rest and Socialize sit side by side, then Wait an hour, Wait until dawn, and Wait until dusk. A quiet-trade sheet between the kit and the map board lists Dream Lotus Nectar, Sweet Bliss Pomegranates, and Eyes of Arkhul, each with an offer line and a Buy plate. Fill water and Fill food are on the Gates. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. The entry card is already closed.", Kind.Play, Kind.Play),
-        ShotOf("gates", "21_plaza_gates.png", "SampleScene", "Plaza, Gates, at Kharûn. No road is lit. Neighbour road buttons sit inside the gates panel. Send a sand swift is grey and holds an open tooltip. Fill water and Fill food sit above Embark. There is no pace row. The House seal is on the dock. The place name is centred in the top bar. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. No empty strip sits under the bar. The three weather masses show as soft static haze patches where a new game places them. The painted map is the whole region, from Rukh and Sarn's Rest at the top down to Sorel, letterboxed above the band. The talk on the band fits on two lines and is not cut short.", Kind.PlayMap, Kind.PlayMap),
+        ShotOf("gates", "21_plaza_gates.png", "SampleScene", "Plaza, Gates, at Kharûn. No road is lit. Neighbour road buttons sit inside the gates panel. Send a sand swift is grey and holds an open tooltip. Fill water and Fill food sit above Embark. There is no pace row. The House seal is on the dock. The place name is centred in the top bar. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20. No empty strip sits under the bar. The three weather masses show as soft static haze patches where a new game places them. The painted map is the whole region, from Rukh and Sarn's Rest at the top down to Sorel, letterboxed above the band. Place names sit on dark backings over the painted names. Kharûn is white and the other names are pale cream. There is no destination circle. The talk on the band fits on two lines and is not cut short.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("logbook", "40_logbook.png", "SampleScene", "Logbook open over the market at Kharûn, between the bars. The sheet has a warm stone rim and no teal. A Sarn Heirlooms block lists one Sarn Heirloom, its city, and the day it was bought. Messenger reports lists one sand swift from Draven. Rumours heard lists one line for Shimmersteel Jars in Zamath. Both sit above Road notes. Seeded buy and sale figures are on the rows. Good names are fully readable. An unseen price is a dash.", Kind.Play, Kind.Play),
         ShotOf("options", "41_pause_menu.png", "SampleScene", "Pause menu open over the Kharûn market. Compact wood panel, text-only RESUME, OPTIONS, MAIN MENU, and QUIT. The selected row keeps a warm gold label, #E0B070. Options sits at the far right of the top bar, past a steel line.", Kind.Play, Kind.Play),
-        ShotOf("travel", "30_travel_map.png", "SampleScene", "Gates at Kharûn with the Draven road lit. A thin dotted dark-ink trail and the destination circle are up. The player token is the duzhu. NPC merchants are static duzhu tokens. Neighbour road buttons stay on the gates panel. Send a sand swift is live and holds an open tooltip. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20.", Kind.PlayMap, Kind.PlayMap),
+        ShotOf("travel", "30_travel_map.png", "SampleScene", "Gates at Kharûn with the Draven road lit. A thin dotted bright-gold trail is up. There is no destination circle. Kharûn is white, Draven is gold, and the other place names are pale cream on dark backings. The player token is the duzhu. NPC merchants are static duzhu tokens. Neighbour road buttons stay on the gates panel. Send a sand swift is live and holds an open tooltip. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("road", "31_road_choice.png", "SampleScene", "Gates at Kharûn with the Draven road lit. Send a sand swift is live. Fill water and Fill food sit above Embark. There is no pace row on this panel. Embark is live. The player token is the duzhu. No card covers the map.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("depart", "32_departure.png", "SampleScene", "En route to Draven, paused, opening on Highlands. The mount walks behind the near strip and in front of the mid layer. The side-scroller fills the band between the top bar and the travel panel. Camp is live. Steady, Push, and Fast are live. There is no Careful plate. The top bar shows two of four action pips, water and rations, and the cargo cap is 8/20.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("encounter", "33_encounter.png", "SampleScene", "Encounter card open on the Draven road. The title is Soft Ground. The scene, two choices, and a hint under each choice are visible.", Kind.PlayMap, Kind.PlayMap),
@@ -87,7 +87,7 @@ public static class UiScreenshots
         ShotOf("tavern-agents-hired", "52_tavern_agents_hired.png", "SampleScene", "Tavern at Kharûn with the haggler hired and travelling. The haggler row shows the dawn wage, a live Dismiss, and a live Park. The guard row still shows Hire. No modal. The entry card is already closed.", Kind.Play, Kind.Play),
         ShotOf("map-sandstorm", "54_map_sandstorm.png", "SampleScene", "On the Draven road, paused just out of Kharûn on Highlands, inside a sandstorm. The mount walks behind the near strip and in front of the mid layer. The side-scroller carries a warm ochre grade. Camp is live. Steady, Push, and Fast are live. Forage is hidden. There is no Careful plate. The top bar shows two of four action pips. The leg takes longer.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("map-heat", "55_map_heat.png", "SampleScene", "On the Draven road, paused just out of Kharûn on Highlands, in heat. The mount walks behind the near strip and in front of the mid layer. The side-scroller is washed paler than the clear road. Camp is live. Steady, Push, and Fast are live. Forage is hidden. There is no Careful plate. The top bar shows two of four action pips. The leg takes longer.", Kind.PlayMap, Kind.PlayMap),
-        ShotOf("gates-storm", "56_gates_storm_road.png", "SampleScene", "Gates at Kharûn with the Draven road lit. That road opens on Highlands. A sandstorm sits across the middle of it. The storm is a soft ochre haze patch on the painted map, under the lit trail and the destination circle. The duzhu token sits above the patch. Heat and wind show as paler patches where they sit. The weather line reads The road ahead is Sandstorm.", Kind.PlayMap, Kind.PlayMap),
+        ShotOf("gates-storm", "56_gates_storm_road.png", "SampleScene", "Gates at Kharûn with the Draven road lit. That road opens on Highlands. A sandstorm sits across the middle of it. The storm is a soft ochre haze patch on the painted map, under the bright-gold lit trail. There is no destination circle. Kharûn is white, Draven is gold, and the other place names stay readable over the sand, water, and haze. The duzhu token sits above the patch. Heat and wind show as paler patches where they sit. The weather line reads The road ahead is Sandstorm.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("travel-duzhu", "57_travel_duzhu.png", "SampleScene", "Gates at Kharûn with the Draven road lit. The player token is the duzhu. No highlight and no animation.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("travel-pincer", "58_travel_pincer.png", "SampleScene", "Gates at Kharûn with the Draven road lit. The player token is the pincer beast. No highlight and no animation.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("travel-npcs", "59_travel_npcs.png", "SampleScene", "Gates at Kharûn with the Draven road lit. Rival merchants sit on that road as layered tokens, each with a fixed mount variant and rider. Sela rides a sturdy duzhu with rider D. The first token holds an open tooltip, Sela, House Kharûn. The player token follows the owned mount variant.", Kind.PlayMap, Kind.PlayMap),
@@ -215,6 +215,13 @@ public static class UiScreenshots
         ClearStoreKeys();
         SessionState.SetBool(SkipPrepareKey, true);
         BeginCaptureRun("01_title.png,02_title_options.png");
+    }
+
+    public static void CaptureMapLabels()
+    {
+        ClearStoreKeys();
+        SessionState.SetBool(SkipPrepareKey, true);
+        BeginCaptureRun("21_plaza_gates.png,30_travel_map.png,56_gates_storm_road.png");
     }
 
     [MenuItem("Caravans/Store/Capture Store Screenshots")]
@@ -371,7 +378,10 @@ public static class UiScreenshots
                 return;
             string folder = SessionState.GetString(SandboxKey, "");
             if (!string.IsNullOrEmpty(folder))
+            {
                 SaveSlot.DirectoryOverride = folder;
+                SaveSlot.FileNameOverride = SaveSlot.CaptureFileName;
+            }
             SessionState.SetString(RunKey, "walk");
             step = 0;
             phase = Phase.Wait;
@@ -654,6 +664,7 @@ public static class UiScreenshots
         if (string.IsNullOrEmpty(folder))
             return;
         SaveSlot.DirectoryOverride = folder;
+        SaveSlot.FileNameOverride = SaveSlot.CaptureFileName;
     }
 
     static void BeginSaveSandbox()
@@ -664,12 +675,14 @@ public static class UiScreenshots
         Directory.CreateDirectory(folder);
         SessionState.SetString(SandboxKey, folder);
         SaveSlot.DirectoryOverride = folder;
+        SaveSlot.FileNameOverride = SaveSlot.CaptureFileName;
     }
 
     static void EndSaveSandbox()
     {
         string folder = SessionState.GetString(SandboxKey, "");
         SaveSlot.DirectoryOverride = null;
+        SaveSlot.FileNameOverride = null;
         SessionState.SetString(SandboxKey, "");
         if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
             return;

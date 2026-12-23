@@ -40,7 +40,7 @@ namespace Caravans.Play
             }
             catch (Exception error)
             {
-                Debug.LogWarning("Caravans save skipped (" + SaveSlot.FileName + "). " + error.Message);
+                Debug.LogWarning("Caravans save skipped (" + SaveSlot.SlotFileName + "). " + error.Message);
                 session = null;
                 return false;
             }
