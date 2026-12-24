@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -35,12 +36,18 @@ namespace Caravans.Play
         const float RouteBand = 52f;
         const float DividerBand = 6f;
         const float RowBand = 128f;
-        const float CargoTileHeight = 120f;
-        const float CargoTileMinWidth = 96f;
-        const float CargoTileGap = 8f;
-        const float CargoIconSize = 72f;
-        const float CargoBarHeight = 24f;
+        const int CargoGridCols = 9;
+        const int CargoGridRows = 2;
+        const int CargoGridCells = CargoGridCols * CargoGridRows;
+        const float CargoGridGap = 4f;
+        const float CargoBarHeight = 10f;
+        const float CargoRiskOutline = 3f;
+        const float CargoFlashSeconds = 1.5f;
+        const float CargoFadeSeconds = 0.3f;
         static readonly Color RiskOrange = new Color(232f / 255f, 116f / 255f, 59f / 255f, 1f);
+        static readonly Color ConditionAmber = new Color(217f / 255f, 164f / 255f, 65f / 255f, 1f);
+        static readonly Color ConditionRed = new Color(184f / 255f, 69f / 255f, 46f / 255f, 1f);
+        static readonly Color SocketDim = new Color(0.55f, 0.48f, 0.38f, 0.35f);
         const float TopInset = TravelBar;
         static float PanelHeight
         {
@@ -74,8 +81,15 @@ namespace Caravans.Play
         TextMeshProUGUI foodValue;
         TextMeshProUGUI waterValue;
         RectTransform cargoHost;
-        TextMeshProUGUI cargoEmpty;
+        GridLayoutGroup cargoGrid;
         string cargoStamp = "";
+        readonly List<CargoOutline> cargoOutlines = new List<CargoOutline>();
+        readonly bool[] cargoWasAtRisk = new bool[WorldIds.GoodCount];
+        readonly float[] cargoFlashAt = new float[WorldIds.GoodCount];
+        readonly float[] cargoFadeAt = new float[WorldIds.GoodCount];
+        string cargoWeather = "";
+        string cargoBiome = "";
+        bool cargoRiskReady;
         TextMeshProUGUI nextPlace;
         TextMeshProUGUI weatherLabel;
         HoverTooltip weatherTip;
@@ -136,6 +150,12 @@ namespace Caravans.Play
             public int Count;
             public float Integrity;
             public bool AtRisk;
+        }
+
+        struct CargoOutline
+        {
+            public GoodId Good;
+            public Image[] Bars;
         }
 
         public bool OpeningShown
@@ -350,6 +370,7 @@ namespace Caravans.Play
             }
 
             RefreshCargo();
+            TickCargoOutlines();
             RefreshRoute();
         }
 
@@ -982,17 +1003,15 @@ namespace Caravans.Play
         void BuildCargo(RectTransform zone)
         {
             cargoHost = FrontUi.Box(zone, "Tiles", Vector2.zero);
-            Stretch(cargoHost, 4f, 4f, -4f, -4f);
-            var icons = cargoHost.gameObject.AddComponent<HorizontalLayoutGroup>();
-            icons.spacing = CargoTileGap;
-            icons.childAlignment = TextAnchor.MiddleCenter;
-            icons.childControlWidth = true;
-            icons.childControlHeight = true;
-            icons.childForceExpandWidth = true;
-            icons.childForceExpandHeight = true;
-            cargoEmpty = Plain(zone, "Empty", "Packs empty", UiType.Body, UiType.Cream, TextAlignmentOptions.Center);
-            Stretch(cargoEmpty.rectTransform, 8f, 8f, -8f, -8f);
-            cargoEmpty.gameObject.SetActive(false);
+            Stretch(cargoHost, 2f, 2f, -2f, -2f);
+            cargoGrid = cargoHost.gameObject.AddComponent<GridLayoutGroup>();
+            cargoGrid.spacing = new Vector2(CargoGridGap, CargoGridGap);
+            cargoGrid.startCorner = GridLayoutGroup.Corner.UpperLeft;
+            cargoGrid.startAxis = GridLayoutGroup.Axis.Horizontal;
+            cargoGrid.childAlignment = TextAnchor.UpperLeft;
+            cargoGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            cargoGrid.constraintCount = CargoGridCols;
+            cargoGrid.cellSize = new Vector2(100f, 64f);
         }
 
         void SupplyBar(RectTransform parent, string rowName, string caption, string good, string fillName, bool food)
@@ -1028,40 +1047,21 @@ namespace Caravans.Play
         {
             if (cargoHost == null || boundSession == null)
                 return;
-            int count = boundSession.CargoCount;
-            if (count <= 0)
-            {
-                if (cargoStamp != "empty")
-                {
-                    cargoStamp = "empty";
-                    ClearCargoIcons();
-                }
-
-                if (cargoHost.gameObject.activeSelf)
-                    cargoHost.gameObject.SetActive(false);
-                if (cargoEmpty != null && !cargoEmpty.gameObject.activeSelf)
-                {
-                    cargoEmpty.text = "Packs empty";
-                    cargoEmpty.gameObject.SetActive(true);
-                }
-
-                return;
-            }
-
-            if (cargoEmpty != null && cargoEmpty.gameObject.activeSelf)
-                cargoEmpty.gameObject.SetActive(false);
             if (!cargoHost.gameObject.activeSelf)
                 cargoHost.gameObject.SetActive(true);
             float width = cargoHost.rect.width;
-            if (width < 8f)
+            float height = cargoHost.rect.height;
+            if (width < 8f || height < 8f)
             {
                 Canvas.ForceUpdateCanvases();
                 width = cargoHost.rect.width;
+                height = cargoHost.rect.height;
             }
 
-            if (width < 8f)
+            if (width < 8f || height < 8f)
                 return;
-            string stamp = CargoStamp(width);
+            FitCargoGrid(width, height);
+            string stamp = CargoStamp(width, height);
             if (stamp == cargoStamp)
                 return;
             cargoStamp = stamp;
@@ -1069,6 +1069,7 @@ namespace Caravans.Play
             var cells = new List<CargoIcon>();
             string weather = boundSession.WeatherAt(boundSession.CaravanPoint).ToString();
             string biome = boundSession.RoadBiome(boundSession.LegProgress);
+            int count = boundSession.CargoCount;
             for (int i = 0; i < count; i++)
             {
                 GoodId good = boundSession.CargoGoodAt(i);
@@ -1102,19 +1103,138 @@ namespace Caravans.Play
             }
 
             cells.Sort(CompareCargo);
-            int fit = Mathf.Max(1, Mathf.FloorToInt((width + CargoTileGap) / (CargoTileMinWidth + CargoTileGap)));
+            NoteCargoRisk(cells, weather, biome);
             int shown = cells.Count;
-            int hidden = 0;
-            if (cells.Count > fit)
+            if (shown > CargoGridCells)
+                shown = CargoGridCells;
+            for (int i = 0; i < shown; i++)
+                BuildCargoTile(cells[i], weather, biome);
+            int space = boundSession.CargoSpaceCap;
+            if (space > CargoGridCells)
+                space = CargoGridCells;
+            int free = space - boundSession.CargoSpace();
+            if (free < 0)
+                free = 0;
+            int room = CargoGridCells - shown;
+            if (free > room)
+                free = room;
+            for (int i = 0; i < free; i++)
+                BuildCargoSocket();
+            int filled = shown + free;
+            for (int i = filled; i < CargoGridCells; i++)
+                BuildCargoBlank();
+        }
+
+        void FitCargoGrid(float width, float height)
+        {
+            if (cargoGrid == null)
+                return;
+            float cellW = (width - CargoGridGap * (CargoGridCols - 1)) / CargoGridCols;
+            float cellH = (height - CargoGridGap * (CargoGridRows - 1)) / CargoGridRows;
+            if (cellW < 8f)
+                cellW = 8f;
+            if (cellH < 8f)
+                cellH = 8f;
+            cargoGrid.cellSize = new Vector2(cellW, cellH);
+        }
+
+        void NoteCargoRisk(List<CargoIcon> cells, string weather, string biome)
+        {
+            bool changed = cargoRiskReady
+                && (!string.Equals(weather, cargoWeather, StringComparison.Ordinal)
+                    || !string.Equals(biome, cargoBiome, StringComparison.Ordinal));
+            bool flashed = false;
+            var nowRisk = new bool[WorldIds.GoodCount];
+            for (int i = 0; i < cells.Count; i++)
             {
-                shown = Mathf.Max(1, fit - 1);
-                hidden = cells.Count - shown;
+                int index = (int)cells[i].Good;
+                if (index < 0 || index >= nowRisk.Length)
+                    continue;
+                nowRisk[index] = cells[i].AtRisk;
             }
 
-            for (int i = 0; i < shown; i++)
-                BuildCargoTile(cells[i]);
-            if (hidden > 0)
-                BuildCargoMore(hidden);
+            float now = Time.unscaledTime;
+            for (int i = 0; i < nowRisk.Length; i++)
+            {
+                if (nowRisk[i] && cargoRiskReady && changed && !cargoWasAtRisk[i])
+                {
+                    if (!HoverTooltip.SuppressPointer)
+                    {
+                        cargoFlashAt[i] = now;
+                        flashed = true;
+                    }
+
+                    cargoFadeAt[i] = 0f;
+                }
+                else if (!nowRisk[i] && cargoWasAtRisk[i])
+                {
+                    cargoFadeAt[i] = now;
+                    cargoFlashAt[i] = 0f;
+                }
+                else if (nowRisk[i])
+                    cargoFadeAt[i] = 0f;
+
+                cargoWasAtRisk[i] = nowRisk[i];
+            }
+
+            cargoWeather = weather ?? "";
+            cargoBiome = biome ?? "";
+            cargoRiskReady = true;
+            if (flashed && timeIndex > 0)
+                SetTimeIndex(0);
+        }
+
+        void TickCargoOutlines()
+        {
+            float now = Time.unscaledTime;
+            for (int i = 0; i < cargoOutlines.Count; i++)
+            {
+                CargoOutline cell = cargoOutlines[i];
+                if (cell.Bars == null)
+                    continue;
+                int index = (int)cell.Good;
+                if (index < 0 || index >= cargoWasAtRisk.Length)
+                    continue;
+                float alpha = 0f;
+                if (cargoWasAtRisk[index])
+                {
+                    alpha = 1f;
+                    float flashAt = cargoFlashAt[index];
+                    if (flashAt > 0f)
+                    {
+                        float t = (now - flashAt) / CargoFlashSeconds;
+                        if (t >= 1f)
+                            cargoFlashAt[index] = 0f;
+                        else
+                        {
+                            float wave = 0.5f + 0.5f * Mathf.Cos(t * 3f * Mathf.PI * 2f);
+                            alpha = 0.25f + 0.75f * wave;
+                        }
+                    }
+                }
+                else if (cargoFadeAt[index] > 0f)
+                {
+                    float t = (now - cargoFadeAt[index]) / CargoFadeSeconds;
+                    if (t >= 1f)
+                    {
+                        cargoFadeAt[index] = 0f;
+                        alpha = 0f;
+                    }
+                    else
+                        alpha = 1f - t;
+                }
+
+                Color colour = RiskOrange;
+                colour.a = alpha;
+                bool on = alpha > 0.01f;
+                for (int b = 0; b < cell.Bars.Length; b++)
+                {
+                    if (cell.Bars[b] == null)
+                        continue;
+                    cell.Bars[b].color = colour;
+                    cell.Bars[b].enabled = on;
+                }
+            }
         }
 
         static int CompareCargo(CargoIcon a, CargoIcon b)
@@ -1124,7 +1244,7 @@ namespace Caravans.Play
             return 0;
         }
 
-        string CargoStamp(float width)
+        string CargoStamp(float width, float height)
         {
             var text = new System.Text.StringBuilder();
             text.Append(boundSession.Day);
@@ -1132,6 +1252,10 @@ namespace Caravans.Play
             text.Append(Mathf.FloorToInt(boundSession.Hour));
             text.Append(':');
             text.Append(Mathf.RoundToInt(width));
+            text.Append(':');
+            text.Append(Mathf.RoundToInt(height));
+            text.Append(':');
+            text.Append(boundSession.CargoSpaceCap);
             text.Append(':');
             text.Append(boundSession.WeatherAt(boundSession.CaravanPoint));
             text.Append(':');
@@ -1150,6 +1274,7 @@ namespace Caravans.Play
 
         void ClearCargoIcons()
         {
+            cargoOutlines.Clear();
             if (cargoHost == null)
                 return;
             for (int i = cargoHost.childCount - 1; i >= 0; i--)
@@ -1160,32 +1285,23 @@ namespace Caravans.Play
             }
         }
 
-        void BuildCargoTile(CargoIcon cell)
+        void BuildCargoTile(CargoIcon cell, string weather, string biome)
         {
-            var rect = FrontUi.Box(cargoHost, "Unit", new Vector2(CargoTileMinWidth, CargoTileHeight));
-            var fit = rect.gameObject.AddComponent<LayoutElement>();
-            fit.preferredWidth = CargoTileMinWidth;
-            fit.preferredHeight = CargoTileHeight;
-            fit.minWidth = CargoTileMinWidth;
-            fit.minHeight = CargoTileHeight;
-            fit.flexibleWidth = 1f;
-            fit.flexibleHeight = 1f;
+            var rect = FrontUi.Box(cargoHost, "Unit", cargoGrid != null ? cargoGrid.cellSize : new Vector2(100f, 64f));
             var hit = rect.gameObject.AddComponent<Image>();
             hit.color = new Color(0.12f, 0.09f, 0.07f, 0.55f);
             hit.raycastTarget = true;
-            if (cell.AtRisk)
-            {
-                var edge = rect.gameObject.AddComponent<Outline>();
-                edge.effectColor = RiskOrange;
-                edge.effectDistance = new Vector2(3f, -3f);
-            }
+            Image[] bars = PaintCargoFrame(rect, RiskOrange, CargoRiskOutline);
+            bool framed = cell.AtRisk || cargoFadeAt[(int)cell.Good] > 0f;
+            for (int b = 0; b < bars.Length; b++)
+                bars[b].enabled = framed;
+            cargoOutlines.Add(new CargoOutline { Good = cell.Good, Bars = bars });
 
-            var icon = FrontUi.Box(rect, "Icon", new Vector2(CargoIconSize, CargoIconSize));
-            icon.anchorMin = new Vector2(0.5f, 1f);
-            icon.anchorMax = new Vector2(0.5f, 1f);
-            icon.pivot = new Vector2(0.5f, 1f);
-            icon.anchoredPosition = new Vector2(0f, -4f);
-            icon.sizeDelta = new Vector2(CargoIconSize, CargoIconSize);
+            var icon = FrontUi.Box(rect, "Icon", Vector2.zero);
+            icon.anchorMin = Vector2.zero;
+            icon.anchorMax = Vector2.one;
+            icon.offsetMin = new Vector2(4f, CargoBarHeight + 6f);
+            icon.offsetMax = new Vector2(-4f, -3f);
             var image = icon.gameObject.AddComponent<Image>();
             Sprite sprite = GoodSprite(cell.Good.ToString());
             image.sprite = sprite;
@@ -1193,27 +1309,23 @@ namespace Caravans.Play
             image.raycastTarget = false;
             image.color = sprite != null ? Color.white : Color.clear;
 
-            TextMeshProUGUI count = Plain(rect, "Count", cell.Count.ToString(), UiType.Small, UiType.Cream, TextAlignmentOptions.TopRight);
-            count.rectTransform.anchorMin = new Vector2(1f, 1f);
-            count.rectTransform.anchorMax = new Vector2(1f, 1f);
-            count.rectTransform.pivot = new Vector2(1f, 1f);
-            count.rectTransform.anchoredPosition = new Vector2(-6f, -4f);
-            count.rectTransform.sizeDelta = new Vector2(36f, 24f);
-
-            TextMeshProUGUI decay = Plain(rect, "Decay", EconomyCatalog.DecayTypeOf(cell.Good).ToString(), UiType.Small, UiType.Cream, TextAlignmentOptions.Center);
-            decay.rectTransform.anchorMin = new Vector2(0f, 0f);
-            decay.rectTransform.anchorMax = new Vector2(1f, 0f);
-            decay.rectTransform.pivot = new Vector2(0.5f, 0f);
-            decay.rectTransform.anchoredPosition = new Vector2(0f, CargoBarHeight + 8f);
-            decay.rectTransform.sizeDelta = new Vector2(-8f, 22f);
+            if (cell.Count > 1)
+            {
+                TextMeshProUGUI count = Plain(rect, "Count", cell.Count.ToString(), 16f, UiType.Cream, TextAlignmentOptions.TopRight);
+                count.rectTransform.anchorMin = new Vector2(1f, 1f);
+                count.rectTransform.anchorMax = new Vector2(1f, 1f);
+                count.rectTransform.pivot = new Vector2(1f, 1f);
+                count.rectTransform.anchoredPosition = new Vector2(-4f, -2f);
+                count.rectTransform.sizeDelta = new Vector2(28f, 18f);
+            }
 
             int percent = Mathf.RoundToInt(Mathf.Clamp01(cell.Integrity) * 100f);
             var bar = FrontUi.Box(rect, "Condition", new Vector2(0f, CargoBarHeight));
-            bar.anchorMin = new Vector2(0f, 0f);
-            bar.anchorMax = new Vector2(1f, 0f);
+            bar.anchorMin = new Vector2(0.08f, 0f);
+            bar.anchorMax = new Vector2(0.92f, 0f);
             bar.pivot = new Vector2(0.5f, 0f);
             bar.anchoredPosition = new Vector2(0f, 4f);
-            bar.sizeDelta = new Vector2(-12f, CargoBarHeight);
+            bar.sizeDelta = new Vector2(0f, CargoBarHeight);
             var track = bar.gameObject.AddComponent<Image>();
             track.color = new Color(0.15f, 0.12f, 0.1f, 0.9f);
             track.raycastTarget = false;
@@ -1223,44 +1335,73 @@ namespace Caravans.Play
             fill.offsetMin = Vector2.zero;
             fill.offsetMax = Vector2.zero;
             var fillImage = fill.gameObject.AddComponent<Image>();
-            fillImage.color = FrontUi.Gold;
+            fillImage.color = ConditionColour(cell.Integrity);
             fillImage.raycastTarget = false;
-            TextMeshProUGUI pct = Plain(bar, "Percent", percent + "%", 18f, UiType.Shade, TextAlignmentOptions.Center);
-            Stretch(pct.rectTransform, 0f, 0f, 0f, 0f);
-            pct.transform.SetAsLastSibling();
-            var pctEdge = pct.gameObject.AddComponent<Outline>();
-            pctEdge.effectColor = UiType.Cream;
-            pctEdge.effectDistance = new Vector2(1.2f, -1.2f);
 
+            string tip = EconomyCatalog.GoodName(cell.Good)
+                + "\n" + cell.Count
+                + "\n" + EconomyCatalog.DecayTypeOf(cell.Good)
+                + "\n" + percent + "%";
             if (cell.AtRisk)
             {
-                TextMeshProUGUI bang = Plain(rect, "Risk", "!", UiType.Body, RiskOrange, TextAlignmentOptions.TopLeft);
-                bang.rectTransform.anchorMin = new Vector2(0f, 1f);
-                bang.rectTransform.anchorMax = new Vector2(0f, 1f);
-                bang.rectTransform.pivot = new Vector2(0f, 1f);
-                bang.rectTransform.anchoredPosition = new Vector2(6f, -2f);
-                bang.rectTransform.sizeDelta = new Vector2(24f, 28f);
+                string why = EconomyCatalog.DecayRiskWhy(cell.Good, weather, biome);
+                if (!string.IsNullOrEmpty(why))
+                    tip += "\n" + why;
             }
 
-            var tip = rect.gameObject.AddComponent<HoverTooltip>();
-            tip.SetText(EconomyCatalog.DecayTip(cell.Good) + "\nCondition " + percent + "%");
+            var hover = rect.gameObject.AddComponent<HoverTooltip>();
+            hover.SetText(tip);
         }
 
-        void BuildCargoMore(int hidden)
+        void BuildCargoSocket()
         {
-            var rect = FrontUi.Box(cargoHost, "More", new Vector2(CargoTileMinWidth, CargoTileHeight));
-            var fit = rect.gameObject.AddComponent<LayoutElement>();
-            fit.preferredWidth = CargoTileMinWidth;
-            fit.preferredHeight = CargoTileHeight;
-            fit.minWidth = CargoTileMinWidth;
-            fit.minHeight = CargoTileHeight;
-            fit.flexibleWidth = 1f;
-            fit.flexibleHeight = 1f;
+            var rect = FrontUi.Box(cargoHost, "Socket", cargoGrid != null ? cargoGrid.cellSize : new Vector2(100f, 64f));
             var hit = rect.gameObject.AddComponent<Image>();
-            hit.color = new Color(0.12f, 0.09f, 0.07f, 0.55f);
+            hit.color = new Color(0.12f, 0.09f, 0.07f, 0.12f);
             hit.raycastTarget = false;
-            TextMeshProUGUI label = Plain(rect, "Count", "+" + hidden, UiType.Header, UiType.Cream, TextAlignmentOptions.Center);
-            Stretch(label.rectTransform, 4f, 4f, -4f, -4f);
+            PaintCargoFrame(rect, SocketDim, 2f);
+        }
+
+        static Image[] PaintCargoFrame(RectTransform rect, Color colour, float thickness)
+        {
+            var bars = new Image[4];
+            bars[0] = FrameBar(rect, "EdgeT", colour, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, thickness));
+            bars[1] = FrameBar(rect, "EdgeB", colour, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, thickness));
+            bars[2] = FrameBar(rect, "EdgeL", colour, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(0f, 0.5f), new Vector2(thickness, 0f));
+            bars[3] = FrameBar(rect, "EdgeR", colour, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(thickness, 0f));
+            return bars;
+        }
+
+        static Image FrameBar(RectTransform parent, string name, Color colour, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 size)
+        {
+            var bar = FrontUi.Box(parent, name, size);
+            bar.anchorMin = anchorMin;
+            bar.anchorMax = anchorMax;
+            bar.pivot = pivot;
+            bar.anchoredPosition = Vector2.zero;
+            bar.sizeDelta = size;
+            var image = bar.gameObject.AddComponent<Image>();
+            image.color = colour;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        void BuildCargoBlank()
+        {
+            var rect = FrontUi.Box(cargoHost, "Blank", cargoGrid != null ? cargoGrid.cellSize : new Vector2(100f, 64f));
+            var hit = rect.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+            hit.raycastTarget = false;
+        }
+
+        static Color ConditionColour(float integrity)
+        {
+            float value = Mathf.Clamp01(integrity);
+            if (value >= 0.5f)
+                return FrontUi.Gold;
+            if (value >= 0.25f)
+                return ConditionAmber;
+            return ConditionRed;
         }
 
         static RectTransform BarRow(RectTransform parent, string name, float height)

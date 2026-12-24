@@ -340,6 +340,32 @@ namespace Caravans.Play
             return weatherFactor >= 1.5f || biomeFactor >= 1.5f;
         }
 
+        public static string DecayRiskWhy(GoodId good, string weather, string biome)
+        {
+            DecayKind kind = DecayTypeOf(good);
+            if (kind == DecayKind.Hardy)
+                return "";
+            string text = "";
+            float weatherFactor = DecayValue("weather", kind + "|" + weather, 1f);
+            if (weatherFactor >= 1.5f && !string.IsNullOrEmpty(weather))
+                text = weather + ": " + kind + " decay " + FactorText(weatherFactor) + " faster";
+            float biomeFactor = string.IsNullOrEmpty(biome) ? 1f : DecayValue("biome", kind + "|" + biome, 1f);
+            if (biomeFactor >= 1.5f && !string.IsNullOrEmpty(biome))
+            {
+                string line = biome + ": " + kind + " decay " + FactorText(biomeFactor) + " faster";
+                text = string.IsNullOrEmpty(text) ? line : text + "\n" + line;
+            }
+
+            return text;
+        }
+
+        static string FactorText(float factor)
+        {
+            if (Mathf.Abs(factor - Mathf.Round(factor)) < 0.05f)
+                return Mathf.RoundToInt(factor).ToString(CultureInfo.InvariantCulture) + "×";
+            return factor.ToString("0.#", CultureInfo.InvariantCulture) + "×";
+        }
+
         public static float DecayRatePerHour(GoodId good, string weather, string biome, bool night, bool town)
         {
             DecayKind kind = DecayTypeOf(good);

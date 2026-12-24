@@ -111,17 +111,37 @@ namespace Caravans.Play
 
         void ShotFillRoadHold(bool storm)
         {
-            if (session == null || session.Traveling || session.CargoCount > 0)
+            if (session == null || session.Traveling)
                 return;
             if (storm)
             {
+                if (!session.MountOwned("pincer_6"))
+                    session.RememberStable("pincer_6");
+                if (session.CargoCount > 0)
+                    return;
                 session.GiveCargo(GoodId.MorRoot, 0.68f);
-                session.GiveCargo(GoodId.KelkrisFeathers, 0.77f);
-                session.GiveCargo(GoodId.ClackFiendMoltSkin, 0.71f);
+                session.GiveCargo(GoodId.KelkrisFeathers, 0.42f);
+                session.GiveCargo(GoodId.ClackFiendMoltSkin, 0.22f);
+                session.GiveCargo(GoodId.Numbspindle, 0.77f);
                 session.GiveCargo(GoodId.HulvBone, 1f);
+                session.GiveCargo(GoodId.ShimmersteelJars, 0.92f);
+                session.GiveCargo(GoodId.LivingLumber, 0.81f);
+                session.GiveCargo(GoodId.ScrubcastResin, 0.48f);
+                session.GiveCargo(GoodId.PalestoneBricks, 1f);
+                session.GiveCargo(GoodId.FingerFungus, 0.36f);
+                session.GiveCargo(GoodId.SweetBliss, 0.18f);
+                session.GiveCargo(GoodId.WaterWitchingRods, 0.88f);
+                session.GiveCargo(GoodId.DuneMolluskPearls, 0.74f);
+                session.GiveCargo(GoodId.FireSalt, 0.55f);
+                session.GiveCargo(GoodId.Sweetrock, 0.63f);
+                session.GiveCargo(GoodId.VekKilnedPottery, 1f);
+                session.GiveCargo(GoodId.TerrorshriekTalons, 0.91f);
+                session.GiveCargo(GoodId.ZarKunSinew, 0.29f);
                 return;
             }
 
+            if (session.CargoCount > 0)
+                return;
             session.GiveCargo(GoodId.ShimmersteelJars, 0.92f);
             session.GiveCargo(GoodId.LivingLumber, 0.81f);
             session.GiveCargo(GoodId.HulvBone, 1f);
