@@ -113,7 +113,10 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.CanWait());
             session.WaitOneHour();
             Assert.IsFalse(session.DeathPending);
-            Assert.AreEqual(beforeWait + 1f, session.Hour, 0.05f);
+            float afterWait = beforeWait + 1f;
+            if (afterWait >= 24f)
+                afterWait -= 24f;
+            Assert.AreEqual(afterWait, session.Hour, 0.05f);
             session.AddPresence(PlaceId.Draven, HouseId.Kharun, 500);
             session.SetShelf(PlaceId.Kharun, GoodId.FrostIron, 7);
             session.SetShelf(PlaceId.Draven, GoodId.MorRoot, 3);

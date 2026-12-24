@@ -689,8 +689,8 @@ namespace Caravans.FrontDoor
         public const string PaceLetter = "Steady is the normal pace.\nGesh";
         public const string SuppliesBody = "The bar above shows how many days of water and food you have left in your skins and ration bag.";
         public const string SuppliesLetter = "The bar on the road screen shows how many days of water and food you have left in your skins and ration bag.\nGesh";
-        public const string CampBody = "Make camp when your travel hours run low. Six hours of rest fill them back up. If they drop to three, the caravan is Spent, but you keep travelling anyway.";
-        public const string CampLetter = "Master, make camp when your travel hours run low. Six hours of rest fill them back up. If they drop to three, the caravan is Spent, but you keep travelling anyway.\nGesh";
+        public const string CampBody = "Action points refill when you rest in a town, once per visit.";
+        public const string CampLetter = "Master, action points refill when you rest in a town, once per visit.\nGesh";
         public const string EncounterBody = "Something's happened on the road. Read the card and pick what to do.";
         public const string EncounterLetter = "Something's happened on the road. Read the card and pick what to do.\nGesh";
         public const string ArriveBody = "You're in. Sell what you carried at the Market. Goods sell for more where they're scarce than where they're plentiful.";
@@ -717,8 +717,8 @@ namespace Caravans.FrontDoor
         public const string ContrabandLetter = "Some taverns sell banned goods quietly for more. If gate guards find them in your packs, they may take them or fine you.\nGesh";
         public const string HaggleBody = "Haggling costs an action point and gets you a better price on your next trade here.";
         public const string HaggleLetter = "Haggling costs an action point and gets you a better price on your next trade in that town.\nGesh";
-        public const string ActionsBody = "Action points buy town errands and safer road choices. Rest or Camp fills them, once per town or road.";
-        public const string ActionsLetter = "Action points buy town errands and safer road choices. Rest or Camp fills them, once per town or road.\nGesh";
+        public const string ActionsBody = "Action points buy town errands and safer road choices. Resting in a town refills them, once per visit.";
+        public const string ActionsLetter = "Action points buy town errands and safer road choices. Resting in a town refills them, once per visit.\nGesh";
         public const string SwiftBody = "A sand swift costs two action points. It brings back word of what a neighbouring town wants most and has the most of.";
         public const string SwiftLetter = "A sand swift costs two action points. It brings back word of what a neighbouring town wants most and has the most of.\nGesh";
         public const string ForageBody = "While you're camped, you can spend an action point to forage for a little water and food. It won't fill you up the way the Gates do.";

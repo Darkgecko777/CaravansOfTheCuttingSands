@@ -1658,12 +1658,6 @@ namespace Caravans.Play
                 return;
             }
 
-            if (!legCampFilledActions)
-            {
-                RefillActions();
-                legCampFilledActions = true;
-            }
-
             foragedThisCamp = false;
             ResampleWeather();
             AwaitingPace = true;

@@ -287,7 +287,6 @@ namespace Caravans.Play
         RectTransform logbookRows;
         TextMeshProUGUI logbookDate;
         Button pauseButton;
-        Button mapCamp;
         Button pace1;
         Button pace2;
         Button pace4;
@@ -1171,12 +1170,10 @@ namespace Caravans.Play
             paceLayout.childForceExpandWidth = false;
             paceLayout.childForceExpandHeight = false;
             paceLayout.padding = new RectOffset(0, 0, 10, 10);
-            mapCamp = Tab(paceRt, "Camp", PressMapCamp);
             pauseButton = Tab(paceRt, "Pause", () => session.SetPaused(true));
             pace1 = Tab(paceRt, "1×", () => session.ChoosePace(1));
             pace2 = Tab(paceRt, "2×", () => session.ChoosePace(2));
             pace4 = Tab(paceRt, "4×", () => session.ChoosePace(4));
-            FitSeal(mapCamp, 140f, 60f);
             FitSeal(pauseButton, 120f, 60f);
             FitSeal(pace1, 96f, 60f);
             FitSeal(pace2, 96f, 60f);
@@ -3834,13 +3831,6 @@ namespace Caravans.Play
             CommitEmbark();
         }
 
-        void PressMapCamp()
-        {
-            if (session == null || !session.Traveling || session.EncounterPending)
-                return;
-            session.MakeCamp();
-        }
-
         void FitOutlook()
         {
             if (outlookText == null || outlookFit == null)
@@ -3949,8 +3939,6 @@ namespace Caravans.Play
             waterButton.interactable = session.CanFillWater();
             foodButton.interactable = session.CanFillFood();
             pauseButton.interactable = session.Traveling && !session.HoldTravel;
-            if (mapCamp != null)
-                mapCamp.interactable = session.Traveling && !session.HoldTravel && !session.EncounterPending;
             pace1.interactable = session.Traveling && !session.HoldTravel;
             pace2.interactable = session.Traveling && !session.HoldTravel;
             pace4.interactable = session.Traveling && !session.HoldTravel;
@@ -5395,7 +5383,7 @@ namespace Caravans.Play
             clockText.rectTransform.offsetMin = Vector2.zero;
             clockText.rectTransform.offsetMax = Vector2.zero;
             resourceCluster.offsetMin = Vector2.zero;
-            resourceCluster.offsetMax = new Vector2(roadBarOn ? -(TravelRoad.WeatherBadgeWidth + 8f) : 0f, 0f);
+            resourceCluster.offsetMax = Vector2.zero;
 
             barFitWidth = -1f;
             FitTopBar();
@@ -6273,6 +6261,12 @@ namespace Caravans.Play
                     return ShotWeatherStorm(false);
                 case "weather-storm-b":
                     return ShotWeatherStorm(true);
+                case "road-panel-full":
+                    return ShotRoadPanel("full");
+                case "road-panel-storm":
+                    return ShotRoadPanel("storm");
+                case "road-panel-empty":
+                    return ShotRoadPanel("empty");
                 case "event-ap-paid":
                     return ShotEventApPaid();
                 case "event-ap-none":
@@ -6394,6 +6388,80 @@ namespace Caravans.Play
             return session.GuardHired
                 && !session.AgentParked("Guard")
                 && (!two || (session.HagglerHired && !session.AgentParked("Haggler")));
+        }
+
+        string roadPanelKind = "";
+
+        bool ShotRoadPanel(string kind)
+        {
+            if (!travelRoadShot || !session.Traveling || session.LegDestination != PlaceId.Kaleth || roadPanelKind != kind)
+            {
+                ShotClearOverlays();
+                if (session.Dock != PlaceId.Kharun || session.Traveling)
+                    session.ShotDockAt(PlaceId.Kharun);
+                session.DebugClearCargo();
+                if (kind == "full")
+                {
+                    session.GiveCargo(GoodId.ShimmersteelJars, 0.92f);
+                    session.GiveCargo(GoodId.LivingLumber, 0.81f);
+                    session.GiveCargo(GoodId.MorRoot, 0.74f);
+                    session.GiveCargo(GoodId.HulvBone, 1f);
+                }
+                else if (kind == "storm")
+                {
+                    session.GiveCargo(GoodId.MorRoot, 0.68f);
+                    session.GiveCargo(GoodId.KelkrisFeathers, 0.77f);
+                    session.GiveCargo(GoodId.ClackFiendMoltSkin, 0.71f);
+                    session.GiveCargo(GoodId.Numbspindle, 0.83f);
+                }
+
+                session.ChooseRoadPace(RoadPace.Steady);
+                if (!session.DepartTo(PlaceId.Kaleth))
+                    return false;
+                session.ChoosePace(1);
+                page = Page.Plaza;
+                travelRoadShot = true;
+                roadPushed = false;
+                roadFlagPlanted = false;
+                rivalPassHeld = false;
+                roadPanelKind = kind;
+                FinishShot();
+                return false;
+            }
+
+            if (travelDemo == null || !travelDemo.OpeningShown)
+                return false;
+            if (!roadPushed)
+            {
+                int guard = 0;
+                while (session.Traveling && !session.HoldTravel && session.LegProgress < 0.5f && guard < 8000)
+                {
+                    session.Tick(0.5f);
+                    guard++;
+                }
+
+                session.SetPaused(true);
+                session.ClearPasses();
+                if (travelDemo != null)
+                    travelDemo.DismissPass();
+                roadPushed = true;
+                FinishShot();
+            }
+
+            if (kind == "storm")
+            {
+                if (!session.ShotPlaceWeather(WeatherKind.Sandstorm, session.CaravanPoint, 0.12f))
+                    return false;
+                SnapWeatherLook();
+                PaintRoadWeather();
+            }
+
+            return travelDemo != null
+                && travelDemo.SecondLegShown
+                && session.Traveling
+                && (kind != "empty" || session.CargoCount == 0)
+                && (kind == "empty" || session.CargoCount > 0)
+                && (kind != "storm" || session.WeatherAt(session.CaravanPoint) == WeatherKind.Sandstorm);
         }
 
         bool ShotTravelRoad()

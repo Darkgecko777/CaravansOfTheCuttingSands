@@ -330,6 +330,16 @@ namespace Caravans.Play
             return DecayValue("mult", good.ToString(), 1f);
         }
 
+        public static bool DecayAtRisk(GoodId good, string weather, string biome)
+        {
+            DecayKind kind = DecayTypeOf(good);
+            if (kind == DecayKind.Hardy)
+                return false;
+            float weatherFactor = DecayValue("weather", kind + "|" + weather, 1f);
+            float biomeFactor = string.IsNullOrEmpty(biome) ? 1f : DecayValue("biome", kind + "|" + biome, 1f);
+            return weatherFactor >= 1.5f || biomeFactor >= 1.5f;
+        }
+
         public static float DecayRatePerHour(GoodId good, string weather, string biome, bool night, bool town)
         {
             DecayKind kind = DecayTypeOf(good);
