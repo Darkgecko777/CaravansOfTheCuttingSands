@@ -5946,13 +5946,58 @@ namespace Caravans.Play
             Redraw();
         }
 
+        public void ShotCloseOpeningCards()
+        {
+            introOpen = false;
+            DismissHintForShot();
+            DismissSwiftForShot();
+            DismissInspectionForShot();
+            departureOpen = false;
+            if (session != null && page == Page.Plaza && plazaSpot == PlazaSpot.Tavern)
+                session.NoteTavernEntry();
+            FinishShot();
+        }
+
+        public bool ShotCardsClear
+        {
+            get
+            {
+                if (introOpen || hintOpen || swiftOpen || departureOpen)
+                    return false;
+                if (WantTavernEntry())
+                    return false;
+                if (travelDemo != null && session != null && session.Traveling && WantSideScroller())
+                    return travelDemo.PictureShown;
+                return true;
+            }
+        }
+
+        public void ShotPauseCapture()
+        {
+            if (session != null)
+            {
+                session.TrailerPinClock();
+                if (session.Traveling)
+                    session.SetPaused(true);
+            }
+
+            Time.timeScale = 0f;
+        }
+
+        public void ShotReleaseCapture()
+        {
+            Time.timeScale = 1f;
+            if (session != null)
+                session.TrailerReleaseQuiet();
+        }
+
         public bool Shot(string id)
         {
             shotHidesHover = true;
             shotGoodTip = id == "market-buy";
             shotHaggleTip = id == "market-empty";
             shotPatronTip = id == "ridgewatch";
-            shotScoutTip = id == "gates" || id == "travel";
+            shotScoutTip = id == "travel";
             shotNpcTip = id == "travel-npcs" ? 0 : -1;
             shotStore = id.StartsWith("store-") || id.StartsWith("juice-");
             if (shotStore)
@@ -5968,6 +6013,24 @@ namespace Caravans.Play
             HideHover();
             switch (id)
             {
+                case "market":
+                    return ShotCleanMarket();
+                case "tavern-zamath":
+                    return ShotCityTavern(PlaceId.Zamath);
+                case "gates":
+                    return ShotCleanGates();
+                case "stables":
+                    return ShotCleanStables();
+                case "house":
+                    return ShotCleanHouse();
+                case "road-day":
+                    return ShotCleanRoad(13.5f, false, false);
+                case "road-storm":
+                    return ShotCleanRoad(13.5f, true, false);
+                case "road-night":
+                    return ShotCleanRoad(21f, false, false);
+                case "event-card":
+                    return ShotCleanRoad(13.5f, false, true);
                 case "seed":
                     ShotClearOverlays();
                     if (!shotSeeded)
@@ -6010,40 +6073,10 @@ namespace Caravans.Play
                     return session.Dock == PlaceId.Ridgewatch && !session.Traveling;
                 case "inn":
                     return ShotPlaza(PlazaSpot.Tavern, false, false);
-                case "gates":
-                    return ShotPlaza(PlazaSpot.Gates, false, false);
                 case "tavern":
                     return ShotPlaza(PlazaSpot.Tavern, false, false);
-                case "stables":
-                    return ShotPlaza(PlazaSpot.Stables, false, false);
                 case "tavern-rumours":
                     return ShotPlaza(PlazaSpot.Tavern, false, false);
-                case "house":
-                    ShotClearOverlays();
-                    if (session.Dock != PlaceId.Kharun || session.Traveling)
-                        session.ShotDockAt(PlaceId.Kharun);
-                    session.TrailerSetClock(1, EconomyRates.MorningHour);
-                    session.SetKharunPoints(4f * EconomyRates.StandingPointsPerRank);
-                    session.DebugClearCargo();
-                    page = Page.House;
-                    introOpen = false;
-                    ShowHint(FactorHintCopy.BuyGates);
-                    SetHintBody(FactorHintCopy.IntroSpoken + "\n\n" + FactorHintCopy.BuyGatesBody);
-                    FinishShot();
-                    return page == Page.House
-                        && EconomyCatalog.IsCity(session.Dock)
-                        && session.GetKharunRank() == 4
-                        && session.Hour < EconomyRates.NightHour
-                        && session.CargoCount == 0
-                        && housePageText != null
-                        && housePageText.text.Contains("The hall of House Kharûn.")
-                        && hintOpen
-                        && hintId == FactorHintCopy.BuyGates
-                        && hintSkip != null
-                        && hintSkip.gameObject.activeSelf
-                        && hintBodyLabel != null
-                        && hintBodyLabel.text.Contains(FactorHintCopy.IntroSpoken)
-                        && hintBodyLabel.text.Contains(FactorHintCopy.BuyGatesBody);
                 case "lore-notice":
                     ShotClearOverlays();
                     if (session.Dock != PlaceId.Kharun || session.Traveling)
@@ -6106,8 +6139,6 @@ namespace Caravans.Play
                     plazaSpot = PlazaSpot.Gates;
                     FinishShot();
                     return session.EncounterPending && !session.EncounterResolved && session.EncounterId == "CA-03";
-                case "event-card":
-                    return ShotEventCard();
                 case "camp":
                     return ShotRoadCamp(false);
                 case "resume":
@@ -6310,6 +6341,170 @@ namespace Caravans.Play
                 default:
                     return false;
             }
+        }
+
+        void ShotCloseCards()
+        {
+            sortMenuOpen = false;
+            shopSelected = false;
+            wagonPick = -1;
+            optionsOpen = false;
+            optionsPage = false;
+            introOpen = false;
+            DismissHintForShot();
+            DismissSwiftForShot();
+            DismissInspectionForShot();
+            logbookOpen = false;
+            loreOpen = false;
+            choosingRoad = false;
+            lookingAtMap = false;
+            departureOpen = false;
+            shotDeparture = false;
+            standingToastHold = false;
+            HideLoreNotice();
+            leafOpen = false;
+            tavernFocusMap = false;
+            tavernFocusRumours = false;
+            ClearJuice();
+            HideStandingToast();
+            HideAgentToast();
+        }
+
+        bool ShotCleanMarket()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            page = Page.Market;
+            FinishShot();
+            return page == Page.Market && !session.Traveling && session.Dock == PlaceId.Kharun && ShotCardsClear;
+        }
+
+        bool ShotCleanGates()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Gates;
+            if (!session.CanTakeRoad())
+                return false;
+            pendingDest = PlaceId.Draven;
+            roadLit = true;
+            draftPace = RoadPace.Steady;
+            choosingRoad = false;
+            FinishShot();
+            return roadLit && pendingDest == PlaceId.Draven && !session.Traveling && ShotMapReady;
+        }
+
+        bool ShotCleanStables()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Stables;
+            FinishShot();
+            return plazaSpot == PlazaSpot.Stables
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && session.MountOwned(MountCatalog.StarterId)
+                && ShotCardsClear;
+        }
+
+        bool ShotCleanHouse()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            page = Page.House;
+            introOpen = false;
+            FinishShot();
+            return page == Page.House
+                && session.Dock == PlaceId.Kharun
+                && !session.Traveling
+                && !introOpen
+                && !hintOpen
+                && ShotCardsClear;
+        }
+
+        bool ShotCleanRoad(float hour, bool storm, bool eventCard)
+        {
+            if (!travelRoadShot || !session.Traveling || session.LegDestination != PlaceId.Kaleth)
+            {
+                ShotCloseCards();
+                if (session.Dock != PlaceId.Kharun || session.Traveling)
+                    session.ShotDockAt(PlaceId.Kharun);
+                session.SuppressEncounters = true;
+                session.ChooseRoadPace(RoadPace.Steady);
+                if (!session.DepartTo(PlaceId.Kaleth))
+                    return false;
+                session.ChoosePace(1);
+                page = Page.Plaza;
+                travelRoadShot = true;
+                roadPushed = false;
+                roadFlagPlanted = false;
+                rivalPassHeld = false;
+                eventCardShot = false;
+                eventCardPushed = false;
+                FinishShot();
+                return false;
+            }
+
+            if (travelDemo == null || !travelDemo.OpeningShown)
+                return false;
+            if (!roadPushed)
+            {
+                int guard = 0;
+                while (session.Traveling && !session.HoldTravel && session.LegProgress < 0.5f && guard < 8000)
+                {
+                    session.Tick(0.5f);
+                    guard++;
+                }
+
+                session.SetPaused(true);
+                session.ClearPasses();
+                if (travelDemo != null)
+                    travelDemo.DismissPass();
+                roadPushed = true;
+                FinishShot();
+            }
+
+            int day = session.Day < 1 ? 1 : session.Day;
+            session.TrailerSetClock(day, hour);
+            if (storm)
+            {
+                if (!session.ShotPlaceWeather(WeatherKind.Sandstorm, session.CaravanPoint, 0.12f))
+                    return false;
+            }
+            else
+                session.ShotEnsureClear();
+
+            SnapWeatherLook();
+            PaintRoadWeather();
+            session.SetPaused(true);
+
+            if (travelDemo == null || !travelDemo.SecondLegShown)
+                return false;
+
+            if (eventCard)
+            {
+                if (!eventCardPushed)
+                {
+                    session.ShotEncounter("TE-DS-01");
+                    eventCardPushed = true;
+                    FinishShot();
+                }
+
+                return session.EncounterPending
+                    && !session.EncounterResolved
+                    && session.EncounterId == "TE-DS-01"
+                    && travelDemo.PictureShown;
+            }
+
+            return session.Traveling
+                && (!storm || session.WeatherAt(session.CaravanPoint) == WeatherKind.Sandstorm)
+                && (storm || session.WeatherAt(session.CaravanPoint) == WeatherKind.Clear);
         }
 
         bool ShotRoadCamp(bool resume)
@@ -6801,7 +6996,7 @@ namespace Caravans.Play
 
         bool ShotCityTavern(PlaceId place)
         {
-            ShotClearOverlays();
+            ShotCloseCards();
             if (session.Traveling || session.Dock != place)
                 session.ShotDockAt(place);
             page = Page.Plaza;

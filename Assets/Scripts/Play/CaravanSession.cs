@@ -4369,6 +4369,23 @@ namespace Caravans.Play
             Touch();
         }
 
+        internal void ShotEnsureClear()
+        {
+            Vector2 point = CaravanPoint;
+            bool moved = false;
+            for (int i = 0; i < masses.Count; i++)
+            {
+                WeatherMass mass = masses[i];
+                if (RoadPath.MapDistance(point, mass.Center) > mass.Radius)
+                    continue;
+                mass.Center = new Vector2(0.04f + 0.08f * i, 0.04f);
+                moved = true;
+            }
+
+            if (moved)
+                Touch();
+        }
+
         internal void ShotDressLore()
         {
             bool live = loreNoticesLive;

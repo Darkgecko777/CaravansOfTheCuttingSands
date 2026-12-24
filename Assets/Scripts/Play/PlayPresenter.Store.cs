@@ -27,10 +27,10 @@ namespace Caravans.Play
 
         bool ShotStoreMarketBuy()
         {
-            session.ShotArmStoreCapture();
-            ShotClearOverlays();
+            ShotCloseCards();
             if (session.Traveling || session.Dock != PlaceId.Kharun)
                 session.ShotDockAt(PlaceId.Kharun);
+            ShotFillStoreCargo();
             page = Page.Market;
             SelectShop(ShotStocked());
             FinishShot();
@@ -41,13 +41,19 @@ namespace Caravans.Play
                 && shopSelected
                 && session.CargoCount > 0
                 && session.CargoCount < session.CargoSpaceCap
-                && session.MerchantMountTier == 2;
+                && session.MountOwned(MountCatalog.StarterId);
         }
 
         bool ShotStoreMarketSell()
         {
-            session.ShotArmStoreCapture();
-            ShotClearOverlays();
+            ShotCloseCards();
+            if (session.CargoCount < 1)
+            {
+                if (session.Traveling || session.Dock != PlaceId.Kharun)
+                    session.ShotDockAt(PlaceId.Kharun);
+                ShotFillStoreCargo();
+            }
+
             int pick = session.ShotStoreSellReady();
             if (pick < 0)
                 return false;
@@ -60,6 +66,21 @@ namespace Caravans.Play
                 && page == Page.Market
                 && wagonPick == pick
                 && session.SellValueAt(pick) > 0;
+        }
+
+        void ShotFillStoreCargo()
+        {
+            for (int i = 0; i < WorldIds.GoodCount && session.CargoCount < 2 && session.CargoCount < session.CargoSpaceCap; i++)
+            {
+                GoodId good = (GoodId)i;
+                if (good == GoodId.Rations || good == GoodId.Water || good == GoodId.SeaWater)
+                    continue;
+                if (session.StockOf(session.Dock, good) < 1)
+                    continue;
+                if (!EconomyCatalog.Buys(PlaceId.Draven, good))
+                    continue;
+                session.TryBuy(good);
+            }
         }
 
         void RestoreJuiceStore()
@@ -129,8 +150,7 @@ namespace Caravans.Play
 
         bool ShotStoreLivingLumber()
         {
-            session.ShotArmStoreCapture();
-            ShotClearOverlays();
+            ShotCloseCards();
             if (session.Traveling || session.Dock != PlaceId.Zamath)
                 session.ShotDockAt(PlaceId.Zamath);
             session.TrailerSetClock(session.Day < 1 ? 1 : session.Day, EconomyRates.MorningHour);
@@ -147,8 +167,7 @@ namespace Caravans.Play
 
         bool ShotStoreTavernAgents()
         {
-            session.ShotArmStoreCapture();
-            ShotClearOverlays();
+            ShotCloseCards();
             if (session.Traveling || session.Dock != PlaceId.Kharun)
                 session.ShotDockAt(PlaceId.Kharun);
             session.ShotClearAgents();
@@ -167,8 +186,7 @@ namespace Caravans.Play
 
         bool ShotStoreTavernRumours()
         {
-            session.ShotArmStoreCapture();
-            ShotClearOverlays();
+            ShotCloseCards();
             if (session.Traveling || session.Dock != PlaceId.Kharun)
                 session.ShotDockAt(PlaceId.Kharun);
             session.ShotPlantStoreRumours();
@@ -196,74 +214,68 @@ namespace Caravans.Play
 
         bool ShotStoreGatesRoute()
         {
-            session.ShotArmStoreCapture();
-            if (!ShotPlaza(PlazaSpot.Gates, true, false))
+            if (!ShotCleanGates())
                 return false;
-            session.ShotShowNpcTokens();
-            FinishShot();
-            session.ShotShowNpcTokens();
             QuietStoreTips();
             return roadLit
                 && pendingDest == PlaceId.Draven
                 && !session.Traveling
                 && session.Dock == PlaceId.Kharun
-                && session.MerchantMountTier == 2;
+                && session.MountOwned(MountCatalog.StarterId);
         }
 
         bool ShotStoreRoadDayRiders()
         {
-            session.ShotArmStoreCapture();
             if (!session.Traveling || session.LegDestination != PlaceId.Kaleth)
                 travelRoadShot = false;
-            if (!ShotTravelAt(13.5f))
+            if (!ShotCleanRoad(13.5f, false, false))
                 return false;
             QuietStoreTips();
             return session.Traveling
                 && session.LegDestination == PlaceId.Kaleth
-                && session.MerchantMountTier == 2
+                && session.MountOwned(MountCatalog.StarterId)
                 && travelDemo != null
                 && travelDemo.SecondLegShown;
         }
 
         bool ShotStoreRivalPass()
         {
-            session.ShotArmStoreCapture();
             if (!session.Traveling || session.LegDestination != PlaceId.Kaleth)
                 travelRoadShot = false;
-            if (!ShotRivalPass())
+            if (!ShotCleanRoad(13.5f, false, false))
                 return false;
+            if (travelDemo == null)
+                return false;
+            if (!rivalPassHeld)
+            {
+                travelDemo.HoldRivalPass(session.ShotRivalLine(), 0, true);
+                rivalPassHeld = true;
+                return false;
+            }
+
             QuietStoreTips();
-            return session.MerchantMountTier == 2
-                && travelDemo != null
+            return session.MountOwned(MountCatalog.StarterId)
                 && travelDemo.RivalPassShown
                 && travelDemo.PasserFullyInView;
         }
 
         bool ShotStoreStables()
         {
-            session.ShotArmStoreCapture();
-            ShotClearOverlays();
-            if (session.Traveling || session.Dock != PlaceId.Kharun)
-                session.ShotDockAt(PlaceId.Kharun);
-            page = Page.Plaza;
-            plazaSpot = PlazaSpot.Stables;
-            FinishShot();
+            if (!ShotCleanStables())
+                return false;
             QuietStoreTips();
             return plazaSpot == PlazaSpot.Stables
                 && !session.Traveling
                 && session.Dock == PlaceId.Kharun
-                && session.MountOwned("duzhu_3")
-                && session.MerchantMountTier == 2;
+                && session.MountOwned(MountCatalog.StarterId);
         }
 
         bool ShotStoreHouseApartment()
         {
-            session.ShotArmStoreCapture();
-            ShotClearOverlays();
+            ShotCloseCards();
             if (session.Dock != PlaceId.Kharun || session.Traveling)
                 session.ShotDockAt(PlaceId.Kharun);
-            session.TrailerSetClock(1, EconomyRates.MorningHour);
-            session.SetKharunPoints(6f * EconomyRates.StandingPointsPerRank);
+            session.TrailerSetClock(session.Day < 1 ? 1 : session.Day, EconomyRates.MorningHour);
             page = Page.House;
             introOpen = false;
             DismissHintForShot();
