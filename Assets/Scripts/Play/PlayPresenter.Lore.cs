@@ -1163,40 +1163,5 @@ namespace Caravans.Play
             labelRt.offsetMax = new Vector2(-12f, 0f);
             return button;
         }
-
-#if UNITY_EDITOR
-        bool ShotLoreBook(bool places)
-        {
-            ShotClearOverlays();
-            if (session.Traveling || session.Dock != PlaceId.Kharun)
-                session.ShotDockAt(PlaceId.Kharun);
-            page = Page.Market;
-            session.ShotDressLore();
-            logbookOpen = false;
-            loreOpen = true;
-            lorePlaces = places;
-            lorePick = places ? (int)PlaceId.Kharun : (int)GoodId.LivingLumber;
-            loreRowsFor = -1;
-            loreBodyWidth = -1f;
-            FinishShot();
-            if (!loreOpen || loreRoot == null || !loreRoot.gameObject.activeSelf || loreBody == null)
-                return false;
-            if (places)
-            {
-                return loreTier != null
-                    && loreTierHost != null
-                    && loreTierHost.gameObject.activeSelf
-                    && loreTier.text == "Tier 2 of 3"
-                    && loreBody.text.Contains("buys organ oil from Rukh");
-            }
-
-            return loreTitle != null
-                && loreTitle.text == "Living Lumber"
-                && loreOrigin != null
-                && loreOrigin.gameObject.activeSelf
-                && loreOrigin.text == "Zamath"
-                && loreBody.text.Contains("The knots weep sap.");
-        }
-#endif
     }
 }

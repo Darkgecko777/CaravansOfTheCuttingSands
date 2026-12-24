@@ -15,9 +15,6 @@ namespace Caravans.Play
         Button supplyGoButton;
         bool departureOpen;
         bool departureFromCamp;
-        bool shotDeparture;
-        string shotDepartureTitle = string.Empty;
-        string shotDepartureBody = string.Empty;
         SupplyForecast departureForecast;
 
         void ContinueCard()
@@ -43,7 +40,6 @@ namespace Caravans.Play
             departureForecast = forecast;
             departureFromCamp = fromCamp;
             departureOpen = true;
-            shotDeparture = false;
             Redraw();
         }
 
@@ -51,7 +47,6 @@ namespace Caravans.Play
         {
             bool fromCamp = departureFromCamp;
             departureOpen = false;
-            shotDeparture = false;
             if (fromCamp)
             {
                 session.ChooseRoadPace(draftPace);
@@ -118,11 +113,6 @@ namespace Caravans.Play
             {
                 cardTitle.text = "The Skins Run Low";
                 cardBody.text = "There's enough water for one more watch, maybe two. After that there's none.";
-            }
-            else if (shotDeparture)
-            {
-                cardTitle.text = shotDepartureTitle;
-                cardBody.text = shotDepartureBody;
             }
             else if (departureForecast.Red)
             {

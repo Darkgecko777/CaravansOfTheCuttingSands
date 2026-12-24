@@ -739,34 +739,5 @@ namespace Caravans.Play
 #endif
             return false;
         }
-
-#if UNITY_EDITOR
-        bool ShotFactorHint()
-        {
-            ShotClearOverlays();
-            if (session.Traveling || session.Dock != PlaceId.Kharun)
-                session.ShotDockAt(PlaceId.Kharun);
-            page = Page.House;
-            introOpen = false;
-            ShowHint(FactorHintCopy.BuyGates);
-            FinishShot();
-            return hintOpen
-                && hintId == FactorHintCopy.BuyGates
-                && !introOpen
-                && page == Page.House
-                && session.CargoCount == 0
-                && hintRoot != null
-                && hintRoot.gameObject.activeSelf
-                && hintSkip != null
-                && hintSkip.gameObject.activeSelf
-                && hintFace != null
-                && hintFace.enabled
-                && hintFace.sprite == geshPortrait
-                && hintHeaderLabel != null
-                && hintHeaderLabel.text == FactorHintCopy.HeaderSpoken
-                && hintBodyLabel != null
-                && hintBodyLabel.text.Contains(FactorHintCopy.BuyGatesBody);
-        }
-#endif
     }
 }

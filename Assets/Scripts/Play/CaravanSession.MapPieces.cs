@@ -1086,25 +1086,5 @@ namespace Caravans.Play
             Touch();
         }
 #endif
-
-#if UNITY_EDITOR
-        internal void ShotClearMapState()
-        {
-            ClearMapProgress();
-            SetKharunPoints(0f);
-            SetCoin(TravelScale.StartingCoin);
-            Traveling = false;
-            HoldTravel = false;
-            CampPending = false;
-            AwaitingPace = false;
-            Pace = 1;
-            TravelDistance = 0f;
-        }
-
-        internal void ShotShowEnd()
-        {
-            ShowEnd();
-        }
-#endif
     }
 }

@@ -156,65 +156,6 @@ namespace Caravans.Play
             WeatherKind target = WeatherLook.Target(session.Traveling, session.WeatherAt(session.CaravanPoint));
             lookWeights = WeatherLook.Snap(target);
         }
-
-        bool ShotMapWeather(WeatherKind kind)
-        {
-            ShotClearOverlays();
-            session.ShotDockAt(PlaceId.Kharun);
-            if (!session.ShotPlaceWeather(kind, RoadGraph.DockPoint(PlaceId.Kharun), 0.10f))
-                return false;
-            if (!session.ShotDepartPaused(PlaceId.Draven))
-                return false;
-            page = Page.Plaza;
-            plazaSpot = PlazaSpot.Gates;
-            SnapWeatherLook();
-            FinishShot();
-            if (!session.Traveling)
-                return false;
-            if (session.WeatherAt(session.CaravanPoint) != kind || session.LegWeather != kind)
-                return false;
-            if (kind == WeatherKind.Sandstorm && Mathf.Abs(session.VisionRadius() - 0.07f) > 0.0001f)
-                return false;
-            return true;
-        }
-
-        bool ShotGatesStorm()
-        {
-            ShotClearOverlays();
-            if (session.Traveling || session.Dock != PlaceId.Kharun)
-                session.ShotDockAt(PlaceId.Kharun);
-            page = Page.Plaza;
-            plazaSpot = PlazaSpot.Gates;
-            if (!session.CanTakeRoad())
-                return false;
-            pendingDest = PlaceId.Draven;
-            roadLit = true;
-            draftPace = RoadPace.Steady;
-            choosingRoad = false;
-            if (!session.ShotPlaceWeather(WeatherKind.Sandstorm, RoadPath.PointAtDistance(RoadPath.Length * 0.5f), 0.10f))
-                return false;
-            SnapWeatherLook();
-            FinishShot();
-            return roadLit && pendingDest == PlaceId.Draven && session.WeatherForecast(PlaceId.Draven) == WeatherKind.Sandstorm;
-        }
-
-        bool ShotWeatherStorm(bool later)
-        {
-            if (!ShotTravelRoad())
-                return false;
-            if (!session.ShotPlaceWeather(WeatherKind.Sandstorm, session.CaravanPoint, 0.12f))
-                return false;
-            SnapWeatherLook();
-            PaintRoadWeather();
-            if (later && travelDemo != null)
-                travelDemo.ShowRoadWeather(LookWeights, 1.6f);
-            FinishShot();
-            return travelDemo != null
-                && travelDemo.SecondLegShown
-                && session.Traveling
-                && session.WeatherAt(session.CaravanPoint) == WeatherKind.Sandstorm
-                && SandstormLookWeight >= 0.999f;
-        }
 #endif
     }
 }

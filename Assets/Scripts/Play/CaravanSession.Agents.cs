@@ -202,14 +202,6 @@ namespace Caravans.Play
             rushCargoIndex = index;
         }
 
-#if UNITY_EDITOR
-        internal void ShotClearAgents()
-        {
-            ClearAgentRoles();
-            agents = 0;
-        }
-#endif
-
         void PayWages()
         {
             var left = new List<string>();

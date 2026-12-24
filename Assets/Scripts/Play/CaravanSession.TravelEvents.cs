@@ -883,28 +883,5 @@ namespace Caravans.Play
                     stacks[i] = unit;
             }
         }
-
-#if UNITY_EDITOR
-        internal void ShotPlantComingTell()
-        {
-            EncounterCard card = EncounterCards.Find("TE-DS-01");
-            if (card == null || string.IsNullOrEmpty(card.tell))
-                return;
-            pendingBeatId = card.id;
-            beatRolling = false;
-            beatSchedule = true;
-            encounterArmed = true;
-            EncounterHour = LegTravelHours + TravelEvents.TellLeadHours;
-            QueueRoadLine(FillTravelText(card.tell));
-        }
-
-        internal void ShotClearComingTell()
-        {
-            pendingBeatId = null;
-            encounterArmed = false;
-            beatRolling = false;
-            roadLineQueue.Clear();
-        }
-#endif
     }
 }

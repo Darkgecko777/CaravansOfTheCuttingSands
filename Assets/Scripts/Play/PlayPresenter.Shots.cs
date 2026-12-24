@@ -1,0 +1,625 @@
+#if UNITY_EDITOR
+using UnityEngine;
+
+namespace Caravans.Play
+{
+    public sealed partial class PlayPresenter
+    {
+        bool travelRoadShot;
+        bool roadPushed;
+        bool rivalPassHeld;
+        bool eventCardShot;
+        bool eventCardPushed;
+
+        public void ShotCloseOpeningCards()
+        {
+            introOpen = false;
+            DismissHintForShot();
+            DismissSwiftForShot();
+            DismissInspectionForShot();
+            departureOpen = false;
+            if (session != null && page == Page.Plaza && plazaSpot == PlazaSpot.Tavern)
+                session.NoteTavernEntry();
+            FinishShot();
+        }
+
+        public bool ShotCardsClear
+        {
+            get
+            {
+                if (introOpen || hintOpen || swiftOpen || departureOpen)
+                    return false;
+                if (WantTavernEntry())
+                    return false;
+                if (travelDemo != null && session != null && session.Traveling && WantSideScroller())
+                    return travelDemo.PictureShown;
+                return true;
+            }
+        }
+
+        public void ShotPauseCapture()
+        {
+            if (session != null)
+            {
+                session.TrailerPinClock();
+                if (session.Traveling)
+                    session.SetPaused(true);
+            }
+
+            Time.timeScale = 0f;
+        }
+
+        public void ShotReleaseCapture()
+        {
+            Time.timeScale = 1f;
+            if (session != null)
+                session.TrailerReleaseQuiet();
+        }
+
+        public bool Shot(string id)
+        {
+            shotHidesHover = true;
+            shotStore = id != null && id.StartsWith("store-");
+            HoverTooltip.SuppressPointer = true;
+            HideHover();
+            switch (id)
+            {
+                case "market":
+                    return ShotCleanMarket();
+                case "tavern-zamath":
+                    return ShotCityTavern(PlaceId.Zamath);
+                case "gates":
+                    return ShotCleanGates();
+                case "stables":
+                    return ShotCleanStables();
+                case "house":
+                    return ShotCleanHouse();
+                case "road-day":
+                    ShotFillRoadHold(false);
+                    return ShotCleanRoad(13.5f, false, false);
+                case "road-storm":
+                    ShotFillRoadHold(true);
+                    return ShotCleanRoad(13.5f, true, false);
+                case "road-night":
+                    return ShotCleanRoad(21f, false, false);
+                case "event-card":
+                    return ShotCleanRoad(13.5f, false, true);
+                case "store-market-buy":
+                    return ShotStoreMarketBuy();
+                case "store-market-sell":
+                    return ShotStoreMarketSell();
+                case "store-living-lumber":
+                    return ShotStoreLivingLumber();
+                case "store-tavern-agents":
+                    return ShotStoreTavernAgents();
+                case "store-tavern-rumours":
+                    return ShotStoreTavernRumours();
+                case "store-gates-route":
+                    return ShotStoreGatesRoute();
+                case "store-road-day-riders":
+                    return ShotStoreRoadDayRiders();
+                case "store-rival-pass":
+                    return ShotStoreRivalPass();
+                case "store-stables":
+                    return ShotStoreStables();
+                case "store-house-apartment":
+                    return ShotStoreHouseApartment();
+                default:
+                    return false;
+            }
+        }
+
+        void ShotFillRoadHold(bool storm)
+        {
+            if (session == null || session.Traveling || session.CargoCount > 0)
+                return;
+            if (storm)
+            {
+                session.GiveCargo(GoodId.MorRoot, 0.68f);
+                session.GiveCargo(GoodId.KelkrisFeathers, 0.77f);
+                session.GiveCargo(GoodId.ClackFiendMoltSkin, 0.71f);
+                session.GiveCargo(GoodId.HulvBone, 1f);
+                return;
+            }
+
+            session.GiveCargo(GoodId.ShimmersteelJars, 0.92f);
+            session.GiveCargo(GoodId.LivingLumber, 0.81f);
+            session.GiveCargo(GoodId.HulvBone, 1f);
+            session.GiveCargo(GoodId.ScrubcastResin, 0.88f);
+        }
+
+        void ShotCloseCards()
+        {
+            sortMenuOpen = false;
+            shopSelected = false;
+            wagonPick = -1;
+            optionsOpen = false;
+            optionsPage = false;
+            introOpen = false;
+            DismissHintForShot();
+            DismissSwiftForShot();
+            DismissInspectionForShot();
+            logbookOpen = false;
+            loreOpen = false;
+            choosingRoad = false;
+            lookingAtMap = false;
+            departureOpen = false;
+            standingToastHold = false;
+            HideLoreNotice();
+            leafOpen = false;
+            tavernFocusMap = false;
+            tavernFocusRumours = false;
+            ClearJuice();
+            HideStandingToast();
+            HideAgentToast();
+        }
+
+        bool ShotCleanMarket()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            page = Page.Market;
+            FinishShot();
+            return page == Page.Market && !session.Traveling && session.Dock == PlaceId.Kharun && ShotCardsClear;
+        }
+
+        bool ShotCleanGates()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Gates;
+            if (!session.CanTakeRoad())
+                return false;
+            pendingDest = PlaceId.Draven;
+            roadLit = true;
+            draftPace = RoadPace.Steady;
+            choosingRoad = false;
+            FinishShot();
+            return roadLit && pendingDest == PlaceId.Draven && !session.Traveling && ShotMapReady;
+        }
+
+        bool ShotCleanStables()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Stables;
+            FinishShot();
+            return plazaSpot == PlazaSpot.Stables
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && session.MountOwned(MountCatalog.StarterId)
+                && ShotCardsClear;
+        }
+
+        bool ShotCleanHouse()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            page = Page.House;
+            introOpen = false;
+            FinishShot();
+            return page == Page.House
+                && session.Dock == PlaceId.Kharun
+                && !session.Traveling
+                && !introOpen
+                && !hintOpen
+                && ShotCardsClear;
+        }
+
+        bool ShotCleanRoad(float hour, bool storm, bool eventCard)
+        {
+            if (!travelRoadShot || !session.Traveling || session.LegDestination != PlaceId.Kaleth)
+            {
+                ShotCloseCards();
+                if (session.Dock != PlaceId.Kharun || session.Traveling)
+                    session.ShotDockAt(PlaceId.Kharun);
+                session.SuppressEncounters = true;
+                session.ChooseRoadPace(RoadPace.Steady);
+                if (!session.DepartTo(PlaceId.Kaleth))
+                    return false;
+                session.ChoosePace(1);
+                page = Page.Plaza;
+                travelRoadShot = true;
+                roadPushed = false;
+                rivalPassHeld = false;
+                eventCardShot = false;
+                eventCardPushed = false;
+                FinishShot();
+                return false;
+            }
+
+            if (travelDemo == null || !travelDemo.OpeningShown)
+                return false;
+            if (!roadPushed)
+            {
+                int guard = 0;
+                while (session.Traveling && !session.HoldTravel && session.LegProgress < 0.5f && guard < 8000)
+                {
+                    session.Tick(0.5f);
+                    guard++;
+                }
+
+                session.SetPaused(true);
+                session.ClearPasses();
+                if (travelDemo != null)
+                    travelDemo.DismissPass();
+                roadPushed = true;
+                FinishShot();
+            }
+
+            int day = session.Day < 1 ? 1 : session.Day;
+            session.TrailerSetClock(day, hour);
+            if (storm)
+            {
+                if (!session.ShotPlaceWeather(WeatherKind.Sandstorm, session.CaravanPoint, 0.12f))
+                    return false;
+            }
+            else
+                session.ShotEnsureClear();
+
+            SnapWeatherLook();
+            PaintRoadWeather();
+            session.SetPaused(true);
+
+            if (travelDemo == null || !travelDemo.SecondLegShown)
+                return false;
+
+            if (eventCard)
+            {
+                if (!eventCardPushed)
+                {
+                    session.ShotEncounter("TE-DS-01");
+                    eventCardPushed = true;
+                    FinishShot();
+                }
+
+                return session.EncounterPending
+                    && !session.EncounterResolved
+                    && session.EncounterId == "TE-DS-01"
+                    && travelDemo.PictureShown;
+            }
+
+            return session.Traveling
+                && (!storm || session.WeatherAt(session.CaravanPoint) == WeatherKind.Sandstorm)
+                && (storm || session.WeatherAt(session.CaravanPoint) == WeatherKind.Clear);
+        }
+
+        static int CountCopies(string text, string needle)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(needle))
+                return 0;
+            int count = 0;
+            int at = 0;
+            while (true)
+            {
+                int found = text.IndexOf(needle, at, System.StringComparison.Ordinal);
+                if (found < 0)
+                    return count;
+                count++;
+                at = found + needle.Length;
+            }
+        }
+
+        bool ShotCityTavern(PlaceId place)
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != place)
+                session.ShotDockAt(place);
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
+            FinishShot();
+            int piece = session.MapPieceAtDock();
+            string seller = piece > 0 ? session.MapPieceSeller(piece) : string.Empty;
+            int price = piece > 0 ? session.MapPieceListPrice(piece) : 0;
+            return session.Dock == place && !session.Traveling && plazaSpot == PlazaSpot.Tavern && !roadLit
+                && piece > 0
+                && tavernCopy.Contains("Sarn Heirlooms")
+                && tavernCopy.Contains(seller)
+                && tavernCopy.Contains(price + " coin")
+                && CountCopies(tavernCopy, "Sarn Heirloom  ·") == 1
+                && !tavernCopy.Contains("fragment 1 of")
+                && !tavernCopy.Contains("Needs Kharûn rank")
+                && !tavernCopy.Contains("Hire ·");
+        }
+
+        void ShotClearOverlays()
+        {
+            sortMenuOpen = false;
+            shopSelected = false;
+            wagonPick = -1;
+            optionsOpen = false;
+            optionsPage = false;
+            introOpen = false;
+            DismissHintForShot();
+            DismissSwiftForShot();
+            DismissInspectionForShot();
+            logbookOpen = false;
+            loreOpen = false;
+            choosingRoad = false;
+            lookingAtMap = false;
+            roadLit = false;
+            sarnRoadLit = false;
+            landmarkDepart = LandmarkDepart.None;
+            departureOpen = false;
+            standingToastHold = false;
+            HideLoreNotice();
+            leafOpen = false;
+            tavernFocusMap = false;
+            tavernFocusRumours = false;
+            ClearJuice();
+            if (session != null)
+            {
+                session.ShotResetWeather();
+                SnapWeatherLook();
+                session.ShotClearSupply();
+                session.ClearRankUpNotice();
+                session.ClearLoreAdded();
+                session.ShotClearMapState();
+                session.ShotClearAgents();
+                session.ShotClearNpcTokens();
+                if (session.ShotStoreDressed)
+                    session.ShotHoldStore();
+                else
+                    session.SetCaravan(1, 0);
+                session.TravelConsequences = false;
+            }
+
+            caravanFacing = 1f;
+            for (int i = 0; i < npcFacing.Length; i++)
+                npcFacing[i] = 1f;
+
+            draftPace = RoadPace.Steady;
+            HideStandingToast();
+            HideAgentToast();
+        }
+
+        GoodId ShotStocked()
+        {
+            for (int i = 0; i < WorldIds.GoodCount; i++)
+            {
+                GoodId good = (GoodId)i;
+                if (good == GoodId.Rations)
+                    continue;
+                if (session.StockOf(session.Dock, good) > 0)
+                    return good;
+            }
+
+            return GoodId.ShimmersteelJars;
+        }
+
+        void FinishShot()
+        {
+            wasTraveling = session != null && session.Traveling;
+            Canvas.ForceUpdateCanvases();
+            Redraw();
+            Canvas.ForceUpdateCanvases();
+            ApplyRemakeRowTip();
+            if (shotStore)
+                HideHover();
+        }
+
+        // Store capture, editor-only. Tooltips stay down after the state paints.
+        void QuietStoreTips()
+        {
+            shotStore = true;
+            shotHidesHover = true;
+            HoverTooltip.SuppressPointer = true;
+            if (detailTip != null)
+                detailTip.ShowPinned(false);
+            if (haggleTip != null)
+                haggleTip.ShowPinned(false);
+            if (patronTip != null)
+                patronTip.ShowPinned(false);
+            if (scoutTip != null)
+                scoutTip.ShowPinned(false);
+            HideHover();
+        }
+
+        bool ShotStoreMarketBuy()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            ShotFillStoreCargo();
+            page = Page.Market;
+            SelectShop(ShotStocked());
+            FinishShot();
+            QuietStoreTips();
+            return !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && page == Page.Market
+                && shopSelected
+                && session.CargoCount > 0
+                && session.CargoCount < session.CargoSpaceCap
+                && session.MountOwned(MountCatalog.StarterId);
+        }
+
+        bool ShotStoreMarketSell()
+        {
+            ShotCloseCards();
+            if (session.CargoCount < 1)
+            {
+                if (session.Traveling || session.Dock != PlaceId.Kharun)
+                    session.ShotDockAt(PlaceId.Kharun);
+                ShotFillStoreCargo();
+            }
+
+            int pick = session.ShotStoreSellReady();
+            if (pick < 0)
+                return false;
+            page = Page.Market;
+            SelectWagon(pick);
+            FinishShot();
+            QuietStoreTips();
+            return !session.Traveling
+                && session.Dock == PlaceId.Draven
+                && page == Page.Market
+                && wagonPick == pick
+                && session.SellValueAt(pick) > 0;
+        }
+
+        void ShotFillStoreCargo()
+        {
+            for (int i = 0; i < WorldIds.GoodCount && session.CargoCount < 2 && session.CargoCount < session.CargoSpaceCap; i++)
+            {
+                GoodId good = (GoodId)i;
+                if (good == GoodId.Rations || good == GoodId.Water || good == GoodId.SeaWater)
+                    continue;
+                if (session.StockOf(session.Dock, good) < 1)
+                    continue;
+                if (!EconomyCatalog.Buys(PlaceId.Draven, good))
+                    continue;
+                session.TryBuy(good);
+            }
+        }
+
+        bool ShotStoreLivingLumber()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Zamath)
+                session.ShotDockAt(PlaceId.Zamath);
+            session.TrailerSetClock(session.Day < 1 ? 1 : session.Day, EconomyRates.MorningHour);
+            page = Page.Market;
+            SelectShop(GoodId.LivingLumber);
+            FinishShot();
+            QuietStoreTips();
+            return !session.Traveling
+                && session.Dock == PlaceId.Zamath
+                && page == Page.Market
+                && shopSelected
+                && pickedGood == GoodId.LivingLumber;
+        }
+
+        bool ShotStoreTavernAgents()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            session.ShotClearAgents();
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
+            FinishShot();
+            QuietStoreTips();
+            if (speakerRoot != null)
+                speakerRoot.gameObject.SetActive(false);
+            return plazaSpot == PlazaSpot.Tavern
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && (tavernEntryRoot == null || !tavernEntryRoot.gameObject.activeSelf);
+        }
+
+        bool ShotStoreTavernRumours()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            session.ShotPlantStoreRumours();
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
+            tavernFocusRumours = true;
+            FinishShot();
+            RebuildTavernRows();
+            PlaceTavernScroll();
+            QuietStoreTips();
+            if (speakerRoot != null)
+                speakerRoot.gameObject.SetActive(false);
+            return plazaSpot == PlazaSpot.Tavern
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && session.ActiveRumourCount() > 0
+                && tavernCopy.Contains("Rumours")
+                && tavernCopy.Contains(session.RumourBoardLine(0))
+                && tavernCopy.Contains(session.RumourBoardLine(1))
+                && !tavernCopy.Contains("Hire")
+                && RumourHeaderOpen()
+                && (tavernEntryRoot == null || !tavernEntryRoot.gameObject.activeSelf);
+        }
+
+        bool ShotStoreGatesRoute()
+        {
+            if (!ShotCleanGates())
+                return false;
+            QuietStoreTips();
+            return roadLit
+                && pendingDest == PlaceId.Draven
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && session.MountOwned(MountCatalog.StarterId);
+        }
+
+        bool ShotStoreRoadDayRiders()
+        {
+            if (!session.Traveling || session.LegDestination != PlaceId.Kaleth)
+                travelRoadShot = false;
+            if (!ShotCleanRoad(13.5f, false, false))
+                return false;
+            QuietStoreTips();
+            return session.Traveling
+                && session.LegDestination == PlaceId.Kaleth
+                && session.MountOwned(MountCatalog.StarterId)
+                && travelDemo != null
+                && travelDemo.SecondLegShown;
+        }
+
+        bool ShotStoreRivalPass()
+        {
+            if (!session.Traveling || session.LegDestination != PlaceId.Kaleth)
+                travelRoadShot = false;
+            if (!ShotCleanRoad(13.5f, false, false))
+                return false;
+            if (travelDemo == null)
+                return false;
+            if (!rivalPassHeld)
+            {
+                travelDemo.HoldRivalPass(session.ShotRivalLine(), 0, true);
+                rivalPassHeld = true;
+                return false;
+            }
+
+            QuietStoreTips();
+            return session.MountOwned(MountCatalog.StarterId)
+                && travelDemo.RivalPassShown
+                && travelDemo.PasserFullyInView;
+        }
+
+        bool ShotStoreStables()
+        {
+            if (!ShotCleanStables())
+                return false;
+            QuietStoreTips();
+            return plazaSpot == PlazaSpot.Stables
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && session.MountOwned(MountCatalog.StarterId);
+        }
+
+        bool ShotStoreHouseApartment()
+        {
+            ShotCloseCards();
+            if (session.Dock != PlaceId.Kharun || session.Traveling)
+                session.ShotDockAt(PlaceId.Kharun);
+            session.TrailerSetClock(session.Day < 1 ? 1 : session.Day, EconomyRates.MorningHour);
+            page = Page.House;
+            introOpen = false;
+            DismissHintForShot();
+            FinishShot();
+            DismissHintForShot();
+            QuietStoreTips();
+            return page == Page.House
+                && session.Dock == PlaceId.Kharun
+                && !session.Traveling
+                && !hintOpen
+                && session.Hour < EconomyRates.NightHour;
+        }
+    }
+}
+#endif

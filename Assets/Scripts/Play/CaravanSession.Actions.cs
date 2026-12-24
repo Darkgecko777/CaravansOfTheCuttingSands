@@ -658,39 +658,6 @@ namespace Caravans.Play
             AddRumour(town, good, QuoteBuy(town, good), QuoteSell(town, good));
         }
 
-#if UNITY_EDITOR
-        internal void ShotPlantStoreRumours()
-        {
-            rumourNotes.Clear();
-            PlantShotRumour(PlaceId.Zamath, GoodId.ShimmersteelJars);
-            PlantShotRumour(PlaceId.Thalor, GoodId.GiantDuzhuHide);
-        }
-
-        internal void ShotPlantLogNotes()
-        {
-            messengerReports.Clear();
-            rumoursHeard.Clear();
-            HearRumour(PlaceId.Zamath, GoodId.ShimmersteelJars, QuoteBuy(PlaceId.Zamath, GoodId.ShimmersteelJars), QuoteSell(PlaceId.Zamath, GoodId.ShimmersteelJars));
-            SwiftPick pick;
-            if (!RankSwift(PlaceId.Draven, out pick))
-                return;
-            string town = PlaceName(PlaceId.Draven);
-            messengerReports.Insert(0, WorldClock.Date(Day)
-                + " · Sand swift from " + town
-                + ": highest demand " + GoodName(pick.Demand) + " (sells " + pick.Sell
-                + "), highest supply " + GoodName(pick.Supply) + " (costs " + pick.Buy + ").");
-        }
-
-        internal void ShotEnsureScoutPoints()
-        {
-            int cost = GameConfig.Actions.scout;
-            if (cost < 1)
-                cost = 2;
-            if (actionPoints < cost)
-                actionPoints = cost;
-        }
-#endif
-
         void PruneRumours()
         {
             for (int i = rumourNotes.Count - 1; i >= 0; i--)
