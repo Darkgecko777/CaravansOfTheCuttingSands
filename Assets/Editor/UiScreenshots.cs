@@ -51,7 +51,6 @@ public static class UiScreenshots
         ShotOf("tavern-zamath", "tavern_zamath.png", "SampleScene", "Tavern at Zamath. The Zamath location picture is the ground. The entry card is closed. Lothe's Sarn Heirloom sits on the small board.", Kind.Play, Kind.Play),
         ShotOf("gates", "gates.png", "SampleScene", "Gates at Kharûn with a neighbour road lit. The painted map shows the gold trail. The player token follows the owned thrask. Rival tokens keep their fixed looks.", Kind.PlayMap, Kind.PlayMap),
         ShotOf("stables", "stables.png", "SampleScene", "Stables at Kharûn. Your mount is the owned thrask with the player rider. The monthly list shows name, type, price, and Buy.", Kind.Play, Kind.Play),
-        ShotOf("house", "house.png", "SampleScene", "House at Kharûn from a new game. Opening cards closed. The apartment picture fills the screen under the top bar.", Kind.Play, Kind.Play),
         ShotOf("road-day", "road_day.png", "SampleScene", "Road from Kharûn to Kaleth, clear day, Dune Sea in view. The owned thrask and rider walk the road. The travel panel shows the route, kit, and packs.", Kind.Play, Kind.Play),
         ShotOf("road-storm", "road_storm.png", "SampleScene", "The same road inside a sandstorm. The route reads Day and Sandstorm. The owned thrask and rider stay on the road.", Kind.Play, Kind.Play),
         ShotOf("road-night", "road_night.png", "SampleScene", "The same road at night, clear weather. The painted night sky is up. The owned thrask and rider walk the road.", Kind.Play, Kind.Play),
@@ -69,7 +68,6 @@ public static class UiScreenshots
         ShotOf("store-road-day-riders", "store_07_road_day_riders.png", "SampleScene", "Day road, the owned thrask with its rider.", Kind.Play, Kind.Play),
         ShotOf("store-rival-pass", "store_08_rival_pass.png", "SampleScene", "Rival passing, fully faded in, facing its way of travel.", Kind.Play, Kind.Play),
         ShotOf("store-stables", "store_09_stables.png", "SampleScene", "Kharûn Stables, the owned thrask and the monthly list.", Kind.Play, Kind.Play),
-        ShotOf("store-house-apartment", "store_10_house_apartment.png", "SampleScene", "House apartment at Kharûn, opening cards closed.", Kind.Play, Kind.Play),
     };
 
     static bool updateHooked;

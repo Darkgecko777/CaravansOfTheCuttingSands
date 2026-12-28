@@ -275,9 +275,6 @@ namespace Caravans.Play
                     plazaSpot = PlazaSpot.Gates;
                     AskRoad(PlaceId.Draven);
                     return roadLit && pendingDest == PlaceId.Draven && session.CanScoutMarket(PlaceId.Draven);
-                case "15_house_apartment":
-                    page = Page.House;
-                    return session.Dock == PlaceId.Kharun;
                 case "16_stables_mounts":
                     page = Page.Plaza;
                     plazaSpot = PlazaSpot.Stables;
@@ -475,14 +472,6 @@ namespace Caravans.Play
                 case "17_tavern_sarn_heirloom":
                     if (frame == TrailerAt(2.0d))
                         TrailerBuyPiece();
-                    break;
-                case "15_house_apartment":
-                    if (frame == TrailerAt(1.0d))
-                    {
-                        session.SetKharunPoints(7f * EconomyRates.StandingPointsPerRank);
-                        BeginHouseCrossfade(7);
-                        NoteTrailer("rank-7");
-                    }
                     break;
                 case "18_sarn_road_embark":
                     if (frame == TrailerAt(2.0d))
@@ -1039,7 +1028,6 @@ namespace Caravans.Play
                 case "12_cargo_loss_result":
                 case "13_living_lumber":
                 case "14_rank_up_toast":
-                case "15_house_apartment":
                 case "16_stables_mounts":
                 case "17_tavern_sarn_heirloom":
                 case "18_sarn_road_embark":
@@ -1162,8 +1150,6 @@ namespace Caravans.Play
                     return 300;
                 case "10_sandstorm_in":
                     return 420;
-                case "15_house_apartment":
-                    return 240;
                 default:
                     return 0;
             }

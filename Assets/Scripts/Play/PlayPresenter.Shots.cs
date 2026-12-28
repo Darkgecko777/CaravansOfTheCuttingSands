@@ -72,8 +72,6 @@ namespace Caravans.Play
                     return ShotCleanGates();
                 case "stables":
                     return ShotCleanStables();
-                case "house":
-                    return ShotCleanHouse();
                 case "road-day":
                     ShotFillRoadHold(false);
                     return ShotCleanRoad(13.5f, false, false);
@@ -102,8 +100,6 @@ namespace Caravans.Play
                     return ShotStoreRivalPass();
                 case "store-stables":
                     return ShotStoreStables();
-                case "store-house-apartment":
-                    return ShotStoreHouseApartment();
                 default:
                     return false;
             }
@@ -213,22 +209,6 @@ namespace Caravans.Play
                 && !session.Traveling
                 && session.Dock == PlaceId.Kharun
                 && session.MountOwned(MountCatalog.StarterId)
-                && ShotCardsClear;
-        }
-
-        bool ShotCleanHouse()
-        {
-            ShotCloseCards();
-            if (session.Traveling || session.Dock != PlaceId.Kharun)
-                session.ShotDockAt(PlaceId.Kharun);
-            page = Page.House;
-            introOpen = false;
-            FinishShot();
-            return page == Page.House
-                && session.Dock == PlaceId.Kharun
-                && !session.Traveling
-                && !introOpen
-                && !hintOpen
                 && ShotCardsClear;
         }
 
@@ -620,25 +600,6 @@ namespace Caravans.Play
                 && !session.Traveling
                 && session.Dock == PlaceId.Kharun
                 && session.MountOwned(MountCatalog.StarterId);
-        }
-
-        bool ShotStoreHouseApartment()
-        {
-            ShotCloseCards();
-            if (session.Dock != PlaceId.Kharun || session.Traveling)
-                session.ShotDockAt(PlaceId.Kharun);
-            session.TrailerSetClock(session.Day < 1 ? 1 : session.Day, EconomyRates.MorningHour);
-            page = Page.House;
-            introOpen = false;
-            DismissHintForShot();
-            FinishShot();
-            DismissHintForShot();
-            QuietStoreTips();
-            return page == Page.House
-                && session.Dock == PlaceId.Kharun
-                && !session.Traveling
-                && !hintOpen
-                && session.Hour < EconomyRates.NightHour;
         }
     }
 }

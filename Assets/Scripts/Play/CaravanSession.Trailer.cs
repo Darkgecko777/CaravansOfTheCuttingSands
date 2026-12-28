@@ -446,11 +446,6 @@ namespace Caravans.Play
                     return !Traveling && Dock == PlaceId.Zamath;
                 case "14_rank_up_toast":
                     return TrailerArmRank();
-                case "15_house_apartment":
-                    ShotDockAt(PlaceId.Kharun);
-                    SetKharunPoints(6f * EconomyRates.StandingPointsPerRank);
-                    TrailerSetClock(1, EconomyRates.MorningHour);
-                    return !Traveling && Dock == PlaceId.Kharun && GetKharunRank() == 6 && Hour < EconomyRates.NightHour;
                 case "16_stables_mounts":
                     ShotDockAt(PlaceId.Kharun);
                     SetCoin(2000);

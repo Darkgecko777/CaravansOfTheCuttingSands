@@ -399,7 +399,7 @@ namespace Caravans.Play
             string latched = LatchedGeshHint();
             if (!string.IsNullOrEmpty(latched))
                 return latched;
-            if (HintDue(FactorHintCopy.Intro) && page == Page.House && GeshPresent())
+            if (HintDue(FactorHintCopy.Intro) && page == Page.Plaza && plazaSpot == PlazaSpot.Gates && GeshPresent())
                 return FactorHintCopy.Intro;
             return null;
         }
@@ -519,7 +519,7 @@ namespace Caravans.Play
         {
             return !session.Traveling
                 && session.CargoCount == 0
-                && (page == Page.House || (page == Page.Plaza && plazaSpot == PlazaSpot.Gates));
+                && page == Page.Plaza && plazaSpot == PlazaSpot.Gates;
         }
 
         bool BuyMarketMoment()
