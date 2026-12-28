@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,15 +12,21 @@ namespace Caravans.FrontDoor
         public static readonly Color LabelPressed = new Color32(0xC8, 0xBA, 0x9E, 0xFF);
         public static readonly Color LabelDisabled = new Color32(0x8C, 0x80, 0x6B, 220);
         public static readonly Color LabelSelected = new Color32(0xE0, 0xE4, 0xF0, 0xFF);
+        public static readonly Color ScrubstoneInk = new Color32(0x6B, 0x29, 0x0B, 0xFF);
+        public static readonly Color ScrubstoneDisabled = new Color32(0x6B, 0x29, 0x0B, 230);
+        public static readonly Color ScrubstoneOutline = new Color32(0x2B, 0x0F, 0x04, 0xFF);
 
         const string PlatePath = "Ui/Locked/ui_button_plate_";
+        const string ScrubstonePath = "Ui/Buttons/ui_button_scrubstone";
         const float NativeHeight = 112f;
+        const float ScrubstoneNative = 343f;
 
         static Sprite normal;
         static Sprite hover;
         static Sprite pressed;
         static Sprite disabled;
         static Sprite selected;
+        static Sprite scrubstone;
 
         public static void ApplyWide(Button button)
         {
@@ -38,7 +45,68 @@ namespace Caravans.FrontDoor
             Image image = button.GetComponent<Image>();
             if (image == null)
                 return;
-            image.pixelsPerUnitMultiplier = NativeHeight / HeightOf(button);
+            float native = image.sprite == Scrubstone() ? ScrubstoneNative : NativeHeight;
+            image.pixelsPerUnitMultiplier = native / HeightOf(button);
+        }
+
+        public static void ApplyScrubstone(Button button)
+        {
+            if (button == null)
+                return;
+            Image image = button.GetComponent<Image>();
+            if (image == null)
+                image = button.gameObject.AddComponent<Image>();
+            Sprite face = Scrubstone();
+            image.sprite = face;
+            image.type = Image.Type.Sliced;
+            image.preserveAspect = false;
+            image.color = Color.white;
+            image.pixelsPerUnitMultiplier = ScrubstoneNative / HeightOf(button);
+            button.targetGraphic = image;
+            button.transition = Selectable.Transition.ColorTint;
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.12f, 1.08f, 1.02f, 1f);
+            colors.pressedColor = new Color(0.78f, 0.74f, 0.70f, 1f);
+            colors.selectedColor = Color.white;
+            colors.disabledColor = new Color(0.62f, 0.60f, 0.58f, 0.85f);
+            colors.fadeDuration = 0.05f;
+            button.colors = colors;
+            button.spriteState = new SpriteState();
+            Navigation nav = button.navigation;
+            nav.mode = Navigation.Mode.None;
+            button.navigation = nav;
+            TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (label != null)
+            {
+                label.font = FrontArt.Display();
+                label.color = ScrubstoneInk;
+                label.outlineColor = ScrubstoneOutline;
+                label.outlineWidth = 0.18f;
+                label.enableAutoSizing = true;
+                label.fontSizeMin = 12f;
+                label.fontSizeMax = Mathf.Max(12f, label.fontSize);
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                label.overflowMode = TextOverflowModes.Overflow;
+                RectTransform textRt = label.rectTransform;
+                textRt.anchorMin = Vector2.zero;
+                textRt.anchorMax = Vector2.one;
+                textRt.offsetMin = new Vector2(10f, 3f);
+                textRt.offsetMax = new Vector2(-10f, -3f);
+                LayoutElement textFit = label.GetComponent<LayoutElement>();
+                if (textFit != null)
+                    textFit.ignoreLayout = true;
+            }
+
+            ButtonPlate plate = button.GetComponent<ButtonPlate>();
+            if (plate == null)
+                plate = button.gameObject.AddComponent<ButtonPlate>();
+            plate.BindScrubstone(button, image, face);
+        }
+
+        static Sprite Scrubstone()
+        {
+            return scrubstone = scrubstone != null ? scrubstone : Load(ScrubstonePath);
         }
 
         public static void SetChosen(Button button, bool chosen)

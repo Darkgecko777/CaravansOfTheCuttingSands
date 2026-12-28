@@ -37,10 +37,6 @@ namespace Caravans.Play
             kitLayout.childControlHeight = true;
             kitLayout.childForceExpandWidth = true;
             kitLayout.childForceExpandHeight = false;
-            TextMeshProUGUI month = Body(stablesKit, UiType.Body, TextAlignmentOptions.Center);
-            month.color = FrontUi.Gold;
-            month.text = "New mounts come in each month.";
-            month.gameObject.AddComponent<LayoutElement>().preferredHeight = 48f;
             stablesOwned = Child(stablesKit, "Owned");
             var ownedLayout = stablesOwned.gameObject.AddComponent<VerticalLayoutGroup>();
             ownedLayout.spacing = 4f;
@@ -49,6 +45,10 @@ namespace Caravans.Play
             ownedLayout.childControlHeight = true;
             ownedLayout.childForceExpandWidth = true;
             ownedLayout.childForceExpandHeight = false;
+            TextMeshProUGUI month = Body(stablesKit, UiType.Body, TextAlignmentOptions.Center);
+            month.color = FrontUi.Gold;
+            month.text = "New mounts come in each month.";
+            month.gameObject.AddComponent<LayoutElement>().preferredHeight = 48f;
 
             var board = Child(spot, "MountBoard");
             FrameSheet(board, false);
@@ -94,15 +94,12 @@ namespace Caravans.Play
 
         void BuildShed(RectTransform spot)
         {
-            shedRoot = Child(spot, "Shed").gameObject;
+            shedRoot = Child(stablesKit, "Shed").gameObject;
             var root = shedRoot.GetComponent<RectTransform>();
-            Stretch(root);
-            ImageOn(root, UiType.Backdrop, true);
-            var panel = Child(root, "Panel");
-            panel.anchorMin = Vector2.zero;
-            panel.anchorMax = Vector2.one;
-            panel.offsetMin = new Vector2(160f, 12f);
-            panel.offsetMax = new Vector2(-160f, -12f);
+            var shedFit = shedRoot.AddComponent<LayoutElement>();
+            shedFit.flexibleHeight = 1f;
+            shedFit.minHeight = 180f;
+            var panel = root;
             FrameSheet(panel, true);
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = 8f;
@@ -179,20 +176,17 @@ namespace Caravans.Play
         {
             if (stablesKit == null)
                 return;
-            stablesKit.anchorMin = new Vector2(0f, 0f);
-            stablesKit.anchorMax = new Vector2(0f, 1f);
-            stablesKit.pivot = new Vector2(0f, 0.5f);
-            stablesKit.anchoredPosition = Vector2.zero;
-            stablesKit.offsetMin = new Vector2(FrameGap, FrameGap);
-            stablesKit.offsetMax = new Vector2(FrameGap + 420f, -FrameGap);
+            PlaceOnBody(stablesKit, 170f, 104f, 560f, 1056f);
             if (stablesBoard == null)
                 return;
             var board = stablesBoard.GetComponent<RectTransform>();
-            board.anchorMin = Vector2.zero;
-            board.anchorMax = Vector2.one;
-            board.pivot = new Vector2(0.5f, 0.5f);
-            board.offsetMin = new Vector2(FrameGap + 436f, FrameGap);
-            board.offsetMax = new Vector2(-FrameGap, -FrameGap);
+            PlaceOnBody(board, 580f, 104f, 1900f, 1056f);
+            var scroll = board.Find("Scroll") as RectTransform;
+            if (scroll != null)
+            {
+                scroll.offsetMin = new Vector2(8f, 8f);
+                scroll.offsetMax = new Vector2(-8f, -178f);
+            }
         }
 
         void PaintStables()

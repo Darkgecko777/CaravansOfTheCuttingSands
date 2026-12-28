@@ -180,6 +180,12 @@ public class UiTextureImporter : AssetPostprocessor
         }
 
         string slash = path.Replace('\\', '/');
+        if (name == "ui_button_scrubstone.png")
+        {
+            border = new Vector4(64f, 64f, 64f, 64f);
+            return true;
+        }
+
         if (slash.StartsWith("Assets/Resources/Ui/Buttons/") && name.EndsWith(".png"))
         {
             border = new Vector4(24f, 24f, 24f, 24f);
@@ -257,7 +263,12 @@ public class UiTextureImporter : AssetPostprocessor
         if (string.IsNullOrEmpty(path))
             return false;
         string name = Path.GetFileName(path);
-        return name == "ui_hide_bar.png" || name == "ui_hide_fill.png";
+        return name == "ui_hide_bar.png" || name == "ui_hide_fill.png" || name == "ui_town_grain.png";
+    }
+
+    static bool TownGrain(string path)
+    {
+        return Path.GetFileName(path) == "ui_town_grain.png";
     }
 
     static bool TravelArt(string path)
@@ -346,6 +357,12 @@ public class UiTextureImporter : AssetPostprocessor
         if (IsShimmerCursor(importer.assetPath))
         {
             ApplyCursor(importer);
+            return;
+        }
+
+        if (TownGrain(importer.assetPath))
+        {
+            ApplyTownGrain(importer);
             return;
         }
 
@@ -449,6 +466,40 @@ public class UiTextureImporter : AssetPostprocessor
         SetPlatform(standalone, importer);
     }
 
+    static void ApplyTownGrain(TextureImporter importer)
+    {
+        importer.textureType = TextureImporterType.Default;
+        importer.mipmapEnabled = true;
+        importer.streamingMipmaps = false;
+        importer.filterMode = FilterMode.Trilinear;
+        importer.anisoLevel = 1;
+        importer.wrapMode = TextureWrapMode.Repeat;
+        importer.npotScale = TextureImporterNPOTScale.None;
+        importer.alphaIsTransparency = true;
+        importer.isReadable = false;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.crunchedCompression = false;
+        importer.compressionQuality = 100;
+        importer.maxTextureSize = 4096;
+
+        var settings = new TextureImporterSettings();
+        importer.ReadTextureSettings(settings);
+        settings.textureType = TextureImporterType.Default;
+        settings.mipmapEnabled = true;
+        settings.filterMode = FilterMode.Trilinear;
+        settings.wrapMode = TextureWrapMode.Repeat;
+        settings.alphaIsTransparency = true;
+        settings.readable = false;
+        settings.npotScale = TextureImporterNPOTScale.None;
+        importer.SetTextureSettings(settings);
+
+        SetPlatform(importer.GetDefaultPlatformTextureSettings(), importer);
+        var standalone = importer.GetPlatformTextureSettings("Standalone");
+        standalone.name = "Standalone";
+        standalone.overridden = true;
+        SetPlatform(standalone, importer);
+    }
+
     static void ApplyCursor(TextureImporter importer)
     {
         importer.textureType = TextureImporterType.Cursor;
@@ -500,6 +551,24 @@ public class UiTextureImporter : AssetPostprocessor
 
     static bool Matches(TextureImporter importer)
     {
+        if (TownGrain(importer.assetPath))
+        {
+            TextureImporterPlatformSettings grainPlatform = importer.GetPlatformTextureSettings("Standalone");
+            return importer.textureType == TextureImporterType.Default
+                && importer.mipmapEnabled
+                && importer.filterMode == FilterMode.Trilinear
+                && importer.wrapMode == TextureWrapMode.Repeat
+                && importer.alphaIsTransparency
+                && !importer.isReadable
+                && importer.textureCompression == TextureImporterCompression.Uncompressed
+                && !importer.crunchedCompression
+                && importer.maxTextureSize >= 4096
+                && grainPlatform.overridden
+                && grainPlatform.textureCompression == TextureImporterCompression.Uncompressed
+                && !grainPlatform.crunchedCompression
+                && grainPlatform.maxTextureSize >= 4096;
+        }
+
         if (IsShimmerCursor(importer.assetPath))
         {
             TextureImporterPlatformSettings cursorPlatform = importer.GetPlatformTextureSettings("Standalone");

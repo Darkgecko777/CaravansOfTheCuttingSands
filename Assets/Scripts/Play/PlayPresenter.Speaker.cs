@@ -45,21 +45,14 @@ namespace Caravans.Play
         void BuildSpeaker(RectTransform parent)
         {
             speakerRoot = Child(parent, "Speaker");
-            speakerRoot.anchorMin = new Vector2(0f, 0f);
-            speakerRoot.anchorMax = new Vector2(1f, 0f);
-            speakerRoot.pivot = new Vector2(0.5f, 0f);
-            speakerRoot.anchoredPosition = new Vector2(0f, BandBottom);
-            speakerRoot.sizeDelta = new Vector2(-BandLeft * 2f, BandHeight);
+            PlaceOnScreen(speakerRoot, 170f, 104f, 620f, 376f);
             var speakerImage = speakerRoot.gameObject.AddComponent<Image>();
-            FrontUi.HideBar(speakerImage, TopBarHeight);
-            speakerImage.raycastTarget = true;
+            speakerImage.sprite = quad;
+            speakerImage.color = new Color(1f, 1f, 1f, 0f);
+            speakerImage.raycastTarget = false;
 
             var content = Child(speakerRoot, "Content");
-            FrontUi.HideBarContent(TopBarHeight, out float contentLeft, out float contentRight, out float contentTop, out float contentBottom);
-            content.anchorMin = Vector2.zero;
-            content.anchorMax = Vector2.one;
-            content.offsetMin = new Vector2(contentLeft, contentBottom);
-            content.offsetMax = new Vector2(-contentRight, -contentTop);
+            Stretch(content);
 
             var frame = Child(content, "Frame");
             frame.anchorMin = new Vector2(0f, 0.5f);
@@ -165,7 +158,7 @@ namespace Caravans.Play
                 speakerShown = false;
             }
 
-            if (string.IsNullOrEmpty(key) || SpeakerCovered())
+            if (string.IsNullOrEmpty(key) || SpeakerCovered() || arrivalOpen)
             {
                 speakerRoot.gameObject.SetActive(false);
                 return;
@@ -191,6 +184,7 @@ namespace Caravans.Play
             }
 
             speakerRoot.gameObject.SetActive(true);
+            PlaceSpeaker();
         }
 
         void PaintSpeaker()
@@ -233,7 +227,23 @@ namespace Caravans.Play
             float height = face.rect.height;
             if (width < 1f || height < 1f)
                 return;
-            float scale = Mathf.Max(FrameHole / width, FrameHole / height);
+            RectTransform window = speakerPortrait.rectTransform.parent as RectTransform;
+            float hole = FrameHole;
+            if (window != null)
+            {
+                float ww = window.rect.width;
+                float wh = window.rect.height;
+                if (ww < 8f && window.parent is RectTransform frame)
+                {
+                    ww = Mathf.Max(8f, frame.sizeDelta.x - 16f);
+                    wh = Mathf.Max(8f, frame.sizeDelta.y - 16f);
+                }
+
+                if (ww > 8f && wh > 8f)
+                    hole = Mathf.Min(ww, wh);
+            }
+
+            float scale = Mathf.Max(hole / width, hole / height);
             var rect = speakerPortrait.rectTransform;
             rect.anchorMin = new Vector2(0.5f, 1f);
             rect.anchorMax = new Vector2(0.5f, 1f);

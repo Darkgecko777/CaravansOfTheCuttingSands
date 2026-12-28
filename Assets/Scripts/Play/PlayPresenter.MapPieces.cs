@@ -192,11 +192,7 @@ namespace Caravans.Play
             var copy = new StringBuilder();
             bool kharun = session.Dock == PlaceId.Kharun;
             if (kharun)
-            {
-                if (!tavernFocusRumours)
-                    AppendAgentRows(copy);
-                AppendRumourRows(copy);
-            }
+                AppendAgentRows(copy);
 
             int piece = session.MapPieceAtDock();
             if (piece <= 0)

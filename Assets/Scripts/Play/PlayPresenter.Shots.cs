@@ -165,6 +165,14 @@ namespace Caravans.Play
             leafOpen = false;
             tavernFocusMap = false;
             tavernFocusRumours = false;
+            rumourOpen = false;
+            if (rumourRoot != null)
+                rumourRoot.gameObject.SetActive(false);
+            arrivalOpen = false;
+            arrivalWaiting = false;
+            arrivalFading = false;
+            if (arrivalRoot != null)
+                arrivalRoot.gameObject.SetActive(false);
             ClearJuice();
             HideStandingToast();
             HideAgentToast();
@@ -195,6 +203,20 @@ namespace Caravans.Play
             choosingRoad = false;
             FinishShot();
             return roadLit && pendingDest == PlaceId.Draven && !session.Traveling && ShotMapReady;
+        }
+
+        public bool ShotTownArrival()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Zamath)
+                session.ShotDockAt(PlaceId.Zamath);
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Gates;
+            Texture2D city = CityGround(PlaceId.Zamath);
+            ShowArrivalCard(PlaceId.Zamath, city);
+            FinishShot();
+            ShowArrivalCard(PlaceId.Zamath, city);
+            return arrivalOpen && session.Dock == PlaceId.Zamath && city != null;
         }
 
         bool ShotCleanStables()
@@ -525,22 +547,19 @@ namespace Caravans.Play
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
             session.NoteTavernEntry();
-            tavernFocusRumours = true;
+            tavernFocusRumours = false;
             FinishShot();
             RebuildTavernRows();
-            PlaceTavernScroll();
+            OpenRumourPopup();
             QuietStoreTips();
-            if (speakerRoot != null)
-                speakerRoot.gameObject.SetActive(false);
             return plazaSpot == PlazaSpot.Tavern
                 && !session.Traveling
                 && session.Dock == PlaceId.Kharun
                 && session.ActiveRumourCount() > 0
-                && tavernCopy.Contains("Rumours")
-                && tavernCopy.Contains(session.RumourBoardLine(0))
-                && tavernCopy.Contains(session.RumourBoardLine(1))
-                && !tavernCopy.Contains("Hire")
-                && RumourHeaderOpen()
+                && rumourOpen
+                && rumourBody != null
+                && rumourBody.text.Contains(session.RumourBoardLine(0))
+                && !tavernCopy.Contains("Rumours")
                 && (tavernEntryRoot == null || !tavernEntryRoot.gameObject.activeSelf);
         }
 

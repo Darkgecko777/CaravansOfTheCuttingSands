@@ -77,20 +77,7 @@ namespace Caravans.Play
             if (quietBoard == null)
                 return;
             var board = quietBoard.GetComponent<RectTransform>();
-            board.anchorMin = new Vector2(0f, 0f);
-            board.anchorMax = new Vector2(0f, 1f);
-            board.pivot = new Vector2(0f, 0.5f);
-            board.anchoredPosition = Vector2.zero;
-            if (kharun)
-            {
-                float left = FrameGap + 436f;
-                board.offsetMin = new Vector2(left, FrameGap);
-                board.offsetMax = new Vector2(left + QuietWidth, -FrameGap);
-                return;
-            }
-
-            board.offsetMin = new Vector2(FrameGap, FrameGap);
-            board.offsetMax = new Vector2(680f, -FrameGap);
+            PlaceOnBody(board, 620f, 104f, 1200f, 1056f);
         }
 
         void PaintQuietTrade()

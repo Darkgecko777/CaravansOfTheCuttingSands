@@ -15,6 +15,7 @@ namespace Caravans.FrontDoor
         bool over;
         bool down;
         bool chosen;
+        bool scrubstone;
 
         public void Bind(Button host, Image face, Sprite quiet, Sprite chosenFace)
         {
@@ -22,6 +23,18 @@ namespace Caravans.FrontDoor
             image = face;
             normal = quiet;
             selected = chosenFace != null ? chosenFace : quiet;
+            scrubstone = false;
+            label = host.GetComponentInChildren<TextMeshProUGUI>();
+            Paint();
+        }
+
+        public void BindScrubstone(Button host, Image face, Sprite quiet)
+        {
+            button = host;
+            image = face;
+            normal = quiet;
+            selected = quiet;
+            scrubstone = true;
             label = host.GetComponentInChildren<TextMeshProUGUI>();
             Paint();
         }
@@ -85,6 +98,13 @@ namespace Caravans.FrontDoor
 
         Color LabelInk()
         {
+            if (scrubstone)
+            {
+                if (button != null && !button.interactable)
+                    return ButtonSkin.ScrubstoneDisabled;
+                return ButtonSkin.ScrubstoneInk;
+            }
+
             if (button != null && !button.interactable)
                 return ButtonSkin.LabelDisabled;
             if (down)

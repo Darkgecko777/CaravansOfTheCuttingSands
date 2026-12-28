@@ -89,7 +89,7 @@ namespace Caravans.Play
             loreRoot = Child(root, "LoreBook");
             loreRoot.anchorMin = Vector2.zero;
             loreRoot.anchorMax = Vector2.one;
-            loreRoot.offsetMin = new Vector2(UiType.Gap, DockHeight + UiType.Gap);
+            loreRoot.offsetMin = new Vector2(UiType.Gap, UiType.Gap);
             loreRoot.offsetMax = new Vector2(-UiType.Gap, -(TopBarHeight + UiType.Gap));
             LorePageOn(loreRoot);
             RaiseCanvas(loreRoot.gameObject, 18);
