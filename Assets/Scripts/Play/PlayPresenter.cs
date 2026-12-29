@@ -3233,7 +3233,7 @@ namespace Caravans.Play
             sellButton = TradePlate(actions, "Sell", PressSell, 0f);
             haggleButton = TradePlate(actions, "Haggle", PressHaggle, 128f);
             haggleTip = haggleButton.gameObject.AddComponent<HoverTooltip>();
-            haggleTip.SetText("Haggle for 1 action point. Your next trade here loses less to the spread: 10% instead of 15% each way, or 5% if a haggler travels with you. It only lasts for one trade.");
+            PaintHaggleTip();
 
             lastTradeLine = Body(strip, UiType.Small, TextAlignmentOptions.MidlineLeft);
             lastTradeLine.color = Ink;
@@ -3346,6 +3346,7 @@ namespace Caravans.Play
             PlateText(buyButton, buyTaken > 0 ? "Buy " + buyTaken + " \u00b7 " + buyCoin : "Buy");
             PlateText(sellButton, sellTaken > 0 ? "Sell " + sellTaken + " \u00b7 " + sellCoin : "Sell");
             PaintLastTrade(good, live);
+            PaintHaggleTip();
             FitTradeStrip();
         }
 
@@ -5685,8 +5686,24 @@ namespace Caravans.Play
             if (show)
                 haggleNote.text = line;
             if (haggleTip != null)
+            {
+                PaintHaggleTip();
                 haggleTip.ShowPinned(false);
+            }
             FitTradeStrip();
+        }
+
+        void PaintHaggleTip()
+        {
+            if (haggleTip == null || session == null)
+                return;
+            int standing = Mathf.RoundToInt(session.MerchantSpread() * 100f);
+            float deal = session.HagglerHired
+                ? GameConfig.Actions.haggleTravellingSpread
+                : GameConfig.Actions.haggleSpread;
+            int haggled = Mathf.RoundToInt(deal * 100f);
+            haggleTip.SetText("Haggle for 1 action point. Your next trade here loses less to the spread: "
+                + haggled + "% instead of " + standing + "% each way. It only lasts for one trade.");
         }
 
         void PollRankToast()

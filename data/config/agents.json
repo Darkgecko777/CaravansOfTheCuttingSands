@@ -1,9 +1,9 @@
 {
-  "hagglerHire": 80,
+  "hagglerHire": 500,
   "hagglerWage": 12,
-  "smugglerHire": 70,
+  "smugglerHire": 500,
   "smugglerWage": 10,
-  "survivalistHire": 60,
+  "survivalistHire": 500,
   "survivalistWage": 8,
   "hagglerSpread": 0.10,
   "rushCargoLossChance": 0.25

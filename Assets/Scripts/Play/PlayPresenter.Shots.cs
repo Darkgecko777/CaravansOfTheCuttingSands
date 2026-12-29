@@ -357,7 +357,7 @@ namespace Caravans.Play
                 session.SuppressEncounters = true;
                 session.ShotClearAgents();
                 session.ShotOfferAgent("Smuggler");
-                session.SetCoin(Mathf.Max(session.Coin, 200));
+                session.SetCoin(Mathf.Max(session.Coin, session.AgentHireCost("Smuggler")));
                 if (hired)
                     session.TryHireAgent("Smuggler");
                 session.ChooseRoadPace(RoadPace.Steady);
@@ -422,7 +422,7 @@ namespace Caravans.Play
                 session.ShotDockAt(PlaceId.Kharun);
             session.ShotClearAgents();
             session.ShotOfferAgent("Haggler");
-            session.SetCoin(Mathf.Max(session.Coin, 200));
+            session.SetCoin(Mathf.Max(session.Coin, session.AgentHireCost("Haggler")));
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
             session.NoteTavernEntry();

@@ -271,8 +271,8 @@ namespace Caravans.Play
                 case "09_tavern_hire":
                     ShotDockAt(PlaceId.Kharun);
                     SetKharunPoints(EconomyRates.StandingPointsPerRank);
-                    SetCoin(400);
-                    return !GuardHired && !HagglerHired && Coin >= 100 && GetKharunRank() >= 1;
+                    SetCoin(Mathf.Max(400, EconomyRates.SmugglerHire));
+                    return !GuardHired && !HagglerHired && Coin >= EconomyRates.SmugglerHire && GetKharunRank() >= 1;
                 case "10_gates_scout_rush":
                     ShotDockAt(PlaceId.Kharun);
                     FillKit();
@@ -294,7 +294,7 @@ namespace Caravans.Play
                 case "13_guard_save":
                     ShotDockAt(PlaceId.Kharun);
                     SetKharunPoints(EconomyRates.StandingPointsPerRank);
-                    SetCoin(Mathf.Max(Coin, 200));
+                    SetCoin(Mathf.Max(Coin, EconomyRates.SmugglerHire));
                     ShotOfferAgent("Guard");
                     if (!TryHireAgent("Guard"))
                         return false;
@@ -417,8 +417,8 @@ namespace Caravans.Play
                 case "06_tavern_hire":
                     ShotDockAt(PlaceId.Kharun);
                     SetKharunPoints(EconomyRates.StandingPointsPerRank);
-                    SetCoin(400);
-                    return !GuardHired && !HagglerHired && Coin >= 100 && GetKharunRank() >= 1;
+                    SetCoin(Mathf.Max(400, EconomyRates.SmugglerHire));
+                    return !GuardHired && !HagglerHired && Coin >= EconomyRates.SmugglerHire && GetKharunRank() >= 1;
                 case "07_gates_scout_report":
                     ShotDockAt(PlaceId.Kharun);
                     FillKit();

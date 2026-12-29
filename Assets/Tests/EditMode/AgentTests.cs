@@ -8,11 +8,11 @@ namespace Caravans.Play.Tests
         [Test]
         public void AgentRatesComeFromTheConfig()
         {
-            Assert.AreEqual(80, EconomyRates.HagglerHire);
+            Assert.AreEqual(500, EconomyRates.HagglerHire);
             Assert.AreEqual(12, EconomyRates.HagglerWage);
-            Assert.AreEqual(70, EconomyRates.SmugglerHire);
+            Assert.AreEqual(500, EconomyRates.SmugglerHire);
             Assert.AreEqual(10, EconomyRates.SmugglerWage);
-            Assert.AreEqual(60, EconomyRates.SurvivalistHire);
+            Assert.AreEqual(500, EconomyRates.SurvivalistHire);
             Assert.AreEqual(8, EconomyRates.SurvivalistWage);
             Assert.AreEqual(0.10f, EconomyRates.HagglerSpread, 0.0001f);
             Assert.AreEqual(0.25f, EconomyRates.RushCargoLossChance, 0.0001f);
@@ -36,13 +36,14 @@ namespace Caravans.Play.Tests
             var session = new CaravanSession();
             session.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
             Assert.AreEqual(2, session.AgentCap);
+            FundHire(session);
             int start = session.Coin;
             Assert.IsFalse(session.TryHireAgent("Scout"));
             Assert.AreEqual(start, session.Coin);
             HireOnce(session, "Haggler", EconomyRates.HagglerHire);
             HireOnce(session, "Guard", EconomyRates.SmugglerHire);
             Assert.AreEqual(2, session.AgentCount);
-            Assert.AreEqual(start - 80 - 70, session.Coin);
+            Assert.AreEqual(start - EconomyRates.HagglerHire - EconomyRates.SmugglerHire, session.Coin);
             int paid = session.Coin;
             Assert.IsFalse(session.TryDismissAgent("Scout"));
             Assert.IsTrue(session.TryDismissAgent("Haggler"));
@@ -53,6 +54,7 @@ namespace Caravans.Play.Tests
             session.SetKharunPoints(0f);
             Assert.AreEqual(0, session.GetKharunRank());
             Assert.AreEqual(2, session.AgentCap);
+            FundHire(session);
             session.ShotOfferAgent("Haggler");
             Assert.IsTrue(session.TryHireAgent("Haggler"));
             session.ShotOfferAgent("Guard");
@@ -62,6 +64,7 @@ namespace Caravans.Play.Tests
             var narrow = new CaravanSession();
             narrow.SetKharunPoints(2 * EconomyRates.StandingPointsPerRank);
             Assert.AreEqual(2, narrow.AgentCap);
+            FundHire(narrow);
             narrow.ShotOfferAgent("Guard");
             Assert.IsTrue(narrow.TryHireAgent("Guard"));
             narrow.ShotOfferAgent("Haggler");
@@ -85,6 +88,7 @@ namespace Caravans.Play.Tests
 
             var riding = new CaravanSession();
             riding.SetKharunPoints(EconomyRates.StandingPointsPerRank);
+            FundHire(riding);
             riding.ShotOfferAgent("Haggler");
             Assert.IsTrue(riding.TryHireAgent("Haggler"));
             int left = riding.Coin;
@@ -102,7 +106,7 @@ namespace Caravans.Play.Tests
         {
             var paid = new CaravanSession();
             paid.SetKharunPoints(EconomyRates.StandingPointsPerRank);
-            paid.SetCoin(100);
+            paid.SetCoin(EconomyRates.HagglerHire + 20);
             paid.ShotOfferAgent("Haggler");
             Assert.IsTrue(paid.TryHireAgent("Haggler"));
             Assert.AreEqual(20, paid.Coin);
@@ -113,7 +117,7 @@ namespace Caravans.Play.Tests
 
             var broke = new CaravanSession();
             broke.SetKharunPoints(EconomyRates.StandingPointsPerRank);
-            broke.SetCoin(80);
+            broke.SetCoin(EconomyRates.HagglerHire);
             broke.ShotOfferAgent("Haggler");
             Assert.IsTrue(broke.TryHireAgent("Haggler"));
             broke.SetCoin(5);
@@ -128,6 +132,7 @@ namespace Caravans.Play.Tests
         {
             var pair = new CaravanSession();
             pair.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
+            FundHire(pair);
             pair.ShotOfferAgent("Haggler");
             Assert.IsTrue(pair.TryHireAgent("Haggler"));
             pair.ShotOfferAgent("Guard");
@@ -141,6 +146,7 @@ namespace Caravans.Play.Tests
 
             var ordered = new CaravanSession();
             ordered.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
+            FundHire(ordered);
             ordered.ShotOfferAgent("Haggler");
             Assert.IsTrue(ordered.TryHireAgent("Haggler"));
             ordered.ShotOfferAgent("Guard");
@@ -154,6 +160,7 @@ namespace Caravans.Play.Tests
 
             var parked = new CaravanSession();
             parked.SetKharunPoints(EconomyRates.StandingPointsPerRank);
+            FundHire(parked);
             parked.ShotOfferAgent("Guard");
             Assert.IsTrue(parked.TryHireAgent("Guard"));
             parked.SetCoin(5);
@@ -171,6 +178,7 @@ namespace Caravans.Play.Tests
 
             var session = new CaravanSession();
             session.SetKharunPoints(EconomyRates.StandingPointsPerRank);
+            FundHire(session);
             session.ShotOfferAgent("Haggler");
             Assert.IsTrue(session.TryHireAgent("Haggler"));
             Assert.AreEqual(0.10f, session.MerchantSpread(), 0.0001f);
@@ -196,6 +204,7 @@ namespace Caravans.Play.Tests
         {
             var session = new CaravanSession();
             session.SetKharunPoints(EconomyRates.StandingPointsPerRank);
+            FundHire(session);
             session.ShotOfferAgent("Guard");
             Assert.IsTrue(session.TryHireAgent("Guard"));
             session.ChooseRoadPace(RoadPace.Rush);
@@ -255,6 +264,7 @@ namespace Caravans.Play.Tests
         {
             var session = new CaravanSession();
             session.SetKharunPoints(EconomyRates.StandingPointsPerRank);
+            FundHire(session);
             session.ShotOfferAgent("Guard");
             Assert.IsTrue(session.TryHireAgent("Guard"));
             session.ChooseRoadPace(RoadPace.Rush);
@@ -287,6 +297,7 @@ namespace Caravans.Play.Tests
         {
             var session = new CaravanSession();
             session.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
+            FundHire(session);
             Assert.IsFalse(session.HasSkill("Scout"));
             Assert.IsFalse(session.HasSkill("Guard"));
             Assert.IsFalse(session.HasSkill("Haggler"));
@@ -320,6 +331,7 @@ namespace Caravans.Play.Tests
         {
             var hired = new CaravanSession();
             hired.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
+            FundHire(hired);
             hired.ShotOfferAgent("Haggler");
             Assert.IsTrue(hired.TryHireAgent("Haggler"));
             hired.ShotOfferAgent("Guard");
@@ -423,6 +435,7 @@ namespace Caravans.Play.Tests
         {
             var session = new CaravanSession();
             session.SetKharunPoints(3 * EconomyRates.StandingPointsPerRank);
+            FundHire(session);
             session.ShotOfferAgent("Haggler");
             Assert.IsTrue(session.TryHireAgent("Haggler"));
             session.ShotOfferAgent("Guard");
@@ -464,6 +477,13 @@ namespace Caravans.Play.Tests
             none.SetCaravan(born.MerchantMountTier, 0);
             Assert.AreEqual(none.DailyWater, born.DailyWater, 0.001f);
             Assert.AreEqual(none.KitRationCapacity, born.KitRationCapacity, 0.001f);
+        }
+
+        static void FundHire(CaravanSession session)
+        {
+            int need = EconomyRates.HagglerHire + EconomyRates.SmugglerHire;
+            if (session.Coin < need)
+                session.SetCoin(need);
         }
 
         static void HireOnce(CaravanSession session, string role, int cost)
