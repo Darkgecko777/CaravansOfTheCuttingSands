@@ -149,7 +149,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.EndScreenUp);
             Assert.IsTrue(session.AchievementUnlocked("ACH_SARNS_REST"));
             Assert.AreEqual(1, session.AchievementUnlocks("ACH_SARNS_REST"));
-            Assert.AreEqual("Rank 10", session.EndStat("standing"));
+            Assert.IsFalse(session.EndLedger().Contains("Standing with House Kharûn"));
             Assert.AreEqual("0 of 15", session.EndStat("placesWon"));
             Assert.AreEqual("20100 coin", session.EndStat("mapCoin"));
             Assert.IsTrue(session.EndStat("mapDays").Contains("1 Vekmar, Year 112"));
@@ -226,7 +226,7 @@ namespace Caravans.Play.Tests
             var session = new CaravanSession();
             Assert.AreEqual("Tamsa, Kharûn tavern keeper", session.MapPieceSeller());
             string caption = session.MapPieceCaption(1);
-            Assert.IsTrue(caption.Contains("fourth cave"));
+            Assert.IsTrue(caption.Contains("Draven caves"));
             Assert.AreNotEqual(session.MapPieceBody(), caption);
             Assert.IsFalse(session.CanReadMapLeaf(1));
 
@@ -237,11 +237,11 @@ namespace Caravans.Play.Tests
             string byline;
             string body;
             Assert.IsTrue(session.TryMapLeaf(1, out title, out byline, out body));
-            Assert.AreEqual("Fragment, torn at the fold", title);
+            Assert.AreEqual("The caves of Draven", title);
             Assert.IsTrue(byline.Contains("Sarn"));
             Assert.IsTrue(byline.Contains("Draven"));
             Assert.IsTrue(byline.Contains("9 Morvek, Year 31"));
-            Assert.IsTrue(body.EndsWith("At forty paces the"));
+            Assert.IsTrue(body.EndsWith("The cold put it out."));
             Assert.IsFalse(session.CanReadMapLeaf(2));
         }
 

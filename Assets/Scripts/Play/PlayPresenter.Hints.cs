@@ -19,10 +19,7 @@ namespace Caravans.Play
         bool resumedRun;
         bool hintCameIn;
         bool arriveDockDismissed;
-        bool hintStandingDue;
-        bool hintPointsReady;
         bool encounterHintLatched;
-        float hintPoints;
         string hintId = "";
         bool hintShownIntro;
         bool geshDecay;
@@ -31,13 +28,11 @@ namespace Caravans.Play
         bool geshWeather;
         bool geshStables;
         bool geshTariff;
-        bool geshRank;
         bool geshTavern;
         bool geshContraband;
         bool geshHaggle;
         bool geshActions;
         bool geshSwift;
-        bool geshForage;
         bool geshHire;
         bool geshSarnFirst;
         bool geshSarnAll;
@@ -55,8 +50,6 @@ namespace Caravans.Play
         void PrepareHints(bool continued)
         {
             resumedRun = continued;
-            hintPoints = session != null ? session.KharunPoints : 0f;
-            hintPointsReady = true;
             if (!continued && !HintsHeld())
                 SessionSettings.ArmHintReplay();
         }
@@ -313,7 +306,6 @@ namespace Caravans.Play
 
         void ConsiderHints()
         {
-            LatchStanding();
             if (resumedRun || session == null)
                 return;
             if (!HintsHeld())
@@ -336,22 +328,6 @@ namespace Caravans.Play
             if (string.IsNullOrEmpty(id))
                 return;
             ShowHint(id);
-        }
-
-        void LatchStanding()
-        {
-            if (session == null)
-                return;
-            if (!hintPointsReady)
-            {
-                hintPoints = session.KharunPoints;
-                hintPointsReady = true;
-                return;
-            }
-
-            if (session.KharunPoints > hintPoints + 0.0001f)
-                hintStandingDue = true;
-            hintPoints = session.KharunPoints;
         }
 
         void UpdateEncounterLine()
@@ -394,8 +370,6 @@ namespace Caravans.Play
                 return FactorHintCopy.Camp;
             if (HintDue(FactorHintCopy.Arrive) && ArriveMoment())
                 return FactorHintCopy.Arrive;
-            if (HintDue(FactorHintCopy.Standing) && StandingMoment())
-                return FactorHintCopy.Standing;
             string latched = LatchedGeshHint();
             if (!string.IsNullOrEmpty(latched))
                 return latched;
@@ -425,8 +399,6 @@ namespace Caravans.Play
                 geshStables = true;
             if (session.GeshSawTariff)
                 geshTariff = true;
-            if (session.GetKharunRank() >= 1)
-                geshRank = true;
             if (session.GeshSawTavern)
                 geshTavern = true;
             if (!session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Tavern)
@@ -439,8 +411,6 @@ namespace Caravans.Play
                 geshActions = true;
             if (!session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Gates && roadLit && !sarnRoadLit)
                 geshSwift = true;
-            if (session.CanForage())
-                geshForage = true;
             if (HireBoardOpen())
                 geshHire = true;
             if (session.OwnedMapPieces >= 1)
@@ -473,8 +443,6 @@ namespace Caravans.Play
                 return FactorHintCopy.Stables;
             if (GeshSlipReady(FactorHintCopy.Tariff, geshTariff))
                 return FactorHintCopy.Tariff;
-            if (GeshSlipReady(FactorHintCopy.Rank, geshRank))
-                return FactorHintCopy.Rank;
             if (GeshSlipReady(FactorHintCopy.Tavern, geshTavern))
                 return FactorHintCopy.Tavern;
             if (GeshSlipReady(FactorHintCopy.Contraband, geshContraband))
@@ -485,8 +453,6 @@ namespace Caravans.Play
                 return FactorHintCopy.Actions;
             if (GeshSlipReady(FactorHintCopy.Swift, geshSwift))
                 return FactorHintCopy.Swift;
-            if (GeshSlipReady(FactorHintCopy.Forage, geshForage))
-                return FactorHintCopy.Forage;
             if (GeshSlipReady(FactorHintCopy.Hire, geshHire))
                 return FactorHintCopy.Hire;
             if (GeshSlipReady(FactorHintCopy.SarnFirst, geshSarnFirst))
@@ -570,15 +536,6 @@ namespace Caravans.Play
             return page == Page.Plaza && plazaSpot == PlazaSpot.Gates;
         }
 
-        bool StandingMoment()
-        {
-            if (!hintStandingDue || session.Traveling)
-                return false;
-            if (!string.IsNullOrEmpty(session.RankUpNotice))
-                return false;
-            return !StandingToastVisible();
-        }
-
         void ApplyHintChrome()
         {
             ClearHintMarks();
@@ -631,8 +588,6 @@ namespace Caravans.Play
                 else
                     MarkHint(marketTab);
             }
-            else if (hintId == FactorHintCopy.Standing)
-                MarkHint(standingText);
             FitHintPanel();
             if (hintPanel != null)
                 LayoutRebuilder.ForceRebuildLayoutImmediate(hintPanel);

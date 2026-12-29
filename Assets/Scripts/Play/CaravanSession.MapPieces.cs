@@ -416,8 +416,6 @@ namespace Caravans.Play
                     return MapDayList();
                 case "rescues":
                     return RescueCount.ToString();
-                case "standing":
-                    return "Rank " + GetKharunRank();
                 case "placesWon":
                     return PlacesWonLine();
                 default:

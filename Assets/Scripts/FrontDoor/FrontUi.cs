@@ -650,29 +650,26 @@ namespace Caravans.FrontDoor
         public const string Camp = "camp";
         public const string Encounter = "encounter";
         public const string Arrive = "arrive";
-        public const string Standing = "standing";
         public const string Decay = "gesh-decay";
         public const string TownGoods = "gesh-town-goods";
         public const string Night = "gesh-night";
         public const string Weather = "gesh-weather";
         public const string Stables = "gesh-stables";
         public const string Tariff = "gesh-tariff";
-        public const string Rank = "gesh-rank";
         public const string Tavern = "gesh-tavern";
         public const string Contraband = "gesh-contraband";
         public const string Haggle = "gesh-haggle";
         public const string Actions = "gesh-actions";
         public const string Swift = "gesh-swift";
-        public const string Forage = "gesh-forage";
         public const string Hire = "gesh-hire";
         public const string SarnFirst = "gesh-sarn-first";
         public const string SarnAll = "gesh-sarn-all";
 
         public static readonly string[] Ids =
         {
-            Intro, BuyGates, BuyMarket, Route, Depart, Pace, Supplies, Camp, Encounter, Arrive, Standing,
-            Decay, TownGoods, Night, Weather, Stables, Tariff, Rank, Tavern, Contraband, Haggle, Actions,
-            Swift, Forage, Hire, SarnFirst, SarnAll
+            Intro, BuyGates, BuyMarket, Route, Depart, Pace, Supplies, Camp, Encounter, Arrive,
+            Decay, TownGoods, Night, Weather, Stables, Tariff, Tavern, Contraband, Haggle, Actions,
+            Swift, Hire, SarnFirst, SarnAll
         };
 
         public const string IntroSpoken = "I'm Gesh, and House Kharûn has assigned me to you. I'll look after your affairs while you're on the road, and when you're away from Kharûn I'll send letters ahead.";
@@ -695,8 +692,6 @@ namespace Caravans.FrontDoor
         public const string EncounterLetter = "Something's happened on the road. Read the card and pick what to do.\nGesh";
         public const string ArriveBody = "You're in. Sell what you carried at the Market. Goods sell for more where they're scarce than where they're plentiful.";
         public const string ArriveLetter = "You've arrived. Sell what you carried at the Market. Goods sell for more where they're scarce than where they're plentiful.\nGesh";
-        public const string StandingBody = "Every sale you make at a profit raises your standing with House Kharûn. Your rank shows on the market panel. Rank one takes a while, and the House will let you know when you reach it.";
-        public const string StandingLetter = "Every sale you make at a profit raises your standing with House Kharûn. Your rank shows on the market panel. Rank one takes a while, and the House will let you know when you reach it.\nGesh";
         public const string DecayBody = "Most goods lose condition on the road, and the worse their condition, the less they sell for. Different goods spoil in different weather, so check a good before you buy it.";
         public const string DecayLetter = "Most goods lose condition on the road, and the worse their condition, the less they sell for. Different goods spoil in different weather, so check a good before you buy it.\nGesh";
         public const string TownGoodsBody = "Goods in your packs lose condition more slowly while you're in a town than on the road.";
@@ -709,8 +704,6 @@ namespace Caravans.FrontDoor
         public const string StablesLetter = "A bigger mount carries more, but it also drinks and eats more every day, so fill your skins and ration bag to match.\nGesh";
         public const string TariffBody = "Where a rival house is patron, it takes a cut of your trades. In a House Kharûn market, or one with no patron, there's no cut.";
         public const string TariffLetter = "Where a rival house is patron, it takes a cut of your trades. In a House Kharûn market, or one with no patron, there's no cut.\nGesh";
-        public const string RankBody = "Rank one lets you hire an agent in Kharûn.";
-        public const string RankLetter = "Rank one lets you hire an agent in Kharûn.\nGesh";
         public const string TavernBody = "Spend time in a town's tavern and you'll learn more about the place. What you learn goes into your Lore Book.";
         public const string TavernLetter = "Spend time in a town's tavern and you'll learn more about the place. What you learn goes into your Lore Book.\nGesh";
         public const string ContrabandBody = "This tavern sells banned goods quietly for more. If gate guards find them in your packs, they may take them or fine you.";
@@ -721,12 +714,10 @@ namespace Caravans.FrontDoor
         public const string ActionsLetter = "Action points buy town errands and safer road choices. Resting in a town refills them, once per visit.\nGesh";
         public const string SwiftBody = "A sand swift costs two action points. It brings back word of what a neighbouring town wants most and has the most of.";
         public const string SwiftLetter = "A sand swift costs two action points. It brings back word of what a neighbouring town wants most and has the most of.\nGesh";
-        public const string ForageBody = "While you're camped, you can spend an action point to forage for a little water and food. It won't fill you up the way the Gates do.";
-        public const string ForageLetter = "While you're camped, you can spend an action point to forage for a little water and food. It won't fill you up the way the Gates do.\nGesh";
         public const string HireBody = "Agents are hired in Kharûn, and they're paid a wage every day. If you can't pay it, they leave.";
         public const string HireLetter = "Agents are hired in Kharûn, and they're paid a wage every day. If you can't pay it, they leave.\nGesh";
-        public const string SarnFirstBody = "That's a Sarn Heirloom, an old leaf of Sarn's writing, Master. Nobody knows what it's for, but there may be others out there.";
-        public const string SarnFirstLetter = "I hear you bought a Sarn Heirloom, an old leaf of Sarn's writing. Nobody knows what it's for, but there may be others out there.\nGesh";
+        public const string SarnFirstBody = "That's a Sarn Heirloom, old writing by Sarn on molt-skin, Master. Nobody knows what it's for, but there may be others out there.";
+        public const string SarnFirstLetter = "I hear you bought a Sarn Heirloom, old writing by Sarn on molt-skin. Nobody knows what it's for, but there may be others out there.\nGesh";
         public const string SarnAllBody = "You have all five Sarn Heirlooms, Master. Why not pay a visit to Sarn's Rest?";
         public const string SarnAllLetter = "I hear you have all five Sarn Heirlooms. Why not pay a visit to Sarn's Rest.\nGesh";
 
@@ -801,11 +792,6 @@ namespace Caravans.FrontDoor
                 spoken = ArriveBody;
                 written = ArriveLetter;
             }
-            else if (id == Standing)
-            {
-                spoken = StandingBody;
-                written = StandingLetter;
-            }
             else if (id == Decay)
             {
                 spoken = DecayBody;
@@ -836,11 +822,6 @@ namespace Caravans.FrontDoor
                 spoken = TariffBody;
                 written = TariffLetter;
             }
-            else if (id == Rank)
-            {
-                spoken = RankBody;
-                written = RankLetter;
-            }
             else if (id == Tavern)
             {
                 spoken = TavernBody;
@@ -865,11 +846,6 @@ namespace Caravans.FrontDoor
             {
                 spoken = SwiftBody;
                 written = SwiftLetter;
-            }
-            else if (id == Forage)
-            {
-                spoken = ForageBody;
-                written = ForageLetter;
             }
             else if (id == Hire)
             {

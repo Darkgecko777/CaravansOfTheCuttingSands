@@ -82,12 +82,6 @@
       "source": "soft resets"
     },
     {
-      "key": "standing",
-      "label": "Standing with House Kharûn",
-      "format": "rank",
-      "source": "Kharûn rank (cap 10; the only standing in the game)"
-    },
-    {
       "key": "placesWon",
       "label": "Villages and posts won for Kharûn",
       "format": "int of 15",
