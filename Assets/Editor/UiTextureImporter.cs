@@ -182,7 +182,7 @@ public class UiTextureImporter : AssetPostprocessor
         string slash = path.Replace('\\', '/');
         if (name == "ui_button_scrubstone.png")
         {
-            border = new Vector4(64f, 64f, 64f, 64f);
+            border = new Vector4(32f, 32f, 32f, 32f);
             return true;
         }
 

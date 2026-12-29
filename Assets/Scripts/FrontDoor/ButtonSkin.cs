@@ -19,7 +19,7 @@ namespace Caravans.FrontDoor
         const string PlatePath = "Ui/Locked/ui_button_plate_";
         const string ScrubstonePath = "Ui/Buttons/ui_button_scrubstone";
         const float NativeHeight = 112f;
-        const float ScrubstoneNative = 343f;
+        const float ScrubstoneNative = 166f;
 
         static Sprite normal;
         static Sprite hover;
