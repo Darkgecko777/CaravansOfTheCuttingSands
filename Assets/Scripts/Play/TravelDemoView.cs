@@ -1132,7 +1132,7 @@ namespace Caravans.Play
             if (skyBack == null)
                 return;
             WarnMissingSky();
-            if (TravelRoad.BarePicture && CoverBareBand(sky, skyBack, skyFront, skySprites, hour))
+            if ((TravelRoad.BarePicture || TravelRoad.FullFrame) && CoverBareBand(sky, skyBack, skyFront, skySprites, hour))
                 return;
             float height = SkyHeightPx / SkyPpu;
             float top = WorldFromTop(0f);
@@ -1145,7 +1145,7 @@ namespace Caravans.Play
                 return;
             float height = HazeHeightPx / SkyPpu;
             float top = WorldFromTop(HazeTopPx);
-            float width = TravelRoad.BarePicture ? BareSpanWidth() : ViewWidth();
+            float width = TravelRoad.BarePicture || TravelRoad.FullFrame ? BareSpanWidth() : ViewWidth();
             PlaceBand(hazeRoot, hazeBack, hazeFront, hazeSprites, SkyBlendAt(hour), width, height, top - height * 0.5f);
         }
 
@@ -1219,7 +1219,7 @@ namespace Caravans.Play
 
         void BareFillSpan(ref float width, ref float bottom)
         {
-            if (!TravelRoad.BarePicture)
+            if (!TravelRoad.BarePicture && !TravelRoad.FullFrame)
                 return;
             float spanW;
             float spanH;
@@ -1283,7 +1283,7 @@ namespace Caravans.Play
                     PlaceGround(chart, nearKeep[i]);
             }
 
-            float viewW = TravelRoad.BarePicture ? BareSpanWidth() : ViewWidth();
+            float viewW = TravelRoad.BarePicture || TravelRoad.FullFrame ? BareSpanWidth() : ViewWidth();
             for (int i = 0; i < grounds.Count; i++)
             {
                 GroundStrip strip = grounds[i];
@@ -1307,7 +1307,7 @@ namespace Caravans.Play
             PlaceBack(chart, mix.a);
             if (mix.b != mix.a)
                 PlaceBack(chart, mix.b);
-            float viewW = TravelRoad.BarePicture ? BareSpanWidth() : ViewWidth();
+            float viewW = TravelRoad.BarePicture || TravelRoad.FullFrame ? BareSpanWidth() : ViewWidth();
             for (int i = 0; i < backs.Count; i++)
             {
                 GroundStrip strip = backs[i];

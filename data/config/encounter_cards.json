@@ -145,7 +145,7 @@
               "weight": 55,
               "tone": "bad",
               "milder": false,
-              "result": "Dozens of kelkris pester the packs until dawn. They get into the food and the water, and nobody sleeps.",
+              "result": "Dozens of kelkris pester the packs until dawn. They get into the food and the water, and you don't sleep.",
               "effects": {
                 "waterLitres": -8,
                 "rationKg": -4
@@ -311,7 +311,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "False Dawn",
-      "scene": "Light grows in the wrong part of the sky, grey and then rose. The beasts wake up and strain toward it. By the stars, real morning is still three hours away.",
+      "scene": "Light grows in the wrong part of the sky, grey and then rose. Your {mount} wakes up and strains toward it. By the stars, real morning is still three hours away.",
       "choices": [
         {
           "label": "Trust the stars",
@@ -339,7 +339,7 @@
           ]
         },
         {
-          "label": "Let the beasts lead",
+          "label": "Let your {mount} lead",
           "skillMode": "shift",
           "skillShift": 25,
           "traitMode": "none",
@@ -349,7 +349,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "Real dawn finds you three hours off the road, with sulking beasts and a skin less water.",
+              "result": "Real dawn finds you three hours off the road with a skin less water, and your {mount} is sulking.",
               "effects": {
                 "delayHours": 3,
                 "waterLitres": -6
@@ -360,7 +360,7 @@
               "weight": 40,
               "tone": "good",
               "milder": true,
-              "result": "They pick their own way over hard ground, straighter than the road. You gain two hours.",
+              "result": "Your {mount} picks its own way over hard ground, straighter than the road. You gain two hours.",
               "effects": {
                 "shortcutHours": 2
               }
@@ -462,7 +462,7 @@
               "weight": 60,
               "tone": "bad",
               "milder": false,
-              "result": "You drink, the beasts drink, and the night sweats every drop back out of you.",
+              "result": "You drink, your {mount} drinks, and the night sweats every drop back out of you.",
               "effects": {
                 "waterLitres": -10
               }
@@ -637,7 +637,7 @@
               "weight": 45,
               "tone": "bad",
               "milder": false,
-              "result": "For hours the rattle seems to come from every side. The beasts shy and pull, and drink hard every time you stop.",
+              "result": "For hours the rattle seems to come from every side. Your {mount} shies and pulls, and drinks hard every time you stop.",
               "effects": {
                 "waterLitres": -8
               }
@@ -739,7 +739,7 @@
             "weight": 60,
             "tone": "good",
             "milder": true,
-            "result": "Sova recognises you from another spring. Her riders water your beasts, and at dawn you leave with every skin full.",
+            "result": "Sova recognises you from another spring. Her riders water your {mount}, and at dawn you leave with every skin full.",
             "effects": {
               "camp": true,
               "fillKit": true
@@ -782,7 +782,7 @@
           ]
         },
         {
-          "label": "Run the beasts hard",
+          "label": "Run your {mount} hard",
           "skillMode": "shift",
           "skillShift": 25,
           "traitMode": "none",

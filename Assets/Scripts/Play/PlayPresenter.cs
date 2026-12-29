@@ -136,6 +136,7 @@ namespace Caravans.Play
         Canvas topBarCanvas;
         RectTransform topBar;
         Image topBarImage;
+        Image topBarInk;
         RectTransform barContent;
         bool roadBarOn;
         RectTransform optionsRoot;
@@ -391,6 +392,7 @@ namespace Caravans.Play
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 step *= PlayDebugPanel.TickScale;
 #endif
+                step *= Time.timeScale;
                 session.Tick(step);
             }
             SyncTravelScene();
@@ -1184,6 +1186,7 @@ namespace Caravans.Play
             inkImage.sprite = quad;
             inkImage.color = LoreEdgeInk;
             inkImage.raycastTarget = false;
+            topBarInk = inkImage;
             var hide = Child(bar, "Hide");
             Stretch(hide);
             topBarImage = hide.gameObject.AddComponent<Image>();
@@ -5067,6 +5070,8 @@ namespace Caravans.Play
             TopStrip(topBar, height);
             if (topBarImage != null)
                 FrontUi.HideBar(topBarImage, height);
+            if (topBarInk != null)
+                topBarInk.enabled = !road;
             if (barContent != null)
             {
                 FrontUi.HideBarContent(height, out float contentLeft, out float contentRight, out float contentTop, out float contentBottom);

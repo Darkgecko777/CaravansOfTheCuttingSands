@@ -1720,7 +1720,7 @@
    "portrait": "Portraits/kethra_gates_thavi",
    "canonLocal": false,
    "introId": "kethra.gates.thavi.intro",
-   "intro": "There's loose rock all over the scree, so lead your beasts out instead of riding. Fill your skins and food bag first.",
+   "intro": "There's loose rock all over the scree. Lead your {mount} instead of riding. Fill your skins and food bag first.",
    "pools": [
     "gates.village",
     "gates.state"
@@ -6319,7 +6319,7 @@
      "id": "stables.state.06",
      "kind": "poolState",
      "weight": 3,
-     "text": "It's windy. Strap your loads tight, because the beasts spook when something flaps.",
+     "text": "It's windy. Strap your loads tight, because your {mount} spooks when something flaps.",
      "weather": [
       "wind"
      ],

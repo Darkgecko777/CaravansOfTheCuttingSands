@@ -84,7 +84,7 @@
           ]
         },
         {
-          "label": "Rope the beasts and lead them over one at a time",
+          "label": "Rope your {mount} and lead it over the crest",
           "hint": "You get over safely and lose no ground.",
           "skillMode": "none",
           "apCost": 2,
@@ -93,7 +93,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You rope each beast to the one behind and lead them over the crest one at a time. The sand holds, and you're back on the track without losing any ground."
+              "result": "You tie a long rope to your {mount} and lead it slowly over the crest. The sand holds, and you're back on the track without losing any ground."
             }
           ]
         }
@@ -247,7 +247,7 @@
       },
       "choices": [
         {
-          "label": "Let them run to it",
+          "label": "Let your {mount} run to it",
           "hint": "You may find water, or lose time and water chasing it.",
           "skillMode": "none",
           "apCost": 0,
@@ -292,7 +292,7 @@
           ]
         },
         {
-          "label": "Hold the beasts and dig out the seep by the rod",
+          "label": "Hold your {mount} and dig out the seep by the rod",
           "hint": "You get a good amount of water and lose nothing.",
           "skillMode": "none",
           "apCost": 2,
@@ -301,7 +301,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "You tie the beasts to the rod and dig down beside it until grey water fills the hole. It tastes of salt and rot, but your skins fill halfway.",
+              "result": "You tie your {mount} to the rod and dig down beside it until grey water fills the hole. It tastes of salt and rot, but your skins fill halfway.",
               "effects": {
                 "waterDays": 0.5
               }
@@ -488,7 +488,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You take the packs off and carry them across one at a time, then lead the beasts over the solid patches. Nothing breaks through, and you keep your pace."
+              "result": "You take the packs off and carry them across one at a time, then lead your {mount} over the solid patches. Nothing breaks through, and you keep your pace."
             }
           ]
         }
@@ -643,7 +643,7 @@
               "key": "a2",
               "weight": 30,
               "tone": "bad",
-              "result": "The cairns stop at a dip where the clay has swallowed one of them. You spend a long time backing the beasts out, grey up to their bellies and drinking as they pull.",
+              "result": "The cairns stop at a dip where the clay has swallowed one of them. You spend a long time backing your {mount} out, grey up to its belly and drinking as it pulls.",
               "effects": {
                 "delayHours": 2,
                 "waterDays": -0.1
@@ -678,7 +678,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "You walk ahead and find the dip where a cairn has sunk, then lead the beasts around it. Danu's cairns lead you true the rest of the way, and you come out ahead.",
+              "result": "You walk ahead and find the dip where a cairn has sunk, then lead your {mount} around it. Danu's cairns lead you true the rest of the way, and you come out ahead.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -703,7 +703,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Salt Thirst",
-      "scene": "The wind lifts salt dust off the flats and cakes it on your lips and the beasts'. Every swallow tastes of salt. Everyone keeps drinking, and the skins empty faster than the road goes by.",
+      "scene": "The wind lifts salt dust off the flats and cakes it on your lips and your {mount}'s mouth. Every swallow tastes of salt. You and your {mount} keep drinking, and the skins empty faster than the road goes by.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -715,7 +715,7 @@
       "choices": [
         {
           "label": "Drink as little as you can",
-          "hint": "You save water, but a beast may give out.",
+          "hint": "You save water, but your {mount} may give out.",
           "skillMode": "none",
           "apCost": 0,
           "outcomes": [
@@ -723,7 +723,7 @@
               "key": "b1",
               "weight": 60,
               "tone": "good",
-              "result": "It's small sips and cracked lips, and the beasts sulk, but you make it.",
+              "result": "It's small sips and cracked lips, and your {mount} sulks, but you make it.",
               "effects": {
                 "waterDays": -0.1
               }
@@ -750,7 +750,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You stop at set times and pour one cup for each of you. The beasts grumble, but the skins stay heavy.",
+              "result": "You stop at set times and pour one cup for yourself and one for your {mount}. Your {mount} grumbles, but the skins stay heavy.",
               "effects": {
                 "waterDays": -0.1
               }
@@ -758,7 +758,7 @@
           ]
         },
         {
-          "label": "Rinse the salt off everyone's mouths and cover the skins",
+          "label": "Rinse the salt off you and your {mount} and cover the skins",
           "hint": "You lose no water.",
           "skillMode": "none",
           "apCost": 2,
@@ -767,7 +767,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You wipe the salt off your lips and the beasts' muzzles, and tie hides over the skins to keep them cool. Nobody needs to drink more than usual."
+              "result": "You wipe the salt off your lips and your {mount}'s muzzle, and tie hides over the skins to keep them cool. Neither you nor your {mount} needs to drink more than usual."
             }
           ]
         }
@@ -775,7 +775,7 @@
       "notes": "",
       "scope": "launch",
       "see": "happens",
-      "tell": "Salt dust cakes every mouth, and the skins are emptying fast.",
+      "tell": "Salt dust cakes your lips and your {mount}'s mouth, and the skins are emptying fast.",
       "tellVisual": "heat-haze (WeatherLook)",
       "ffDefault": 0
     },
@@ -841,7 +841,7 @@
               "key": "c1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You walk the wash first and find the narrow slot. You shift the loads high before leading them in, and you still come out ahead.",
+              "result": "You walk the wash first and find the narrow slot. You shift the loads high before leading your {mount} in, and you still come out ahead.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -1023,7 +1023,7 @@
           ]
         },
         {
-          "label": "Bind the foot and shift the load onto the other beasts",
+          "label": "Bind the foot and carry the heavy packs on foot",
           "hint": "Your {mount} walks on without a limp, and you lose no ground.",
           "skillMode": "none",
           "apCost": 2,
@@ -1032,7 +1032,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You pry a small stone out of the foot and bind it with a strip of hide, then move the heavy packs onto the other beasts. Your {mount} walks on without a limp."
+              "result": "You pry a small stone out of the foot and bind it with a strip of hide, then carry the heaviest packs on foot for a stretch. Your {mount} walks on without a limp."
             }
           ]
         }
@@ -1077,7 +1077,7 @@
               "key": "a1",
               "weight": 70,
               "tone": "good",
-              "result": "The water's cold, clean and free. Your skins hang full against the frames.",
+              "result": "The water's cold, clean and free. Your skins hang full against the frame.",
               "effects": {
                 "waterDays": 0.75
               }
@@ -1194,7 +1194,7 @@
           ]
         },
         {
-          "label": "Cut a narrow gap and lead them through",
+          "label": "Cut a narrow gap and lead your {mount} through",
           "hint": "The lurkthorn get nothing. Costs a day's rations.",
           "skillMode": "none",
           "apCost": 1,
@@ -1203,7 +1203,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You clear a narrow gap, then hold the ration bag high and lead the beasts through. The lurkthorn get nothing. This costs you a day's rations.",
+              "result": "You clear a narrow gap, then hold the ration bag high and lead your {mount} through. The lurkthorn get nothing. This costs you a day's rations.",
               "effects": {
                 "rationDays": -1
               }
@@ -1439,7 +1439,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Thin Shade",
-      "scene": "It's noon, and the scrub casts shade no wider than your hand. It's the only shade for a day in any direction. The beasts want to stop, and so do you. The resin seals on the food packs have gone soft.",
+      "scene": "It's noon, and the scrub casts shade no wider than your hand. It's the only shade for a day in any direction. Your {mount} wants to stop, and so do you. The resin seals on the food packs have gone soft.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -1493,7 +1493,7 @@
               "key": "c1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You rig hides over the loads and walk the beasts in their shade. You drink a little extra, but the food stays good.",
+              "result": "You rig hides over the loads to shade your {mount} and keep it walking. You drink a little extra, but the food stays good.",
               "effects": {
                 "waterDays": -0.15
               }
@@ -1596,7 +1596,7 @@
               "key": "c1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You call out before you cut. A Draven cutter steps out, counts your people and your packs, and lets you take one cluster for nothing.",
+              "result": "You call out before you cut. A Draven cutter steps out, looks you over, counts your packs, and lets you take one cluster for nothing.",
               "effects": {
                 "cargo": [
                   {
@@ -1771,7 +1771,7 @@
               "key": "a1",
               "weight": 65,
               "tone": "good",
-              "result": "You take one step, then the next, with your shoulder against the rock. On the far side, nobody says a word."
+              "result": "You take one step, then the next, with your shoulder against the rock. On the far side, you stop to catch your breath."
             },
             {
               "key": "a2",
@@ -1791,7 +1791,7 @@
           ]
         },
         {
-          "label": "Rope the beasts across one at a time",
+          "label": "Rope your {mount} and lead it across",
           "hint": "Every pack gets across. Costs 2 days' rations.",
           "skillMode": "none",
           "apCost": 1,
@@ -1800,7 +1800,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You rope each beast to the rock side and take them across one at a time. Every pack makes it over. This costs you 2 days' rations.",
+              "result": "You rope your {mount} to the rock side and lead it across. Every pack makes it over. This costs you 2 days' rations.",
               "effects": {
                 "rationDays": -2
               }
@@ -1808,7 +1808,7 @@
           ]
         },
         {
-          "label": "Unload and carry the packs across, then lead the beasts",
+          "label": "Unload and carry the packs across, then lead your {mount}",
           "hint": "Every pack gets across, and you lose no ground.",
           "skillMode": "none",
           "apCost": 2,
@@ -1817,7 +1817,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You carry the packs across the ledge by hand, then lead each beast over with a rope to the rock side. Every pack makes it over, and you keep your pace."
+              "result": "You carry the packs across the ledge by hand, then lead your {mount} over with a rope to the rock side. Every pack makes it over, and you keep your pace."
             }
           ]
         }
@@ -1879,7 +1879,7 @@
               "key": "a2",
               "weight": 40,
               "tone": "bad",
-              "result": "A shadow passes over the bones. The beasts scatter, a pack hits the rock, and it takes a long time to round them up. You leave the talon behind.",
+              "result": "A shadow passes over the bones. Your {mount} bolts, a pack hits the rock, and it takes a long time to catch up with it. You leave the talon behind.",
               "effects": {
                 "delayHours": 2,
                 "cargo": [
@@ -1893,7 +1893,7 @@
           ]
         },
         {
-          "label": "Post a watch and pry it loose",
+          "label": "Check the sky as you pry it loose",
           "hint": "You get the talon safely. Costs a day's rations.",
           "skillMode": "none",
           "apCost": 1,
@@ -1902,7 +1902,7 @@
               "key": "c1",
               "weight": 100,
               "tone": "neutral",
-              "result": "One of you watches the sky while you work the talon out of the rib. Nothing comes down at you. This costs you a day's rations.",
+              "result": "You tie your {mount} under the overhang and work the talon out of the rib from behind the bones, stopping often to check the sky. Nothing comes down at you. This costs you a day's rations.",
               "effects": {
                 "rationDays": -1,
                 "cargo": [
@@ -1918,7 +1918,7 @@
           ]
         },
         {
-          "label": "Post a watch and work the rib loose with the talon",
+          "label": "Check the sky and work the rib loose with the talon",
           "hint": "You get the talon safely and lose no ground.",
           "skillMode": "none",
           "apCost": 2,
@@ -1927,7 +1927,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "One of you watches the sky while you work the whole rib loose and pull the talon out with it. Nothing comes down at you, and you're soon back on the road.",
+              "result": "You tie your {mount} under the overhang and loop a rope around the rib, stopping often to check the sky. You pull the whole rib loose with the talon. Nothing comes down at you, and you're soon back on the road.",
               "effects": {
                 "cargo": [
                   {
@@ -1988,7 +1988,7 @@
               "key": "a2",
               "weight": 35,
               "tone": "bad",
-              "result": "The tide turns early. You spend a while wading, with brine up to the beasts' knees and slopping over every low pack.",
+              "result": "The tide turns early. You spend a while wading, with brine up to your {mount}'s knees and slopping over every low pack.",
               "effects": {
                 "delayHours": 1,
                 "cargo": [
@@ -2186,7 +2186,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "good",
-              "result": "The sun burns off the fog early, and the packs steam dry on the frames."
+              "result": "The sun burns off the fog early, and the packs steam dry on the frame."
             }
           ]
         },
@@ -2528,7 +2528,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Stone-cold Night",
-      "scene": "Night in the high country gets cold fast. Frost stiffens the water skins, and the beasts huddle together and groan. Far up the ridge, an Ishka drum beats three times and pauses, then stops.",
+      "scene": "Night in the high country gets cold fast. Frost stiffens the water skins, and your {mount} shivers and groans. Far up the ridge, an Ishka drum beats three times and pauses, then stops.",
       "visual": "frost_patches",
       "draw": {
         "biomes": [
@@ -2554,7 +2554,7 @@
               "key": "a2",
               "weight": 40,
               "tone": "bad",
-              "result": "The track ices over in the cold. You spend a long time leading the beasts over frozen rock, one careful step at a time.",
+              "result": "The track ices over in the cold. You spend a long time leading your {mount} over frozen rock, one careful step at a time.",
               "effects": {
                 "delayHours": 2
               }
@@ -2571,13 +2571,13 @@
               "key": "c1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You wrap the water skins in hides and walk beside the beasts to stay warm. Your feet ache, but you lose no time and no water."
+              "result": "You wrap the water skins in hides and walk beside your {mount} to stay warm. Your feet ache, but you lose no time and no water."
             }
           ]
         },
         {
-          "label": "Wrap the skins and keep the beasts moving close together",
-          "hint": "You lose no water, and the beasts stay warm.",
+          "label": "Wrap the skins and cover your {mount} while it walks",
+          "hint": "You lose no water, and your {mount} stays warm.",
           "skillMode": "none",
           "apCost": 2,
           "outcomes": [
@@ -2585,7 +2585,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You wrap the water skins in hides and keep the beasts moving close together, so they warm each other. The skins don't freeze, and you keep your pace."
+              "result": "You wrap the water skins in hides and tie another hide over your {mount}, keeping it moving so it stays warm. The skins don't freeze, and you keep your pace."
             }
           ]
         }
@@ -2593,7 +2593,7 @@
       "notes": "",
       "scope": "launch",
       "see": "coming",
-      "tell": "Frost stiffens the skins, and the beasts huddle and groan.",
+      "tell": "Frost stiffens the skins, and your {mount} shivers and groans.",
       "tellVisual": "frost_patches",
       "ffDefault": 0
     },
@@ -2887,7 +2887,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Heat Shimmer",
-      "scene": "The air above the sand shakes like the air over a fire. The beasts' breathing comes short and wet. The mint's records have a name for caravans lost to heat like this: Thulor dead. The food packs are already warm.",
+      "scene": "The air above the sand shakes like the air over a fire. Your {mount}'s breathing comes short and wet. The mint's records have a name for caravans lost to heat like this: Thulor dead. The food packs are already warm.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -2932,7 +2932,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You rig hides over the loads and walk the beasts in their shade. You drink a little extra, but the food stays good.",
+              "result": "You rig hides over the loads to shade your {mount} and keep it walking. You drink a little extra, but the food stays good.",
               "effects": {
                 "waterDays": -0.15
               }
@@ -3387,7 +3387,7 @@
               "key": "b1",
               "weight": 55,
               "tone": "bad",
-              "result": "Dozens of kelkris pester the packs. They get into the food and the water, and nobody sleeps.",
+              "result": "Dozens of kelkris pester the packs. They get into the food and the water, and you don't sleep.",
               "effects": {
                 "waterLitres": -8,
                 "rationKg": -4
@@ -3406,7 +3406,7 @@
           ]
         },
         {
-          "label": "Keep watch with the lamps up",
+          "label": "Keep watch with the lamp up",
           "hint": "The eyes stay back. Costs a day's rations.",
           "skillMode": "none",
           "apCost": 1,
@@ -3415,7 +3415,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You keep every lamp high and walk the edge of the light in turns. The eyes hang back, clicking. This costs you a day's rations.",
+              "result": "You keep your lamp high and walk around the edge of the light. The eyes hang back, clicking. This costs you a day's rations.",
               "effects": {
                 "rationDays": -1
               }
@@ -3423,7 +3423,7 @@
           ]
         },
         {
-          "label": "Keep the lamps up and seal the food and water",
+          "label": "Keep the lamp up and seal the food and water",
           "hint": "The eyes stay back, and you lose nothing.",
           "skillMode": "none",
           "apCost": 2,
@@ -3432,7 +3432,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You keep every lamp high and tie the food and water skins shut. The eyes hang back, clicking, and nothing gets into the packs."
+              "result": "You keep your lamp high and tie the food and water skins shut. The eyes hang back, clicking, and nothing gets into the packs."
             }
           ]
         }
@@ -3638,7 +3638,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "False Dawn",
-      "scene": "Light grows in the wrong part of the sky, grey and then rose. The beasts wake up and strain toward it. By the stars, real morning is still a long way off.",
+      "scene": "Light grows in the wrong part of the sky, grey and then rose. Your {mount} wakes up and strains toward it. By the stars, real morning is still a long way off.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3652,7 +3652,7 @@
       },
       "choices": [
         {
-          "label": "Let the beasts lead",
+          "label": "Let your {mount} lead",
           "hint": "You may gain ground, or end up far off the road.",
           "skillMode": "none",
           "apCost": 0,
@@ -3661,7 +3661,7 @@
               "key": "b1",
               "weight": 60,
               "tone": "bad",
-              "result": "Morning finds you far off the road, with sulking beasts and a skin less water.",
+              "result": "Morning finds you far off the road with a skin less water, and your {mount} is sulking.",
               "effects": {
                 "delayHours": 3,
                 "waterLitres": -6
@@ -3672,7 +3672,7 @@
               "weight": 40,
               "tone": "good",
               "milder": true,
-              "result": "They pick their own way over hard ground, straighter than the road. You get well ahead.",
+              "result": "Your {mount} picks its own way over hard ground, straighter than the road. You get well ahead.",
               "effects": {
                 "shortcutHours": 2
               }
@@ -3840,7 +3840,7 @@
               "key": "a1",
               "weight": 60,
               "tone": "bad",
-              "result": "You drink, the beasts drink, and the heat sweats every drop back out of you.",
+              "result": "You drink, your {mount} drinks, and the heat sweats every drop back out of you.",
               "effects": {
                 "waterLitres": -10
               }
@@ -3858,7 +3858,7 @@
           ]
         },
         {
-          "label": "Unload them and rest them a while",
+          "label": "Unload your {mount} and rest it a while",
           "hint": "You lose no water. Costs a day's rations.",
           "skillMode": "none",
           "apCost": 1,
@@ -3867,7 +3867,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You pull the loads off and let the beasts catch their breath on a rise where the air moves, then you go on. This costs you a day's rations.",
+              "result": "You pull the loads off and let your {mount} catch its breath on a rise where the air moves, then you go on. This costs you a day's rations.",
               "effects": {
                 "rationDays": -1
               }
@@ -3875,7 +3875,7 @@
           ]
         },
         {
-          "label": "Wet the beasts down and keep them moving slowly",
+          "label": "Wet your {mount} down and keep it moving slowly",
           "hint": "You lose no water and no ground.",
           "skillMode": "none",
           "apCost": 2,
@@ -3884,7 +3884,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You wet the beasts down from a spare skin and keep them moving slowly. Their breathing eases, and you lose no water worth counting."
+              "result": "You wet your {mount} down from a spare skin and keep it moving slowly. Its breathing eases, and you lose no water worth counting."
             }
           ]
         }
@@ -4012,7 +4012,7 @@
       "choices": [
         {
           "label": "Go toward the sound",
-          "hint": "You may gain ground, or a beast may go lame.",
+          "hint": "You may gain ground, or your {mount} may go lame.",
           "skillMode": "none",
           "apCost": 0,
           "outcomes": [
@@ -4047,7 +4047,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You stand still until you can tell where the rattle comes from, then lead the beasts well around it. Nothing else happens. This costs you a day's rations.",
+              "result": "You stand still until you can tell where the rattle comes from, then lead your {mount} well around it. Nothing else happens. This costs you a day's rations.",
               "effects": {
                 "rationDays": -1
               }
@@ -4055,7 +4055,7 @@
           ]
         },
         {
-          "label": "Lead the beasts around it on the hard ground",
+          "label": "Lead your {mount} around it on the hard ground",
           "hint": "Nothing else happens, and you lose no ground.",
           "skillMode": "none",
           "apCost": 2,
@@ -4064,7 +4064,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You stand still until you can tell where the rattle comes from, then lead the beasts around it on hard ground. Nothing else happens, and you keep your pace."
+              "result": "You stand still until you can tell where the rattle comes from, then lead your {mount} around it on hard ground. Nothing else happens, and you keep your pace."
             }
           ]
         }
@@ -4198,7 +4198,7 @@
             "key": "t1",
             "weight": 100,
             "tone": "good",
-            "result": "Sova recognises you from another spring. Her riders water your beasts, and you leave with every skin full.",
+            "result": "Sova recognises you from another spring. Her riders water your {mount}, and you leave with every skin full.",
             "effects": {
               "fillKit": true
             }
@@ -4266,7 +4266,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "While Sova's crew water their thrask, you lead your beasts down a dry gully out of sight. When you come out the other side, the spring is far behind you."
+              "result": "While Sova's crew water their thrask, you lead your {mount} down a dry gully out of sight. When you come out the other side, the spring is far behind you."
             }
           ]
         }
@@ -4484,7 +4484,7 @@
           ]
         },
         {
-          "label": "Send word that you carry nothing worth taking",
+          "label": "Call out that you carry nothing worth taking",
           "hint": "You keep all your goods and pay nothing.",
           "skillMode": "none",
           "apCost": 2,
@@ -4493,7 +4493,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You send one of your people ahead to tell Dagh you're carrying nothing but salt and empty skins. The knocking stops, and Dagh steps aside to let you through."
+              "result": "You call out to Dagh that you're carrying nothing but salt and empty skins. The knocking stops, and Dagh steps aside to let you through."
             }
           ]
         }
@@ -4809,7 +4809,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You lash the load high on the frames and move up the shore, away from the shallows. The spray still reaches you, but most of your load stays dry.",
+              "result": "You lash the load high on the frame and move up the shore, away from the shallows. The spray still reaches you, but most of your load stays dry.",
               "effects": {
                 "cargo": [
                   {
@@ -4834,7 +4834,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "You move the beasts and every pack onto high ground above the road and wait. The water churns below you, then goes quiet, and your load stays dry.",
+              "result": "You move your {mount} and every pack onto high ground above the road and wait. The water churns below you, then goes quiet, and your load stays dry.",
               "effects": {
                 "clearFlags": [
                   "prophet_ignored"
@@ -4862,7 +4862,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Stranded Zar'Kun",
-      "scene": "Something lies across the tide line in the lamplight, pale and ropy, tentacles still twitching. A larval Zar'Kun, stranded. The beasts smell it first, and hate it.",
+      "scene": "Something lies across the tide line in the lamplight, pale and ropy, tentacles still twitching. A larval Zar'Kun, stranded. Your {mount} smells it first, and hates it.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -4932,7 +4932,7 @@
           ]
         },
         {
-          "label": "Lead the beasts past upwind, then come back for the sinew",
+          "label": "Lead your {mount} past upwind, then come back for the sinew",
           "hint": "You get sinew safely and lose no ground.",
           "skillMode": "none",
           "apCost": 2,
@@ -4941,7 +4941,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You lead the beasts past upwind, then come back alone and pin the tentacles with a pole. You cut a long length of good sinew and catch up with the beasts."
+              "result": "You lead your {mount} past upwind and tie it there, then come back and pin the tentacles with a pole. You cut a long length of good sinew and return to your {mount}."
             }
           ]
         }
@@ -5030,7 +5030,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You throw a bundle of wrack off to the side of the track. The hulv follow it, heads down, and you lead the beasts past while they graze."
+              "result": "You throw a bundle of wrack off to the side of the track. The hulv follow it, heads down, and you lead your {mount} past while they graze."
             }
           ]
         }
@@ -5108,7 +5108,7 @@
           ]
         },
         {
-          "label": "Cover everyone's eyes and follow the rake lines",
+          "label": "Cover your eyes and your {mount}'s, follow rake lines",
           "hint": "You stay on the track and lose no ground.",
           "skillMode": "none",
           "apCost": 2,
@@ -5117,7 +5117,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You tie thin strips of hide over your eyes and the beasts' eyes, and follow the straight lines the salt cutters' rakes left. You stay on the track and keep your pace."
+              "result": "You tie thin strips of hide over your eyes and your {mount}'s eyes, and follow the straight lines the salt cutters' rakes left. You stay on the track and keep your pace."
             }
           ]
         }
@@ -5140,7 +5140,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Terrorshriek",
-      "scene": "A shadow crosses the road, then again, lower. A terrorshriek turns above the ridge, wings wide as a hide tent, talons hanging. It's watching the beasts. It's choosing.",
+      "scene": "A shadow crosses the road, then again, lower. A terrorshriek turns above the ridge, wings wide as a hide tent, talons hanging. It's watching your {mount}. It's choosing.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -5152,7 +5152,7 @@
       "choices": [
         {
           "label": "Run for the rocks",
-          "hint": "You may reach cover, or the beasts may scatter.",
+          "hint": "You may reach cover, or your {mount} may bolt.",
           "skillMode": "none",
           "apCost": 0,
           "outcomes": [
@@ -5160,7 +5160,7 @@
               "key": "b1",
               "weight": 55,
               "tone": "bad",
-              "result": "The beasts scatter. You spend a long time rounding them up under its shadow.",
+              "result": "Your {mount} bolts. You spend a long time chasing it under the terrorshriek's shadow.",
               "effects": {
                 "delayHours": 2
               }
@@ -5178,8 +5178,8 @@
           ]
         },
         {
-          "label": "Close up and hold",
-          "hint": "The beasts are safe, but it may take a ration bundle.",
+          "label": "Hold your {mount} and stand still",
+          "hint": "Your {mount} is safe, but the terrorshriek may take a ration bundle.",
           "skillMode": "none",
           "apCost": 1,
           "outcomes": [
@@ -5197,12 +5197,12 @@
               "weight": 45,
               "tone": "good",
               "milder": true,
-              "result": "It stoops once, shrieks, and pulls up. The beasts are shaken, not hurt."
+              "result": "It stoops once, shrieks, and pulls up. Your {mount} is shaken, not hurt."
             }
           ]
         },
         {
-          "label": "Cover the packs with hides and hold the beasts close",
+          "label": "Cover the packs with hides and hold your {mount} close",
           "hint": "Nothing is lost.",
           "skillMode": "none",
           "apCost": 2,
@@ -5211,7 +5211,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You throw hides over the packs and hold the beasts close together. It stoops once, claws at the hides, and climbs away with nothing."
+              "result": "You throw hides over the packs and hold your {mount} close. It stoops once, claws at the hides, and climbs away with nothing."
             }
           ]
         }
@@ -5234,7 +5234,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "The Wall",
-      "scene": "The storm stands up off the dunes like a wall, brown to the sky. It comes on faster than the beasts can walk. The light goes orange. Then it goes.",
+      "scene": "The storm stands up off the dunes like a wall, brown to the sky. It comes on faster than your {mount} can walk. The light goes orange. Then it goes.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -5278,7 +5278,7 @@
           ]
         },
         {
-          "label": "Gather the beasts together and cover the food",
+          "label": "Hold your {mount} still and cover the food",
           "hint": "Your food stays clean. Costs a day's rations.",
           "skillMode": "none",
           "apCost": 1,
@@ -5287,7 +5287,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You gather the beasts together and tie hides over the food packs. The worst of it rolls over you, and the food stays clean. This costs you a day's rations.",
+              "result": "You hold your {mount} still by the lead and tie hides over the food packs. The worst of it rolls over you, and the food stays clean. This costs you a day's rations.",
               "effects": {
                 "rationDays": -1
               }
@@ -5295,7 +5295,7 @@
           ]
         },
         {
-          "label": "Tie the beasts together and seal the food with resin",
+          "label": "Tie your {mount} to your wrist and seal the food with resin",
           "hint": "Your food stays clean, and you lose no ground.",
           "skillMode": "none",
           "apCost": 2,
@@ -5304,7 +5304,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You tie the beasts together so none can wander, and seal the food packs with resin. The worst of it rolls over you, and the food stays clean."
+              "result": "You loop your {mount}'s lead around your wrist so it can't wander, and seal the food packs with resin. The worst of it rolls over you, and the food stays clean."
             }
           ]
         }
@@ -5409,7 +5409,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "You follow the last of the brush and test the ground ahead with a pole before each beast steps. It holds firm, and you get ahead.",
+              "result": "You follow the last of the brush and test the ground ahead with a pole before each step your {mount} takes. It holds firm, and you get ahead.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -5507,7 +5507,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "You move the food packs up high on the frames and ride the hard wet sand. You get ahead before the sea comes back in, and the packs stay clean.",
+              "result": "You move the food packs up high on the frame and ride the hard wet sand. You get ahead before the sea comes back in, and the packs stay clean.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -5597,7 +5597,7 @@
           ]
         },
         {
-          "label": "Spread the load and lead the beasts across the thick crust",
+          "label": "Balance the load and lead your {mount} over thick crust",
           "hint": "You cross safely and lose no ground.",
           "skillMode": "none",
           "apCost": 2,
@@ -5606,7 +5606,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You spread the load evenly and lead the beasts along the thicker, greyer crust. You stay on top of it, and you keep your pace."
+              "result": "You balance the load between both sides of your {mount} and lead it along the thicker, greyer crust. You stay on top of it, and you keep your pace."
             }
           ]
         }
@@ -5649,7 +5649,7 @@
       "choices": [
         {
           "label": "Hurry up the slope",
-          "hint": "You may get up quickly, or a beast may turn a foot.",
+          "hint": "You may get up quickly, or your {mount} may turn a foot.",
           "skillMode": "none",
           "apCost": 0,
           "outcomes": [
@@ -5657,7 +5657,7 @@
               "key": "b1",
               "weight": 60,
               "tone": "good",
-              "result": "The beasts take it at a trot. You reach the top before the heat does."
+              "result": "Your {mount} takes it at a trot. You reach the top before the heat does."
             },
             {
               "key": "b2",
@@ -5688,7 +5688,7 @@
           ]
         },
         {
-          "label": "Rest the beasts, then climb at an even pace",
+          "label": "Rest your {mount}, then climb at an even pace",
           "hint": "You get up safely and lose no ground.",
           "skillMode": "none",
           "apCost": 2,
@@ -5697,7 +5697,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You rest the beasts at the bottom, then climb at an even pace with short steps. Your {mount} never puts a foot wrong, and you keep your pace."
+              "result": "You rest your {mount} at the bottom, then climb at an even pace with short steps. It never puts a foot wrong, and you keep your pace."
             }
           ]
         }
@@ -5793,7 +5793,7 @@
           ]
         },
         {
-          "label": "Lead the beasts across the ledges one at a time",
+          "label": "Lead your {mount} slowly across the ledges",
           "hint": "You gain ground safely.",
           "skillMode": "none",
           "apCost": 2,
@@ -5802,7 +5802,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "You lead each beast across the ledges one at a time, holding the loads straight. It's a short, hard climb, and you get ahead with every pack whole.",
+              "result": "You lead your {mount} slowly across the ledges, holding the loads straight. It's a short, hard climb, and you get ahead with every pack whole.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -5888,7 +5888,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You turn the loaded side of each beast away from the wind and tie the covers down as you walk. The grit stays out, and you keep moving."
+              "result": "You turn your {mount}'s load into the wind and tie the covers down as you walk. The grit stays out, and you keep moving."
             }
           ]
         }
@@ -5968,7 +5968,7 @@
           ]
         },
         {
-          "label": "Send someone after the bundles while you tie the bag",
+          "label": "Tie the bag shut, then ride ahead to head off the bundles",
           "hint": "You lose no rations.",
           "skillMode": "none",
           "apCost": 2,
@@ -5977,7 +5977,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You tie the ration bag shut while someone else runs down the bundles. Every bundle comes back, and the bag stays shut."
+              "result": "You pull the ration bag shut and tie it quickly, then ride your {mount} ahead of the bundles and catch them as the wind brings them to you. Every bundle comes back, and the bag stays shut."
             }
           ]
         }
@@ -6256,7 +6256,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Dry Stretch",
-      "scene": "The next stretch of road has no well and no seep, and the ground is cracked and pale. Your skins are lighter than you'd like, and the beasts keep turning their heads toward them.",
+      "scene": "The next stretch of road has no well and no seep, and the ground is cracked and pale. Your skins are lighter than you'd like, and your {mount} keeps turning its head toward them.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -6270,7 +6270,7 @@
       },
       "choices": [
         {
-          "label": "Let everyone drink as usual",
+          "label": "Let your {mount} drink as usual",
           "hint": "You may run short before the stretch ends.",
           "skillMode": "none",
           "apCost": 0,
@@ -6279,7 +6279,7 @@
               "key": "a1",
               "weight": 55,
               "tone": "bad",
-              "result": "Everyone drinks as usual, and the skins run low before the stretch ends. You finish it thirsty.",
+              "result": "You and your {mount} drink as usual, and the skins run low before the stretch ends. You finish it thirsty.",
               "effects": {
                 "waterDays": -0.6
               }
@@ -6288,7 +6288,7 @@
               "key": "a2",
               "weight": 45,
               "tone": "good",
-              "result": "Everyone drinks as usual, and there's just enough to reach the end of the stretch.",
+              "result": "You and your {mount} drink as usual, and there's just enough to reach the end of the stretch.",
               "effects": {
                 "waterDays": -0.3
               }
@@ -6305,7 +6305,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You share out small amounts at set stops. Everyone is thirsty, but the skins last to the end of the stretch.",
+              "result": "You share out small amounts at set stops. You and your {mount} are thirsty, but the skins last to the end of the stretch.",
               "effects": {
                 "waterDays": -0.3
               }
@@ -6322,7 +6322,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You share out small amounts and lead the beasts along the shade of the rocks, where they sweat less. The skins last to the end of the stretch with some to spare.",
+              "result": "You share out small amounts and lead your {mount} along the shade of the rocks, where it sweats less. The skins last to the end of the stretch with some to spare.",
               "effects": {
                 "waterDays": -0.15
               }
@@ -6347,7 +6347,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Salt Spray",
-      "scene": "Waves break on the rocks beside the shore road, and the wind carries the spray over your packs. Salt water drips off the frames, and the damp goods inside are starting to spot.",
+      "scene": "Waves break on the rocks beside the shore road, and the wind carries the spray over your packs. Salt water drips off the frame, and the damp goods inside are starting to spot.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -6484,7 +6484,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You move the bottom packs up high on the frames. The brine doesn't reach them. This costs you a day's rations.",
+              "result": "You move the bottom packs up high on the frame. The brine doesn't reach them. This costs you a day's rations.",
               "effects": {
                 "rationDays": -1
               }
@@ -6492,7 +6492,7 @@
           ]
         },
         {
-          "label": "Lead the beasts around the seep on dry crust",
+          "label": "Lead your {mount} around the seep on dry crust",
           "hint": "Your damp goods stay dry, and you lose no ground.",
           "skillMode": "none",
           "apCost": 2,
@@ -6501,7 +6501,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You lead the beasts around the seep on dry, white crust. Nothing gets wet, and you keep your pace."
+              "result": "You lead your {mount} around the seep on dry, white crust. Nothing gets wet, and you keep your pace."
             }
           ]
         }
@@ -6535,7 +6535,7 @@
       "choices": [
         {
           "label": "Cross at the usual pace",
-          "hint": "A beast may slip, or a pack may be hit by falling rock.",
+          "hint": "Your {mount} may slip, or a pack may be hit by falling rock.",
           "skillMode": "none",
           "apCost": 0,
           "outcomes": [
@@ -6563,7 +6563,7 @@
           ]
         },
         {
-          "label": "Lead the beasts across slowly",
+          "label": "Lead your {mount} across slowly",
           "hint": "You cross safely. Costs a day's rations.",
           "skillMode": "none",
           "apCost": 1,
@@ -6572,7 +6572,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You lead each beast across, testing the stones ahead. Nothing slips. This costs you a day's rations.",
+              "result": "You lead your {mount} across, testing the stones ahead. Nothing slips. This costs you a day's rations.",
               "effects": {
                 "rationDays": -1
               }
@@ -6580,7 +6580,7 @@
           ]
         },
         {
-          "label": "Rope the beasts together and cross on the firm edge",
+          "label": "Tie yourself to your {mount} and cross on the firm edge",
           "hint": "You cross safely and lose no ground.",
           "skillMode": "none",
           "apCost": 2,
@@ -6589,7 +6589,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You rope the beasts together and lead them along the firm edge of the slope, where the rock is solid. Nothing slips, and you keep your pace."
+              "result": "You tie a rope between yourself and your {mount} and lead it along the firm edge of the slope, where the rock is solid. Nothing slips, and you keep your pace."
             }
           ]
         }
@@ -6622,8 +6622,8 @@
       },
       "choices": [
         {
-          "label": "Let the beasts drink straight from the spring",
-          "hint": "They may drink well, or churn up the mud.",
+          "label": "Let your {mount} drink straight from the spring",
+          "hint": "It may drink well, or churn up the mud.",
           "skillMode": "none",
           "apCost": 0,
           "outcomes": [
@@ -6631,7 +6631,7 @@
               "key": "a1",
               "weight": 50,
               "tone": "bad",
-              "result": "The beasts drink their fill, but they churn the spring into mud. You fill only a little.",
+              "result": "Your {mount} drinks its fill, but it churns the spring into mud. You fill only a little.",
               "effects": {
                 "waterDays": 0.15
               }
@@ -6640,7 +6640,7 @@
               "key": "a2",
               "weight": 50,
               "tone": "good",
-              "result": "The beasts drink their fill, and the spring stays clear. You fill your skins halfway.",
+              "result": "Your {mount} drinks its fill, and the spring stays clear. You fill your skins halfway.",
               "effects": {
                 "waterDays": 0.5
               }
@@ -6657,7 +6657,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You hold the beasts back and fill your skins from the clear part of the spring. You get half a day's worth.",
+              "result": "You hold your {mount} back and fill your skins from the clear part of the spring. You get half a day's worth.",
               "effects": {
                 "waterDays": 0.5
               }
@@ -6665,7 +6665,7 @@
           ]
         },
         {
-          "label": "Fill every skin and water the beasts from a bowl",
+          "label": "Fill every skin and water your {mount} from a bowl",
           "hint": "You fill every skin.",
           "skillMode": "none",
           "apCost": 2,
@@ -6674,7 +6674,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "You hold the beasts back, fill every skin from the clear part of the spring, and water the beasts from a bowl. Nothing gets churned up.",
+              "result": "You hold your {mount} back, fill every skin from the clear part of the spring, and water it from a bowl. Nothing gets churned up.",
               "effects": {
                 "fillKit": true
               }

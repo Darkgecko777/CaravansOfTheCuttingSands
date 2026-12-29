@@ -28,8 +28,8 @@ namespace Caravans.Play
         // band would slide that fill up with it. The panel grows past the band
         // and covers the fill plus a few pixels of the strip. The fade follows
         // the panel, over the picture that stays visible. The road bar is 40
-        // percent taller than the town bar. The extra height crops sky from the
-        // top of this picture. The horizon, the road, and this panel stay put.
+        // percent taller than the town bar. The picture runs edge to edge
+        // behind that bar and this panel. The horizon, the road, and this panel stay put.
         public const float TownBar = 76f;
         public const float TravelBar = TownBar * 1.4f;
         const float CameraBand = 152f;
@@ -60,11 +60,14 @@ namespace Caravans.Play
 
         // Trailer remake, editor-only. A full-frame picture hides this panel. No shot sets it.
         public static bool BarePicture;
+        // Live road: the travel picture fills the frame behind the top bar and the panel.
+        public static bool FullFrame;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetBarePicture()
         {
             BarePicture = false;
+            FullFrame = false;
         }
 
         Color savedClear;
@@ -356,10 +359,22 @@ namespace Caravans.Play
                 haveSavedClear = false;
             }
 
-            DisplayFrame.SetFrame(cam, new Rect(0f, CameraBand / 1080f, 1f, (1080f - CameraBand - TopInset) / 1080f));
+            // Keep the old picture mapping so the horizon, the caravan, and the panel stay put,
+            // and reveal the sky above the bar and the ground under the panel.
+            float viewBottom = CameraBand / 1080f;
+            float viewHeight = (1080f - CameraBand - TopInset) / 1080f;
+            if (viewHeight < 0.01f)
+                viewHeight = 0.01f;
+            float projBottom = -half;
+            float projTop = half - crop;
+            float projHeight = projTop - projBottom;
+            float fullBottom = projBottom - viewBottom / viewHeight * projHeight;
+            float fullTop = fullBottom + projHeight / viewHeight;
+            FullFrame = true;
+            DisplayFrame.SetFrame(cam, DisplayFrame.Full);
             cam.aspect = 1920f / picture;
             cam.projectionMatrix = Matrix4x4.Ortho(
-                -halfWidth, halfWidth, -half, half - crop, cam.nearClipPlane, cam.farClipPlane);
+                -halfWidth, halfWidth, fullBottom, fullTop, cam.nearClipPlane, cam.farClipPlane);
             ApplyBareChrome();
         }
 
@@ -423,6 +438,7 @@ namespace Caravans.Play
         void OnDestroy()
         {
             Time.timeScale = 1f;
+            FullFrame = false;
             GameMusic.Detach(this);
             TravelDemoSprites.Clear();
         }

@@ -24,8 +24,8 @@
       ],
       "rescueDays": 2,
       "texts": [
-        "Kethrans dragging molt down the scree found you face-down by your beasts. They kept the load for their trouble, took half your purse, and hauled you to Kharûn on a shed shell.",
-        "A Westmark wrangler saw the beasts standing with no one leading them. Half your scrubstone paid for the ride to Kharûn. The packs didn't come with you.",
+        "Kethrans dragging molt down the scree found you face-down by your mount. They kept the load for their trouble, took half your purse, and hauled you to Kharûn on a shed shell.",
+        "A Westmark wrangler saw your mount standing with no one leading it. Half your scrubstone paid for the ride to Kharûn. The packs didn't come with you.",
         "A Kharûn caravan heading home turned you over with a boot, then threw you across a pack frame. They kept what they found, since salvage is salvage. Half your purse went to the drover."
       ]
     },
@@ -81,7 +81,7 @@
       "rescueDays": 3,
       "texts": [
         "Sorel salt-cutters found you white with dust among the cones. They kept the load as payment and half your coin as fee, and sent you north to Kharûn on a salt run.",
-        "Hulv hunters out of Ghûl followed your beasts back to you. You woke on a sinew litter, packs gone and purse halved, with Kharûn's spires ahead.",
+        "Hulv hunters out of Ghûl followed your mount back to you. You woke on a sinew litter, packs gone and purse halved, with Kharûn's spires ahead.",
         "A shore crew on the Ghorath road found you under your own beast's shadow. What you carried paid them. Half your scrubstone paid the road to Kharûn."
       ]
     },
@@ -104,7 +104,7 @@
       "texts": [
         "Moraq shell-gatherers working the dunes dug you out of a drift. Water costs a lot in Moraq. Your load and half your purse paid for theirs, and for the road to Kharûn.",
         "A Veythar patrol found you on the mountain road and asked no questions. They kept the packs, took half your scrubstone, and left you at Kharûn's gate.",
-        "A Brineford drover found the beasts first and you second. The load was salvage. Half your coin bought you a place on a pack frame home to Kharûn."
+        "A Brineford drover found your mount first and you second. The load was salvage. Half your coin bought you a place on a pack frame home to Kharûn."
       ]
     },
     {
@@ -125,7 +125,7 @@
       "rescueDays": 3,
       "texts": [
         "Torvern wranglers hauling with pincer beasts found you after the kelkris did. They kept your load, took half your coin, and carried you to Kharûn tied in among the bundles.",
-        "A Ridgewatch post rider found you in the rocks with your beasts lying down. Your packs went for salvage, half your purse for the fee, and you went home to Kharûn.",
+        "A Ridgewatch post rider found you in the rocks with your mount lying down. Your packs went for salvage, half your purse for the fee, and you went home to Kharûn.",
         "Ashar stone-cutters carried you down off the spur. They kept what you carried and half your coin, and saw you to Kharûn."
       ]
     }
