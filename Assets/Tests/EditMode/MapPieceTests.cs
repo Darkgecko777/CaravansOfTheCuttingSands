@@ -83,22 +83,22 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.TryBuyMapPiece(1));
             Assert.AreEqual(0, session.Coin);
             Assert.AreEqual(0, session.CargoCount);
-            Assert.IsTrue(session.AchievementUnlocked("ACH_FIRST_PIECE"));
+            Assert.IsTrue(session.AchievementUnlocked("ACH_FIRST_HEIRLOOM"));
         }
 
         [Test]
         public void TheFirstPieceAchievementFiresOnce()
         {
             var session = Ready();
-            Assert.IsFalse(session.AchievementUnlocked("ACH_FIRST_PIECE"));
-            Assert.AreEqual(0, session.AchievementUnlocks("ACH_FIRST_PIECE"));
+            Assert.IsFalse(session.AchievementUnlocked("ACH_FIRST_HEIRLOOM"));
+            Assert.AreEqual(0, session.AchievementUnlocks("ACH_FIRST_HEIRLOOM"));
             Assert.IsTrue(session.TryBuyMapPiece(1));
-            Assert.IsTrue(session.AchievementUnlocked("ACH_FIRST_PIECE"));
-            Assert.AreEqual(1, session.AchievementUnlocks("ACH_FIRST_PIECE"));
+            Assert.IsTrue(session.AchievementUnlocked("ACH_FIRST_HEIRLOOM"));
+            Assert.AreEqual(1, session.AchievementUnlocks("ACH_FIRST_HEIRLOOM"));
             session.ShotDockAt(PlaceId.Zamath);
             Assert.IsTrue(session.TryBuyMapPiece(2));
-            Assert.AreEqual(1, session.AchievementUnlocks("ACH_FIRST_PIECE"));
-            Assert.IsFalse(session.AchievementUnlocked("ACH_EMBARK"));
+            Assert.AreEqual(1, session.AchievementUnlocks("ACH_FIRST_HEIRLOOM"));
+            Assert.IsFalse(session.AchievementUnlocked("ACH_SARNS_REST"));
         }
 
         [Test]
@@ -147,8 +147,8 @@ namespace Caravans.Play.Tests
             Assert.AreEqual("Road to Sarn's Rest", session.BoundLabel());
             session.CompleteMapLeg();
             Assert.IsTrue(session.EndScreenUp);
-            Assert.IsTrue(session.AchievementUnlocked("ACH_EMBARK"));
-            Assert.AreEqual(1, session.AchievementUnlocks("ACH_EMBARK"));
+            Assert.IsTrue(session.AchievementUnlocked("ACH_SARNS_REST"));
+            Assert.AreEqual(1, session.AchievementUnlocks("ACH_SARNS_REST"));
             Assert.AreEqual("Rank 10", session.EndStat("standing"));
             Assert.AreEqual("0 of 15", session.EndStat("placesWon"));
             Assert.AreEqual("20100 coin", session.EndStat("mapCoin"));
@@ -184,7 +184,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(5, gate.OwnedMapPieces);
             Assert.AreEqual(day, gate.MapPieceDay(1));
             Assert.IsTrue(gate.MapJourneyUnlocked);
-            Assert.IsTrue(gate.AchievementUnlocked("ACH_FIRST_PIECE"));
+            Assert.IsTrue(gate.AchievementUnlocked("ACH_FIRST_HEIRLOOM"));
             Assert.IsFalse(gate.EndScreenUp);
 
             var finalRun = Bought();
@@ -202,7 +202,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(5, finalRun.OwnedMapPieces);
             Assert.IsTrue(finalRun.MapJourneyUnlocked);
             Assert.IsFalse(finalRun.EndScreenUp);
-            Assert.IsFalse(finalRun.AchievementUnlocked("ACH_EMBARK"));
+            Assert.IsFalse(finalRun.AchievementUnlocked("ACH_SARNS_REST"));
         }
 
         [Test]
@@ -215,8 +215,8 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(0, fresh.MapCoinPaid);
             Assert.IsFalse(fresh.MapJourneyUnlocked);
             Assert.IsFalse(fresh.MapPieceOwned(1));
-            Assert.IsFalse(fresh.AchievementUnlocked("ACH_FIRST_PIECE"));
-            Assert.IsFalse(fresh.AchievementUnlocked("ACH_EMBARK"));
+            Assert.IsFalse(fresh.AchievementUnlocked("ACH_FIRST_HEIRLOOM"));
+            Assert.IsFalse(fresh.AchievementUnlocked("ACH_SARNS_REST"));
             Assert.IsTrue(fresh.MapLogbookBlock().Contains("No Sarn Heirlooms yet."));
         }
 

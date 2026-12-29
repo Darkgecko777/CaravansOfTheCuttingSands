@@ -443,6 +443,7 @@ namespace Caravans.Play
             if (file != null && Enum.TryParse(file.returnTo, false, out PlaceId parsed))
                 home = parsed;
             Dock = home;
+            NoteVisit(home);
             Traveling = false;
             HoldTravel = false;
             CampPending = false;
@@ -461,7 +462,6 @@ namespace Caravans.Play
             rescueCount++;
             ClearMapTravel();
             // TODO: ACH_DRAGGED_HOME increments with RescueCount. A later bank's BankedCoin stays through this reset.
-            NoteStandingAchievements();
             EnsureMountStock();
             MarkSaveDue();
             Touch();

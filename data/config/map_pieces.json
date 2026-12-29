@@ -2,8 +2,8 @@
   "schemaVersion": 2,
   "piecesRequired": 5,
   "pieceText": "A Sarn Heirloom.",
-  "firstAchievement": "ACH_FIRST_PIECE",
-  "embarkAchievement": "ACH_EMBARK",
+  "firstAchievement": "ACH_FIRST_HEIRLOOM",
+  "embarkAchievement": "ACH_SARNS_REST",
   "pieces": [
     { "id": "MP-1", "sellerPlace": "Kharun", "seller": "Tamsa, Kharûn tavern keeper", "price": 600, "name": "Sarn Heirloom", "documentId": "DOC-SARN-01", "text": "Kharûn, the Draven road and the caves above it. A line leaves the road at the fourth cave. In the margin: 206." },
     { "id": "MP-2", "sellerPlace": "Zamath", "seller": "Lothe, Zamath tavern keeper", "price": 1900, "name": "Sarn Heirloom", "documentId": "DOC-SARN-02", "text": "Kaleth, Zamath and the water to Neth. A line runs into the Stand, then out to sea. In the margin: an eye on the shore." },

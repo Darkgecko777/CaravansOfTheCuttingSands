@@ -630,6 +630,7 @@ namespace Caravans.Play
             banditCoin = 0;
             embarkedDay = 1;
             achievements.Clear();
+            ClearVisitedPlaces();
             ClearMapTravel();
         }
 
@@ -753,9 +754,7 @@ namespace Caravans.Play
             endScreen = true;
             embarkedDay = Day;
             ClearEncounter();
-            MapPieceFile file = GameConfig.MapPieces;
-            if (file != null)
-                achievements.Unlock(file.embarkAchievement);
+            NoteEndingAchievements();
             Touch();
         }
 

@@ -1135,6 +1135,7 @@ namespace Caravans.Play
             PutStock(Dock, shelf, StockOf(Dock, shelf) + 1);
             Coin += net;
             NoteSale(good, net, Dock);
+            NoteBuyLow(basis, net);
             NoteTrade(good, false, net, saved);
             bool sameVisit = TakeVisitBuy(good);
             bool refreshed = false;
@@ -1170,7 +1171,6 @@ namespace Caravans.Play
             if (GetKharunRank() > rankBefore)
                 RankUpNotice = "Your standing with House Kharûn has risen to rank " + GetKharunRank() + ".";
 
-            NoteStandingAchievements();
             if (deal)
             {
                 ClearHaggle();
@@ -1918,7 +1918,6 @@ namespace Caravans.Play
         {
             kharunPoints = points < 0f ? 0f : points;
             RaiseAgentCap();
-            NoteStandingAchievements();
             Touch();
         }
 
@@ -1946,37 +1945,6 @@ namespace Caravans.Play
             RaiseAgentCap();
             if (toast && GetKharunRank() > before)
                 RankUpNotice = "Your standing with House Kharûn has risen to rank " + GetKharunRank() + ".";
-            NoteStandingAchievements();
-        }
-
-        const string RankAchievement = "ACH_RANK_5";
-        const string FlipAchievement = "ACH_FIRST_FLIP";
-
-        void NoteStandingAchievements()
-        {
-            if (GetKharunRank() >= 5 && !achievements.IsUnlocked(RankAchievement))
-                achievements.Unlock(RankAchievement);
-            if (AnyFlipSeen() && !achievements.IsUnlocked(FlipAchievement))
-                achievements.Unlock(FlipAchievement);
-        }
-
-        bool AnyFlipSeen()
-        {
-            for (int i = 0; i < kharunFlipSeen.Length; i++)
-            {
-                if (kharunFlipSeen[i])
-                    return true;
-            }
-
-            return false;
-        }
-
-        internal void PushAchievementsToSteam()
-        {
-            string[] ids;
-            int[] counts;
-            achievements.Export(out ids, out counts);
-            SteamAchievements.Push(ids);
         }
 
         public void AddPresence(PlaceId place, HouseId house, int coin)
@@ -2482,6 +2450,7 @@ namespace Caravans.Play
         {
             NoteLeg();
             Dock = place;
+            NoteVisit(place);
             Traveling = false;
             HoldTravel = false;
             CampPending = false;
@@ -3792,6 +3761,7 @@ namespace Caravans.Play
             SeedWeather();
             SpawnNpcs();
             ClearMapProgress();
+            NoteVisit(PlaceId.Kharun);
             ClearDeadEvents();
             ResetActions();
             ClearSpokenMemory();
@@ -3815,6 +3785,7 @@ namespace Caravans.Play
 
         void Touch()
         {
+            NoteHoard();
             Revision += 1;
         }
 

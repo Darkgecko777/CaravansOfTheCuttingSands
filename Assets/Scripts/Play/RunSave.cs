@@ -88,6 +88,7 @@ namespace Caravans.Play
 
         public string[] achievementIds;
         public int[] achievementFires;
+        public int[] visitedPlaces;
 
         public int runSeed;
         public long encounterRngState;

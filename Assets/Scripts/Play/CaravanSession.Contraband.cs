@@ -104,10 +104,12 @@ namespace Caravans.Play
             int price = TavernPay(Dock, good, StockOf(Dock, good), integrity);
             LastSoldNet = price;
             LastSoldBasis = stacks[index].Basis;
+            int basis = stacks[index].Basis;
             stacks.RemoveAt(index);
             PutStock(Dock, good, StockOf(Dock, good) + 1);
             Coin += price;
             NoteSale(good, price, Dock);
+            NoteBuyLow(basis, price);
             Touch();
             return true;
         }

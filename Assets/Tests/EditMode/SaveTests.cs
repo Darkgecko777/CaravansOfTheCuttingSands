@@ -593,8 +593,8 @@ namespace Caravans.Play.Tests
             Assert.Greater(save.saleCoin, 0);
             Assert.Greater(save.unitsSold, 0);
             Assert.IsTrue(save.bestSaleSeen);
-            Assert.IsTrue(session.AchievementUnlocked("ACH_FIRST_PIECE"));
-            Assert.IsTrue(HasAchievement(save, "ACH_FIRST_PIECE"));
+            Assert.IsTrue(session.AchievementUnlocked("ACH_FIRST_HEIRLOOM"));
+            Assert.IsTrue(HasAchievement(save, "ACH_FIRST_HEIRLOOM"));
             Assert.AreEqual(1, session.AgentCount);
             Assert.IsFalse(session.HagglerHired);
             Assert.IsTrue(session.GuardHired);

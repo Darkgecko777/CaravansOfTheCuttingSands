@@ -9,6 +9,15 @@ namespace Caravans.Steam
     public static class SteamAchievements
     {
         static readonly HashSet<string> pending = new HashSet<string>(StringComparer.Ordinal);
+        static readonly HashSet<string> live = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "ACH_SARNS_REST",
+            "ACH_FIRST_HEIRLOOM",
+            "ACH_EVERY_ROAD",
+            "ACH_SCRUBSTONE_HOARD",
+            "ACH_BUY_LOW",
+            "ACH_SWIFT_HANDS"
+        };
         static bool ready;
 
         public static bool Ready
@@ -40,7 +49,7 @@ namespace Caravans.Steam
             if (SteamManager.EditorSteamOff())
                 return;
 #endif
-            if (string.IsNullOrEmpty(apiName) || !SteamManager.Initialized)
+            if (string.IsNullOrEmpty(apiName) || !live.Contains(apiName) || !SteamManager.Initialized)
                 return;
             if (!ready)
             {

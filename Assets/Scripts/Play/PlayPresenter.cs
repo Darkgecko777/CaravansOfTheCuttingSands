@@ -342,6 +342,8 @@ namespace Caravans.Play
         {
             if (session != null)
                 session.PushAchievementsToSteam();
+            else
+                RunAchievements.PushLocal();
         }
 
         void ReleaseSteamSync()

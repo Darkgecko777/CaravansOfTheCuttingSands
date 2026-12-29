@@ -192,6 +192,7 @@ namespace Caravans.Play
             save.banditCoin = banditCoin;
             save.embarkedDay = embarkedDay < 1 ? 1 : embarkedDay;
             achievements.Export(out save.achievementIds, out save.achievementFires);
+            save.visitedPlaces = CaptureVisitedPlaces();
             save.runSeed = runSeed;
             save.encounterRngState = encounterRandom.State;
             save.rescueRngState = rescueRandom.State;
@@ -357,6 +358,9 @@ namespace Caravans.Play
             banditCoin = save.banditCoin;
             embarkedDay = save.embarkedDay;
             achievements.Import(save.achievementIds, save.achievementFires);
+            ApplyVisitedPlaces(save);
+            NoteOwnedHeirloom();
+            NoteHoard();
 
             House = HouseId.Kharun;
             Traveling = false;
@@ -385,7 +389,6 @@ namespace Caravans.Play
             tavernStockWeek = save.tavernStockWeek;
             EnsureTavernStock();
 
-            NoteStandingAchievements();
             ApplyActions(save);
             ApplyDeadEvents(save);
             if (save.onRoad)
