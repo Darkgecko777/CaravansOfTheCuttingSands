@@ -263,9 +263,27 @@ namespace Caravans.Play
         {
             if (view == null || boundSession == null)
                 return;
-            bool guard = boundSession.GuardHired && !boundSession.AgentParked("Guard");
-            bool haggler = boundSession.HagglerHired && !boundSession.AgentParked("Haggler");
-            view.SetEscorts(guard, haggler);
+            string first = null;
+            string second = null;
+            if (boundSession.SmugglerHired)
+                first = "Smuggler";
+            if (boundSession.HagglerHired)
+            {
+                if (first == null)
+                    first = "Haggler";
+                else
+                    second = "Haggler";
+            }
+
+            if (boundSession.SurvivalistHired)
+            {
+                if (first == null)
+                    first = "Survivalist";
+                else if (second == null)
+                    second = "Survivalist";
+            }
+
+            view.SetEscorts(first, second);
         }
 
         public void BindSession(CaravanSession session, TravelDemoChart bound)

@@ -421,12 +421,13 @@ namespace Caravans.Play
 
         bool HireBoardOpen()
         {
-            if (session.Traveling || session.Dock != PlaceId.Kharun || page != Page.Plaza || plazaSpot != PlazaSpot.Tavern)
+            if (session.Traveling || page != Page.Plaza || plazaSpot != PlazaSpot.Tavern)
                 return false;
             if (WantTavernEntry())
                 return false;
-            return session.CanHireAgent("Haggler") || session.CanHireAgent("Guard")
-                || session.AgentHired("Haggler") || session.AgentHired("Guard");
+            return session.CanHireAgent("Haggler") || session.CanHireAgent("Smuggler") || session.CanHireAgent("Survivalist")
+                || session.AgentHired("Haggler") || session.AgentHired("Smuggler") || session.AgentHired("Survivalist")
+                || !string.IsNullOrEmpty(session.TavernOfferRole());
         }
 
         string LatchedGeshHint()

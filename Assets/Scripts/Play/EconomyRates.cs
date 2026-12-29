@@ -222,14 +222,24 @@ namespace Caravans.Play
             get { return GameConfig.Agents.hagglerWage; }
         }
 
-        public static int GuardHire
+        public static int SmugglerHire
         {
-            get { return GameConfig.Agents.guardHire; }
+            get { return GameConfig.Agents.smugglerHire; }
         }
 
-        public static int GuardWage
+        public static int SmugglerWage
         {
-            get { return GameConfig.Agents.guardWage; }
+            get { return GameConfig.Agents.smugglerWage; }
+        }
+
+        public static int SurvivalistHire
+        {
+            get { return GameConfig.Agents.survivalistHire; }
+        }
+
+        public static int SurvivalistWage
+        {
+            get { return GameConfig.Agents.survivalistWage; }
         }
 
         public static float HagglerSpread

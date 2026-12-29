@@ -58,9 +58,9 @@ namespace Caravans.Play.Tests
             session.ForceRushCargoIndex(session.CargoCount - 1);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
-            session.ResolveOutcome(1, "b1");
+            session.ResolveOutcome(0, "b1");
             session.ForceRushCargoIndex(session.CargoCount - 1);
-            session.ResolveOutcome(1, "b1");
+            session.ResolveOutcome(0, "b1");
             session.ContinueEncounter();
             session.ClearRushCargoLossChance();
             Assert.Greater(session.RoadNoteCount, 0);
@@ -95,6 +95,7 @@ namespace Caravans.Play.Tests
 
             session.SetCoin(80000);
             session.SetKharunPoints(EconomyRates.StandingPointsPerRank);
+            session.ShotOfferAgent("Guard");
             Assert.IsTrue(session.TryHireAgent("Guard"));
             Assert.IsTrue(session.GuardHired);
             session.SetCaravan(2, session.AgentCount);

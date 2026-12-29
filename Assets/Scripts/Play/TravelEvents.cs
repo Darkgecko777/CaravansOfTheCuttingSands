@@ -8,8 +8,6 @@ namespace Caravans.Play
     // Live road events from data/config/travel_events.json and travel_event_odds.json.
     public static class TravelEvents
     {
-        const float BeatCapHours = 200f;
-
         static bool loaded;
         static readonly List<EncounterCard> cards = new List<EncounterCard>();
         static TravelOddsFile odds;
@@ -31,14 +29,14 @@ namespace Caravans.Play
             TravelEventsFile file = Read<TravelEventsFile>("travel_events.json");
             if (file == null || file.events == null)
                 throw new InvalidOperationException("travel_events.json did not parse.");
-            if (file.schemaVersion != 2)
-                throw new InvalidOperationException("travel_events.json schemaVersion must be 2.");
+            if (file.schemaVersion != 3)
+                throw new InvalidOperationException("travel_events.json schemaVersion must be 3.");
             for (int i = 0; i < file.events.Length; i++)
             {
                 EncounterCard card = file.events[i];
                 if (card == null || string.IsNullOrEmpty(card.id))
                     continue;
-                CheckPaidChoices(card);
+                CheckCard(card);
                 cards.Add(card);
             }
 
@@ -65,41 +63,6 @@ namespace Caravans.Play
             return null;
         }
 
-        public static float BeatHour(int index)
-        {
-            EnsureLoaded();
-            if (index < 0)
-                index = 0;
-            return odds.beatFirstHour + index * odds.beatEveryHours;
-        }
-
-        public static float TellLeadHours
-        {
-            get
-            {
-                EnsureLoaded();
-                return odds.tellLeadHours;
-            }
-        }
-
-        public static float TransitionOdds
-        {
-            get
-            {
-                EnsureLoaded();
-                return odds.transitionOdds;
-            }
-        }
-
-        public static float CampOdds
-        {
-            get
-            {
-                EnsureLoaded();
-                return odds.campOdds;
-            }
-        }
-
         public static int BadShiftCap
         {
             get
@@ -109,14 +72,30 @@ namespace Caravans.Play
             }
         }
 
-        public static float BeatCap
-        {
-            get { return BeatCapHours; }
-        }
-
         public static bool HasChart(PlaceId from, PlaceId to)
         {
             return Ordered(from, to) != null;
+        }
+
+        public static bool StaysInOneBiome(PlaceId from, PlaceId to)
+        {
+            TravelSegmentsFile.Segment[] order = Ordered(from, to);
+            if (order == null || order.Length == 0)
+                return true;
+            string first = null;
+            for (int i = 0; i < order.Length; i++)
+            {
+                TravelSegmentsFile.Segment segment = order[i];
+                if (segment == null)
+                    continue;
+                string terrain = segment.terrain ?? "";
+                if (first == null)
+                    first = terrain;
+                else if (!string.Equals(terrain, first, StringComparison.Ordinal))
+                    return false;
+            }
+
+            return true;
         }
 
         public static string Biome(PlaceId from, PlaceId to, float fraction)
@@ -221,21 +200,6 @@ namespace Caravans.Play
             return false;
         }
 
-        public static float Odds(string pace, string time, string weather, string biome)
-        {
-            EnsureLoaded();
-            float value = odds.oddsBase;
-            value *= RowOdds("pace", pace);
-            value *= RowOdds("time", time);
-            value *= RowOdds("weather", weather);
-            value *= RowOdds("biome", biome);
-            if (value < odds.oddsFloor)
-                value = odds.oddsFloor;
-            if (value > odds.oddsCap)
-                value = odds.oddsCap;
-            return value;
-        }
-
         public static int BadShift(string pace, string time, string weather)
         {
             EnsureLoaded();
@@ -245,24 +209,56 @@ namespace Caravans.Play
             return shift;
         }
 
-        public static EncounterCard DrawBeat(PlaceId from, PlaceId to, float hour, string biome, string[] nearPlaces, WeatherKind weather, Func<string, bool> hasFlag, HashSet<string> drawn, System.Random random)
+        public static bool ScriptedReplacement(PlaceId from, PlaceId to, Func<string, bool> hasFlag, out string id)
         {
             EnsureLoaded();
-            return Draw(true, from, to, hour, biome, nearPlaces, weather, null, null, hasFlag, drawn, random);
+            id = null;
+            for (int i = 0; i < cards.Count; i++)
+            {
+                EncounterCard card = cards[i];
+                if (card == null || card.draw == null)
+                    continue;
+                if (!string.Equals(card.draw.trigger, "scripted", StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(card.status, "scripted", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                string flag = !string.IsNullOrEmpty(card.draw.requireFlag) ? card.draw.requireFlag : card.requireFlag;
+                if (string.IsNullOrEmpty(flag) || hasFlag == null || !hasFlag(flag))
+                    continue;
+                string[] roads = card.draw.requireRoads != null && card.draw.requireRoads.Length > 0
+                    ? card.draw.requireRoads
+                    : card.requireRoads;
+                if (!RoadOk(roads, from, to))
+                    continue;
+                id = card.id;
+                return true;
+            }
+
+            return false;
         }
 
-        public static EncounterCard DrawCrossing(string fromTerrain, string toTerrain, System.Random random)
+        public static EncounterCard DrawBiome(PlaceId from, PlaceId to, string biome, string fromTerrain, string toTerrain, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random)
         {
             EnsureLoaded();
-            return Draw(false, PlaceId.Kharun, PlaceId.Kharun, 0f, "", null, WeatherKind.Clear, fromTerrain, toTerrain, null, null, random);
+            return Draw("biome", from, to, biome, fromTerrain, toTerrain, null, nearPlaces, hasFlag, cargoOk, drawn, random, true);
         }
 
-        static EncounterCard Draw(bool beat, PlaceId from, PlaceId to, float hour, string biome, string[] nearPlaces, WeatherKind weather, string fromTerrain, string toTerrain, Func<string, bool> hasFlag, HashSet<string> drawn, System.Random random)
+        public static EncounterCard DrawMidpoint(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random)
+        {
+            EnsureLoaded();
+            return Draw("biome", from, to, biome, null, null, null, nearPlaces, hasFlag, cargoOk, drawn, random, false);
+        }
+
+        public static EncounterCard DrawWeather(PlaceId from, PlaceId to, WeatherKind weather, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random)
+        {
+            EnsureLoaded();
+            return Draw("weather", from, to, "", null, null, weather.ToString().ToLowerInvariant(), nearPlaces, hasFlag, cargoOk, drawn, random, false);
+        }
+
+        static EncounterCard Draw(string trigger, PlaceId from, PlaceId to, string biome, string fromTerrain, string toTerrain, string weatherName, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, bool crossing)
         {
             var ready = new List<EncounterCard>();
             var weights = new List<float>();
             float sum = 0f;
-            string weatherName = weather.ToString().ToLowerInvariant();
             for (int i = 0; i < cards.Count; i++)
             {
                 EncounterCard card = cards[i];
@@ -271,36 +267,44 @@ namespace Caravans.Play
                 TravelDraw draw = card.draw;
                 if (draw == null || string.IsNullOrEmpty(draw.trigger))
                     continue;
-                if (beat)
+                if (!string.Equals(draw.trigger, trigger, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (drawn != null && drawn.Contains(card.id))
+                    continue;
+                bool transitionCard = draw.transitions != null && draw.transitions.Length > 0;
+                if (string.Equals(trigger, "biome", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (!string.Equals(draw.trigger, "beat", StringComparison.OrdinalIgnoreCase))
-                        continue;
-                    if (drawn != null && drawn.Contains(card.id))
-                        continue;
-                    if (CampPace(draw.paces))
-                        continue;
-                    if (!Listed(draw.biomes, biome))
-                        continue;
-                    if (!WhenOk(draw, hour))
-                        continue;
+                    if (crossing)
+                    {
+                        bool match = transitionCard && TransitionOk(draw, fromTerrain, toTerrain);
+                        bool pool = !transitionCard && BiomePool(draw.biomes, biome);
+                        if (!match && !pool)
+                            continue;
+                    }
+                    else
+                    {
+                        if (transitionCard)
+                            continue;
+                        if (!BiomePool(draw.biomes, biome))
+                            continue;
+                    }
+                }
+                else if (string.Equals(trigger, "weather", StringComparison.OrdinalIgnoreCase))
+                {
                     if (!Listed(draw.weather, weatherName))
                         continue;
-                    if (draw.nearPlaces != null && draw.nearPlaces.Length > 0 && !AnyListed(draw.nearPlaces, nearPlaces))
-                        continue;
-                    if (!RoadOk(draw.requireRoads, from, to))
-                        continue;
-                    if (!string.IsNullOrEmpty(draw.requireFlag) && (hasFlag == null || !hasFlag(draw.requireFlag)))
-                        continue;
-                    if (!string.IsNullOrEmpty(draw.blockFlag) && hasFlag != null && hasFlag(draw.blockFlag))
-                        continue;
                 }
-                else
-                {
-                    if (!string.Equals(draw.trigger, "crossing", StringComparison.OrdinalIgnoreCase))
-                        continue;
-                    if (!TransitionOk(draw, fromTerrain, toTerrain))
-                        continue;
-                }
+
+                if (draw.nearPlaces != null && draw.nearPlaces.Length > 0 && !AnyListed(draw.nearPlaces, nearPlaces))
+                    continue;
+                if (!RoadOk(draw.requireRoads, from, to))
+                    continue;
+                if (!string.IsNullOrEmpty(draw.requireFlag) && (hasFlag == null || !hasFlag(draw.requireFlag)))
+                    continue;
+                if (!string.IsNullOrEmpty(draw.blockFlag) && hasFlag != null && hasFlag(draw.blockFlag))
+                    continue;
+                if (!CargoOk(draw.requiresCargoTypes, cargoOk))
+                    continue;
 
                 float weight = draw.weight > 0f ? draw.weight : 1f;
                 ready.Add(card);
@@ -324,60 +328,51 @@ namespace Caravans.Play
             return ready[ready.Count - 1];
         }
 
-        static void CheckPaidChoices(EncounterCard card)
+        static void CheckCard(EncounterCard card)
         {
-            if (card.choices == null)
-                return;
-            bool paid = false;
-            bool free = false;
-            for (int c = 0; c < card.choices.Length; c++)
+            string agent = card.agent ?? "";
+            if (!string.Equals(agent, "smuggler", StringComparison.Ordinal)
+                && !string.Equals(agent, "haggler", StringComparison.Ordinal)
+                && !string.Equals(agent, "survivalist", StringComparison.Ordinal)
+                && !string.Equals(agent, "none", StringComparison.Ordinal))
+                throw new InvalidOperationException(card.id + " agent must be smuggler, haggler, survivalist, or none.");
+            if (card.choices == null || card.choices.Length != 3)
+                throw new InvalidOperationException(card.id + " needs three choices.");
+            for (int c = 0; c < 3; c++)
             {
                 EncounterChoice choice = card.choices[c];
-                if (choice == null)
-                    continue;
-                if (choice.apCost != 0 && choice.apCost != 1)
-                    throw new InvalidOperationException(card.id + " apCost must be 0 or 1.");
-                string waived = choice.waivedBy ?? "";
-                if (waived.Length > 0
-                    && !string.Equals(waived, "Guard", StringComparison.Ordinal)
-                    && !string.Equals(waived, "Haggler", StringComparison.Ordinal))
-                    throw new InvalidOperationException(card.id + " waivedBy must be empty, Guard, or Haggler.");
-                if (choice.apCost > 0)
-                    paid = true;
-                else
-                    free = true;
+                if (choice == null || choice.apCost != c)
+                    throw new InvalidOperationException(card.id + " choices must cost 0, 1, then 2 AP.");
             }
-
-            if (paid && !free)
-                throw new InvalidOperationException(card.id + " has a paid choice and no free choice.");
         }
 
-        static bool CampPace(string[] paces)
+        static bool CargoOk(string[] types, Func<string, bool> cargoOk)
         {
-            return paces != null && paces.Length == 1 && string.Equals(paces[0], "Camp", StringComparison.OrdinalIgnoreCase);
-        }
-
-        static bool WhenOk(TravelDraw draw, float hour)
-        {
-            string when = draw.when;
-            if (string.Equals(when, "twilight", StringComparison.OrdinalIgnoreCase))
-            {
-                bool dawn = hour >= 5f && hour < 6f;
-                bool dusk = hour >= 17f && hour < 18f;
-                if (string.Equals(draw.twilight, "dawn", StringComparison.OrdinalIgnoreCase))
-                    return dawn;
-                if (string.Equals(draw.twilight, "dusk", StringComparison.OrdinalIgnoreCase))
-                    return dusk;
-                return dawn || dusk;
-            }
-
-            if (string.IsNullOrEmpty(when) || string.Equals(when, "either", StringComparison.OrdinalIgnoreCase))
+            if (types == null || types.Length == 0)
                 return true;
-            bool day = TravelScale.IsDayHour(hour);
-            if (string.Equals(when, "day", StringComparison.OrdinalIgnoreCase))
-                return day;
-            if (string.Equals(when, "night", StringComparison.OrdinalIgnoreCase))
-                return !day;
+            if (cargoOk == null)
+                return false;
+            for (int i = 0; i < types.Length; i++)
+            {
+                if (cargoOk(types[i]))
+                    return true;
+            }
+
+            return false;
+        }
+
+        static bool BiomePool(string[] biomes, string biome)
+        {
+            if (biomes == null || biomes.Length == 0)
+                return false;
+            for (int i = 0; i < biomes.Length; i++)
+            {
+                if (string.Equals(biomes[i], "any", StringComparison.OrdinalIgnoreCase))
+                    return true;
+                if (!string.IsNullOrEmpty(biome) && string.Equals(biomes[i], biome, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
             return false;
         }
 
@@ -530,14 +525,6 @@ namespace Caravans.Play
         static bool Same(string road, string place)
         {
             return string.Equals(road, place, StringComparison.OrdinalIgnoreCase);
-        }
-
-        static float RowOdds(string group, string key)
-        {
-            TravelOddsRow row = Row(group, key);
-            if (row == null || row.odds <= 0f)
-                return 1f;
-            return row.odds;
         }
 
         static int RowShift(string group, string key)

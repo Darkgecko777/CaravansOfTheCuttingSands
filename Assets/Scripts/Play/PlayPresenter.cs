@@ -2379,8 +2379,8 @@ namespace Caravans.Play
                 }
             }
 
-            float rowH = hinted ? 76f : 64f;
-            float step = hinted ? 88f : 76f;
+            float rowH = hinted ? 96f : 64f;
+            float step = hinted ? 108f : 76f;
             float buttonBlock = choices ? rowH + step * (rows - 1) : 64f;
             float panelH = 112f + textH + 28f + buttonBlock + 56f;
             if (panelH < 520f)

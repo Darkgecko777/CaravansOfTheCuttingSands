@@ -678,8 +678,8 @@ namespace Caravans.FrontDoor
         public const string BuyGatesLetter = "Master, your packs are empty when you start out. Start at the Market: click its seal below.\nGesh";
         public const string BuyMarketBody = "Buy where goods are plentiful and prices are low. Your packs hold four units, up to ten weight.";
         public const string BuyMarketLetter = "Buy where goods are plentiful and prices are low. Your packs hold four units, up to ten weight.\nGesh";
-        public const string RouteBody = "Pick a road on the map to light it up. The hours shown are for Steady pace. Kaleth is the short hop from here, a little under half a day.";
-        public const string RouteLetter = "Pick a road on the map to light it up. The hours shown are for Steady pace. The Kaleth road out of Kharûn is the short hop, a little under half a day.\nGesh";
+        public const string RouteBody = "Pick a road on the map to light it up. Kaleth is the short hop from here.";
+        public const string RouteLetter = "Pick a road on the map to light it up. Kaleth is the short hop from here.\nGesh";
         public const string DepartBody = "Top up your skins and ration bag here if they're low. When you press Embark, you leave straight away.";
         public const string DepartLetter = "Top up your skins and ration bag at the Gates if they're low. When you press Embark, you leave straight away.\nGesh";
         public const string PaceBody = "Steady is the normal pace.";
@@ -714,8 +714,8 @@ namespace Caravans.FrontDoor
         public const string ActionsLetter = "Action points buy town errands and safer road choices. Resting in a town refills them, once per visit.\nGesh";
         public const string SwiftBody = "A sand swift costs two action points. It brings back word of what a neighbouring town wants most and has the most of.";
         public const string SwiftLetter = "A sand swift costs two action points. It brings back word of what a neighbouring town wants most and has the most of.\nGesh";
-        public const string HireBody = "Agents are hired in Kharûn, and they're paid a wage every day. If you can't pay it, they leave.";
-        public const string HireLetter = "Agents are hired in Kharûn, and they're paid a wage every day. If you can't pay it, they leave.\nGesh";
+        public const string HireBody = "Some taverns have an agent looking for work. Agents are paid a wage every day, and if you can't pay it, they leave.";
+        public const string HireLetter = "Some taverns have an agent looking for work. Agents are paid a wage every day, and if you can't pay it, they leave.\nGesh";
         public const string SarnFirstBody = "That's a Sarn Heirloom, old writing by Sarn on molt-skin, Master. Nobody knows what it's for, but there may be others out there.";
         public const string SarnFirstLetter = "I hear you bought a Sarn Heirloom, old writing by Sarn on molt-skin. Nobody knows what it's for, but there may be others out there.\nGesh";
         public const string SarnAllBody = "You have all five Sarn Heirlooms, Master. Why not pay a visit to Sarn's Rest?";

@@ -763,6 +763,40 @@ namespace Caravans.Play
             AdvanceClock(GateSteadyHours);
             kitFactor = 1f;
             roadDrink = false;
+            mapLeg = toRest ? MapLegKind.ToRest : MapLegKind.Return;
+            travelFrom = PlaceId.Westmark;
+            travelTo = PlaceId.Westmark;
+            NoteEventDestination();
+            if (TravelConsequences && !SuppressEncounters)
+            {
+                StretchChecks++;
+                BeginTriggers();
+                midpointFired = true;
+                FireMidpoint();
+                CatchWeather();
+                if (EncounterPending || cardQueue.Count > 0)
+                {
+                    pendingMapJump = toRest ? 1 : 2;
+                    HoldTravel = true;
+                    Touch();
+                    return;
+                }
+            }
+
+            FinishMapJump(toRest);
+        }
+
+        void FinishPendingMapJump()
+        {
+            if (pendingMapJump == 0)
+                return;
+            bool toRest = pendingMapJump == 1;
+            pendingMapJump = 0;
+            FinishMapJump(toRest);
+        }
+
+        void FinishMapJump(bool toRest)
+        {
             if (!toRest)
             {
                 atRest = false;

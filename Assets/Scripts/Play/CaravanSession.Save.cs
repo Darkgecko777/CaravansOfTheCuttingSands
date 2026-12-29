@@ -94,12 +94,15 @@ namespace Caravans.Play
             save.seenCharacters = ExportSeenCharacters();
             save.packBeasts = packBeasts == null ? new int[0] : (int[])packBeasts.Clone();
             save.hagglerHired = hagglerHired;
-            save.guardHired = guardHired;
-            save.hagglerParked = hagglerParked;
-            save.hagglerPark = hagglerPark;
-            save.guardParked = guardParked;
-            save.guardPark = guardPark;
-            save.agentCap = agentCap;
+            save.guardHired = smugglerHired;
+            save.smugglerHired = smugglerHired;
+            save.survivalistHired = survivalistHired;
+            save.hagglerParked = false;
+            save.hagglerPark = 0;
+            save.guardParked = false;
+            save.guardPark = 0;
+            save.agentCap = AgentSlots;
+            CaptureTavernOffers(save);
             save.roadNotes = roadNotes.ToArray();
             save.messengerReports = messengerReports.ToArray();
             save.rumoursHeard = rumoursHeard.ToArray();
@@ -244,19 +247,9 @@ namespace Caravans.Play
             stableId = save.stableId ?? "";
             ImportSeenCharacters(save.seenCharacters);
             packBeasts = (int[])save.packBeasts.Clone();
-            hagglerHired = save.hagglerHired;
-            guardHired = save.guardHired;
-            hagglerParked = save.hagglerParked && hagglerHired;
-            hagglerPark = save.hagglerPark;
-            guardParked = save.guardParked && guardHired;
-            guardPark = save.guardPark;
-            if (hagglerPark < 0 || hagglerPark >= WorldIds.PlaceCount)
-                hagglerParked = false;
-            if (guardPark < 0 || guardPark >= WorldIds.PlaceCount)
-                guardParked = false;
-            agentCap = save.agentCap < 0 ? 0 : save.agentCap;
-            if (agentCap > 2)
-                agentCap = 2;
+            hagglerHired = save.hagglerHired || save.hagglerParked;
+            smugglerHired = save.smugglerHired || save.guardHired || save.guardParked;
+            survivalistHired = save.survivalistHired;
             roadNotes.Clear();
             for (int i = 0; i < save.roadNotes.Length; i++)
                 roadNotes.Add(save.roadNotes[i]);
@@ -373,7 +366,6 @@ namespace Caravans.Play
             ClearSupplyFlags();
             RankUpNotice = null;
             lastNotice = string.Empty;
-            RaiseAgentCap();
             SyncHiredCount();
             if (save.runSeed == 0)
                 BindStreams(RunRandom.FreshSeed());
@@ -388,9 +380,11 @@ namespace Caravans.Play
             ApplyMountStock(save);
             tavernStockWeek = save.tavernStockWeek;
             EnsureTavernStock();
+            ApplyTavernOffers(save);
 
             ApplyActions(save);
             ApplyDeadEvents(save);
+            ApplyGates(save);
             if (save.onRoad)
                 ApplyRoad(save);
             Touch();
@@ -414,15 +408,26 @@ namespace Caravans.Play
             save.encounterPending = EncounterPending;
             save.encounterResolved = EncounterResolved;
             save.encounterResult = EncounterResult ?? "";
-            save.beatSchedule = beatSchedule;
-            save.beatRolling = beatRolling;
-            save.beatIndex = beatIndex;
-            save.pendingBeatId = pendingBeatId ?? "";
-            save.heldArmId = heldArmId ?? "";
+            save.beatSchedule = triggerLive;
+            save.beatRolling = false;
+            save.beatIndex = 0;
+            save.pendingBeatId = "";
+            save.heldArmId = "";
             save.drawnThisLeg = new string[drawnThisLeg.Count];
             drawnThisLeg.CopyTo(save.drawnThisLeg);
             save.crossedBounds = new int[crossedBounds.Count];
             crossedBounds.CopyTo(save.crossedBounds);
+            save.triggerLive = triggerLive;
+            save.midpointFired = midpointFired;
+            save.scriptedThisLeg = scriptedThisLeg;
+            save.scriptedFired = scriptedFired;
+            save.skipLegEvents = skipLegEvents;
+            save.lastWeather = (int)lastWeather;
+            save.eventDestKnown = eventDestKnown;
+            save.eventDest = (int)eventDest;
+            save.pendingMapJump = pendingMapJump;
+            save.queuedCards = cardQueue.ToArray();
+            save.pendingGates = CaptureGates();
             save.mapLeg = (int)mapLeg;
             save.mapFromX = mapFrom.x;
             save.mapFromY = mapFrom.y;
@@ -475,6 +480,35 @@ namespace Caravans.Play
             }
 
             return rows;
+        }
+
+        RunSave.GateCheckRow[] CaptureGates()
+        {
+            var rows = new RunSave.GateCheckRow[pendingGate.Count];
+            int n = 0;
+            foreach (KeyValuePair<GoodId, string> pair in pendingGate)
+            {
+                rows[n] = new RunSave.GateCheckRow { good = (int)pair.Key, result = pair.Value ?? "" };
+                n++;
+            }
+
+            return rows;
+        }
+
+        void ApplyGates(RunSave save)
+        {
+            pendingGate.Clear();
+            if (save.pendingGates == null)
+                return;
+            for (int i = 0; i < save.pendingGates.Length; i++)
+            {
+                RunSave.GateCheckRow row = save.pendingGates[i];
+                if (row == null || string.IsNullOrEmpty(row.result))
+                    continue;
+                if (row.good < 0 || row.good >= WorldIds.GoodCount)
+                    continue;
+                pendingGate[(GoodId)row.good] = row.result;
+            }
         }
 
         void ApplyDeadEvents(RunSave save)
@@ -571,11 +605,30 @@ namespace Caravans.Play
                 HoldTravel = false;
             }
 
-            beatSchedule = save.beatSchedule;
-            beatRolling = save.beatRolling;
-            beatIndex = save.beatIndex < 0 ? 0 : save.beatIndex;
-            pendingBeatId = string.IsNullOrEmpty(save.pendingBeatId) ? null : save.pendingBeatId;
-            heldArmId = string.IsNullOrEmpty(save.heldArmId) ? null : save.heldArmId;
+            triggerLive = save.triggerLive || save.beatSchedule;
+            midpointFired = save.midpointFired;
+            scriptedThisLeg = save.scriptedThisLeg;
+            scriptedFired = save.scriptedFired;
+            skipLegEvents = save.skipLegEvents;
+            int weatherNow = save.lastWeather;
+            if (weatherNow < 0 || weatherNow > (int)WeatherKind.Sandstorm)
+                weatherNow = 0;
+            lastWeather = (WeatherKind)weatherNow;
+            eventDestKnown = save.eventDestKnown;
+            if (save.eventDest >= 0 && save.eventDest < WorldIds.PlaceCount)
+                eventDest = (PlaceId)save.eventDest;
+            pendingMapJump = save.pendingMapJump;
+            cardQueue.Clear();
+            if (save.queuedCards != null)
+            {
+                for (int i = 0; i < save.queuedCards.Length; i++)
+                {
+                    if (!string.IsNullOrEmpty(save.queuedCards[i]))
+                        cardQueue.Enqueue(save.queuedCards[i]);
+                }
+            }
+
+            ApplyGates(save);
             drawnThisLeg.Clear();
             if (save.drawnThisLeg != null)
             {

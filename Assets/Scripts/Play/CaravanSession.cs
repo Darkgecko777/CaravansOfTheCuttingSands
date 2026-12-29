@@ -293,10 +293,10 @@ namespace Caravans.Play
             return shelves[(int)place, (int)good].Cap;
         }
 
-        // A travelling haggler uses the tighter spread. A parked haggler does not. Standing does not change it.
+        // A hired haggler uses the tighter spread. Standing does not change it.
         public float MerchantSpread()
         {
-            if (hagglerHired && !hagglerParked)
+            if (hagglerHired)
                 return EconomyRates.HagglerSpread;
             return EconomyRates.MerchantSpread;
         }
@@ -850,10 +850,6 @@ namespace Caravans.Play
 
         void RememberParkedTowns()
         {
-            if (hagglerHired && hagglerParked)
-                RememberTown((PlaceId)hagglerPark);
-            if (guardHired && guardParked)
-                RememberTown((PlaceId)guardPark);
         }
 
         int QuoteBuy(PlaceId place, GoodId good)
@@ -1261,7 +1257,10 @@ namespace Caravans.Play
             EncounterChoice row = card.choices[choice];
             if (row == null)
                 return false;
-            if (EncounterApCost(row) > 0 && ActionPoints <= 0)
+            int cost = EncounterApCost(row);
+            if (cost > 0 && ActionPoints < cost)
+                return false;
+            if (PaidChoiceShortOnRations(row))
                 return false;
             int coin = EncounterCoinCost(row);
             if (coin > 0 && Coin < coin)
@@ -1295,9 +1294,23 @@ namespace Caravans.Play
         {
             if (choice == null || choice.apCost <= 0)
                 return 0;
-            if (!string.IsNullOrEmpty(choice.waivedBy) && HasSkill(choice.waivedBy))
+            if (choice.apCost == 1 && CardAgentHired())
                 return 0;
             return choice.apCost;
+        }
+
+        bool CardAgentHired()
+        {
+            EncounterCard card = EncounterCards.Find(EncounterId);
+            if (card == null || string.IsNullOrEmpty(card.agent))
+                return false;
+            if (string.Equals(card.agent, "smuggler", System.StringComparison.OrdinalIgnoreCase))
+                return smugglerHired;
+            if (string.Equals(card.agent, "haggler", System.StringComparison.OrdinalIgnoreCase))
+                return hagglerHired;
+            if (string.Equals(card.agent, "survivalist", System.StringComparison.OrdinalIgnoreCase))
+                return survivalistHired;
+            return false;
         }
 
         static int EncounterCoinCost(EncounterChoice choice)
@@ -1444,10 +1457,12 @@ namespace Caravans.Play
 
         public bool HasSkill(string tag)
         {
-            if (tag == "Guard")
-                return guardHired && !guardParked;
+            if (tag == "Smuggler" || tag == "Guard")
+                return smugglerHired;
             if (tag == "Haggler")
-                return hagglerHired && !hagglerParked;
+                return hagglerHired;
+            if (tag == "Survivalist")
+                return survivalistHired;
             return false;
         }
 
@@ -1521,13 +1536,15 @@ namespace Caravans.Play
             EncounterResult = null;
             EncounterId = null;
             ClearScriptCard();
-            if (!string.IsNullOrEmpty(heldArmId))
+            PresentNextQueued();
+            if (EncounterPending)
             {
-                EncounterId = heldArmId;
-                heldArmId = null;
+                Touch();
+                return;
             }
 
             ReleaseAfterCard();
+            FinishPendingMapJump();
             if (mapLeg == MapLegKind.Final)
                 SyncFinalCardHour();
             Touch();
@@ -1622,37 +1639,33 @@ namespace Caravans.Play
             if (left > toEnd)
                 left = toEnd;
             int guard = 0;
-            while (left > 0.00001f && guard < 8)
+            while (left > 0.00001f && guard < 48)
             {
                 guard++;
                 float untilEvent = HoursUntilEncounter();
                 float untilCross = HoursUntilCrossing();
-                bool crossFirst = untilCross <= left + 0.00001f && untilCross + 0.00001f < untilEvent;
-                if (crossFirst)
+                float untilMid = HoursUntilMidpoint();
+                float untilWeather = HoursUntilWeatherChange();
+                float until = untilEvent;
+                if (untilCross < until)
+                    until = untilCross;
+                if (untilMid < until)
+                    until = untilMid;
+                if (untilWeather < until)
+                    until = untilWeather;
+                if (until <= left + 0.00001f)
                 {
-                    if (untilCross > 0.00001f)
-                        MoveRoadHours(untilCross);
-                    left -= untilCross;
+                    if (until > 0.00001f)
+                        MoveRoadHours(until);
+                    left -= until;
                     if (left < 0f)
                         left = 0f;
                     if (deathPending)
                         return;
-                    RollCrossing();
-                    if (HoldTravel || deathPending)
-                        return;
-                    continue;
-                }
-
-                if (untilEvent <= left + 0.00001f)
-                {
-                    if (untilEvent > 0.00001f)
-                        MoveRoadHours(untilEvent);
-                    left -= untilEvent;
-                    if (left < 0f)
-                        left = 0f;
-                    if (deathPending)
-                        return;
-                    OpenScheduledEncounter();
+                    if (untilEvent <= until + 0.00001f && encounterArmed)
+                        OpenScheduledEncounter();
+                    else
+                        CatchTriggers();
                     if (HoldTravel || deathPending)
                         return;
                     continue;
@@ -1660,6 +1673,7 @@ namespace Caravans.Play
 
                 MoveRoadHours(left);
                 left = 0f;
+                CatchTriggers();
             }
 
             if (deathPending)
@@ -1703,12 +1717,6 @@ namespace Caravans.Play
 
             if (!TravelConsequences && Traveling)
                 return;
-            if (beatSchedule && mapLeg == MapLegKind.None)
-            {
-                StepBeat();
-                return;
-            }
-
             encounterArmed = false;
             if (mapLeg == MapLegKind.Final)
             {
@@ -1717,37 +1725,7 @@ namespace Caravans.Play
                 return;
             }
 
-            if (mapLeg == MapLegKind.ToRest || mapLeg == MapLegKind.Return)
-            {
-                if (!TryOpenMapPoolCard())
-                    DropScheduledEncounter();
-                return;
-            }
-
-            string id = EncounterId;
-            if (string.IsNullOrEmpty(id))
-            {
-                id = EncounterCards.Pick(
-                    EncounterTable.Eligible(travelFrom, travelTo, LegWeather),
-                    travelFrom,
-                    travelTo,
-                    Hour,
-                    HasRunFlag,
-                    encounterRandom);
-            }
-
-            if (string.IsNullOrEmpty(id))
-            {
-                DropScheduledEncounter();
-                return;
-            }
-
-            EncounterId = id;
-            EncounterPending = true;
-            EncounterResolved = false;
-            EncounterResult = null;
-            HoldTravel = true;
-            Touch();
+            DropScheduledEncounter();
         }
 
         public void MakeCamp()
@@ -1772,7 +1750,6 @@ namespace Caravans.Play
             AwaitingPace = true;
             HoldTravel = true;
             lastNotice = CampSentence(hours);
-            TryCampCard();
             Touch();
         }
 
@@ -1917,7 +1894,6 @@ namespace Caravans.Play
         public void SetKharunPoints(float points)
         {
             kharunPoints = points < 0f ? 0f : points;
-            RaiseAgentCap();
             Touch();
         }
 
@@ -1942,7 +1918,6 @@ namespace Caravans.Play
                 return;
             int before = GetKharunRank();
             kharunPoints += delta;
-            RaiseAgentCap();
             if (toast && GetKharunRank() > before)
                 RankUpNotice = "Your standing with House Kharûn has risen to rank " + GetKharunRank() + ".";
         }
@@ -2064,6 +2039,8 @@ namespace Caravans.Play
                 return true;
             }
 
+            eventDestKnown = true;
+            eventDest = destination;
             CheckLeg();
             Touch();
             return true;
@@ -2074,45 +2051,7 @@ namespace Caravans.Play
             if (SuppressEncounters || (!TravelConsequences && Traveling))
                 return;
             StretchChecks++;
-            string scripted;
-            if (mapLeg == MapLegKind.None && EncounterCards.ScriptedReplacement(travelFrom, travelTo, HasRunFlag, out scripted))
-            {
-                ArmEncounter(scripted);
-                return;
-            }
-
-            if (mapLeg == MapLegKind.None && TravelEvents.HasChart(travelFrom, travelTo))
-            {
-                BeginBeats();
-                return;
-            }
-
-            float chance = EncounterTable.Chance(ChosenPace);
-            if (encounterRandom.NextDouble() >= chance)
-            {
-                ClearEncounter();
-                return;
-            }
-
-            ArmEncounter(null);
-        }
-
-        void ArmEncounter(string lockedId)
-        {
-            ResetBeatArm();
-            int min = GameConfig.Encounters.fireHourMin;
-            int max = GameConfig.Encounters.fireHourMax;
-            if (min < 1)
-                min = 1;
-            if (max < min)
-                max = min;
-            EncounterId = lockedId;
-            EncounterHour = encounterRandom.Next(min, max + 1);
-            encounterArmed = true;
-            EncounterPending = false;
-            EncounterResolved = false;
-            EncounterResult = null;
-            HoldTravel = false;
+            BeginTriggers();
         }
 
         // Arrive drops an arm that has not fired. The flag stays, so the next matching departure arms it again.
@@ -2125,12 +2064,11 @@ namespace Caravans.Play
             EncounterId = null;
             EncounterHour = -1f;
             ClearScriptCard();
-            ResetBeatArm();
+            ResetTriggers();
         }
 
         void ApplyOutcome(EncounterOutcome outcome)
         {
-            bool camp = false;
             cargoNoRoom = false;
             EncounterEffects effects = outcome == null ? null : outcome.effects;
             if (effects != null)
@@ -2159,10 +2097,10 @@ namespace Caravans.Play
                     TravelDistance += DistanceForHours(effects.shortcutHours);
                     if (TravelDistance > edgeLength)
                         TravelDistance = edgeLength;
+                    CatchTriggers();
                 }
 
-                if (effects.camp)
-                    camp = true;
+                StoreGateCheck(effects);
                 if (effects.fillKit)
                 {
                     WaterLitres = KitWaterCapacity;
@@ -2206,10 +2144,7 @@ namespace Caravans.Play
             if (cargoNoRoom)
                 EncounterResult = string.IsNullOrEmpty(EncounterResult) ? "You don't have room to carry it." : EncounterResult + "You don't have room to carry it.";
             EncounterResolved = true;
-            if (camp)
-                OpenCamp();
-            else
-                Touch();
+            Touch();
         }
 
         void ApplyKitDelta(float waterDelta, float rationDelta)
@@ -2470,15 +2405,6 @@ namespace Caravans.Play
             Touch();
         }
 
-        // An encounter outcome can still open camp.
-        void OpenCamp()
-        {
-            HoldTravel = true;
-            CampPending = true;
-            ResampleWeather();
-            Touch();
-        }
-
         void SpendWindow(float hours, float kit, bool onRoad)
         {
             if (hours <= 0f)
@@ -2622,6 +2548,7 @@ namespace Caravans.Play
 
             EnsureMountStock();
             EnsureTavernStock();
+            EnsureTavernOffers();
         }
 
         static void Consider(ref float step, ref int hit, float threshold, int id)
@@ -3700,6 +3627,7 @@ namespace Caravans.Play
             npcRandom = RunRandom.ForStream(seed, 0x4E5C0DE5UL);
             weatherRandom = RunRandom.ForStream(seed, 0x57EA7E12UL);
             BindMountStream(seed);
+            BindTavernOfferStream(seed);
             lineRandom = null;
         }
 
@@ -3710,7 +3638,6 @@ namespace Caravans.Play
             OpenShelves();
 
             kharunPoints = 0f;
-            agentCap = 0;
             ClearTownQuotes();
             RankUpNotice = null;
             for (int i = 0; i < kharunFlipSeen.Length; i++)
@@ -3768,6 +3695,9 @@ namespace Caravans.Play
             EnsureMountStock();
             tavernStockWeek = -1;
             EnsureTavernStock();
+            tavernOffers = null;
+            tavernOfferMonth = -1;
+            EnsureTavernOffers();
         }
 
         void SitAtKharun()

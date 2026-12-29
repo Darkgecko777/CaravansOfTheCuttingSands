@@ -35,11 +35,16 @@ namespace Caravans.Play
         public bool scoutHired;
         public bool hagglerHired;
         public bool guardHired;
+        public bool smugglerHired;
+        public bool survivalistHired;
         public bool hagglerParked;
         public int hagglerPark;
         public bool guardParked;
         public int guardPark;
         public int agentCap;
+        public int tavernOfferMonth;
+        public int[] tavernOffers;
+        public long tavernOfferRngState;
         public string[] roadNotes;
         public string[] messengerReports;
         public string[] rumoursHeard;
@@ -160,6 +165,24 @@ namespace Caravans.Play
         public int rumourPickGood2;
         public int cargoMostGood;
         public bool campCardThisLeg;
+        public bool triggerLive;
+        public bool midpointFired;
+        public bool scriptedThisLeg;
+        public bool scriptedFired;
+        public bool skipLegEvents;
+        public int lastWeather;
+        public bool eventDestKnown;
+        public int eventDest;
+        public int pendingMapJump;
+        public string[] queuedCards;
+        public GateCheckRow[] pendingGates;
+
+        [Serializable]
+        public class GateCheckRow
+        {
+            public int good;
+            public string result;
+        }
 
         [Serializable]
         public class PriceTipRow

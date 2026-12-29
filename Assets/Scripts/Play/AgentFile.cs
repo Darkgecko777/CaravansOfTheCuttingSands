@@ -7,8 +7,10 @@ namespace Caravans.Play
     {
         public int hagglerHire;
         public int hagglerWage;
-        public int guardHire;
-        public int guardWage;
+        public int smugglerHire;
+        public int smugglerWage;
+        public int survivalistHire;
+        public int survivalistWage;
         public float hagglerSpread;
         public float rushCargoLossChance;
     }

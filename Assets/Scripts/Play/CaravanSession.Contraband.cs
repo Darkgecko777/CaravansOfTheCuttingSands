@@ -141,11 +141,17 @@ namespace Caravans.Play
         void InspectOnArrival()
         {
             inspectionNotice = "";
+            var settled = new HashSet<GoodId>();
+            var notes = new List<string>();
+            ResolvePendingGates(settled, notes);
+
             var goods = new List<GoodId>();
             var names = new List<string>();
             for (int i = 0; i < WorldIds.GoodCount; i++)
             {
                 var good = (GoodId)i;
+                if (settled.Contains(good))
+                    continue;
                 if (!EconomyCatalog.IsContraband(Dock, good) || CargoOf(good) <= 0)
                     continue;
                 goods.Add(good);
@@ -155,6 +161,9 @@ namespace Caravans.Play
             if (goods.Count == 0)
             {
                 inspectionForce = InspectionForce.Random;
+                pendingGate.Clear();
+                if (notes.Count > 0)
+                    inspectionNotice = JoinNotes(notes);
                 return;
             }
 
@@ -180,7 +189,7 @@ namespace Caravans.Play
             else
             {
                 int roll = InspectionRoll();
-                int chance = EconomyCatalog.IsCity(Dock) ? 150 : 80;
+                int chance = smugglerHired ? 10 : (EconomyCatalog.IsCity(Dock) ? 150 : 80);
                 hit = roll % 1000 < chance;
                 fine = (roll / 1000) % 2 == 1;
             }
@@ -188,27 +197,102 @@ namespace Caravans.Play
             string joined = JoinGoods(names);
             if (!hit)
             {
-                inspectionNotice = "The gate guards look through your packs and wave you on. Nothing's missing.";
-                return;
+                notes.Add("The gate guards look through your packs and wave you on. Nothing's missing.");
             }
-
-            if (fine)
+            else if (fine)
             {
                 int due = Mathf.RoundToInt(TavernValue(goods) * 0.5f);
                 if (Coin >= due)
                 {
                     Coin -= due;
-                    inspectionNotice = "The gate guards find " + joined + " in your packs. They let you keep it, but you pay a fine of " + due + " coin.";
-                    return;
+                    notes.Add("The gate guards find " + joined + " in your packs. They let you keep it, but you pay a fine of " + due + " coin.");
                 }
-
-                TakeBannedCargo();
-                inspectionNotice = "You can't pay the fine, so the guards take the " + joined + " instead.";
-                return;
+                else
+                {
+                    TakeNamedCargo(goods);
+                    notes.Add("You can't pay the fine, so the guards take the " + joined + " instead.");
+                }
+            }
+            else
+            {
+                TakeNamedCargo(goods);
+                notes.Add("The gate guards find " + joined + " in your packs and take it. You're free to go.");
             }
 
-            TakeBannedCargo();
-            inspectionNotice = "The gate guards find " + joined + " in your packs and take it. You're free to go.";
+            pendingGate.Clear();
+            inspectionNotice = JoinNotes(notes);
+        }
+
+        void ResolvePendingGates(HashSet<GoodId> settled, List<string> notes)
+        {
+            if (pendingGate.Count == 0)
+                return;
+            var keys = new List<GoodId>(pendingGate.Keys);
+            for (int i = 0; i < keys.Count; i++)
+            {
+                GoodId good = keys[i];
+                string result = pendingGate[good];
+                if (CargoOf(good) <= 0 || !EconomyCatalog.IsContraband(Dock, good))
+                    continue;
+                settled.Add(good);
+                string name = EconomyCatalog.GoodName(good);
+                if (string.Equals(result, "confiscate", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    TakeOneGood(good);
+                    notes.Add("The gate guards take the " + name + ".");
+                    continue;
+                }
+
+                if (string.Equals(result, "fine", System.StringComparison.OrdinalIgnoreCase))
+                {
+                    var only = new List<GoodId>();
+                    only.Add(good);
+                    int due = Mathf.RoundToInt(TavernValue(only) * 0.5f);
+                    if (Coin >= due)
+                    {
+                        Coin -= due;
+                        notes.Add("The gate guards find " + name + " and let you keep it, but you pay a fine of " + due + " coin.");
+                    }
+                    else
+                    {
+                        TakeOneGood(good);
+                        notes.Add("You can't pay the fine, so the guards take the " + name + " instead.");
+                    }
+
+                    continue;
+                }
+
+                if (string.Equals(result, "pass", System.StringComparison.OrdinalIgnoreCase))
+                    notes.Add("The " + name + " gets through unnoticed.");
+            }
+        }
+
+        void TakeOneGood(GoodId good)
+        {
+            for (int i = stacks.Count - 1; i >= 0; i--)
+            {
+                if (stacks[i].Good == good)
+                    stacks.RemoveAt(i);
+            }
+        }
+
+        void TakeNamedCargo(List<GoodId> goods)
+        {
+            for (int i = stacks.Count - 1; i >= 0; i--)
+            {
+                if (goods.Contains(stacks[i].Good))
+                    stacks.RemoveAt(i);
+            }
+        }
+
+        static string JoinNotes(List<string> notes)
+        {
+            if (notes == null || notes.Count == 0)
+                return "";
+            string text = notes[0];
+            for (int i = 1; i < notes.Count; i++)
+                text += " " + notes[i];
+            return text;
         }
 
         int TavernValue(List<GoodId> goods)

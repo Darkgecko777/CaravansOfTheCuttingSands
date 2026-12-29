@@ -1036,6 +1036,7 @@ namespace Caravans.Play
         public string requireFlag;
         public string blockFlag;
         public string trigger;
+        public string agent;
         public string title;
         public string scene;
         public EncounterChoice[] choices;
@@ -1065,6 +1066,7 @@ namespace Caravans.Play
         public int cooldownLegs;
         public string twilight;
         public TravelTransition[] transitions;
+        public string[] requiresCargoTypes;
     }
 
     [Serializable]
@@ -1131,6 +1133,14 @@ namespace Caravans.Play
         public string[] clearFlags;
         public bool turnBack;
         public TravelPriceMod[] priceMods;
+        public GateCheck gateCheck;
+    }
+
+    [Serializable]
+    public class GateCheck
+    {
+        public string good;
+        public string result;
     }
 
     [Serializable]

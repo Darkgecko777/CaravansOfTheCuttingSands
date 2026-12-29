@@ -351,7 +351,7 @@ namespace Caravans.Play
 
         float DealSpread()
         {
-            if (hagglerHired && !hagglerParked)
+            if (hagglerHired)
                 return GameConfig.Actions.haggleTravellingSpread;
             return GameConfig.Actions.haggleSpread;
         }

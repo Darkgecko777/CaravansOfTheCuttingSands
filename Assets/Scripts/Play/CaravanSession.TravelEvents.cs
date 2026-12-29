@@ -1,26 +1,33 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Caravans.Play
 {
     public sealed partial class CaravanSession
     {
-        bool beatSchedule;
-        bool beatRolling;
-        int beatIndex;
-        string pendingBeatId;
-        string heldArmId;
         bool cargoNoRoom;
         readonly HashSet<string> drawnThisLeg = new HashSet<string>();
         readonly HashSet<int> crossedBounds = new HashSet<int>();
         readonly Queue<string> roadLineQueue = new Queue<string>();
+        readonly Queue<string> cardQueue = new Queue<string>();
         readonly List<PriceTip> priceTips = new List<PriceTip>();
         readonly Dictionary<string, int> eventCooldownLeg = new Dictionary<string, int>();
+        readonly Dictionary<GoodId, string> pendingGate = new Dictionary<GoodId, string>();
         bool rumourPicks;
         PlaceId rumourPlace;
         GoodId rumourPickGood;
         GoodId rumourPickGood2;
         GoodId cargoMost;
         bool campCardThisLeg;
+        bool triggerLive;
+        bool midpointFired;
+        bool scriptedThisLeg;
+        bool scriptedFired;
+        bool skipLegEvents;
+        WeatherKind lastWeather;
+        bool eventDestKnown;
+        PlaceId eventDest;
+        int pendingMapJump;
 
         struct PriceTip
         {
@@ -69,17 +76,29 @@ namespace Caravans.Play
             if (choice == null)
                 return "";
             string line = "";
-            if (choice.apCost > 0)
+            int cost = EncounterApCost(choice);
+            if (choice.apCost > 0 && cost == 0)
             {
-                bool waived = !string.IsNullOrEmpty(choice.waivedBy) && HasSkill(choice.waivedBy);
-                if (waived)
-                    line = string.Equals(choice.waivedBy, "Haggler", System.StringComparison.Ordinal)
-                        ? "Free with your haggler"
-                        : "Free with your guard";
-                else if (ActionPoints > 0)
-                    line = "1 action point";
+                string agent = CardAgentName();
+                if (agent == "haggler")
+                    line = "Free with your haggler";
+                else if (agent == "survivalist")
+                    line = "Free with your survivalist";
                 else
-                    line = "1 action point. You have none.";
+                    line = "Free with your smuggler";
+            }
+            else
+            {
+                line = choice.apCost + " AP";
+                if (cost > 0 && ActionPoints < cost)
+                    line += ". You don't have enough AP.";
+            }
+
+            if (choice.apCost > 0 && PaidChoiceShortOnRations(choice))
+            {
+                if (line.Length > 0)
+                    line += " · ";
+                line += "You don't have enough rations.";
             }
 
             int coin = EncounterCoinCost(choice);
@@ -93,6 +112,14 @@ namespace Caravans.Play
             return line;
         }
 
+        string CardAgentName()
+        {
+            EncounterCard card = EncounterCards.Find(EncounterId);
+            if (card == null || string.IsNullOrEmpty(card.agent))
+                return "";
+            return card.agent.ToLowerInvariant();
+        }
+
         public string FillTravelText(string text)
         {
             if (string.IsNullOrEmpty(text) || text.IndexOf('{') < 0)
@@ -103,9 +130,7 @@ namespace Caravans.Play
                 .Replace("{origin}", PlaceName(travelFrom));
             if (!rumourPicks)
                 return filled;
-            string cardId = EncounterPending && !string.IsNullOrEmpty(EncounterId) ? EncounterId : pendingBeatId;
-            if (string.IsNullOrEmpty(cardId))
-                cardId = EncounterId;
+            string cardId = EncounterId;
             bool flooded = string.Equals(cardId, "TE-RU-02", System.StringComparison.Ordinal);
             filled = filled.Replace("{place}", PlaceName(rumourPlace))
                 .Replace("{good}", GoodName(flooded ? cargoMost : rumourPickGood));
@@ -386,7 +411,7 @@ namespace Caravans.Play
             {
                 if (!rumourPicks)
                     return false;
-                string cardId = !string.IsNullOrEmpty(EncounterId) ? EncounterId : pendingBeatId;
+                string cardId = EncounterId;
                 good = string.Equals(cardId, "TE-RU-02", System.StringComparison.Ordinal) ? rumourPickGood2 : rumourPickGood;
                 return true;
             }
@@ -491,6 +516,8 @@ namespace Caravans.Play
             if (edgeLength > 0f && TravelDistance > edgeLength)
                 TravelDistance = edgeLength;
             crossedBounds.Clear();
+            eventDest = travelTo;
+            eventDestKnown = true;
         }
 
         bool ChoiceTurnsBack(EncounterChoice choice)
@@ -537,30 +564,13 @@ namespace Caravans.Play
             return sum;
         }
 
-        void TryCampCard()
-        {
-            if (TravelScale.IsDayHour(Hour))
-                return;
-            if (mapLeg != MapLegKind.None || !TravelEvents.HasChart(travelFrom, travelTo))
-                return;
-            if (campCardThisLeg)
-                return;
-            if (encounterRandom.NextDouble() >= TravelEvents.CampOdds)
-                return;
-            EncounterCard card = TravelEvents.Find("TE-NT-01");
-            if (card == null)
-                return;
-            campCardThisLeg = true;
-            Pace = 1;
-            PresentCard(card, true);
-        }
-
         void ClearDeadEvents()
         {
             priceTips.Clear();
             eventCooldownLeg.Clear();
             rumourPicks = false;
             campCardThisLeg = false;
+            pendingGate.Clear();
         }
 
         internal void QueueRoadLine(string line)
@@ -577,62 +587,70 @@ namespace Caravans.Play
             return TravelEvents.BadShift(pace, time, weather);
         }
 
-        void BeginBeats()
+        void BeginTriggers()
         {
             drawnThisLeg.Clear();
             crossedBounds.Clear();
-            beatSchedule = true;
-            beatIndex = 0;
-            beatRolling = true;
-            pendingBeatId = null;
-            heldArmId = null;
-            ArmBeatRoll();
+            cardQueue.Clear();
+            triggerLive = true;
+            midpointFired = false;
+            scriptedFired = false;
+            skipLegEvents = false;
+            string scripted;
+            scriptedThisLeg = TravelEvents.ScriptedReplacement(travelFrom, travelTo, HasRunFlag, out scripted);
+            lastWeather = WeatherAt(CaravanPoint);
+            EncounterHour = -1f;
+            encounterArmed = false;
+            NoteEventDestination();
         }
 
-        void ArmBeatRoll()
+        void NoteEventDestination()
         {
-            while (beatIndex < 40)
+            if (mapLeg == MapLegKind.ToRest)
             {
-                float beat = TravelEvents.BeatHour(beatIndex);
-                if (beat > TravelEvents.BeatCap)
-                {
-                    encounterArmed = false;
-                    return;
-                }
-
-                if (beat <= LegTravelHours + 0.0001f)
-                {
-                    beatIndex++;
-                    continue;
-                }
-
-                float rollAt = beat - TravelEvents.TellLeadHours;
-                if (rollAt < LegTravelHours)
-                    rollAt = LegTravelHours;
-                EncounterHour = rollAt;
-                encounterArmed = true;
-                beatRolling = true;
-                pendingBeatId = null;
+                eventDestKnown = false;
+                eventDest = PlaceId.Westmark;
                 return;
             }
 
-            encounterArmed = false;
+            if (mapLeg == MapLegKind.Return)
+            {
+                eventDestKnown = true;
+                eventDest = PlaceId.Westmark;
+                return;
+            }
+
+            eventDestKnown = true;
+            eventDest = travelTo;
         }
 
-        void ResetBeatArm()
+        void ResetTriggers()
         {
-            beatSchedule = false;
-            beatRolling = false;
-            beatIndex = 0;
-            pendingBeatId = null;
-            heldArmId = null;
+            triggerLive = false;
+            midpointFired = false;
+            scriptedThisLeg = false;
+            scriptedFired = false;
+            skipLegEvents = false;
             drawnThisLeg.Clear();
             crossedBounds.Clear();
+            cardQueue.Clear();
+            pendingMapJump = 0;
+        }
+
+        bool TriggersOn()
+        {
+            if (SuppressEncounters)
+                return false;
+            if (!TravelConsequences && Traveling)
+                return false;
+            if (mapLeg == MapLegKind.Final)
+                return false;
+            return triggerLive;
         }
 
         float HoursUntilCrossing()
         {
-            if (SuppressEncounters || (!TravelConsequences && Traveling))
+            if (!TriggersOn())
                 return float.PositiveInfinity;
             if (mapLeg != MapLegKind.None || !TravelEvents.HasChart(travelFrom, travelTo))
                 return float.PositiveInfinity;
@@ -648,157 +666,290 @@ namespace Caravans.Play
             return HoursForDistance(distance);
         }
 
-        void RollCrossing()
+        float HoursUntilMidpoint()
         {
-            int index;
-            float boundary;
-            string fromTerrain;
-            string toTerrain;
-            if (!TravelEvents.NextCrossing(travelFrom, travelTo, LegProgress, crossedBounds, out index, out boundary, out fromTerrain, out toTerrain))
-                return;
-            if (LegProgress + 0.0002f < boundary)
-                return;
-            crossedBounds.Add(index);
-            if (encounterRandom.NextDouble() >= TravelEvents.TransitionOdds)
-                return;
-            EncounterCard card = TravelEvents.DrawCrossing(fromTerrain, toTerrain, encounterRandom);
-            if (card == null)
-                return;
-            drawnThisLeg.Add(card.id);
-            PresentCard(card, true);
+            if (!TriggersOn() || midpointFired)
+                return float.PositiveInfinity;
+            if (!RoadStaysInOneBiome())
+                return float.PositiveInfinity;
+            if (LegProgress + 0.0000001f >= 0.5f)
+                return 0f;
+            float distance = (0.5f - LegProgress) * edgeLength;
+            return HoursForDistance(distance);
         }
 
-        void StepBeat()
+        float HoursUntilWeatherChange()
         {
-            if (beatRolling)
+            if (!TriggersOn() || !Traveling || edgeLength <= 0.000001f)
+                return float.PositiveInfinity;
+            float speed = MoveSpeed(ChosenPace);
+            if (speed <= 0.000001f)
+                return float.PositiveInfinity;
+            const float step = 0.25f;
+            float hours = 0f;
+            float dist = TravelDistance;
+            WeatherKind seen = lastWeather;
+            int guard = 0;
+            while (dist < edgeLength - 0.000001f && guard < 400)
             {
-                RollBeat();
-                return;
+                guard++;
+                hours += step;
+                dist += DistanceAt(step, speed);
+                if (dist > edgeLength)
+                    dist = edgeLength;
+                WeatherKind now = WeatherAt(PointAtDistance(dist));
+                if (now != seen)
+                    return hours;
             }
 
-            OpenPendingBeat();
+            return float.PositiveInfinity;
         }
 
-        void RollBeat()
+        Vector2 PointAtDistance(float distance)
         {
-            string pace = PaceForOdds();
-            string time = TravelScale.IsDayHour(Hour) ? "day" : "night";
-            WeatherKind weather = WeatherAt(CaravanPoint);
+            Vector2 landmark;
+            if (mapLeg != MapLegKind.None && edgeLength > 0.000001f)
+            {
+                float along = distance / edgeLength;
+                if (along < 0f)
+                    along = 0f;
+                if (along > 1f)
+                    along = 1f;
+                return Vector2.Lerp(mapFrom, mapTo, along);
+            }
+
+            if (TryLandmarkPoint(out landmark))
+                return landmark;
+            return RoadGraph.PointAlong(travelFrom, travelTo, distance);
+        }
+
+        bool RoadStaysInOneBiome()
+        {
+            if (mapLeg == MapLegKind.ToRest || mapLeg == MapLegKind.Return)
+                return true;
+            return TravelEvents.StaysInOneBiome(travelFrom, travelTo);
+        }
+
+        string EventBiome()
+        {
             string biome = RoadBiome(LegProgress);
-            float odds = TravelEvents.Odds(pace, time, weather.ToString().ToLowerInvariant(), biome);
-            bool hit = encounterRandom.NextDouble() < odds;
-            EncounterCard card = null;
-            if (hit)
+            if (!string.IsNullOrEmpty(biome))
+                return biome;
+            if (mapLeg == MapLegKind.ToRest || mapLeg == MapLegKind.Return)
+                return "Badlands";
+            return "";
+        }
+
+        bool CargoTypeOk(string type)
+        {
+            if (string.IsNullOrEmpty(type))
+                return false;
+            if (string.Equals(type, "Spoils", System.StringComparison.OrdinalIgnoreCase)
+                || string.Equals(type, "Cracks", System.StringComparison.OrdinalIgnoreCase)
+                || string.Equals(type, "Fouls", System.StringComparison.OrdinalIgnoreCase)
+                || string.Equals(type, "Damp", System.StringComparison.OrdinalIgnoreCase))
             {
-                card = TravelEvents.DrawBeat(
-                    travelFrom,
-                    travelTo,
-                    Hour,
-                    biome,
-                    RoadNear(LegProgress),
-                    weather,
-                    HasRunFlag,
-                    BeatSkip(),
-                    encounterRandom);
+                DecayKind want;
+                if (!System.Enum.TryParse(type, true, out want))
+                    return false;
+                for (int g = 0; g < WorldIds.GoodCount; g++)
+                {
+                    GoodId id = (GoodId)g;
+                    if (CargoOf(id) > 0 && EconomyCatalog.DecayTypeOf(id) == want)
+                        return true;
+                }
+
+                return false;
             }
 
-            if (card == null)
+            const string prefix = "Contraband:";
+            if (type.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase))
             {
-                beatIndex++;
-                ArmBeatRoll();
+                if (!eventDestKnown)
+                    return false;
+                GoodId good;
+                if (!TryGoodToken(type.Substring(prefix.Length), out good))
+                    return false;
+                return CargoOf(good) > 0 && EconomyCatalog.IsContraband(eventDest, good);
+            }
+
+            return false;
+        }
+
+        void CatchTriggers()
+        {
+            if (!TriggersOn())
                 return;
-            }
+            CatchCrossings();
+            CatchMidpoint();
+            CatchWeather();
+        }
 
+        void CatchCrossings()
+        {
+            if (mapLeg != MapLegKind.None || !TravelEvents.HasChart(travelFrom, travelTo))
+                return;
+            int guard = 0;
+            while (guard < 16)
+            {
+                guard++;
+                int index;
+                float boundary;
+                string fromTerrain;
+                string toTerrain;
+                if (!TravelEvents.NextCrossing(travelFrom, travelTo, LegProgress, crossedBounds, out index, out boundary, out fromTerrain, out toTerrain))
+                    return;
+                if (LegProgress + 0.0002f < boundary)
+                    return;
+                crossedBounds.Add(index);
+                FireBiome(fromTerrain, toTerrain);
+                if (HoldTravel || deathPending)
+                    return;
+            }
+        }
+
+        void CatchMidpoint()
+        {
+            if (midpointFired || !RoadStaysInOneBiome())
+                return;
+            if (Traveling && LegProgress + 0.0000001f < 0.5f)
+                return;
+            if (!Traveling && pendingMapJump == 0 && mapLeg == MapLegKind.None)
+                return;
+            midpointFired = true;
+            FireMidpoint();
+        }
+
+        void CatchWeather()
+        {
+            WeatherKind now = WeatherAt(CaravanPoint);
+            if (now == lastWeather)
+                return;
+            lastWeather = now;
+            if (now == WeatherKind.Clear)
+                return;
+            FireWeather(now);
+        }
+
+        void FireBiome(string fromTerrain, string toTerrain)
+        {
+            if (TakeScripted())
+                return;
+            if (skipLegEvents)
+                return;
+            string biome = toTerrain;
+            if (string.IsNullOrEmpty(biome))
+                biome = EventBiome();
+            EncounterCard card = TravelEvents.DrawBiome(
+                travelFrom,
+                travelTo,
+                biome,
+                fromTerrain,
+                toTerrain,
+                RoadNear(LegProgress),
+                HasRunFlag,
+                CargoTypeOk,
+                BeatSkip(),
+                encounterRandom);
+            TakeDrawn(card);
+        }
+
+        void FireMidpoint()
+        {
+            if (TakeScripted())
+                return;
+            if (skipLegEvents)
+                return;
+            EncounterCard card = TravelEvents.DrawMidpoint(
+                travelFrom,
+                travelTo,
+                EventBiome(),
+                RoadNear(0.5f),
+                HasRunFlag,
+                CargoTypeOk,
+                BeatSkip(),
+                encounterRandom);
+            TakeDrawn(card);
+        }
+
+        void FireWeather(WeatherKind weather)
+        {
+            if (TakeScripted())
+                return;
+            if (skipLegEvents)
+                return;
+            EncounterCard card = TravelEvents.DrawWeather(
+                travelFrom,
+                travelTo,
+                weather,
+                RoadNear(LegProgress),
+                HasRunFlag,
+                CargoTypeOk,
+                BeatSkip(),
+                encounterRandom);
+            TakeDrawn(card);
+        }
+
+        bool TakeScripted()
+        {
+            if (!scriptedThisLeg || scriptedFired)
+                return skipLegEvents;
+            scriptedFired = true;
+            skipLegEvents = true;
+            string id;
+            if (!TravelEvents.ScriptedReplacement(travelFrom, travelTo, HasRunFlag, out id))
+                return true;
+            EncounterCard card = TravelEvents.Find(id);
+            if (card != null)
+                QueueCard(card);
+            return true;
+        }
+
+        void TakeDrawn(EncounterCard card)
+        {
+            if (card == null)
+                return;
             drawnThisLeg.Add(card.id);
             NoteCooldownDraw(card);
             PickRumour(card);
-            pendingBeatId = card.id;
-            float beat = TravelEvents.BeatHour(beatIndex);
-            if (beat < LegTravelHours)
-                beat = LegTravelHours;
-            EncounterHour = beat;
-            if (card.see == "coming" && !string.IsNullOrEmpty(card.tell) && TellReachesBeat())
-                QueueRoadLine(FillTravelText(card.tell));
-            beatRolling = false;
-            encounterArmed = true;
+            QueueCard(card);
+        }
+
+        void QueueCard(EncounterCard card)
+        {
+            if (card == null)
+                return;
+            if (EncounterPending)
+            {
+                cardQueue.Enqueue(card.id);
+                return;
+            }
+
+            PresentCard(card);
+        }
+
+        void PresentNextQueued()
+        {
+            while (cardQueue.Count > 0 && !EncounterPending)
+            {
+                string id = cardQueue.Dequeue();
+                EncounterCard card = EncounterCards.Find(id);
+                if (card != null)
+                    PresentCard(card);
+            }
         }
 
         public bool TryComingRoadFlag(out float progress)
         {
             progress = 0f;
-            if (!Traveling)
-                return false;
-            string id = ComingFlagId();
-            EncounterCard card = EncounterCards.Find(id);
-            if (card == null || card.see != "coming" || string.IsNullOrEmpty(card.tell))
-                return false;
-            bool open = EncounterPending && EncounterId == id;
-            float hours = 0f;
-            if (!open)
-            {
-                hours = EncounterHour - LegTravelHours;
-                if (hours < 0f)
-                    hours = 0f;
-                if (!TellReachesBeat())
-                    return false;
-            }
-
-            progress = LegProgress;
-            if (edgeLength > 0.000001f)
-                progress += DistanceAt(hours, MoveSpeed(ChosenPace)) / edgeLength;
-            if (progress > 1f)
-                progress = 1f;
-            return true;
+            return false;
         }
 
-        string ComingFlagId()
-        {
-            if (!string.IsNullOrEmpty(pendingBeatId))
-                return pendingBeatId;
-            if (!string.IsNullOrEmpty(heldArmId))
-                return heldArmId;
-            if (EncounterPending && !string.IsNullOrEmpty(EncounterId))
-                return EncounterId;
-            return null;
-        }
-
-        bool TellReachesBeat()
-        {
-            float hoursToBeat = EncounterHour - LegTravelHours;
-            if (hoursToBeat < 0f)
-                hoursToBeat = 0f;
-            float room = edgeLength - TravelDistance;
-            if (room < 0f)
-                room = 0f;
-            return HoursForDistance(room) + 0.00001f >= hoursToBeat;
-        }
-
-        void OpenPendingBeat()
-        {
-            string id = pendingBeatId;
-            pendingBeatId = null;
-            EncounterCard card = EncounterCards.Find(id);
-            if (card == null)
-            {
-                beatIndex++;
-                ArmBeatRoll();
-                return;
-            }
-
-            bool crossing = card.draw != null && card.draw.trigger == "crossing";
-            PresentCard(card, crossing);
-            if (!crossing)
-            {
-                beatIndex++;
-                ArmBeatRoll();
-            }
-        }
-
-        void PresentCard(EncounterCard card, bool crossing)
+        void PresentCard(EncounterCard card)
         {
             if (card == null)
                 return;
-            bool fast = Pace == 4 && (card.severity == 1 || crossing);
+            bool fast = Pace == 4 && card.severity == 1;
             if (fast)
             {
                 PlayQuiet(card);
@@ -807,28 +958,7 @@ namespace Caravans.Play
 
             if (Pace == 4 && card.severity > 1)
                 Pace = 1;
-            if (!crossing)
-            {
-                OpenEncounter(card.id);
-                return;
-            }
-
-            bool armed = encounterArmed;
-            float hour = EncounterHour;
-            bool rolling = beatRolling;
-            int index = beatIndex;
-            string pending = pendingBeatId;
-            bool schedule = beatSchedule;
-            string savedId = EncounterId;
             OpenEncounter(card.id);
-            encounterArmed = armed;
-            EncounterHour = hour;
-            beatRolling = rolling;
-            beatIndex = index;
-            pendingBeatId = pending;
-            beatSchedule = schedule;
-            if (armed && !string.IsNullOrEmpty(savedId) && savedId != card.id)
-                heldArmId = savedId;
         }
 
         void PlayQuiet(EncounterCard card)
@@ -861,6 +991,48 @@ namespace Caravans.Play
             EncounterResult = null;
             ReleaseAfterCard();
             EncounterId = savedArmed ? savedId : null;
+            PresentNextQueued();
+        }
+
+        void StoreGateCheck(EncounterEffects effects)
+        {
+            if (effects == null || effects.gateCheck == null || string.IsNullOrEmpty(effects.gateCheck.good))
+                return;
+            GoodId good;
+            if (!TryGoodToken(effects.gateCheck.good, out good))
+                return;
+            string result = effects.gateCheck.result ?? "";
+            if (string.IsNullOrEmpty(result))
+                return;
+            pendingGate[good] = result;
+        }
+
+        bool PaidChoiceShortOnRations(EncounterChoice choice)
+        {
+            if (choice == null || choice.apCost <= 0)
+                return false;
+            float available = RationKg + PourableKg(GoodId.Rations) - KitReserve(DailyRations);
+            if (available < 0f)
+                available = 0f;
+            if (ChoiceRationLoss(choice.traitOutcome, available))
+                return true;
+            if (choice.outcomes == null)
+                return false;
+            for (int i = 0; i < choice.outcomes.Length; i++)
+            {
+                if (ChoiceRationLoss(choice.outcomes[i], available))
+                    return true;
+            }
+
+            return false;
+        }
+
+        bool ChoiceRationLoss(EncounterOutcome outcome, float available)
+        {
+            if (outcome == null || outcome.effects == null || outcome.effects.rationDays >= 0f)
+                return false;
+            float loss = -outcome.effects.rationDays * DailyRations;
+            return loss > available + 0.0001f;
         }
 
         void AgePerishables(float days, string[] ageTypes)

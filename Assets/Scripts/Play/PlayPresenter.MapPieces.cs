@@ -159,11 +159,7 @@ namespace Caravans.Play
             if (tavernBoard != null)
                 tavernBoard.SetActive(city);
             if (city)
-            {
-                if (!kharun)
-                    RebuildAwayAgents();
                 RebuildTavernRows();
-            }
             else
                 RebuildAwayAgents();
             if (endRoot != null)
@@ -190,9 +186,7 @@ namespace Caravans.Play
             ClearMapFooter();
             Canvas.ForceUpdateCanvases();
             var copy = new StringBuilder();
-            bool kharun = session.Dock == PlaceId.Kharun;
-            if (kharun)
-                AppendAgentRows(copy);
+            AppendAgentRows(copy);
 
             int piece = session.MapPieceAtDock();
             if (piece <= 0)
@@ -600,8 +594,9 @@ namespace Caravans.Play
             int rows = 0;
             if (session != null && !session.Traveling)
             {
-                rows += AppendAgentRow(awayAgents, copy, "Haggler", "while travelling, cuts the spread from 15% to 10% each way.", false);
-                rows += AppendAgentRow(awayAgents, copy, "Guard", "while travelling, tips fights with bandits in your favour.", false);
+                rows += AppendAgentRow(awayAgents, copy, "Smuggler", "makes the 1 AP choice free on its cards, and lowers the gate inspection.", true);
+                rows += AppendAgentRow(awayAgents, copy, "Haggler", "cuts the spread from 15% to 10% each way.", true);
+                rows += AppendAgentRow(awayAgents, copy, "Survivalist", "covers ration, water, and weather cards.", true);
             }
 
             var fit = awayAgents.GetComponent<LayoutElement>();
@@ -635,14 +630,16 @@ namespace Caravans.Play
             header.text = "Agents";
             header.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
             copy.Append(header.text);
-            AppendAgentRow(tavernRows, copy, "Haggler", "while travelling, cuts the spread from 15% to 10% each way.", true);
-            AppendAgentRow(tavernRows, copy, "Guard", "while travelling, tips fights with bandits in your favour.", true);
+            AppendAgentRow(tavernRows, copy, "Smuggler", "makes the 1 AP choice free on its cards, and lowers the gate inspection.", true);
+            AppendAgentRow(tavernRows, copy, "Haggler", "cuts the spread from 15% to 10% each way.", true);
+            AppendAgentRow(tavernRows, copy, "Survivalist", "covers ration, water, and weather cards.", true);
         }
 
         int AppendAgentRow(RectTransform parent, StringBuilder copy, string role, string effect, bool kharun)
         {
             bool hired = session.AgentHired(role);
-            if (!hired && !kharun)
+            bool offered = string.Equals(session.TavernOfferRole(), role, System.StringComparison.Ordinal);
+            if (!hired && !offered)
                 return 0;
             var row = Child(parent, role);
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -656,15 +653,7 @@ namespace Caravans.Play
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = 70f;
             int cost = session.AgentHireCost(role);
             int wage = session.AgentWage(role);
-            string price;
-            if (!hired)
-                price = "Hire · " + cost + " coin";
-            else if (session.CanRecallAgent(role))
-                price = "Wage " + wage + " coin at dawn · Parked here";
-            else if (session.AgentParked(role))
-                price = "Wage " + wage + " coin at dawn · Parked at " + CaravanSession.PlaceName(session.AgentParkPlace(role));
-            else
-                price = "Wage " + wage + " coin at dawn";
+            string price = hired ? "Wage " + wage + " coin at dawn" : "Hire · " + cost + " coin";
             TextMeshProUGUI text = Body(row, UiType.Small, TextAlignmentOptions.MidlineLeft);
             text.color = Ink;
             text.textWrappingMode = TextWrappingModes.Normal;
@@ -675,18 +664,14 @@ namespace Caravans.Play
             copy.Append('\n');
             copy.Append(text.text);
             string shown = role;
-            if (kharun && hired)
+            if (hired)
                 AddAgentPlate(row, copy, "Dismiss", true, () => DismissShownAgent(shown));
-            else if (kharun)
+            else
             {
                 bool live = session.CanHireAgent(shown) && session.Coin >= cost;
                 AddAgentPlate(row, copy, "Hire", live, () => HireShownAgent(shown));
             }
 
-            if (hired && session.CanRecallAgent(shown))
-                AddAgentPlate(row, copy, "Recall", true, () => RecallShownAgent(shown));
-            else if (hired && !session.AgentParked(shown))
-                AddAgentPlate(row, copy, "Park", session.CanParkAgent(shown), () => ParkShownAgent(shown));
             return 1;
         }
 
@@ -711,18 +696,6 @@ namespace Caravans.Play
         void DismissShownAgent(string role)
         {
             session.TryDismissAgent(role);
-            Redraw();
-        }
-
-        void ParkShownAgent(string role)
-        {
-            session.TryParkAgent(role);
-            Redraw();
-        }
-
-        void RecallShownAgent(string role)
-        {
-            session.TryRecallAgent(role);
             Redraw();
         }
 

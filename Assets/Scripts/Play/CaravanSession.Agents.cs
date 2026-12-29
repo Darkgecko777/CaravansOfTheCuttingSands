@@ -6,27 +6,39 @@ namespace Caravans.Play
 {
     public sealed partial class CaravanSession
     {
+        const ulong TavernOfferSalt = 0x7A7E12A1UL;
+        const int AgentSlots = 2;
+
         bool hagglerHired;
-        bool guardHired;
-        bool hagglerParked;
-        bool guardParked;
-        int hagglerPark;
-        int guardPark;
-        int agentCap;
+        bool smugglerHired;
+        bool survivalistHired;
         readonly List<string> roadNotes = new List<string>();
         string agentNotice;
         bool rushChanceForced;
         float rushChanceValue;
         int rushCargoIndex = -1;
+        int[] tavernOffers;
+        int tavernOfferMonth = -1;
+        RunRandom tavernOfferRandom;
 
         public bool HagglerHired
         {
             get { return hagglerHired; }
         }
 
+        public bool SmugglerHired
+        {
+            get { return smugglerHired; }
+        }
+
+        public bool SurvivalistHired
+        {
+            get { return survivalistHired; }
+        }
+
         public bool GuardHired
         {
-            get { return guardHired; }
+            get { return smugglerHired; }
         }
 
         public int AgentCount
@@ -46,21 +58,18 @@ namespace Caravans.Play
 
         public int AgentCap
         {
-            get
-            {
-                RaiseAgentCap();
-                return agentCap;
-            }
+            get { return AgentSlots; }
         }
 
         public bool TryHireAgent(string role)
         {
             if (!TryRole(role, out int slot))
                 return false;
-            if (Dock != PlaceId.Kharun || Traveling || Hired(slot))
+            if (Traveling || Hired(slot))
                 return false;
-            RaiseAgentCap();
-            if (CountingAgents() >= agentCap)
+            if (CountingAgents() >= AgentSlots)
+                return false;
+            if (!TavernOffers(Dock, slot))
                 return false;
             int cost = HireCost(slot);
             if (Coin < cost)
@@ -76,72 +85,23 @@ namespace Caravans.Play
         {
             if (!TryRole(role, out int slot))
                 return false;
-            if (Dock != PlaceId.Kharun || Traveling || Hired(slot))
+            if (Traveling || Hired(slot))
                 return false;
-            RaiseAgentCap();
-            return CountingAgents() < agentCap;
+            if (CountingAgents() >= AgentSlots)
+                return false;
+            return TavernOffers(Dock, slot);
         }
 
         public bool TryDismissAgent(string role)
         {
             if (!TryRole(role, out int slot))
                 return false;
-            if (Dock != PlaceId.Kharun || Traveling || !Hired(slot))
+            if (Traveling || !Hired(slot))
                 return false;
             SetHired(slot, false);
             SyncHiredCount();
             Touch();
             return true;
-        }
-
-        public bool TryParkAgent(string role)
-        {
-            if (!CanParkAgent(role) || !TryRole(role, out int slot))
-                return false;
-            SetParked(slot, true, Dock);
-            SyncHiredCount();
-            Touch();
-            return true;
-        }
-
-        public bool CanParkAgent(string role)
-        {
-            if (!TryRole(role, out int slot))
-                return false;
-            if (Traveling || !Hired(slot) || Parked(slot))
-                return false;
-            return !TownHoldsOther(slot);
-        }
-
-        public bool TryRecallAgent(string role)
-        {
-            if (!CanRecallAgent(role) || !TryRole(role, out int slot))
-                return false;
-            SetParked(slot, false, Dock);
-            SyncHiredCount();
-            Touch();
-            return true;
-        }
-
-        public bool CanRecallAgent(string role)
-        {
-            if (!TryRole(role, out int slot))
-                return false;
-            if (Traveling || !Hired(slot) || !Parked(slot))
-                return false;
-            return ParkPlace(slot) == Dock;
-        }
-
-        public bool AgentParked(string role)
-        {
-            return TryRole(role, out int slot) && Parked(slot);
-        }
-
-        public PlaceId AgentParkPlace(string role)
-        {
-            if (!TryRole(role, out int slot) || !Parked(slot))
-                return Dock;
-            return ParkPlace(slot);
         }
 
         public int AgentHireCost(string role)
@@ -157,6 +117,15 @@ namespace Caravans.Play
         public bool AgentHired(string role)
         {
             return TryRole(role, out int slot) && Hired(slot);
+        }
+
+        public string TavernOfferRole()
+        {
+            EnsureTavernOffers();
+            int place = (int)Dock;
+            if (tavernOffers == null || place < 0 || place >= tavernOffers.Length)
+                return "";
+            return RoleName(tavernOffers[place]);
         }
 
         public void ClearAgentNotice()
@@ -202,6 +171,90 @@ namespace Caravans.Play
             rushCargoIndex = index;
         }
 
+        internal void ShotOfferAgent(string role)
+        {
+            if (!TryRole(role, out int slot))
+                return;
+            EnsureTavernOffers();
+            int place = (int)Dock;
+            if (tavernOffers == null || place < 0 || place >= tavernOffers.Length)
+                return;
+            tavernOffers[place] = slot;
+        }
+
+        internal void BindTavernOfferStream(int seed)
+        {
+            tavernOfferRandom = RunRandom.ForStream(seed, TavernOfferSalt);
+        }
+
+        internal void EnsureTavernOffers()
+        {
+            int month = MonthIndex(Day);
+            if (tavernOffers != null && tavernOffers.Length == WorldIds.PlaceCount && tavernOfferMonth == month)
+                return;
+            RollTavernOffers(month);
+        }
+
+        void RollTavernOffers(int month)
+        {
+            if (tavernOfferRandom == null)
+                tavernOfferRandom = RunRandom.ForStream(runSeed == 0 ? 1 : runSeed, TavernOfferSalt);
+            var next = new int[WorldIds.PlaceCount];
+            for (int i = 0; i < next.Length; i++)
+            {
+                if (tavernOfferRandom.NextDouble() >= 0.5)
+                {
+                    next[i] = -1;
+                    continue;
+                }
+
+                next[i] = tavernOfferRandom.Next(3);
+            }
+
+            tavernOffers = next;
+            tavernOfferMonth = month;
+        }
+
+        void CaptureTavernOffers(RunSave save)
+        {
+            EnsureTavernOffers();
+            save.tavernOfferMonth = tavernOfferMonth;
+            save.tavernOfferRngState = tavernOfferRandom != null ? tavernOfferRandom.State : 0L;
+            if (tavernOffers == null)
+            {
+                save.tavernOffers = new int[0];
+                return;
+            }
+
+            save.tavernOffers = (int[])tavernOffers.Clone();
+        }
+
+        void ApplyTavernOffers(RunSave save)
+        {
+            bool kept = save.tavernOffers != null && save.tavernOffers.Length == WorldIds.PlaceCount;
+            if (kept)
+            {
+                if (tavernOfferRandom != null)
+                    tavernOfferRandom.State = save.tavernOfferRngState;
+                tavernOfferMonth = save.tavernOfferMonth;
+                tavernOffers = (int[])save.tavernOffers.Clone();
+                return;
+            }
+
+            tavernOffers = null;
+            tavernOfferMonth = -1;
+            EnsureTavernOffers();
+        }
+
+        bool TavernOffers(PlaceId place, int slot)
+        {
+            EnsureTavernOffers();
+            int index = (int)place;
+            if (tavernOffers == null || index < 0 || index >= tavernOffers.Length)
+                return false;
+            return tavernOffers[index] == slot;
+        }
+
         void PayWages()
         {
             var left = new List<string>();
@@ -217,14 +270,25 @@ namespace Caravans.Play
                 }
             }
 
-            if (guardHired)
+            if (smugglerHired)
             {
-                if (PayWage(EconomyRates.GuardWage))
+                if (PayWage(EconomyRates.SmugglerWage))
+                    paid = true;
+                else
+                {
+                    SetHired(0, false);
+                    left.Add("smuggler");
+                }
+            }
+
+            if (survivalistHired)
+            {
+                if (PayWage(EconomyRates.SurvivalistWage))
                     paid = true;
                 else
                 {
                     SetHired(2, false);
-                    left.Add("guard");
+                    left.Add("survivalist");
                 }
             }
 
@@ -235,7 +299,6 @@ namespace Caravans.Play
                 return;
             }
 
-            // Hands who leave drop out of the headcount. The mount does not put them back.
             SyncHiredCount();
             agentNotice = LeaveLine(left);
             if (Traveling)
@@ -284,9 +347,6 @@ namespace Caravans.Play
         {
             if (outcome == null || !IsBad(outcome.tone) || ChosenPace != RoadPace.Rush)
                 return;
-            if (guardHired && !guardParked)
-                return;
-            // An empty hold must not spend the chance roll or a forced index.
             if (stacks.Count == 0)
                 return;
             if (encounterRandom.NextDouble() >= RushChance())
@@ -318,9 +378,11 @@ namespace Caravans.Play
         void SyncHiredCount()
         {
             int count = 0;
-            if (hagglerHired && !hagglerParked)
+            if (hagglerHired)
                 count++;
-            if (guardHired && !guardParked)
+            if (smugglerHired)
+                count++;
+            if (survivalistHired)
                 count++;
             agents = count;
             ReapplyStable();
@@ -329,9 +391,8 @@ namespace Caravans.Play
         void ClearAgentRoles()
         {
             hagglerHired = false;
-            guardHired = false;
-            hagglerParked = false;
-            guardParked = false;
+            smugglerHired = false;
+            survivalistHired = false;
             roadNotes.Clear();
             messengerReports.Clear();
             rumoursHeard.Clear();
@@ -340,116 +401,78 @@ namespace Caravans.Play
             rushCargoIndex = -1;
         }
 
-        void RaiseAgentCap()
-        {
-            int rank = GetKharunRank();
-            int cap = rank <= 0 ? 0 : rank <= 2 ? 1 : 2;
-            if (cap > agentCap)
-                agentCap = cap;
-        }
-
         int CountingAgents()
         {
             int count = 0;
             if (hagglerHired)
                 count++;
-            if (guardHired)
+            if (smugglerHired)
+                count++;
+            if (survivalistHired)
                 count++;
             return count;
         }
 
         bool Hired(int slot)
         {
+            if (slot == 0)
+                return smugglerHired;
             if (slot == 1)
                 return hagglerHired;
-            return guardHired;
+            if (slot == 2)
+                return survivalistHired;
+            return false;
         }
 
         void SetHired(int slot, bool hired)
         {
-            if (slot == 1)
+            if (slot == 0)
+                smugglerHired = hired;
+            else if (slot == 1)
                 hagglerHired = hired;
-            else
-                guardHired = hired;
-            if (!hired)
-                SetParked(slot, false, Dock);
-        }
-
-        bool Parked(int slot)
-        {
-            if (slot == 1)
-                return hagglerParked;
-            if (slot == 2)
-                return guardParked;
-            return false;
-        }
-
-        PlaceId ParkPlace(int slot)
-        {
-            if (slot == 1)
-                return (PlaceId)hagglerPark;
-            if (slot == 2)
-                return (PlaceId)guardPark;
-            return Dock;
-        }
-
-        void SetParked(int slot, bool parked, PlaceId place)
-        {
-            if (slot == 1)
-            {
-                hagglerParked = parked;
-                hagglerPark = (int)place;
-            }
             else if (slot == 2)
-            {
-                guardParked = parked;
-                guardPark = (int)place;
-            }
-        }
-
-        bool TownHoldsOther(int slot)
-        {
-            if (slot != 1 && hagglerHired && hagglerParked && (PlaceId)hagglerPark == Dock)
-                return true;
-            if (slot != 2 && guardHired && guardParked && (PlaceId)guardPark == Dock)
-                return true;
-            return false;
+                survivalistHired = hired;
         }
 
         bool PricesLiveAt(PlaceId place)
         {
-            if (!Traveling && Dock == place)
-                return true;
-            if (hagglerHired && hagglerParked && (PlaceId)hagglerPark == place)
-                return true;
-            if (guardHired && guardParked && (PlaceId)guardPark == place)
-                return true;
-            return false;
+            return !Traveling && Dock == place;
         }
 
         static int HireCost(int slot)
         {
+            if (slot == 0)
+                return EconomyRates.SmugglerHire;
             if (slot == 1)
                 return EconomyRates.HagglerHire;
-            return EconomyRates.GuardHire;
+            return EconomyRates.SurvivalistHire;
         }
 
         static int Wage(int slot)
         {
+            if (slot == 0)
+                return EconomyRates.SmugglerWage;
             if (slot == 1)
                 return EconomyRates.HagglerWage;
-            return EconomyRates.GuardWage;
+            return EconomyRates.SurvivalistWage;
         }
 
         static bool TryRole(string role, out int slot)
         {
+            if (string.Equals(role, "Smuggler", System.StringComparison.OrdinalIgnoreCase)
+                || string.Equals(role, "Guard", System.StringComparison.OrdinalIgnoreCase))
+            {
+                slot = 0;
+                return true;
+            }
+
             if (string.Equals(role, "Haggler", System.StringComparison.OrdinalIgnoreCase))
             {
                 slot = 1;
                 return true;
             }
 
-            if (string.Equals(role, "Guard", System.StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(role, "Survivalist", System.StringComparison.OrdinalIgnoreCase))
             {
                 slot = 2;
                 return true;
@@ -457,6 +480,17 @@ namespace Caravans.Play
 
             slot = -1;
             return false;
+        }
+
+        static string RoleName(int slot)
+        {
+            if (slot == 0)
+                return "Smuggler";
+            if (slot == 1)
+                return "Haggler";
+            if (slot == 2)
+                return "Survivalist";
+            return "";
         }
     }
 }

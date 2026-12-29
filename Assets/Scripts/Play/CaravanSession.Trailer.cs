@@ -295,6 +295,7 @@ namespace Caravans.Play
                     ShotDockAt(PlaceId.Kharun);
                     SetKharunPoints(EconomyRates.StandingPointsPerRank);
                     SetCoin(Mathf.Max(Coin, 200));
+                    ShotOfferAgent("Guard");
                     if (!TryHireAgent("Guard"))
                         return false;
                     if (!TrailerGiveDistinct(3))

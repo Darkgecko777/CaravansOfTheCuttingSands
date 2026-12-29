@@ -1195,7 +1195,7 @@ namespace Caravans.Play.Tests
         {
             var heed = new CaravanSession();
             heed.OpenEncounter("CZ-03");
-            heed.ResolveOutcome(0, "a1");
+            heed.ResolveOutcome(1, "a1");
             Assert.IsTrue(heed.HasRunFlag("prophet_heeded"));
             Assert.IsFalse(heed.HasRunFlag("prophet_ignored"));
 
@@ -1208,7 +1208,7 @@ namespace Caravans.Play.Tests
             Assert.IsFalse(friend.HasSkill("Guard"));
             Assert.IsTrue(friend.HasTrait("FriendOfBandits"));
             Assert.AreEqual(1, friend.CargoCount);
-            Assert.IsTrue(friend.CampPending);
+            Assert.IsFalse(friend.CampPending);
             Assert.AreEqual(friend.KitWaterCapacity, friend.WaterLitres, 0.01f);
             Assert.AreEqual(friend.KitRationCapacity, friend.RationKg, 0.01f);
         }

@@ -80,8 +80,9 @@ namespace Caravans.Play
         const float MountScreenShare = 0.24f;
         const string ThraskSprite = "Art/Travel/Avatar/avatar_t1_bird_02";
         const string RivalThraskSprite = "Art/Travel/Avatar/avatar_t1_bird_01";
-        const string GuardEscortSprite = "Art/Travel/Avatar/avatar_agent_guard";
+        const string SmugglerEscortSprite = "Art/Travel/Avatar/avatar_agent_smuggler";
         const string HagglerEscortSprite = "Art/Travel/Avatar/avatar_agent_haggler";
+        const string SurvivalistEscortSprite = "Art/Travel/Avatar/avatar_agent_survivalist";
         const float EscortHeightShare = 0.9f;
         const float EscortGapShare = 0.6f;
         const float EscortEdgePad = 0.25f;
@@ -137,6 +138,8 @@ namespace Caravans.Play
         SpriteRenderer escortHagglerShadow;
         bool escortGuardOn;
         bool escortHagglerOn;
+        string escortFirstPath;
+        string escortSecondPath;
         float escortGuardFeetY;
         float escortHagglerFeetY;
         bool escortGuardReady;
@@ -2800,20 +2803,20 @@ namespace Caravans.Play
             {
                 first = escortGuard;
                 firstShadow = escortGuardShadow;
-                firstPath = GuardEscortSprite;
+                firstPath = string.IsNullOrEmpty(escortFirstPath) ? SmugglerEscortSprite : escortFirstPath;
                 firstGuard = true;
                 if (escortHagglerOn)
                 {
                     second = escortHaggler;
                     secondShadow = escortHagglerShadow;
-                    secondPath = HagglerEscortSprite;
+                    secondPath = string.IsNullOrEmpty(escortSecondPath) ? HagglerEscortSprite : escortSecondPath;
                 }
             }
             else if (escortHagglerOn)
             {
                 first = escortHaggler;
                 firstShadow = escortHagglerShadow;
-                firstPath = HagglerEscortSprite;
+                firstPath = string.IsNullOrEmpty(escortFirstPath) ? HagglerEscortSprite : escortFirstPath;
             }
 
             if (first == null)
@@ -3015,19 +3018,38 @@ namespace Caravans.Play
 
         public void SetEscorts(bool guard, bool haggler)
         {
-            escortGuardOn = guard;
-            escortHagglerOn = haggler;
-            if (!guard)
+            SetEscorts(guard ? "Smuggler" : null, haggler ? "Haggler" : null);
+        }
+
+        public void SetEscorts(string firstRole, string secondRole)
+        {
+            escortFirstPath = EscortPath(firstRole);
+            escortSecondPath = EscortPath(secondRole);
+            escortGuardOn = !string.IsNullOrEmpty(escortFirstPath);
+            escortHagglerOn = !string.IsNullOrEmpty(escortSecondPath);
+            if (!escortGuardOn)
             {
                 escortGuardReady = false;
                 HideEscort(escortGuard, escortGuardShadow);
             }
 
-            if (!haggler)
+            if (!escortHagglerOn)
             {
                 escortHagglerReady = false;
                 HideEscort(escortHaggler, escortHagglerShadow);
             }
+        }
+
+        static string EscortPath(string role)
+        {
+            if (string.Equals(role, "Smuggler", System.StringComparison.OrdinalIgnoreCase)
+                || string.Equals(role, "Guard", System.StringComparison.OrdinalIgnoreCase))
+                return SmugglerEscortSprite;
+            if (string.Equals(role, "Haggler", System.StringComparison.OrdinalIgnoreCase))
+                return HagglerEscortSprite;
+            if (string.Equals(role, "Survivalist", System.StringComparison.OrdinalIgnoreCase))
+                return SurvivalistEscortSprite;
+            return null;
         }
 
         public void SetMountTier(int tier)

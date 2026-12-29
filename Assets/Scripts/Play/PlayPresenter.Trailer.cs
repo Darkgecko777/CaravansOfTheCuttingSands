@@ -724,6 +724,7 @@ namespace Caravans.Play
 
         void TrailerHire(string role, string eventName)
         {
+            session.ShotOfferAgent(role);
             HireShownAgent(role);
             FinishShot();
             bool hired = role == "Guard" ? session.GuardHired : session.HagglerHired;

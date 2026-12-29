@@ -82,6 +82,10 @@ namespace Caravans.Play
                     return ShotCleanRoad(21f, false, false);
                 case "event-card":
                     return ShotCleanRoad(13.5f, false, true);
+                case "event-card-agent":
+                    return ShotAgentEventCard();
+                case "tavern-agent-hire":
+                    return ShotTavernAgentHire();
                 case "store-market-buy":
                     return ShotStoreMarketBuy();
                 case "store-market-sell":
@@ -332,6 +336,89 @@ namespace Caravans.Play
                 count++;
                 at = found + needle.Length;
             }
+        }
+
+        bool ShotAgentEventCard()
+        {
+            if (!travelRoadShot || !session.Traveling || session.LegDestination != PlaceId.Kaleth)
+            {
+                ShotCloseCards();
+                if (session.Dock != PlaceId.Kharun || session.Traveling)
+                    session.ShotDockAt(PlaceId.Kharun);
+                session.SuppressEncounters = true;
+                session.ShotOfferAgent("Smuggler");
+                session.SetCoin(Mathf.Max(session.Coin, 200));
+                session.TryHireAgent("Smuggler");
+                session.ChooseRoadPace(RoadPace.Steady);
+                if (!session.DepartTo(PlaceId.Kaleth))
+                    return false;
+                session.ChoosePace(1);
+                page = Page.Plaza;
+                travelRoadShot = true;
+                roadPushed = false;
+                rivalPassHeld = false;
+                eventCardShot = false;
+                eventCardPushed = false;
+                FinishShot();
+                return false;
+            }
+
+            if (travelDemo == null || !travelDemo.OpeningShown)
+                return false;
+            if (!roadPushed)
+            {
+                int guard = 0;
+                while (session.Traveling && !session.HoldTravel && session.LegProgress < 0.5f && guard < 8000)
+                {
+                    session.Tick(0.5f);
+                    guard++;
+                }
+
+                session.SetPaused(true);
+                session.ClearPasses();
+                if (travelDemo != null)
+                    travelDemo.DismissPass();
+                roadPushed = true;
+                FinishShot();
+            }
+
+            int day = session.Day < 1 ? 1 : session.Day;
+            session.TrailerSetClock(day, 13.5f);
+            session.ShotEnsureClear();
+            SnapWeatherLook();
+            PaintRoadWeather();
+            session.SetPaused(true);
+            if (travelDemo == null || !travelDemo.SecondLegShown)
+                return false;
+            if (!eventCardPushed)
+            {
+                session.ShotEncounter("BA-01");
+                eventCardPushed = true;
+                FinishShot();
+            }
+
+            return session.EncounterPending
+                && !session.EncounterResolved
+                && session.EncounterId == "BA-01"
+                && session.SmugglerHired
+                && travelDemo.PictureShown;
+        }
+
+        bool ShotTavernAgentHire()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            session.ShotClearAgents();
+            session.ShotOfferAgent("Haggler");
+            session.SetCoin(Mathf.Max(session.Coin, 200));
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
+            FinishShot();
+            return session.Dock == PlaceId.Kharun && !session.Traveling && plazaSpot == PlazaSpot.Tavern
+                && tavernCopy.Contains("Hire ·")
+                && tavernCopy.Contains("Haggler");
         }
 
         bool ShotCityTavern(PlaceId place)

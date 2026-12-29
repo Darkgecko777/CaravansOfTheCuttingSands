@@ -192,9 +192,10 @@ namespace Caravans.Play.Tests
 
             CaravanSession guard = Pinned();
             Assert.IsTrue(guard.TrailerApply("13_guard_save"));
+            guard.ForceRushCargoLossChance(0f);
             int held = guard.CargoCount;
             string saved = guard.TrailerResolveTone(0, false);
-            Assert.AreEqual("You strip the packs off, haul your thrask out onto rock and load up again. It takes an hour, and nothing is lost.", saved);
+            Assert.AreEqual("The long way really is long. You spend a long time hauling in the sun, and the skins go slack.", saved);
             Assert.IsFalse(saved.Contains("rush cost"));
             Assert.AreEqual(held, guard.CargoCount);
         }
@@ -204,7 +205,7 @@ namespace Caravans.Play.Tests
         {
             float rush = EconomyRates.RushCargoLossChance;
             int haggler = EconomyRates.HagglerWage;
-            int guard = EconomyRates.GuardWage;
+            int guard = EconomyRates.SmugglerWage;
             CaravanSession before = Pinned();
             int price = before.BuyCost(PlaceId.Kharun, GoodId.ShimmersteelJars);
             string[] shots =
@@ -225,7 +226,7 @@ namespace Caravans.Play.Tests
 
             Assert.AreEqual(rush, EconomyRates.RushCargoLossChance);
             Assert.AreEqual(haggler, EconomyRates.HagglerWage);
-            Assert.AreEqual(guard, EconomyRates.GuardWage);
+            Assert.AreEqual(guard, EconomyRates.SmugglerWage);
             CaravanSession after = Pinned();
             Assert.AreEqual(price, after.BuyCost(PlaceId.Kharun, GoodId.ShimmersteelJars));
         }

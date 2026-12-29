@@ -335,7 +335,8 @@ namespace Caravans.Play
                 "schemaVersion", "title", "lines", "footer", "statsHeading", "stats", "key", "label", "buttons", "action");
             agents = Read<AgentFile>("agents.json",
                 "hagglerHire", "hagglerWage",
-                "guardHire", "guardWage", "hagglerSpread", "rushCargoLossChance");
+                "smugglerHire", "smugglerWage", "survivalistHire", "survivalistWage",
+                "hagglerSpread", "rushCargoLossChance");
             actions = Read<ActionsFile>("actions.json",
                 "maxPoints", "socialize", "haggle", "scout", "forage",
                 "haggleSpread", "haggleTravellingSpread",
