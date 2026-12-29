@@ -590,6 +590,7 @@ namespace Caravans.Play
                 return;
             ClearTavernBuys();
             ClearChildren(awayAgents);
+            Canvas.ForceUpdateCanvases();
             var copy = new StringBuilder();
             int rows = 0;
             if (session != null && !session.Traveling)
@@ -602,8 +603,21 @@ namespace Caravans.Play
             var fit = awayAgents.GetComponent<LayoutElement>();
             if (fit != null)
             {
-                fit.preferredHeight = rows * 74f;
-                fit.minHeight = fit.preferredHeight;
+                float height = 0f;
+                int shown = 0;
+                for (int i = 0; i < awayAgents.childCount; i++)
+                {
+                    LayoutElement rowFit = awayAgents.GetChild(i).GetComponent<LayoutElement>();
+                    if (rowFit == null || rowFit.preferredHeight < 0f)
+                        continue;
+                    height += rowFit.preferredHeight;
+                    shown++;
+                }
+
+                if (shown > 1)
+                    height += 4f * (shown - 1);
+                fit.preferredHeight = height;
+                fit.minHeight = height;
             }
 
             awayAgents.gameObject.SetActive(rows > 0);
@@ -642,25 +656,40 @@ namespace Caravans.Play
             if (!hired && !offered)
                 return 0;
             var row = Child(parent, role);
-            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            var layout = row.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = 8f;
             layout.padding = new RectOffset(0, 0, 2, 2);
-            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childAlignment = TextAnchor.UpperLeft;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
-            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 70f;
+            float rowWidth = AgentRowWidth(parent);
             int cost = session.AgentHireCost(role);
             int wage = session.AgentWage(role);
-            string price = hired ? "Wage " + wage + " coin at dawn" : "Hire · " + cost + " coin";
-            TextMeshProUGUI text = Body(row, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI text = Body(row, UiType.Small, TextAlignmentOptions.TopLeft);
             text.color = Ink;
             text.textWrappingMode = TextWrappingModes.Normal;
-            text.text = role + "  ·  " + effect + "\n" + price;
+            text.text = hired
+                ? role + "  ·  " + effect + "\nWage " + wage + " coin at dawn"
+                : role + "  ·  " + effect;
+            float textHeight = text.GetPreferredValues(text.text, rowWidth, 0f).y;
+            float line = UiType.Small * 1.3f;
+            if (textHeight < line)
+                textHeight = line;
+            textHeight += 4f;
             var textFit = text.gameObject.AddComponent<LayoutElement>();
-            textFit.flexibleWidth = 1f;
-            textFit.preferredHeight = 64f;
+            textFit.minWidth = 0f;
+            textFit.preferredWidth = rowWidth;
+            textFit.flexibleWidth = 0f;
+            textFit.minHeight = textHeight;
+            textFit.preferredHeight = textHeight;
+            var rowFit = row.gameObject.AddComponent<LayoutElement>();
+            rowFit.minWidth = 0f;
+            rowFit.preferredWidth = rowWidth;
+            rowFit.flexibleWidth = 0f;
+            rowFit.minHeight = textHeight + 8f + 64f + 4f;
+            rowFit.preferredHeight = rowFit.minHeight;
             copy.Append('\n');
             copy.Append(text.text);
             string shown = role;
@@ -669,19 +698,55 @@ namespace Caravans.Play
             else
             {
                 bool live = session.CanHireAgent(shown) && session.Coin >= cost;
-                AddAgentPlate(row, copy, "Hire", live, () => HireShownAgent(shown));
+                AddAgentPlate(row, copy, "HIRE · " + cost + " coin", live, () => HireShownAgent(shown));
             }
 
             return 1;
         }
 
+        float AgentRowWidth(RectTransform parent)
+        {
+            if (parent != null && parent.rect.width > 80f)
+                return parent.rect.width;
+            if (parent == awayAgents && tavernKit != null && tavernKit.rect.width > 80f)
+                return tavernKit.rect.width - 64f;
+            return MapTextWidth();
+        }
+
         void AddAgentPlate(RectTransform row, StringBuilder copy, string label, bool live, UnityEngine.Events.UnityAction action)
         {
-            Button plate = StackButton(row, label, action);
+            Button plate = TradeSeal(row, label, action);
             plate.interactable = live;
-            var fit = plate.GetComponent<LayoutElement>();
+            TextMeshProUGUI plateText = plate.GetComponentInChildren<TextMeshProUGUI>();
+            if (plateText != null)
+            {
+                plateText.textWrappingMode = TextWrappingModes.NoWrap;
+                plateText.overflowMode = TextOverflowModes.Overflow;
+            }
+
+            float labelWidth = plateText != null ? plateText.GetPreferredValues(label).x : 0f;
+            float width = Mathf.Max(130f, labelWidth + 48f);
+            ResizePlate(plate, width, 64f);
+            LayoutElement fit = plate.GetComponent<LayoutElement>();
+            fit.minWidth = width;
+            fit.preferredWidth = width;
             fit.flexibleWidth = 0f;
-            fit.preferredHeight = 56f;
+            fit.minHeight = 64f;
+            fit.preferredHeight = 64f;
+            fit.flexibleHeight = 0f;
+            var plateRect = plate.GetComponent<RectTransform>();
+            plateRect.sizeDelta = new Vector2(width, 64f);
+            if (plateText != null)
+            {
+                LayoutElement textFit = plateText.GetComponent<LayoutElement>();
+                if (textFit != null)
+                {
+                    textFit.minWidth = 0f;
+                    textFit.preferredWidth = labelWidth;
+                    textFit.flexibleWidth = 0f;
+                }
+            }
+
             PaintTrade(plate);
             tavernBuys.Add(plate);
             copy.Append(live ? "\n" + label : "\n" + label + " grey");

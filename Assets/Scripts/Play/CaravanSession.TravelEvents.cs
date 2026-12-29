@@ -75,24 +75,20 @@ namespace Caravans.Play
         {
             if (choice == null)
                 return "";
-            string line = "";
             int cost = EncounterApCost(choice);
+            string line = choice.apCost + " AP";
             if (choice.apCost > 0 && cost == 0)
             {
                 string agent = CardAgentName();
                 if (agent == "haggler")
-                    line = "Free with your haggler";
+                    line += " · Free with your haggler";
                 else if (agent == "survivalist")
-                    line = "Free with your survivalist";
+                    line += " · Free with your survivalist";
                 else
-                    line = "Free with your smuggler";
+                    line += " · Free with your smuggler";
             }
-            else
-            {
-                line = choice.apCost + " AP";
-                if (cost > 0 && ActionPoints < cost)
-                    line += ". You don't have enough AP.";
-            }
+            else if (cost > 0 && ActionPoints < cost)
+                line += ". You don't have enough AP.";
 
             if (choice.apCost > 0 && PaidChoiceShortOnRations(choice))
             {

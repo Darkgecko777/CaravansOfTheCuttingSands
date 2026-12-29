@@ -83,7 +83,9 @@ namespace Caravans.Play
                 case "event-card":
                     return ShotCleanRoad(13.5f, false, true);
                 case "event-card-agent":
-                    return ShotAgentEventCard();
+                    return ShotAgentEventCard(true);
+                case "event-card-agent-open":
+                    return ShotAgentEventCard(false);
                 case "tavern-agent-hire":
                     return ShotTavernAgentHire();
                 case "store-market-buy":
@@ -338,17 +340,26 @@ namespace Caravans.Play
             }
         }
 
-        bool ShotAgentEventCard()
+        bool ShotAgentEventCard(bool hired)
         {
+            if (travelRoadShot && session != null && session.SmugglerHired != hired)
+            {
+                travelRoadShot = false;
+                roadPushed = false;
+                eventCardPushed = false;
+            }
+
             if (!travelRoadShot || !session.Traveling || session.LegDestination != PlaceId.Kaleth)
             {
                 ShotCloseCards();
                 if (session.Dock != PlaceId.Kharun || session.Traveling)
                     session.ShotDockAt(PlaceId.Kharun);
                 session.SuppressEncounters = true;
+                session.ShotClearAgents();
                 session.ShotOfferAgent("Smuggler");
                 session.SetCoin(Mathf.Max(session.Coin, 200));
-                session.TryHireAgent("Smuggler");
+                if (hired)
+                    session.TryHireAgent("Smuggler");
                 session.ChooseRoadPace(RoadPace.Steady);
                 if (!session.DepartTo(PlaceId.Kaleth))
                     return false;
@@ -400,7 +411,7 @@ namespace Caravans.Play
             return session.EncounterPending
                 && !session.EncounterResolved
                 && session.EncounterId == "BA-01"
-                && session.SmugglerHired
+                && session.SmugglerHired == hired
                 && travelDemo.PictureShown;
         }
 
@@ -417,7 +428,7 @@ namespace Caravans.Play
             session.NoteTavernEntry();
             FinishShot();
             return session.Dock == PlaceId.Kharun && !session.Traveling && plazaSpot == PlazaSpot.Tavern
-                && tavernCopy.Contains("Hire ·")
+                && tavernCopy.Contains("HIRE ·")
                 && tavernCopy.Contains("Haggler");
         }
 

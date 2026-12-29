@@ -26,6 +26,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(0, blocked.GetKharunRank());
             Assert.AreEqual(2, blocked.AgentCap);
             int held = blocked.Coin;
+            blocked.ShotOfferAgent("Survivalist");
             Assert.IsFalse(blocked.CanHireAgent("Haggler"));
             Assert.IsFalse(blocked.TryHireAgent("Scout"));
             Assert.IsFalse(blocked.TryHireAgent("Haggler"));
@@ -74,6 +75,7 @@ namespace Caravans.Play.Tests
             var away = new CaravanSession();
             away.SetKharunPoints(EconomyRates.StandingPointsPerRank);
             away.ShotDockAt(PlaceId.Draven);
+            away.ShotOfferAgent("Survivalist");
             int coin = away.Coin;
             Assert.IsFalse(away.TryHireAgent("Scout"));
             Assert.IsFalse(away.TryHireAgent("Haggler"));

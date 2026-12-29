@@ -4241,7 +4241,7 @@
         },
         {
           "label": "Offer coin for a turn at the spring",
-          "hint": "You pay twenty coin and keep your goods. Costs a day's rations.",
+          "hint": "You pay twenty coin and keep your goods.",
           "skillMode": "none",
           "apCost": 1,
           "outcomes": [
@@ -4249,10 +4249,9 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You hold out twenty coin. Sova's crew take the coin and let you fill up and leave. This costs you a day's rations.",
+              "result": "You hold out twenty coin. Sova's crew take the coin and let you fill up and leave.",
               "effects": {
-                "coin": -20,
-                "rationDays": -1
+                "coin": -20
               }
             }
           ]
@@ -4357,7 +4356,7 @@
         },
         {
           "label": "Offer Sova coin instead of goods",
-          "hint": "You pay twenty coin and keep your goods. Costs a day's rations.",
+          "hint": "You pay twenty coin and keep your goods.",
           "skillMode": "none",
           "apCost": 1,
           "outcomes": [
@@ -4365,10 +4364,9 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You offer twenty coin before anyone touches a pack. The woman counts it by the fire and waves you past the well. This costs you a day's rations.",
+              "result": "You offer twenty coin before anyone touches a pack. The woman counts it by the fire and waves you past the well.",
               "effects": {
-                "coin": -20,
-                "rationDays": -1
+                "coin": -20
               }
             }
           ]
@@ -4470,7 +4468,7 @@
         },
         {
           "label": "Offer Dagh a price in coin",
-          "hint": "You pay twenty coin and keep your goods. Costs a day's rations.",
+          "hint": "You pay twenty coin and keep your goods.",
           "skillMode": "none",
           "apCost": 1,
           "outcomes": [
@@ -4478,10 +4476,9 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You name twenty coin. Dagh makes you say it again, louder, for the men above. Your packs stay shut. This costs you a day's rations.",
+              "result": "You name twenty coin. Dagh makes you say it again, louder, for the men above. Your packs stay shut.",
               "effects": {
-                "coin": -20,
-                "rationDays": -1
+                "coin": -20
               }
             }
           ]

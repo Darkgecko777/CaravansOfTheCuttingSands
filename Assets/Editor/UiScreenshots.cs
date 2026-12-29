@@ -56,6 +56,7 @@ public static class UiScreenshots
         ShotOf("road-night", "road_night.png", "SampleScene", "The same road at night, clear weather. The painted night sky is up. The owned thrask and rider walk the road.", Kind.Play, Kind.Play),
         ShotOf("event-card", "event_card.png", "SampleScene", "An event card open on the road. The title, the scene, and the choices are visible.", Kind.Play, Kind.Play),
         ShotOf("event-card-agent", "event_card_agent.png", "SampleScene", "An event card with a choice free through a hired agent.", Kind.Play, Kind.Play),
+        ShotOf("event-card-agent-open", "event_card_agent_open.png", "SampleScene", "An event card with an agent tag and no agent hired.", Kind.Play, Kind.Play),
         ShotOf("tavern-agent-hire", "tavern_agent_hire.png", "SampleScene", "A tavern showing an agent for hire.", Kind.Play, Kind.Play),
     };
 
@@ -473,6 +474,7 @@ public static class UiScreenshots
         return shot.Apply == "road-day" || shot.Apply == "road-storm" || shot.Apply == "road-night"
             || shot.Apply == "event-card"
             || shot.Apply == "event-card-agent"
+            || shot.Apply == "event-card-agent-open"
             || shot.Apply == "store-road-day-riders" || shot.Apply == "store-rival-pass";
     }
 

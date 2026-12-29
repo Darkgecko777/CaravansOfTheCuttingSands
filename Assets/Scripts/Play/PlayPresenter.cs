@@ -227,9 +227,6 @@ namespace Caravans.Play
         Button gatesTab;
         Button tavernTab;
         Button stablesTab;
-        Button innWaitButton;
-        Button innDawnButton;
-        Button innDuskButton;
         Button restButton;
         Button socializeButton;
         Button haggleButton;
@@ -967,14 +964,8 @@ namespace Caravans.Play
             socializeButton = StackButton(restRow, "Socialise", PressSocialize);
             restButton.GetComponent<LayoutElement>().flexibleWidth = 1f;
             socializeButton.GetComponent<LayoutElement>().flexibleWidth = 1f;
-            innWaitButton = StackButton(tavernKit, "Wait an hour", () => session.WaitOneHour());
-            innDawnButton = StackButton(tavernKit, "Wait until dawn", () => session.WaitUntilDawn());
-            innDuskButton = StackButton(tavernKit, "Wait until dusk", () => session.WaitUntilDusk());
             ButtonSkin.ApplyScrubstone(restButton);
             ButtonSkin.ApplyScrubstone(socializeButton);
-            ButtonSkin.ApplyScrubstone(innWaitButton);
-            ButtonSkin.ApplyScrubstone(innDawnButton);
-            ButtonSkin.ApplyScrubstone(innDuskButton);
             awayAgents = Child(tavernKit, "AwayAgents");
             var awayLayout = awayAgents.gameObject.AddComponent<VerticalLayoutGroup>();
             awayLayout.spacing = 4f;
@@ -3913,9 +3904,6 @@ namespace Caravans.Play
             gatesTab.interactable = true;
             tavernTab.interactable = true;
             stablesTab.interactable = true;
-            innWaitButton.interactable = session.CanWait();
-            innDawnButton.interactable = session.CanWaitUntilDawn();
-            innDuskButton.interactable = session.CanWaitUntilDusk();
             restButton.interactable = session.CanRest();
             if (socializeButton != null)
                 socializeButton.interactable = session.CanSocialize();
