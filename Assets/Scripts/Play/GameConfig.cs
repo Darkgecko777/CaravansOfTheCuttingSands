@@ -338,7 +338,7 @@ namespace Caravans.Play
                 "guardHire", "guardWage", "hagglerSpread", "rushCargoLossChance");
             actions = Read<ActionsFile>("actions.json",
                 "maxPoints", "socialize", "haggle", "scout", "forage",
-                "rumourDays", "rumourHops", "haggleSpread", "haggleTravellingSpread",
+                "haggleSpread", "haggleTravellingSpread",
                 "forageWaterLitres", "forageRationKg", "forageBetter", "foragePoorer");
             mounts = Read<MountCatalog>("mounts.json", "rows", "id", "name", "cargoSpace", "cargoWeight", "rationKg", "waterLitres", "price", "rarity", "speed", "dailyWater", "dailyRations");
             tavernEntries = Read<TavernEntriesFile>("tavern_entries.json",
@@ -609,8 +609,6 @@ namespace Caravans.Play
         public int haggle;
         public int scout;
         public int forage;
-        public int rumourDays;
-        public int rumourHops;
         public float haggleSpread;
         public float haggleTravellingSpread;
         public float forageWaterLitres;

@@ -17,6 +17,7 @@ namespace Caravans.Play
         RectTransform swiftRoot;
         RectTransform swiftPanel;
         TextMeshProUGUI swiftHeaderLabel;
+        TextMeshProUGUI swiftAllLabel;
         TextMeshProUGUI swiftDemandLabel;
         TextMeshProUGUI swiftSupplyLabel;
 
@@ -50,8 +51,9 @@ namespace Caravans.Play
             layout.childForceExpandHeight = false;
 
             swiftHeaderLabel = IntroLine(swiftPanel, "Sand swift", UiType.Header, FrontArt.Display(), FontStyles.Normal, SwiftLineWidth);
-            swiftDemandLabel = IntroLine(swiftPanel, "Highest demand", UiType.Body, FrontArt.Regular(), FontStyles.Normal, SwiftLineWidth);
-            swiftSupplyLabel = IntroLine(swiftPanel, "Highest supply", UiType.Body, FrontArt.Regular(), FontStyles.Normal, SwiftLineWidth);
+            swiftAllLabel = IntroLine(swiftPanel, "All prices", UiType.Body, FrontArt.Regular(), FontStyles.Normal, SwiftLineWidth);
+            swiftDemandLabel = IntroLine(swiftPanel, "Best sale", UiType.Body, FrontArt.Regular(), FontStyles.Normal, SwiftLineWidth);
+            swiftSupplyLabel = IntroLine(swiftPanel, "Cheapest buy", UiType.Body, FrontArt.Regular(), FontStyles.Normal, SwiftLineWidth);
             IntroLine(swiftPanel, "Written in your logbook.", UiType.Body, FrontArt.Regular(), FontStyles.Normal, SwiftLineWidth);
             FrontUi.MenuItem(swiftPanel, "Close", true, CloseSwift, SwiftLineWidth, 52f);
             FitSwiftPanel();
@@ -77,8 +79,9 @@ namespace Caravans.Play
             if (session == null || swiftHeaderLabel == null)
                 return;
             SetSwiftLine(swiftHeaderLabel, session.SwiftHeader);
-            SetSwiftLine(swiftDemandLabel, session.SwiftDemand);
-            SetSwiftLine(swiftSupplyLabel, session.SwiftSupply);
+            SetSwiftLine(swiftAllLabel, session.SwiftAllPrices);
+            SetSwiftLine(swiftDemandLabel, session.SwiftBestSale);
+            SetSwiftLine(swiftSupplyLabel, session.SwiftCheapestBuy);
             FitSwiftPanel();
             swiftOpen = true;
             Redraw();
@@ -109,6 +112,10 @@ namespace Caravans.Play
                 return;
             var host = label.transform.parent as RectTransform;
             if (host == null)
+                return;
+            bool show = !string.IsNullOrEmpty(copy);
+            host.gameObject.SetActive(show);
+            if (!show)
                 return;
             TextMeshProUGUI[] texts = host.GetComponentsInChildren<TextMeshProUGUI>(true);
             for (int i = 0; i < texts.Length; i++)

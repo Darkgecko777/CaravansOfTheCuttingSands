@@ -339,7 +339,7 @@ namespace Caravans.Play
         {
             if (rumourRoot == null || session == null)
                 return;
-            rumourBody.text = session.RumourBoardLine(0) ?? "";
+            rumourBody.text = session.RumourPopupLine() ?? "";
             rumourOpen = true;
             rumourRoot.gameObject.SetActive(true);
             rumourRoot.SetAsLastSibling();

@@ -228,6 +228,8 @@ namespace Caravans.Play
             public int day;
             public int[] buy;
             public int[] sell;
+            public int[] buyDay;
+            public int[] sellDay;
         }
 
         [Serializable]

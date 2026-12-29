@@ -34,8 +34,8 @@ namespace Caravans.Play
         const float FrameGap = UiType.Gap;
         const float RoadPanelWidth = 540f;
         const float GatesPanelRight = UiType.Gap + RoadPanelWidth;
-        const float LogGoodW = 520f;
-        const float LogPriceW = 340f;
+        const float LogGoodW = 480f;
+        const float LogPriceW = 420f;
 
         // Off hides the stables. The tavern, with the kit actions, is on at every dock. Options stays on the top bar.
         public static bool ShowUnfinishedFeatures;
@@ -931,7 +931,7 @@ namespace Caravans.Play
             scoutMarketButton = StackButton(gatesColumn, "Send a sand swift", PressScout);
             ButtonSkin.ApplyScrubstone(scoutMarketButton);
             scoutTip = scoutMarketButton.gameObject.AddComponent<HoverTooltip>();
-            scoutTip.SetText("Send a sand swift for 2 action points. It comes back with what this town wants most and has the most of, and the report goes in your logbook.");
+            scoutTip.SetText("Send a sand swift for 2 action points. It brings back every price in this town, and they go in your logbook.");
             waterButton = StackButton(gatesColumn, "Fill water", () => session.TryFillWater());
             foodButton = StackButton(gatesColumn, "Fill food", () => session.TryFillFood());
             embarkButton = StackButton(gatesColumn, "Embark", Embark);
@@ -1460,8 +1460,8 @@ namespace Caravans.Play
             var iconGap = Child(header, "IconGap");
             iconGap.gameObject.AddComponent<LayoutElement>().preferredWidth = 48f;
             ChartLabel(header, "Good", LogGoodW).color = FrontUi.LogHeader;
-            ChartLabel(header, "Lowest buy", LogPriceW).color = FrontUi.LogHeader;
-            ChartLabel(header, "Highest sale", LogPriceW).color = FrontUi.LogHeader;
+            ChartLabel(header, "Cheapest buy", LogPriceW).color = FrontUi.LogHeader;
+            ChartLabel(header, "Best sale", LogPriceW).color = FrontUi.LogHeader;
 
             var scrollRt = Child(logbookRoot, "Scroll");
             logbookScroll = scrollRt;
@@ -4443,14 +4443,8 @@ namespace Caravans.Play
             ClearChildren(logbookNotes);
             ClearChildren(logbookRows);
             string mapBlock = session.MapLogbookBlock();
-            string messengers = session.MessengerReportsBlock();
-            string heard = session.RumoursHeardBlock();
             string notes = session.RoadNotesBlock();
             float notesHeight = LogbookBlock(logbookNotes, "SarnsMap", mapBlock);
-            if (!string.IsNullOrEmpty(messengers))
-                notesHeight += LogbookBlock(logbookNotes, "MessengerReports", messengers);
-            if (!string.IsNullOrEmpty(heard))
-                notesHeight += LogbookBlock(logbookNotes, "RumoursHeard", heard);
             notesHeight += LogbookBlock(logbookNotes, "RoadNotes", notes) + 10f;
             PlaceLogbookTable(notesHeight);
             for (int i = 0; i < WorldIds.GoodCount; i++)
@@ -4473,8 +4467,8 @@ namespace Caravans.Play
                 goodName.raycastTarget = true;
                 var goodTip = goodName.gameObject.AddComponent<HoverTooltip>();
                 goodTip.SetText(EconomyCatalog.DecayTip(good));
-                ChartLabel(row, LoggedBuyText(good), LogPriceW).color = LogInk(session.HasLoggedBuy(good));
-                ChartLabel(row, LoggedSaleText(good), LogPriceW).color = LogInk(session.HasLoggedSale(good));
+                ChartLabel(row, LoggedBuyText(good), LogPriceW).color = FrontUi.LogBody;
+                ChartLabel(row, LoggedSaleText(good), LogPriceW).color = FrontUi.LogBody;
             }
         }
 
@@ -4567,21 +4561,22 @@ namespace Caravans.Play
 
         string LoggedBuyText(GoodId good)
         {
-            if (!session.HasLoggedBuy(good))
-                return "\u2014";
-            return session.LoggedBuy(good) + " coin, " + CaravanSession.PlaceName(session.LoggedBuyPlace(good));
+            PlaceId town;
+            int price;
+            int daysAgo;
+            if (!session.BestBuy(good, out town, out price, out daysAgo))
+                return string.Empty;
+            return CaravanSession.PlaceName(town) + ", " + price + " coin, " + CaravanSession.PriceAge(daysAgo);
         }
 
         string LoggedSaleText(GoodId good)
         {
-            if (!session.HasLoggedSale(good))
-                return "\u2014";
-            return session.LoggedSale(good) + " coin, " + CaravanSession.PlaceName(session.LoggedSalePlace(good));
-        }
-
-        static Color LogInk(bool filled)
-        {
-            return filled ? FrontUi.LogBody : FrontUi.LogSecondary;
+            PlaceId town;
+            int price;
+            int daysAgo;
+            if (!session.BestSale(good, out town, out price, out daysAgo))
+                return string.Empty;
+            return CaravanSession.PlaceName(town) + ", " + price + " coin, " + CaravanSession.PriceAge(daysAgo);
         }
 
         TextMeshProUGUI ChartLabel(RectTransform parent, string label, float width)

@@ -92,6 +92,12 @@ namespace Caravans.Play
                     return ShotStoreTavernAgents();
                 case "store-tavern-rumours":
                     return ShotStoreTavernRumours();
+                case "price-logbook":
+                    return ShotPriceLogbook();
+                case "price-swift":
+                    return ShotPriceSwift();
+                case "price-rumour":
+                    return ShotPriceRumour();
                 case "store-gates-route":
                     return ShotStoreGatesRoute();
                 case "store-road-day-riders":
@@ -555,12 +561,66 @@ namespace Caravans.Play
             return plazaSpot == PlazaSpot.Tavern
                 && !session.Traveling
                 && session.Dock == PlaceId.Kharun
-                && session.ActiveRumourCount() > 0
+                && !string.IsNullOrEmpty(session.RumourPopupLine())
                 && rumourOpen
                 && rumourBody != null
-                && rumourBody.text.Contains(session.RumourBoardLine(0))
+                && rumourBody.text.Contains(session.RumourPopupLine())
                 && !tavernCopy.Contains("Rumours")
                 && (tavernEntryRoot == null || !tavernEntryRoot.gameObject.activeSelf);
+        }
+
+        bool ShotPriceLogbook()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            session.ShotPlantPriceInfo();
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Gates;
+            logbookOpen = true;
+            FinishShot();
+            RebuildLogbook();
+            return logbookOpen
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && logbookRoot != null
+                && logbookRoot.gameObject.activeSelf;
+        }
+
+        bool ShotPriceSwift()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            session.ShotEnsureScoutPoints();
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Gates;
+            pendingDest = PlaceId.Draven;
+            roadLit = true;
+            if (!session.TryScoutMarket(PlaceId.Draven))
+                return false;
+            OpenSwift();
+            FinishShot();
+            OpenSwift();
+            return swiftOpen
+                && session.SwiftHeader.Contains("Draven")
+                && session.SwiftAllPrices.Contains("All prices in Draven");
+        }
+
+        bool ShotPriceRumour()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            session.ShotPlantStoreRumours();
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
+            FinishShot();
+            OpenRumourPopup();
+            return rumourOpen
+                && rumourBody != null
+                && rumourBody.text.Contains("You'd get a good price for");
         }
 
         bool ShotStoreGatesRoute()

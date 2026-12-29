@@ -432,6 +432,8 @@ namespace Caravans.Play
             public int Day;
             public readonly int[] Buy = new int[WorldIds.GoodCount];
             public readonly int[] Sell = new int[WorldIds.GoodCount];
+            public readonly int[] BuyDay = new int[WorldIds.GoodCount];
+            public readonly int[] SellDay = new int[WorldIds.GoodCount];
         }
 
         readonly TownQuote[] townQuotes = NewTownQuotes();
@@ -440,7 +442,11 @@ namespace Caravans.Play
         {
             var rows = new TownQuote[WorldIds.PlaceCount];
             for (int i = 0; i < rows.Length; i++)
+            {
                 rows[i] = new TownQuote();
+                ClearTownQuote(rows[i]);
+            }
+
             return rows;
         }
 
@@ -491,10 +497,117 @@ namespace Caravans.Play
         void ClearTownQuotes()
         {
             for (int i = 0; i < townQuotes.Length; i++)
+                ClearTownQuote(townQuotes[i]);
+        }
+
+        static void ClearTownQuote(TownQuote quote)
+        {
+            quote.Known = false;
+            quote.Day = 0;
+            for (int good = 0; good < WorldIds.GoodCount; good++)
             {
-                townQuotes[i].Known = false;
-                townQuotes[i].Day = 0;
+                quote.Buy[good] = -1;
+                quote.Sell[good] = -1;
+                quote.BuyDay[good] = 0;
+                quote.SellDay[good] = 0;
             }
+        }
+
+        void EnsureTownQuote(TownQuote quote)
+        {
+            if (quote.Known)
+                return;
+            ClearTownQuote(quote);
+            quote.Known = true;
+        }
+
+        public void RecordMarket(PlaceId place)
+        {
+            int index = (int)place;
+            if (index < 0 || index >= townQuotes.Length)
+                return;
+            TownQuote row = townQuotes[index];
+            row.Known = true;
+            row.Day = Day;
+            for (int good = 0; good < WorldIds.GoodCount; good++)
+            {
+                GoodId id = (GoodId)good;
+                row.Buy[good] = QuoteBuy(place, id);
+                row.Sell[good] = QuoteSell(place, id);
+                row.BuyDay[good] = Day;
+                row.SellDay[good] = Day;
+            }
+        }
+
+        public void RecordSell(PlaceId place, GoodId good)
+        {
+            int index = (int)place;
+            int goodIndex = (int)good;
+            if (index < 0 || index >= townQuotes.Length)
+                return;
+            if (goodIndex < 0 || goodIndex >= WorldIds.GoodCount)
+                return;
+            TownQuote row = townQuotes[index];
+            EnsureTownQuote(row);
+            row.Sell[goodIndex] = QuoteSell(place, good);
+            row.SellDay[goodIndex] = Day;
+        }
+
+        public bool BestBuy(GoodId good, out PlaceId town, out int price, out int daysAgo)
+        {
+            return BestQuote(good, true, out town, out price, out daysAgo);
+        }
+
+        public bool BestSale(GoodId good, out PlaceId town, out int price, out int daysAgo)
+        {
+            return BestQuote(good, false, out town, out price, out daysAgo);
+        }
+
+        bool BestQuote(GoodId good, bool buy, out PlaceId town, out int price, out int daysAgo)
+        {
+            town = Dock;
+            price = -1;
+            daysAgo = 0;
+            int goodIndex = (int)good;
+            if (goodIndex < 0 || goodIndex >= WorldIds.GoodCount)
+                return false;
+            bool found = false;
+            int bestDay = 0;
+            for (int place = 0; place < townQuotes.Length; place++)
+            {
+                TownQuote quote = townQuotes[place];
+                if (quote == null || !quote.Known)
+                    continue;
+                int coin = buy ? quote.Buy[goodIndex] : quote.Sell[goodIndex];
+                if (coin < 0)
+                    continue;
+                int seen = buy ? quote.BuyDay[goodIndex] : quote.SellDay[goodIndex];
+                if (seen <= 0)
+                    seen = quote.Day;
+                if (!found || (buy && coin < price) || (!buy && coin > price) || (coin == price && seen > bestDay))
+                {
+                    found = true;
+                    town = (PlaceId)place;
+                    price = coin;
+                    bestDay = seen;
+                }
+            }
+
+            if (!found)
+                return false;
+            daysAgo = Day - bestDay;
+            if (daysAgo < 0)
+                daysAgo = 0;
+            return true;
+        }
+
+        public static string PriceAge(int daysAgo)
+        {
+            if (daysAgo <= 0)
+                return "today";
+            if (daysAgo == 1)
+                return "1 day ago";
+            return daysAgo + " days ago";
         }
 
         public struct ElsewherePrice
@@ -601,11 +714,18 @@ namespace Caravans.Play
                 if (quote == null || !quote.Known)
                     continue;
                 int coin = quote.Buy[goodIndex];
+                int seen = quote.BuyDay[goodIndex];
                 if (coin < 0)
+                {
                     coin = quote.Sell[goodIndex];
+                    seen = quote.SellDay[goodIndex];
+                }
+
                 if (coin < 0)
                     continue;
-                int ago = Day - quote.Day;
+                if (seen <= 0)
+                    seen = quote.Day;
+                int ago = Day - seen;
                 if (ago < 0)
                     ago = 0;
                 var row = new ElsewherePrice
@@ -725,18 +845,7 @@ namespace Caravans.Play
 
         void RememberTown(PlaceId place)
         {
-            int index = (int)place;
-            if (index < 0 || index >= townQuotes.Length)
-                return;
-            TownQuote row = townQuotes[index];
-            row.Known = true;
-            row.Day = Day;
-            for (int good = 0; good < WorldIds.GoodCount; good++)
-            {
-                GoodId id = (GoodId)good;
-                row.Buy[good] = QuoteBuy(place, id);
-                row.Sell[good] = QuoteSell(place, id);
-            }
+            RecordMarket(place);
         }
 
         void RememberParkedTowns()

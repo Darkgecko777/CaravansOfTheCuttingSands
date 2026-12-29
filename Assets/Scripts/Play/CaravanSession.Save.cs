@@ -259,8 +259,8 @@ namespace Caravans.Play
             roadNotes.Clear();
             for (int i = 0; i < save.roadNotes.Length; i++)
                 roadNotes.Add(save.roadNotes[i]);
-            CopyNotes(messengerReports, save.messengerReports);
-            CopyNotes(rumoursHeard, save.rumoursHeard);
+            messengerReports.Clear();
+            rumoursHeard.Clear();
 
             int places = WorldIds.PlaceCount;
             int goods = WorldIds.GoodCount;
@@ -619,7 +619,9 @@ namespace Caravans.Play
                     known = quote.Known,
                     day = quote.Day,
                     buy = (int[])quote.Buy.Clone(),
-                    sell = (int[])quote.Sell.Clone()
+                    sell = (int[])quote.Sell.Clone(),
+                    buyDay = (int[])quote.BuyDay.Clone(),
+                    sellDay = (int[])quote.SellDay.Clone()
                 };
             }
 
@@ -642,10 +644,20 @@ namespace Caravans.Play
                 TownQuote quote = townQuotes[i];
                 quote.Known = true;
                 quote.Day = row.day;
+                bool buyDays = row.buyDay != null && row.buyDay.Length >= WorldIds.GoodCount;
+                bool sellDays = row.sellDay != null && row.sellDay.Length >= WorldIds.GoodCount;
                 for (int good = 0; good < WorldIds.GoodCount; good++)
                 {
                     quote.Buy[good] = row.buy[good];
                     quote.Sell[good] = row.sell[good];
+                    if (buyDays)
+                        quote.BuyDay[good] = row.buyDay[good];
+                    else
+                        quote.BuyDay[good] = row.buy[good] >= 0 ? row.day : 0;
+                    if (sellDays)
+                        quote.SellDay[good] = row.sellDay[good];
+                    else
+                        quote.SellDay[good] = row.sell[good] >= 0 ? row.day : 0;
                 }
             }
         }

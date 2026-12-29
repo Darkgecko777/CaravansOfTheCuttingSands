@@ -251,14 +251,22 @@ namespace Caravans.Play.Tests
             var session = new CaravanSession();
             session.PlantShotRumour(PlaceId.Thalor, GoodId.DreamLotusNectar);
             session.PlantShotRumour(PlaceId.Zamath, GoodId.ShimmersteelJars);
-            Assert.AreEqual(2, session.ActiveRumourCount());
             RunSave save = session.CaptureSave();
+            save.rumours = new[]
+            {
+                new RunSave.RumourRow
+                {
+                    good = (int)GoodId.DreamLotusNectar,
+                    town = (int)PlaceId.Thalor,
+                    buy = 1,
+                    sell = 1,
+                    expiry = 9
+                }
+            };
+            save.rumourActive = true;
             CaravanSession restored;
             Assert.IsTrue(CaravanSession.TryRestore(save, out restored));
-            Assert.AreEqual(1, restored.ActiveRumourCount());
-            string line = restored.RumourBoardLine(0);
-            Assert.IsFalse(line.Contains("Nectar"));
-            Assert.IsTrue(line.Contains("Shimmersteel"));
+            Assert.IsTrue(string.IsNullOrEmpty(restored.RumourPopupLine()));
         }
 
         [Test]

@@ -248,8 +248,7 @@ namespace Caravans.Play
             StampQuote(PlaceId.Zamath, Day - 1);
             StampQuote(PlaceId.Thalor, Day - 3);
             StampQuote(PlaceId.Veythar, Day - 6);
-            PlantShotRumour(PlaceId.Zamath, GoodId.ShimmersteelJars);
-            PlantShotRumour(PlaceId.Thalor, GoodId.GiantDuzhuHide);
+            ShotPlantStoreRumours();
             RememberStorePacks();
         }
 
@@ -304,7 +303,15 @@ namespace Caravans.Play
             int index = (int)place;
             if (index < 0 || index >= townQuotes.Length || !townQuotes[index].Known)
                 return;
-            townQuotes[index].Day = day;
+            TownQuote quote = townQuotes[index];
+            quote.Day = day;
+            for (int good = 0; good < WorldIds.GoodCount; good++)
+            {
+                if (quote.Buy[good] >= 0)
+                    quote.BuyDay[good] = day;
+                if (quote.Sell[good] >= 0)
+                    quote.SellDay[good] = day;
+            }
         }
 
         public void ShotDockAt(PlaceId place)
@@ -499,24 +506,30 @@ namespace Caravans.Play
 
         internal void ShotPlantStoreRumours()
         {
-            rumourNotes.Clear();
-            PlantShotRumour(PlaceId.Zamath, GoodId.ShimmersteelJars);
-            PlantShotRumour(PlaceId.Thalor, GoodId.GiantDuzhuHide);
+            if (actionPoints < GameConfig.Actions.socialize)
+                actionPoints = GameConfig.Actions.socialize;
+            if (!TrySocialize())
+                PlantShotRumour(PlaceId.Zamath, GoodId.ShimmersteelJars);
         }
 
         internal void ShotPlantLogNotes()
         {
             messengerReports.Clear();
             rumoursHeard.Clear();
-            HearRumour(PlaceId.Zamath, GoodId.ShimmersteelJars, QuoteBuy(PlaceId.Zamath, GoodId.ShimmersteelJars), QuoteSell(PlaceId.Zamath, GoodId.ShimmersteelJars));
-            SwiftPick pick;
-            if (!RankSwift(PlaceId.Draven, out pick))
-                return;
-            string town = PlaceName(PlaceId.Draven);
-            messengerReports.Insert(0, WorldClock.Date(Day)
-                + " · Sand swift from " + town
-                + ": highest demand " + GoodName(pick.Demand) + " (sells " + pick.Sell
-                + "), highest supply " + GoodName(pick.Supply) + " (costs " + pick.Buy + ").");
+            RecordMarket(PlaceId.Draven);
+        }
+
+        internal void ShotPlantPriceInfo()
+        {
+            TrailerSetClock(4, Hour);
+            RecordMarket(PlaceId.Kharun);
+            RecordMarket(PlaceId.Draven);
+            StampQuote(PlaceId.Draven, Day - 3);
+            RecordMarket(PlaceId.Zamath);
+            StampQuote(PlaceId.Zamath, Day - 1);
+            actionPoints = ActionMax();
+            TryScoutMarket(PlaceId.Kaleth);
+            TrySocialize();
         }
 
         internal void ShotEnsureScoutPoints()

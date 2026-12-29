@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
 namespace Caravans.Play
@@ -20,12 +18,13 @@ namespace Caravans.Play
         int rumourBuy;
         int rumourSell;
         int rumourExpiry;
-        readonly List<RumourNote> rumourNotes = new List<RumourNote>();
         readonly List<string> messengerReports = new List<string>();
         readonly List<string> rumoursHeard = new List<string>();
+        string rumourPopupLine = string.Empty;
         string swiftHeader = string.Empty;
-        string swiftDemand = string.Empty;
-        string swiftSupply = string.Empty;
+        string swiftAllPrices = string.Empty;
+        string swiftBestSale = string.Empty;
+        string swiftCheapestBuy = string.Empty;
         bool hagglePending;
         int haggleDock;
         string haggleSavedNotice = string.Empty;
@@ -51,74 +50,32 @@ namespace Caravans.Play
             get { return HaggleLive(); }
         }
 
-        public string RumourLine()
+        public string RumourPopupLine()
         {
-            PruneRumours();
-            if (rumourNotes.Count == 0)
-                return string.Empty;
-            RumourNote note = rumourNotes[rumourNotes.Count - 1];
-            if (!RumourFits(note))
-                return string.Empty;
-            return "Rumour: in " + PlaceName((PlaceId)note.Town)
-                + ", " + GoodName((GoodId)note.Good)
-                + " costs " + CoinSide(note.Buy)
-                + " to buy and sells for " + CoinSide(note.Sell) + ".";
-        }
-
-        public int ActiveRumourCount()
-        {
-            PruneRumours();
-            return rumourNotes.Count;
-        }
-
-        public string RumourBoardLine(int newestFirst)
-        {
-            PruneRumours();
-            int index = rumourNotes.Count - 1 - newestFirst;
-            if (index < 0 || index >= rumourNotes.Count)
-                return string.Empty;
-            RumourNote note = rumourNotes[index];
-            if (!RumourFits(note))
-                return string.Empty;
-            int left = note.Expiry - Day;
-            if (left < 0)
-                left = 0;
-            return "In " + PlaceName((PlaceId)note.Town)
-                + ", " + GoodName((GoodId)note.Good)
-                + " costs " + CoinSide(note.Buy)
-                + " to buy and sells for " + CoinSide(note.Sell)
-                + ". This holds for " + left + " more days.";
+            return rumourPopupLine ?? string.Empty;
         }
 
         public bool CanSocialize()
         {
-            return !Traveling && actionPoints >= GameConfig.Actions.socialize && HasSocialTarget();
+            return !Traveling && actionPoints >= GameConfig.Actions.socialize;
         }
 
         public bool TrySocialize()
         {
             if (!CanSocialize())
                 return false;
-            var picks = new List<SocialPick>();
-            CollectSocial(picks);
-            if (picks.Count == 0)
+            GoodId good;
+            if (!PickRumourGood(out good))
                 return false;
-            int seed = runSeed;
-            seed = unchecked(seed * 31 + Day);
-            seed = unchecked(seed * 31 + Mathf.FloorToInt(Hour * 10f));
-            seed = unchecked(seed * 31 + socializeDraw);
-            socializeDraw++;
-            var rng = new System.Random(seed);
-            SocialPick pick = picks[rng.Next(picks.Count)];
+            PlaceId town;
+            int price;
+            if (!FindBestSellTown(good, out town, out price))
+                return false;
             if (!TrySpend(GameConfig.Actions.socialize))
                 return false;
-            var town = (PlaceId)pick.Town;
-            var good = (GoodId)pick.Good;
-            RememberRumourGood(town, good);
-            int rumourBuyPrice = QuoteBuy(town, good);
-            int rumourSellPrice = QuoteSell(town, good);
-            AddRumour(town, good, rumourBuyPrice, rumourSellPrice);
-            HearRumour(town, good, rumourBuyPrice, rumourSellPrice);
+            RecordSell(town, good);
+            rumourPopupLine = "You'd get a good price for " + GoodName(good)
+                + " in " + PlaceName(town) + ": " + price + " coin.";
             Touch();
             NoteSpend();
             return true;
@@ -157,36 +114,28 @@ namespace Caravans.Play
             get { return swiftHeader ?? string.Empty; }
         }
 
-        public string SwiftDemand
+        public string SwiftAllPrices
         {
-            get { return swiftDemand ?? string.Empty; }
+            get { return swiftAllPrices ?? string.Empty; }
         }
 
-        public string SwiftSupply
+        public string SwiftBestSale
         {
-            get { return swiftSupply ?? string.Empty; }
+            get { return swiftBestSale ?? string.Empty; }
         }
 
-        public string MessengerReportsBlock()
+        public string SwiftCheapestBuy
         {
-            return NoteBlock("Messenger reports", messengerReports);
-        }
-
-        public string RumoursHeardBlock()
-        {
-            return NoteBlock("Rumours heard", rumoursHeard);
+            get { return swiftCheapestBuy ?? string.Empty; }
         }
 
         public bool TryScoutMarket(PlaceId place)
         {
             if (!CanScoutMarket(place))
                 return false;
-            SwiftPick pick;
-            if (!RankSwift(place, out pick))
-                return false;
             if (!TrySpend(GameConfig.Actions.scout))
                 return false;
-            CommitSwift(place, pick);
+            CommitSwift(place);
             Touch();
             NoteSpend();
             return true;
@@ -258,8 +207,13 @@ namespace Caravans.Play
         void ResetActions()
         {
             actionPoints = ActionMax();
-            rumourNotes.Clear();
-            MirrorNewestRumour();
+            rumourPopupLine = string.Empty;
+            swiftHeader = string.Empty;
+            swiftAllPrices = string.Empty;
+            swiftBestSale = string.Empty;
+            swiftCheapestBuy = string.Empty;
+            messengerReports.Clear();
+            rumoursHeard.Clear();
             hagglePending = false;
             haggleDock = 0;
             haggleSavedNotice = string.Empty;
@@ -321,8 +275,6 @@ namespace Caravans.Play
 
         void CaptureActions(RunSave save)
         {
-            PruneRumours();
-            MirrorNewestRumour();
             save.actionPointsKnown = true;
             save.actionPoints = actionPoints;
             save.rumourActive = rumourActive;
@@ -331,7 +283,7 @@ namespace Caravans.Play
             save.rumourBuy = rumourBuy;
             save.rumourSell = rumourSell;
             save.rumourExpiry = rumourExpiry;
-            save.rumours = RumourRows();
+            save.rumours = new RunSave.RumourRow[0];
             save.hagglePending = hagglePending;
             save.haggleDock = haggleDock;
             save.pushHours = 0f;
@@ -354,41 +306,13 @@ namespace Caravans.Play
                     actionPoints = max;
             }
 
-            rumourNotes.Clear();
-            if (save != null && save.rumours != null)
-            {
-                for (int i = 0; i < save.rumours.Length; i++)
-                {
-                    RunSave.RumourRow row = save.rumours[i];
-                    if (row == null)
-                        continue;
-                    var note = new RumourNote
-                    {
-                        Good = row.good,
-                        Town = row.town,
-                        Buy = row.buy,
-                        Sell = row.sell,
-                        Expiry = row.expiry
-                    };
-                    if (RumourKept(note))
-                        rumourNotes.Add(note);
-                }
-            }
-            else if (save != null && save.rumourActive)
-            {
-                var note = new RumourNote
-                {
-                    Good = save.rumourGood,
-                    Town = save.rumourTown,
-                    Buy = save.rumourBuy,
-                    Sell = save.rumourSell,
-                    Expiry = save.rumourExpiry
-                };
-                if (RumourKept(note) && Day < note.Expiry)
-                    rumourNotes.Add(note);
-            }
-
-            MirrorNewestRumour();
+            rumourActive = false;
+            rumourGood = 0;
+            rumourTown = 0;
+            rumourBuy = -1;
+            rumourSell = -1;
+            rumourExpiry = 0;
+            rumourPopupLine = string.Empty;
 
             hagglePending = save != null && save.hagglePending;
             haggleDock = save == null ? 0 : save.haggleDock;
@@ -432,76 +356,81 @@ namespace Caravans.Play
             return GameConfig.Actions.haggleSpread;
         }
 
-        bool HasSocialTarget()
+        bool PickRumourGood(out GoodId good)
         {
-            int hops = GameConfig.Actions.rumourHops;
-            if (hops < 1)
-                return false;
+            good = GoodId.ShimmersteelJars;
+            var produced = new List<GoodId>();
+            for (int i = 0; i < WorldIds.GoodCount; i++)
+            {
+                GoodId id = (GoodId)i;
+                if (SkipRumourGood(id))
+                    continue;
+                if (EconomyCatalog.IsProducer(Dock, id))
+                    produced.Add(id);
+            }
+
+            if (produced.Count > 0)
+            {
+                int seed = runSeed;
+                seed = unchecked(seed * 31 + Day);
+                seed = unchecked(seed * 31 + Mathf.FloorToInt(Hour * 10f));
+                seed = unchecked(seed * 31 + socializeDraw);
+                socializeDraw++;
+                var rng = new System.Random(seed);
+                good = produced[rng.Next(produced.Count)];
+                return true;
+            }
+
+            int best = -1;
+            bool found = false;
+            for (int i = 0; i < WorldIds.GoodCount; i++)
+            {
+                GoodId id = (GoodId)i;
+                if (SkipRumourGood(id) || EconomyCatalog.IsContraband(Dock, id))
+                    continue;
+                int buy = QuoteBuy(Dock, id);
+                if (buy < 0)
+                    continue;
+                if (!found || buy < best)
+                {
+                    found = true;
+                    best = buy;
+                    good = id;
+                }
+            }
+
+            return found;
+        }
+
+        static bool SkipRumourGood(GoodId good)
+        {
+            return good == GoodId.Water || good == GoodId.SeaWater || good == GoodId.Rations;
+        }
+
+        bool FindBestSellTown(GoodId good, out PlaceId town, out int price)
+        {
+            town = Dock;
+            price = -1;
+            bool found = false;
+            int bestHops = 0;
             for (int place = 0; place < WorldIds.PlaceCount; place++)
             {
-                int hop = RoadGraph.Hops(Dock, (PlaceId)place);
-                if (hop < 1 || hop > hops)
+                int sell = QuoteSell((PlaceId)place, good);
+                if (sell < 0)
                     continue;
-                for (int good = 0; good < WorldIds.GoodCount; good++)
+                int hops = RoadGraph.Hops(Dock, (PlaceId)place);
+                if (hops < 0)
+                    hops = int.MaxValue;
+                if (!found || sell > price || (sell == price && hops < bestHops))
                 {
-                    if (SocialGood((PlaceId)place, (GoodId)good))
-                        return true;
+                    found = true;
+                    town = (PlaceId)place;
+                    price = sell;
+                    bestHops = hops;
                 }
             }
 
-            return false;
-        }
-
-        void CollectSocial(List<SocialPick> picks)
-        {
-            int hops = GameConfig.Actions.rumourHops;
-            for (int place = 0; place < WorldIds.PlaceCount; place++)
-            {
-                int hop = RoadGraph.Hops(Dock, (PlaceId)place);
-                if (hop < 1 || hop > hops)
-                    continue;
-                for (int good = 0; good < WorldIds.GoodCount; good++)
-                {
-                    if (!SocialGood((PlaceId)place, (GoodId)good))
-                        continue;
-                    picks.Add(new SocialPick { Town = place, Good = good });
-                }
-            }
-        }
-
-        bool SocialGood(PlaceId place, GoodId good)
-        {
-            if (good == GoodId.Rations)
-                return false;
-            if (EconomyCatalog.IsContraband(place, good))
-                return false;
-            int buy = QuoteBuy(place, good);
-            int sell = QuoteSell(place, good);
-            return buy >= 0 || sell >= 0;
-        }
-
-        void RememberRumourGood(PlaceId place, GoodId good)
-        {
-            int index = (int)place;
-            if (index < 0 || index >= townQuotes.Length)
-                return;
-            int goodIndex = (int)good;
-            if (goodIndex < 0 || goodIndex >= WorldIds.GoodCount)
-                return;
-            TownQuote row = townQuotes[index];
-            if (!row.Known)
-            {
-                row.Known = true;
-                row.Day = Day;
-                for (int i = 0; i < WorldIds.GoodCount; i++)
-                {
-                    row.Buy[i] = -1;
-                    row.Sell[i] = -1;
-                }
-            }
-
-            row.Buy[goodIndex] = QuoteBuy(place, good);
-            row.Sell[goodIndex] = QuoteSell(place, good);
+            return found;
         }
 
         float ForageScale()
@@ -516,228 +445,60 @@ namespace Caravans.Play
             return 1f;
         }
 
-        struct SwiftPick
+        void CommitSwift(PlaceId place)
         {
-            public GoodId Demand;
-            public int Sell;
-            public GoodId Supply;
-            public int Buy;
-        }
-
-        bool RankSwift(PlaceId place, out SwiftPick pick)
-        {
-            pick = new SwiftPick();
-            bool demand = false;
-            bool supply = false;
-            float demandCover = 0f;
-            float supplyCover = 0f;
+            RecordMarket(place);
+            string town = PlaceName(place);
+            swiftHeader = "Sand swift from " + town;
+            swiftAllPrices = "All prices in " + town + " are now in your logbook.";
+            swiftBestSale = string.Empty;
+            swiftCheapestBuy = string.Empty;
+            TownQuote quote = townQuotes[(int)place];
+            bool saleFound = false;
+            bool buyFound = false;
+            GoodId saleGood = GoodId.ShimmersteelJars;
+            GoodId buyGood = GoodId.ShimmersteelJars;
+            int salePrice = -1;
+            int buyPrice = -1;
             for (int i = 0; i < WorldIds.GoodCount; i++)
             {
-                GoodId good = (GoodId)i;
-                if (good == GoodId.Rations)
+                GoodId id = (GoodId)i;
+                if (id == GoodId.Rations)
                     continue;
-                int stock = StockOf(place, good);
-                float unit = EconomyCatalog.DayUnit(place, good);
-                if (unit <= 0f)
-                    unit = 1f;
-                float cover = stock <= 0 ? 0f : stock / unit;
-                if (EconomyCatalog.Buys(place, good))
+                int sell = quote.Sell[i];
+                if (sell >= 0 && (!saleFound || sell > salePrice))
                 {
-                    int price = QuoteSell(place, good);
-                    if (price >= 0 && (!demand || cover < demandCover - 0.0001f || (SameCover(cover, demandCover) && price > pick.Sell)))
-                    {
-                        demand = true;
-                        demandCover = cover;
-                        pick.Demand = good;
-                        pick.Sell = price;
-                    }
+                    saleFound = true;
+                    saleGood = id;
+                    salePrice = sell;
                 }
 
-                if (stock <= 0 || EconomyCatalog.IsContraband(place, good))
-                    continue;
-                int buy = QuoteBuy(place, good);
-                if (buy >= 0 && (!supply || cover > supplyCover + 0.0001f || (SameCover(cover, supplyCover) && buy < pick.Buy)))
+                int buy = quote.Buy[i];
+                if (buy >= 0 && (!buyFound || buy < buyPrice))
                 {
-                    supply = true;
-                    supplyCover = cover;
-                    pick.Supply = good;
-                    pick.Buy = buy;
+                    buyFound = true;
+                    buyGood = id;
+                    buyPrice = buy;
                 }
             }
 
-            return demand && supply;
-        }
-
-        static bool SameCover(float cover, float other)
-        {
-            return Mathf.Abs(cover - other) <= 0.0001f;
-        }
-
-        void CommitSwift(PlaceId place, SwiftPick pick)
-        {
-            RememberTown(place);
-            RememberSale(pick.Demand, pick.Sell, place);
-            RememberBuy(pick.Supply, pick.Buy, place);
-            string town = PlaceName(place);
-            string demandName = GoodName(pick.Demand);
-            string supplyName = GoodName(pick.Supply);
-            swiftHeader = "Sand swift from " + town;
-            swiftDemand = "Highest demand: " + demandName + ", sells for " + pick.Sell + " coin";
-            swiftSupply = "Highest supply: " + supplyName + ", costs " + pick.Buy + " coin";
-            messengerReports.Insert(0, WorldClock.Date(Day)
-                + " · Sand swift from " + town
-                + ": highest demand " + demandName + " (sells " + pick.Sell
-                + "), highest supply " + supplyName + " (costs " + pick.Buy + ").");
-        }
-
-        void HearRumour(PlaceId town, GoodId good, int buy, int sell)
-        {
-            rumoursHeard.Insert(0, WorldClock.Date(Day)
-                + ": in " + PlaceName(town)
-                + ", " + GoodName(good)
-                + " costs " + CoinSide(buy)
-                + " to buy and sells for " + CoinSide(sell) + ".");
-        }
-
-        static string NoteBlock(string title, List<string> lines)
-        {
-            if (lines == null || lines.Count == 0)
-                return string.Empty;
-            var builder = new StringBuilder();
-            builder.Append(title);
-            for (int i = 0; i < lines.Count; i++)
-            {
-                builder.Append('\n');
-                builder.Append(lines[i]);
-            }
-
-            return builder.ToString();
-        }
-
-        struct RumourNote
-        {
-            public int Good;
-            public int Town;
-            public int Buy;
-            public int Sell;
-            public int Expiry;
-        }
-
-        void AddRumour(PlaceId town, GoodId good, int buy, int sell)
-        {
-            int expiry = Day + GameConfig.Actions.rumourDays;
-            int goodIndex = (int)good;
-            int townIndex = (int)town;
-            for (int i = 0; i < rumourNotes.Count; i++)
-            {
-                RumourNote held = rumourNotes[i];
-                if (held.Good != goodIndex || held.Town != townIndex)
-                    continue;
-                held.Buy = buy;
-                held.Sell = sell;
-                held.Expiry = expiry;
-                rumourNotes[i] = held;
-                MirrorNewestRumour();
-                return;
-            }
-
-            rumourNotes.Add(new RumourNote
-            {
-                Good = goodIndex,
-                Town = townIndex,
-                Buy = buy,
-                Sell = sell,
-                Expiry = expiry
-            });
-            MirrorNewestRumour();
+            if (saleFound)
+                swiftBestSale = "Best sale there: " + GoodName(saleGood) + ", sells for " + salePrice + " coin";
+            if (buyFound)
+                swiftCheapestBuy = "Cheapest buy there: " + GoodName(buyGood) + ", costs " + buyPrice + " coin";
         }
 
         internal void PlantShotRumour(PlaceId town, GoodId good)
         {
-            RememberRumourGood(town, good);
-            AddRumour(town, good, QuoteBuy(town, good), QuoteSell(town, good));
-        }
-
-        void PruneRumours()
-        {
-            for (int i = rumourNotes.Count - 1; i >= 0; i--)
-            {
-                if (!RumourFits(rumourNotes[i]) || Day >= rumourNotes[i].Expiry)
-                    rumourNotes.RemoveAt(i);
-            }
-        }
-
-        static bool RumourFits(RumourNote note)
-        {
-            if (note.Good < 0 || note.Good >= WorldIds.GoodCount)
-                return false;
-            if (note.Town < 0 || note.Town >= WorldIds.PlaceCount)
-                return false;
-            return true;
-        }
-
-        static bool RumourKept(RumourNote note)
-        {
-            if (!RumourFits(note))
-                return false;
-            return !EconomyCatalog.IsContraband((PlaceId)note.Town, (GoodId)note.Good);
-        }
-
-        void MirrorNewestRumour()
-        {
-            if (rumourNotes.Count == 0)
-            {
-                rumourActive = false;
-                rumourGood = 0;
-                rumourTown = 0;
-                rumourBuy = -1;
-                rumourSell = -1;
-                rumourExpiry = 0;
-                return;
-            }
-
-            RumourNote note = rumourNotes[rumourNotes.Count - 1];
-            rumourActive = true;
-            rumourGood = note.Good;
-            rumourTown = note.Town;
-            rumourBuy = note.Buy;
-            rumourSell = note.Sell;
-            rumourExpiry = note.Expiry;
-        }
-
-        RunSave.RumourRow[] RumourRows()
-        {
-            var rows = new RunSave.RumourRow[rumourNotes.Count];
-            for (int i = 0; i < rumourNotes.Count; i++)
-            {
-                RumourNote note = rumourNotes[i];
-                rows[i] = new RunSave.RumourRow
-                {
-                    good = note.Good,
-                    town = note.Town,
-                    buy = note.Buy,
-                    sell = note.Sell,
-                    expiry = note.Expiry
-                };
-            }
-
-            return rows;
-        }
-
-        static string CoinSide(int coin)
-        {
-            return coin < 0 ? "—" : coin.ToString();
+            RecordSell(town, good);
+            int price = QuoteSell(town, good);
+            rumourPopupLine = "You'd get a good price for " + GoodName(good)
+                + " in " + PlaceName(town) + ": " + price + " coin.";
         }
 
         static string Amount(float value)
         {
             return value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
-        }
-
-        struct SocialPick
-        {
-            public int Town;
-            public int Good;
         }
     }
 }
