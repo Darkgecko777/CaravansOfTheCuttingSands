@@ -241,6 +241,7 @@ namespace Caravans.Play
             public float gapExtra;
             public float overlapPx;
             public float overlapBelowPx;
+            public float[] pathScale;
             public float fadePx;
             public float bottomPx;
             public bool explicitBottom;
@@ -1571,6 +1572,7 @@ namespace Caravans.Play
                 stream.gapExtra = kit != null ? kit.farGapPx / 100f : 0f;
                 stream.overlapPx = kit != null ? kit.farOverlapPx : 0f;
                 stream.overlapBelowPx = kit != null ? kit.farOverlapBelowPx : 0f;
+                BindFarScales(stream, kit);
                 if (!stream.stepByWidth)
                 {
                     stream.minGap = native * 0.34f;
@@ -1618,6 +1620,32 @@ namespace Caravans.Play
             return width;
         }
 
+        static void BindFarScales(LayerStream stream, TravelKitsFile.Terrain kit)
+        {
+            stream.pathScale = null;
+            if (kit == null || stream.paths == null)
+                return;
+            float[] scales = new float[stream.paths.Length];
+            bool any = false;
+            for (int i = 0; i < stream.paths.Length; i++)
+            {
+                float scale = kit.FarScaleOf(stream.paths[i]);
+                scales[i] = scale;
+                if (scale > 0.01f)
+                    any = true;
+            }
+
+            if (any)
+                stream.pathScale = scales;
+        }
+
+        static float ScaleFor(LayerStream stream, int index)
+        {
+            if (stream.pathScale != null && index >= 0 && index < stream.pathScale.Length && stream.pathScale[index] > 0.01f)
+                return stream.pathScale[index];
+            return stream.maxScale > 0.01f ? stream.maxScale : stream.minScale;
+        }
+
         static float Widest(LayerStream stream)
         {
             float width = 0f;
@@ -1627,7 +1655,7 @@ namespace Caravans.Play
                 {
                     Sprite sprite = TravelDemoSprites.LoadOrNull(stream.paths[i]);
                     if (sprite != null)
-                        width = Mathf.Max(width, sprite.bounds.size.x);
+                        width = Mathf.Max(width, sprite.bounds.size.x * ScaleFor(stream, i));
                 }
             }
 
@@ -1635,12 +1663,12 @@ namespace Caravans.Play
             {
                 Sprite sprite = TravelDemoSprites.Feature(stream.terrain, stream.layer, 0);
                 if (sprite != null)
-                    width = sprite.bounds.size.x;
+                    width = sprite.bounds.size.x * (stream.maxScale > 0.01f ? stream.maxScale : stream.minScale);
             }
 
             if (width <= 0.01f)
                 width = 3f;
-            return width * stream.maxScale;
+            return width;
         }
 
         void CacheTile(LayerStream stream)
@@ -1819,9 +1847,12 @@ namespace Caravans.Play
             if (variant < 0)
                 return false;
             sprite = SpriteAt(stream.paths, variant, stream.terrain, stream.layer);
-            scale = stream.maxScale > stream.minScale + 0.001f
-                ? Mathf.Lerp(stream.minScale, stream.maxScale, (float)stream.rng.NextDouble())
-                : stream.minScale;
+            if (stream.pathScale != null && variant >= 0 && variant < stream.pathScale.Length && stream.pathScale[variant] > 0.01f)
+                scale = stream.pathScale[variant];
+            else
+                scale = stream.maxScale > stream.minScale + 0.001f
+                    ? Mathf.Lerp(stream.minScale, stream.maxScale, (float)stream.rng.NextDouble())
+                    : stream.minScale;
             float spriteWidth = sprite != null ? sprite.bounds.size.x : 4f;
             width = Mathf.Max(0.4f, spriteWidth * scale);
             float pixels = sprite != null ? sprite.rect.width : spriteWidth * 100f;

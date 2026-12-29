@@ -30,6 +30,13 @@ namespace Caravans.Play
         }
 
         [Serializable]
+        public class FarScale
+        {
+            public string path;
+            public float scale;
+        }
+
+        [Serializable]
         public class Terrain
         {
             public string name;
@@ -55,6 +62,7 @@ namespace Caravans.Play
             public float midBottom;
             public float farScale;
             public float farScaleMax;
+            public FarScale[] farScales;
             public float farBottom;
             public float farFade;
             public float farGapPx;
@@ -73,6 +81,22 @@ namespace Caravans.Play
             public bool HasFill(Rgb rgb)
             {
                 return rgb != null && (rgb.r > 0.5f || rgb.g > 0.5f || rgb.b > 0.5f);
+            }
+
+            public float FarScaleOf(string path)
+            {
+                if (farScales == null || string.IsNullOrEmpty(path))
+                    return 0f;
+                for (int i = 0; i < farScales.Length; i++)
+                {
+                    FarScale row = farScales[i];
+                    if (row == null || string.IsNullOrEmpty(row.path) || row.scale <= 0.01f)
+                        continue;
+                    if (path == row.path || path.EndsWith("/" + row.path) || path.IndexOf(row.path, StringComparison.Ordinal) >= 0)
+                        return row.scale;
+                }
+
+                return 0f;
             }
 
             public void SplitProps(out string[] nearLane, out string[] midLane)

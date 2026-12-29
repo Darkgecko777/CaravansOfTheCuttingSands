@@ -38,7 +38,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(0.59f, badlands.farScale, 0.001f);
             Assert.AreEqual(603f, badlands.farBottom, 0.01f);
             Assert.AreEqual(36f, badlands.farFade, 0.01f);
-            Assert.AreEqual(160f, badlands.farOverlapPx, 0.01f);
+            Assert.AreEqual(220f, badlands.farOverlapPx, 0.01f);
             Assert.IsTrue(badlands.pieceSpacing);
             Assert.AreEqual(155f, badlands.nearFill.r, 0.01f);
             Assert.AreEqual(201f, badlands.backFill.r, 0.01f);
@@ -50,7 +50,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(3, scrub.far.Length);
             Assert.IsFalse(Lists(scrub.far, "far_hills_02"));
             Assert.AreEqual(240f, scrub.farOverlapPx, 0.01f);
-            Assert.AreEqual(1150f, scrub.farOverlapBelowPx, 0.01f);
+            Assert.AreEqual(0f, scrub.farOverlapBelowPx, 0.01f);
             AssertSharedSky(scrub);
             AssertPpu(scrub, "prop_scrubstone_spires_01", 450f, true);
             AssertLaneCounts(scrub, 3, 1);
