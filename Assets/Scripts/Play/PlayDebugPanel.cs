@@ -792,6 +792,7 @@ namespace Caravans.Play
             button.colors = colors;
             if (click != null)
                 button.onClick.AddListener(click);
+            UiClicks.Hook(button);
             var label = MakeText(rect, "Text", caption, 18f, Cream, TextAlignmentOptions.Center);
             Stretch(label.rectTransform, 6f, 2f, -6f, -2f);
             return button;

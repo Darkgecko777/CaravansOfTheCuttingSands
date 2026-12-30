@@ -230,6 +230,7 @@ namespace Caravans.Play
             bool known = true;
             NoteSaleProfit(ref profit, ref known);
             MarketSounds.PlaySale(gained);
+            PlaySfx.PlayCoin();
             ShowSaleJuice(gained, id);
             if (known)
                 ShowProfitLine(profit, id);

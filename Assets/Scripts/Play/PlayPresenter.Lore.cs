@@ -36,7 +36,7 @@ namespace Caravans.Play
         static readonly Color LoreSelectedFill = new Color(0.75f, 0.62f, 0.32f, 0.38f);
 
         bool loreOpen;
-        bool lorePlaces;
+        int loreTab;
         int lorePick;
         int loreRowsFor = -1;
         int loreReveal = -2;
@@ -46,8 +46,10 @@ namespace Caravans.Play
         RectTransform loreList;
         Button loreGoodsTab;
         Button lorePlacesTab;
+        Button loreMountsTab;
         TextMeshProUGUI loreGoodsLabel;
         TextMeshProUGUI lorePlacesLabel;
+        TextMeshProUGUI loreMountsLabel;
         ScrollRect loreScroll;
         RectTransform loreRows;
         RectTransform loreTierHost;
@@ -59,6 +61,8 @@ namespace Caravans.Play
         TextMeshProUGUI loreBody;
         RectTransform lorePlate;
         RawImage lorePlateImage;
+        Image loreMountImage;
+        Image loreMountRider;
         AspectRatioFitter lorePlateFit;
         RectTransform loreFacts;
         TextMeshProUGUI loreMade;
@@ -105,12 +109,15 @@ namespace Caravans.Play
             tabRow.childControlHeight = true;
             tabRow.childForceExpandWidth = true;
             tabRow.childForceExpandHeight = true;
-            loreGoodsTab = LorePress(tabs, "GoodsTab", () => ChooseLoreTab(false), out loreGoodsLabel);
-            lorePlacesTab = LorePress(tabs, "PlacesTab", () => ChooseLoreTab(true), out lorePlacesLabel);
+            loreGoodsTab = LorePress(tabs, "GoodsTab", () => ChooseLoreTab(0), out loreGoodsLabel);
+            lorePlacesTab = LorePress(tabs, "PlacesTab", () => ChooseLoreTab(1), out lorePlacesLabel);
+            loreMountsTab = LorePress(tabs, "MountsTab", () => ChooseLoreTab(2), out loreMountsLabel);
             loreGoodsLabel.text = "Goods";
             lorePlacesLabel.text = "Places";
+            loreMountsLabel.text = "Mounts";
             loreGoodsLabel.alignment = TextAlignmentOptions.Center;
             lorePlacesLabel.alignment = TextAlignmentOptions.Center;
+            loreMountsLabel.alignment = TextAlignmentOptions.Center;
 
             var scrollRt = Child(list, "Scroll");
             scrollRt.anchorMin = Vector2.zero;
@@ -229,6 +236,19 @@ namespace Caravans.Play
             lorePlateFit = icon.gameObject.AddComponent<AspectRatioFitter>();
             lorePlateFit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             lorePlateFit.aspectRatio = 1f;
+            var mountIcon = Child(picture, "Mount");
+            Stretch(mountIcon);
+            loreMountImage = mountIcon.gameObject.AddComponent<Image>();
+            loreMountImage.preserveAspect = true;
+            loreMountImage.raycastTarget = false;
+            loreMountImage.color = Color.white;
+            var rider = Child(mountIcon, "Rider");
+            Stretch(rider);
+            loreMountRider = rider.gameObject.AddComponent<Image>();
+            loreMountRider.preserveAspect = true;
+            loreMountRider.raycastTarget = false;
+            loreMountRider.color = Color.white;
+            loreMountImage.gameObject.SetActive(false);
             lorePlate.gameObject.SetActive(false);
 
             loreBodyHost = Child(entry, "Body");
@@ -289,6 +309,7 @@ namespace Caravans.Play
             colors.fadeDuration = 0.05f;
             button.colors = colors;
             button.onClick.AddListener(OpenLoreFromNotice);
+            UiClicks.Hook(button);
 
             var face = Child(card, "Face");
             Stretch(face);
@@ -414,14 +435,17 @@ namespace Caravans.Play
         {
             if (session == null)
                 return;
+            bool wasOpen = logbookOpen || loreOpen;
             logbookOpen = false;
             loreOpen = true;
-            lorePlaces = loreNoticePlace;
+            loreTab = loreNoticePlace ? 1 : 0;
             lorePick = loreNoticeId;
             loreRowsFor = -1;
             loreBodyWidth = -1f;
             HideLoreNotice();
             HoldBookPause();
+            if (!wasOpen)
+                PlaySfx.PlayBookOpen();
             Redraw();
         }
 
@@ -538,17 +562,21 @@ namespace Caravans.Play
                 return;
             }
 
+            bool wasOpen = logbookOpen;
             logbookOpen = false;
             loreOpen = true;
             HoldBookPause();
+            if (wasOpen)
+                PlaySfx.PlayBookClose();
+            PlaySfx.PlayBookOpen();
             Redraw();
         }
 
-        void ChooseLoreTab(bool places)
+        void ChooseLoreTab(int tab)
         {
-            if (lorePlaces == places)
+            if (loreTab == tab)
                 return;
-            lorePlaces = places;
+            loreTab = tab;
             lorePick = 0;
             loreRowsFor = -1;
             loreBodyWidth = -1f;
@@ -559,17 +587,36 @@ namespace Caravans.Play
         {
             lorePick = index;
             loreBodyWidth = -1f;
+            PlayLorePick();
             Redraw();
+        }
+
+        void PlayLorePick()
+        {
+            if (session == null)
+                return;
+            if (loreTab == 2)
+            {
+                if (session.LoreMountOpen(lorePick))
+                    PlaySfx.PlayMount(MountCatalog.Representative(lorePick + 1));
+                return;
+            }
+
+            if (loreTab != 0)
+                return;
+            GoodId good = (GoodId)lorePick;
+            if (session.LoreGoodOpen(good))
+                PlaySfx.PlayGood(good);
         }
 
         void RebuildLore()
         {
             if (!loreOpen || loreRows == null || session == null)
                 return;
-            int count = lorePlaces ? WorldIds.PlaceCount : WorldIds.GoodCount;
+            int count = LoreRowCount();
             if (lorePick < 0 || lorePick >= count)
                 lorePick = 0;
-            int tab = lorePlaces ? 1 : 0;
+            int tab = loreTab;
             bool fresh = loreRowsFor != tab || loreRowButtons.Count != count;
             if (fresh)
             {
@@ -640,7 +687,7 @@ namespace Caravans.Play
 
         void FitLoreColumn()
         {
-            if (!loreOpen || lorePlaces || loreBodyFit == null || loreBody == null || loreBodyHost == null)
+            if (!loreOpen || loreTab == 1 || loreBodyFit == null || loreBody == null || loreBodyHost == null)
                 return;
             if (!loreBodyHost.gameObject.activeInHierarchy)
                 return;
@@ -665,7 +712,7 @@ namespace Caravans.Play
 
         void FitLoreFacts()
         {
-            if (!loreOpen || lorePlaces || loreFacts == null || !loreFacts.gameObject.activeInHierarchy)
+            if (!loreOpen || loreTab != 0 || loreFacts == null || !loreFacts.gameObject.activeInHierarchy)
                 return;
             FitFactPair(loreMade, loreNeeded);
             FitFactPair(loreContraband, loreKeeps);
@@ -829,6 +876,8 @@ namespace Caravans.Play
                 loreGoodsTab.interactable = live;
             if (lorePlacesTab != null)
                 lorePlacesTab.interactable = live;
+            if (loreMountsTab != null)
+                loreMountsTab.interactable = live;
             for (int i = 0; i < loreRowButtons.Count; i++)
             {
                 if (loreRowButtons[i] != null)
@@ -839,11 +888,14 @@ namespace Caravans.Play
         void PaintLoreTabs()
         {
             if (loreGoodsLabel != null)
-                loreGoodsLabel.color = lorePlaces ? Quiet : FrontUi.Gold;
+                loreGoodsLabel.color = loreTab == 0 ? FrontUi.Gold : Quiet;
             if (lorePlacesLabel != null)
-                lorePlacesLabel.color = lorePlaces ? FrontUi.Gold : Quiet;
-            PaintLoreFace(loreGoodsTab, lorePlaces ? LoreIdle : LoreTabOn);
-            PaintLoreFace(lorePlacesTab, lorePlaces ? LoreTabOn : LoreIdle);
+                lorePlacesLabel.color = loreTab == 1 ? FrontUi.Gold : Quiet;
+            if (loreMountsLabel != null)
+                loreMountsLabel.color = loreTab == 2 ? FrontUi.Gold : Quiet;
+            PaintLoreFace(loreGoodsTab, loreTab == 0 ? LoreTabOn : LoreIdle);
+            PaintLoreFace(lorePlacesTab, loreTab == 1 ? LoreTabOn : LoreIdle);
+            PaintLoreFace(loreMountsTab, loreTab == 2 ? LoreTabOn : LoreIdle);
         }
 
         void PaintLoreRow(int index)
@@ -852,8 +904,13 @@ namespace Caravans.Play
             TextMeshProUGUI label = loreRowLabels[index];
             label.color = Ink;
             bool locked = false;
-            if (lorePlaces)
+            if (loreTab == 1)
                 label.text = PlaceLoreTitle((PlaceId)index);
+            else if (loreTab == 2)
+            {
+                locked = !session.LoreMountOpen(index);
+                label.text = locked ? "Not yet owned" : MountLoreTitle(index);
+            }
             else
             {
                 GoodId good = (GoodId)index;
@@ -873,13 +930,19 @@ namespace Caravans.Play
 
         void PaintLoreEntry()
         {
-            if (lorePlaces)
+            if (loreTab == 1)
             {
                 HideLoreGoodsChrome();
                 PaintPlaceEntry((PlaceId)lorePick);
                 loreBodyFit.flexibleHeight = 1f;
                 loreBodyFit.minHeight = 160f;
                 loreBodyHost.gameObject.SetActive(true);
+                return;
+            }
+
+            if (loreTab == 2)
+            {
+                PaintMountEntry(lorePick);
                 return;
             }
 
@@ -919,6 +982,10 @@ namespace Caravans.Play
                 loreOrigin.gameObject.SetActive(false);
             if (lorePlate != null)
                 lorePlate.gameObject.SetActive(false);
+            if (loreMountImage != null)
+                loreMountImage.gameObject.SetActive(false);
+            if (lorePlateImage != null)
+                lorePlateImage.gameObject.SetActive(true);
             if (loreFacts != null)
                 loreFacts.gameObject.SetActive(false);
         }
@@ -932,6 +999,9 @@ namespace Caravans.Play
             lorePlate.gameObject.SetActive(show);
             if (!show)
                 return;
+            if (loreMountImage != null)
+                loreMountImage.gameObject.SetActive(false);
+            lorePlateImage.gameObject.SetActive(true);
             lorePlateImage.texture = texture;
             lorePlateImage.color = Color.white;
             Rect uv = LoreContentUv(good, texture);
@@ -966,6 +1036,67 @@ namespace Caravans.Play
             if (tier >= 1)
                 loreTier.text = "Tier " + tier + " of 3";
             loreBody.text = PlaceLoreBody(row, tier);
+        }
+
+        int LoreRowCount()
+        {
+            if (loreTab == 1)
+                return WorldIds.PlaceCount;
+            if (loreTab == 2)
+                return 3;
+            return WorldIds.GoodCount;
+        }
+
+        static string MountLoreTitle(int index)
+        {
+            if (index >= 2)
+                return "Pincer beast";
+            if (index == 1)
+                return "Duzhu";
+            return "Thrask";
+        }
+
+        void PaintMountEntry(int index)
+        {
+            HideLoreGoodsChrome();
+            bool open = session.LoreMountOpen(index);
+            loreTitle.text = open ? MountLoreTitle(index) : "Not yet owned";
+            loreTitle.color = open ? FrontUi.Gold : Ink;
+            loreTierHost.gameObject.SetActive(false);
+            if (!open)
+            {
+                loreBody.text = "";
+                loreBodyHost.gameObject.SetActive(false);
+                return;
+            }
+
+            string type = GameConfig.MountLoreType(index);
+            loreBody.text = GameConfig.MountTypeLore(type);
+            loreBodyHost.gameObject.SetActive(loreBody.text.Length > 0);
+            loreBodyFit.flexibleHeight = 1f;
+            loreBodyFit.minHeight = 48f;
+            ShowLoreMountPlate(MountCatalog.Representative(index + 1));
+            loreBodyWidth = -1f;
+        }
+
+        void ShowLoreMountPlate(string id)
+        {
+            Sprite sprite = Resources.Load<Sprite>(MapTokens.ResourcePath(MapTokens.BareSpriteName(id)));
+            bool show = sprite != null && lorePlate != null && loreMountImage != null;
+            lorePlate.gameObject.SetActive(show);
+            if (!show)
+                return;
+            if (lorePlateImage != null)
+                lorePlateImage.gameObject.SetActive(false);
+            loreMountImage.gameObject.SetActive(true);
+            loreMountImage.sprite = sprite;
+            loreMountImage.color = Color.white;
+            Sprite riderSprite = Resources.Load<Sprite>(MapTokens.ResourcePath(MapTokens.RiderSpriteName(id, "player")));
+            if (loreMountRider != null)
+            {
+                loreMountRider.sprite = riderSprite;
+                loreMountRider.enabled = riderSprite != null;
+            }
         }
 
         static string GoodLoreTitle(GoodId good)
@@ -1143,6 +1274,7 @@ namespace Caravans.Play
             var button = go.AddComponent<Button>();
             button.targetGraphic = image;
             button.onClick.AddListener(action);
+            UiClicks.Hook(button);
             var colors = button.colors;
             colors.normalColor = Color.white;
             colors.highlightedColor = Color.white;

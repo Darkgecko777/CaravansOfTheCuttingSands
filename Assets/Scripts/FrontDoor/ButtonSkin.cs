@@ -106,6 +106,7 @@ namespace Caravans.FrontDoor
             if (plate == null)
                 plate = button.gameObject.AddComponent<ButtonPlate>();
             plate.BindScrubstone(button, image, face);
+            UiClicks.Hook(button);
         }
 
         static Sprite Scrubstone()
@@ -171,6 +172,7 @@ namespace Caravans.FrontDoor
             if (plate == null)
                 plate = button.gameObject.AddComponent<ButtonPlate>();
             plate.Bind(button, image, face, Plate("selected"));
+            UiClicks.Hook(button);
         }
 
         static float HeightOf(Button button)

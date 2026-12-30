@@ -310,6 +310,7 @@ namespace Caravans.FrontDoor
             button.navigation = nav;
             var menu = rect.gameObject.AddComponent<MenuRow>();
             menu.Bind(button, label, shadow, strip, enabled);
+            UiClicks.Hook(button);
             if (click != null)
             {
                 button.onClick.AddListener(() =>
@@ -490,7 +491,7 @@ namespace Caravans.FrontDoor
             VolumeSlider(frame, SessionSettings.Master, SessionSettings.SetMaster);
             FrontUi.Label(frame, "Music", UiType.Body, false, UiType.Cream, new Vector2(520f, 32f), false, true);
             VolumeSlider(frame, SessionSettings.Music, SessionSettings.SetMusic);
-            FrontUi.Label(frame, "SFX", UiType.Body, false, UiType.Cream, new Vector2(520f, 32f), false, true);
+            FrontUi.Label(frame, "Effects volume", UiType.Body, false, UiType.Cream, new Vector2(520f, 32f), false, true);
             VolumeSlider(frame, SessionSettings.Sfx, SessionSettings.SetSfx);
             bool displayLive = !Application.isEditor;
             fullscreen = FrontUi.MenuItem(frame, FullscreenLine(), displayLive, ToggleFullscreen, 520f, 52f);
@@ -870,7 +871,7 @@ namespace Caravans.FrontDoor
         }
     }
 
-    // Master rides on the listener. Music scales the title theme and play music. SFX scales the goods clicks.
+    // Master rides on the listener. Music scales the title theme and play music. SFX scales effects.
     public static class SessionSettings
     {
         const string MasterKey = "caravans.vol.master";

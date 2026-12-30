@@ -148,6 +148,8 @@ namespace Caravans.Play
         void ReturnFromLedger()
         {
             GameMusic.StopForTitle();
+            PlaySfx.StopForTitle();
+            RoadAmbience.StopForTitle();
             Gate.ReturnToTitle();
         }
 

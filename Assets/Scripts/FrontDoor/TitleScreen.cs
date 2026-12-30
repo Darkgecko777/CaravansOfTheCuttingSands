@@ -177,6 +177,7 @@ namespace Caravans.FrontDoor
             backdropNav.mode = Navigation.Mode.None;
             backdropButton.navigation = backdropNav;
             backdropButton.onClick.AddListener(CloseOptions);
+            UiClicks.Hook(backdropButton);
 
             var frame = FrontUi.Box(root, "MenuFrame", new Vector2(680f, 800f));
             frame.anchorMin = frame.anchorMax = new Vector2(0.5f, 0.5f);

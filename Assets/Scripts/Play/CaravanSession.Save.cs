@@ -114,6 +114,7 @@ namespace Caravans.Play
             save.makeAcc = new float[places * goods];
             save.boughtHere = (int[])boughtHere.Clone();
             save.loreGoods = (bool[])loreGoods.Clone();
+            save.loreMounts = (bool[])loreMounts.Clone();
             save.tavernVisits = (int[])tavernVisits.Clone();
             save.sarnHookShown = sarnHookShown;
             for (int place = 0; place < places; place++)
@@ -257,6 +258,17 @@ namespace Caravans.Play
                 for (int i = 0; i < loreGoods.Length && i < save.loreGoods.Length; i++)
                     loreGoods[i] = save.loreGoods[i];
             }
+
+            for (int i = 0; i < loreMounts.Length; i++)
+                loreMounts[i] = false;
+            if (save.loreMounts != null)
+            {
+                for (int i = 0; i < loreMounts.Length && i < save.loreMounts.Length; i++)
+                    loreMounts[i] = save.loreMounts[i];
+            }
+
+            UnlockLoreMount(MountCatalog.StarterId);
+            UnlockLoreMount(stableId);
 
             for (int i = 0; i < tavernVisits.Length; i++)
                 tavernVisits[i] = 0;

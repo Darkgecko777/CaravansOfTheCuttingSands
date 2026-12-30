@@ -240,7 +240,7 @@ namespace Caravans.Play
                     page = Page.Market;
                     logbookOpen = false;
                     loreOpen = true;
-                    lorePlaces = false;
+                    loreTab = 0;
                     lorePick = (int)GoodId.ShimmersteelJars;
                     loreRowsFor = -1;
                     return true;

@@ -262,6 +262,7 @@ namespace Caravans.Play
             packBeasts = shape != null && shape.packBeasts != null ? shape.packBeasts : new int[0];
             stableId = MountCatalog.StarterId;
             merchantMountTier = MountCatalog.Tier(stableId);
+            UnlockLoreMount(stableId);
         }
 
         void ClearSupplyFlags()

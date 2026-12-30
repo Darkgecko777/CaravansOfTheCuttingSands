@@ -296,6 +296,7 @@ namespace Caravans.Play
             select.targetGraphic = hit;
             select.transition = Selectable.Transition.None;
             select.onClick.AddListener(() => SelectMount(id));
+            UiClicks.Hook(select);
             int price = row.price < 0 ? 0 : row.price;
             MountCell(host, MountDisplayName(row.name), picked ? FrontUi.Gold : Ink, ColName, 1f, TextAlignmentOptions.MidlineLeft, false);
             MountCell(host, MountTypeName(id), Ink, ColType, 0f, TextAlignmentOptions.MidlineLeft, false);
@@ -399,6 +400,7 @@ namespace Caravans.Play
             if (session.TryBuyMount(id))
             {
                 selectedMount = null;
+                PlaySfx.PlayMount(id);
                 if (travelDemo != null)
                     travelDemo.SetMountTier(session.MerchantMountTier);
                 Redraw();
@@ -483,8 +485,21 @@ namespace Caravans.Play
         {
             if (session == null || string.IsNullOrEmpty(pendingMount))
                 return;
+            bool sold = false;
+            if (shedMarks != null)
+            {
+                for (int i = 0; i < shedMarks.Length; i++)
+                {
+                    if (!shedMarks[i])
+                        sold = true;
+                }
+            }
+
             if (!session.TryCompleteMountBuy(pendingMount, shedMarks))
                 return;
+            if (sold)
+                PlaySfx.PlayCoin();
+            PlaySfx.PlayMount(pendingMount);
             selectedMount = null;
             CloseShed();
             if (travelDemo != null)

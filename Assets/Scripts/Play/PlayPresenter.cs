@@ -319,6 +319,8 @@ namespace Caravans.Play
                 camera.backgroundColor = LoreEdgeInk;
             }
             GameMusic.Ensure().Bind(session);
+            PlaySfx.Ensure().Bind(session);
+            RoadAmbience.Ensure().Bind(session);
             MarketSounds.Bind(gameObject);
             Build();
             if (!session.Traveling)
@@ -384,6 +386,7 @@ namespace Caravans.Play
                 ReadEscape();
             if (!introOpen && !closedFrame)
                 ReadBookKeys();
+            RoadAmbience.SetGamePaused(optionsOpen || logbookOpen || loreOpen);
             introClosedThisFrame = false;
             hintClosedThisFrame = false;
             swiftClosedThisFrame = false;
@@ -1696,6 +1699,7 @@ namespace Caravans.Play
             backdropNav.mode = Navigation.Mode.None;
             backdropButton.navigation = backdropNav;
             backdropButton.onClick.AddListener(ClosePause);
+            UiClicks.Hook(backdropButton);
 
             pauseList = Child(optionsRoot, "PauseList");
             Center(pauseList, new Vector2(600f, 520f));
@@ -2012,6 +2016,8 @@ namespace Caravans.Play
             optionsOpen = false;
             optionsPage = false;
             GameMusic.StopForTitle();
+            PlaySfx.StopForTitle();
+            RoadAmbience.StopForTitle();
             Gate.ReturnToTitle();
         }
 
@@ -2837,6 +2843,7 @@ namespace Caravans.Play
                 return;
             int gained = session.Coin - coinBefore;
             MarketSounds.PlaySale(gained);
+            PlaySfx.PlayCoin();
             ShowSaleJuice(gained);
             if (known)
                 ShowProfitLine(profit);
@@ -2974,6 +2981,7 @@ namespace Caravans.Play
             button.navigation = nav;
             GoodId captured = good;
             button.onClick.AddListener(() => SelectShop(captured));
+            UiClicks.Hook(button);
             buttons.Add(button);
             RowLayout(row, 8f);
 
@@ -3027,6 +3035,7 @@ namespace Caravans.Play
             button.navigation = nav;
             int captured = firstIndex;
             button.onClick.AddListener(() => SelectWagon(captured));
+            UiClicks.Hook(button);
             buttons.Add(button);
             RowLayout(row, 4f);
 
@@ -4626,9 +4635,13 @@ namespace Caravans.Play
 
         void OpenLogbook()
         {
+            bool wasLore = loreOpen;
             logbookOpen = true;
             loreOpen = false;
             HoldBookPause();
+            if (wasLore)
+                PlaySfx.PlayBookClose();
+            PlaySfx.PlayBookOpen();
             Redraw();
         }
 
@@ -4639,6 +4652,7 @@ namespace Caravans.Play
             logbookOpen = false;
             loreOpen = false;
             ReleaseBookPause();
+            PlaySfx.PlayBookClose();
             Redraw();
         }
 
@@ -5251,6 +5265,7 @@ namespace Caravans.Play
             nav.mode = Navigation.Mode.None;
             button.navigation = nav;
             button.onClick.AddListener(action);
+            UiClicks.Hook(button);
             var element = go.AddComponent<LayoutElement>();
             element.preferredHeight = 52f;
             var select = Child(go.GetComponent<RectTransform>(), "Select");
@@ -5420,6 +5435,7 @@ namespace Caravans.Play
             nav.mode = Navigation.Mode.None;
             button.navigation = nav;
             button.onClick.AddListener(action);
+            UiClicks.Hook(button);
             var row = go.AddComponent<HorizontalLayoutGroup>();
             row.spacing = 10f;
             row.padding = new RectOffset(8, 8, 4, 4);

@@ -818,7 +818,7 @@ namespace Caravans.Play
                 session.ShotDressLore();
                 logbookOpen = false;
                 loreOpen = true;
-                lorePlaces = false;
+                loreTab = 0;
                 lorePick = (int)GoodId.ShimmersteelJars;
                 loreRowsFor = -1;
                 HoldBookPause();

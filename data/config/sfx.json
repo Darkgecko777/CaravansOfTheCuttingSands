@@ -1,0 +1,19 @@
+{
+  "bedGain": 0.2,
+  "crossfadeSeconds": 2,
+  "townFadeSeconds": 2,
+  "breathLow": 0.7,
+  "breathHigh": 1,
+  "gustLow": 0.55,
+  "gustHigh": 1,
+  "breathSecondsMin": 4,
+  "breathSecondsMax": 10,
+  "coinTrim": 0.15,
+  "bookOpenTrim": 0.25,
+  "bookCloseTrim": 0.25,
+  "clearGain": 4.897,
+  "heatGain": 1.349,
+  "windGain": 1.216,
+  "sandstormGain": 0.16,
+  "fogGain": 5.821
+}

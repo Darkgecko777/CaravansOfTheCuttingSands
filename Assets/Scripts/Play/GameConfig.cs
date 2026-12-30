@@ -37,6 +37,7 @@ namespace Caravans.Play
         static MountLoreFile mountLore;
         static AmbientRoadLinesFile ambientRoadLines;
         static TownRumoursFile townRumours;
+        static SfxFile sfx;
 
         public static ConsumptionFile Consumption
         {
@@ -264,6 +265,11 @@ namespace Caravans.Play
             get { EnsureLoaded(); return characterLines; }
         }
 
+        public static SfxFile Sfx
+        {
+            get { EnsureLoaded(); return sfx; }
+        }
+
         public static T ReadFile<T>(string file, params string[] keys) where T : class
         {
             return Read<T>(file, keys);
@@ -291,6 +297,7 @@ namespace Caravans.Play
             mountLore = null;
             ambientRoadLines = null;
             townRumours = null;
+            sfx = null;
             global::Caravans.Play.WeatherLook.Forget();
             EconomyCatalog.ForgetLoaded();
             EncounterCards.ForgetLoaded();
@@ -396,6 +403,12 @@ namespace Caravans.Play
             CheckAmbientRoadLines(ambientRoadLines);
             townRumours = Read<TownRumoursFile>("town_rumours.json", "schemaVersion", "rumours", "place", "text");
             CheckTownRumours(townRumours);
+            sfx = Read<SfxFile>("sfx.json",
+                "bedGain", "crossfadeSeconds", "townFadeSeconds",
+                "breathLow", "breathHigh", "gustLow", "gustHigh",
+                "breathSecondsMin", "breathSecondsMax",
+                "coinTrim", "bookOpenTrim", "bookCloseTrim",
+                "clearGain", "heatGain", "windGain", "sandstormGain", "fogGain");
             EncounterCards.EnsureLoaded();
             TravelEvents.EnsureLoaded();
             loaded = true;
@@ -570,6 +583,30 @@ namespace Caravans.Play
                     throw new InvalidOperationException("town_rumours.json repeats " + row.place + ".");
                 seen[(int)place] = true;
             }
+        }
+
+        public static string MountTypeLore(string type)
+        {
+            EnsureLoaded();
+            return MountTypeText(type);
+        }
+
+        public static int MountLoreCount
+        {
+            get
+            {
+                EnsureLoaded();
+                return mountLore != null && mountLore.types != null ? mountLore.types.Length : 0;
+            }
+        }
+
+        public static string MountLoreType(int index)
+        {
+            EnsureLoaded();
+            if (mountLore == null || mountLore.types == null || index < 0 || index >= mountLore.types.Length)
+                return "";
+            MountLoreFile.Type row = mountLore.types[index];
+            return row != null ? row.type ?? "" : "";
         }
 
         static string MountTypeText(string type)

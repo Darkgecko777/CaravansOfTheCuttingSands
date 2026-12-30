@@ -84,6 +84,7 @@ namespace Caravans.Play
         readonly LoggedPrice[] loggedSale = new LoggedPrice[WorldIds.GoodCount];
         readonly int[] boughtHere = new int[WorldIds.GoodCount];
         readonly bool[] loreGoods = new bool[WorldIds.GoodCount];
+        readonly bool[] loreMounts = new bool[3];
         readonly int[] tavernVisits = new int[WorldIds.PlaceCount];
         readonly List<LoreAddedNote> loreAdded = new List<LoreAddedNote>();
         bool loreNoticesLive;
@@ -3215,6 +3216,19 @@ namespace Caravans.Play
             return index >= 0 && index < loreGoods.Length && loreGoods[index];
         }
 
+        public bool LoreMountOpen(int type)
+        {
+            return type >= 0 && type < loreMounts.Length && loreMounts[type];
+        }
+
+        public void UnlockLoreMount(string mountId)
+        {
+            int type = MountCatalog.Tier(mountId) - 1;
+            if (type < 0 || type >= loreMounts.Length || loreMounts[type])
+                return;
+            loreMounts[type] = true;
+        }
+
         public int TavernVisits(PlaceId place)
         {
             int index = (int)place;
@@ -3236,6 +3250,8 @@ namespace Caravans.Play
         {
             for (int i = 0; i < loreGoods.Length; i++)
                 loreGoods[i] = false;
+            for (int i = 0; i < loreMounts.Length; i++)
+                loreMounts[i] = false;
             for (int i = 0; i < tavernVisits.Length; i++)
                 tavernVisits[i] = 0;
             loreAdded.Clear();

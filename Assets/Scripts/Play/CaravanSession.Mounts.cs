@@ -156,6 +156,7 @@ namespace Caravans.Play
             Coin -= cost;
             stableId = row.id;
             merchantMountTier = MountCatalog.Tier(row.id);
+            UnlockLoreMount(row.id);
             TakeFromStock(row.id);
             Touch();
             MarkSaveDue();
@@ -180,6 +181,7 @@ namespace Caravans.Play
             }
 
             merchantMountTier = row == null ? 1 : MountCatalog.Tier(row.id);
+            UnlockLoreMount(stableId);
         }
 
         internal void RememberStable(string id)
