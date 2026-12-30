@@ -313,26 +313,6 @@ namespace Caravans.Play
             }
         }
 
-        public void ShotDockAt(PlaceId place)
-        {
-            ClearVisitBuys();
-            ClearMapTravel();
-            Dock = place;
-            Traveling = false;
-            HoldTravel = false;
-            CampPending = false;
-            AwaitingPace = false;
-            EncounterPending = false;
-            EncounterResolved = false;
-            EncounterResult = null;
-            EncounterId = null;
-            encounterArmed = false;
-            Pace = 1;
-            TravelDistance = 0f;
-            RollDockWeather();
-            Touch();
-        }
-
         public bool ShotDepartPaused(PlaceId destination)
         {
             if (!DepartTo(destination))

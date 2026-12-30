@@ -1344,6 +1344,26 @@ namespace Caravans.Play
             TravelDistance = t * edgeLength;
             Touch();
         }
+
+        public void ShotDockAt(PlaceId place)
+        {
+            ClearVisitBuys();
+            ClearMapTravel();
+            Dock = place;
+            Traveling = false;
+            HoldTravel = false;
+            CampPending = false;
+            AwaitingPace = false;
+            EncounterPending = false;
+            EncounterResolved = false;
+            EncounterResult = null;
+            EncounterId = null;
+            encounterArmed = false;
+            Pace = 1;
+            TravelDistance = 0f;
+            RollDockWeather();
+            Touch();
+        }
 #endif
 
         internal void ApplyCardKit(float waterLitres, float rationKg)

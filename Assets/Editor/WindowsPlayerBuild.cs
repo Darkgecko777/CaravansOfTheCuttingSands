@@ -7,6 +7,7 @@ using UnityEngine;
 // Caravans/Build Windows writes the upload player and a root steam_appid.txt of 4765690
 // so a double-click starts while Steam is running. Copies in subfolders are removed.
 // The Steam upload excludes the file.
+// Caravans/Build Windows (Dev, F1 debug) writes a development player to Builds/WindowsDev.
 public static class WindowsPlayerBuild
 {
     const string Company = "Uncanny Mercantile";
@@ -15,6 +16,17 @@ public static class WindowsPlayerBuild
 
     [MenuItem("Caravans/Build Windows")]
     public static void Build()
+    {
+        BuildPlayer("Windows", BuildOptions.None);
+    }
+
+    [MenuItem("Caravans/Build Windows (Dev, F1 debug)")]
+    public static void BuildDev()
+    {
+        BuildPlayer("WindowsDev", BuildOptions.Development);
+    }
+
+    static void BuildPlayer(string folderName, BuildOptions options)
     {
         if (EditorApplication.isPlaying)
         {
@@ -44,7 +56,7 @@ public static class WindowsPlayerBuild
         }
 
         string project = Path.GetDirectoryName(Application.dataPath);
-        string folder = Path.Combine(project, "Builds", "Windows");
+        string folder = Path.Combine(project, "Builds", folderName);
         Directory.CreateDirectory(folder);
         string exe = Path.Combine(folder, Product + ".exe");
         bool previousPdb = UserBuildSettings.copyPDBFiles;
@@ -58,7 +70,7 @@ public static class WindowsPlayerBuild
                 locationPathName = exe,
                 target = BuildTarget.StandaloneWindows64,
                 targetGroup = BuildTargetGroup.Standalone,
-                options = BuildOptions.None
+                options = options
             });
         }
         finally
