@@ -31,10 +31,10 @@ namespace Caravans.Play
         const float FrameGap = UiType.Gap;
         const float RoadPanelWidth = 540f;
         const float GatesPanelRight = UiType.Gap + RoadPanelWidth;
-        const float LogGoodW = 640f;
-        const float LogPriceW = 520f;
         const float BookClose = 44f;
         const float BookPad = 36f;
+        const float SlimScroll = 10f;
+        const float SlimScrollGap = 4f;
 
         // Off hides the stables. The tavern, with the kit actions, is on at every dock. Options stays on the top bar.
         public static bool ShowUnfinishedFeatures;
@@ -754,7 +754,7 @@ namespace Caravans.Play
             headFit.flexibleHeight = 0f;
             var shopRow = shopHead.gameObject.AddComponent<HorizontalLayoutGroup>();
             shopRow.spacing = 16f;
-            shopRow.padding = new RectOffset(2, 0, 0, 0);
+            shopRow.padding = new RectOffset(2, (int)(SlimScroll + SlimScrollGap), 0, 0);
             shopRow.childAlignment = TextAnchor.MiddleLeft;
             shopRow.childControlWidth = true;
             shopRow.childControlHeight = true;
@@ -809,6 +809,7 @@ namespace Caravans.Play
             shopContentFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             shopScroll.viewport = viewport;
             shopScroll.content = shopLeft;
+            AttachSlimScrollbar(shopScroll);
             shopRight = null;
 
             var wagon = Child(page, "Caravan");
@@ -1480,18 +1481,22 @@ namespace Caravans.Play
             header.pivot = new Vector2(0.5f, 1f);
             header.sizeDelta = new Vector2(0f, 52f);
             var headerRow = header.gameObject.AddComponent<HorizontalLayoutGroup>();
-            headerRow.padding = new RectOffset(16, 16, 8, 8);
+            headerRow.padding = new RectOffset(16, 16 + (int)(SlimScroll + SlimScrollGap), 8, 8);
             headerRow.spacing = 12f;
             headerRow.childAlignment = TextAnchor.MiddleCenter;
             headerRow.childControlWidth = true;
             headerRow.childControlHeight = true;
-            headerRow.childForceExpandWidth = false;
+            headerRow.childForceExpandWidth = true;
             headerRow.childForceExpandHeight = true;
-            var iconGap = Child(header, "IconGap");
-            iconGap.gameObject.AddComponent<LayoutElement>().preferredWidth = 48f;
-            ChartLabel(header, "Good", LogGoodW).color = FrontUi.Gold;
-            ChartLabel(header, "Cheapest buy", LogPriceW).color = FrontUi.Gold;
-            ChartLabel(header, "Best sale", LogPriceW).color = FrontUi.Gold;
+            RectTransform goodHead = ChartColumn(header, "GoodHead");
+            var iconGap = Child(goodHead, "IconGap");
+            var iconGapFit = iconGap.gameObject.AddComponent<LayoutElement>();
+            iconGapFit.preferredWidth = 48f;
+            iconGapFit.minWidth = 48f;
+            iconGapFit.flexibleWidth = 0f;
+            ChartFlex(goodHead, "Good").color = FrontUi.Gold;
+            ChartFlex(header, "Cheapest buy").color = FrontUi.Gold;
+            ChartFlex(header, "Best sale").color = FrontUi.Gold;
 
             var scrollRt = Child(logbookRoot, "Scroll");
             logbookScroll = scrollRt;
@@ -1530,6 +1535,7 @@ namespace Caravans.Play
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.content = logbookRows;
+            AttachSlimScrollbar(scroll);
             Transform close = logbookRoot.Find("Close");
             if (close != null)
                 close.SetAsLastSibling();
@@ -4068,15 +4074,13 @@ namespace Caravans.Play
                     continue;
                 neighborRoads[i].interactable = session.CanTakeRoad();
                 bool chosen = roadLit && neighborDests[i] == pendingDest;
-                TintPace(neighborRoads[i], chosen);
-                ShowRoadEdge(neighborRoads[i], chosen);
+                TintRoad(neighborRoads[i], chosen);
             }
 
             if (sarnRoadButton != null)
             {
                 sarnRoadButton.interactable = session.CanTakeRoad();
-                TintPace(sarnRoadButton, sarnRoadLit);
-                ShowRoadEdge(sarnRoadButton, sarnRoadLit);
+                TintRoad(sarnRoadButton, sarnRoadLit);
             }
             embarkButton.interactable = (roadLit || sarnRoadLit) && session.CanTakeRoad();
             bool trading = SelectionLive();
@@ -4706,7 +4710,7 @@ namespace Caravans.Play
             book.anchorMin = Vector2.zero;
             book.anchorMax = Vector2.one;
             book.offsetMin = Vector2.zero;
-            book.offsetMax = new Vector2(0f, -TopBarHeight);
+            book.offsetMax = new Vector2(0f, -(TopBarHeight - SceneTuck));
         }
 
         Button BookCloseButton(RectTransform book, UnityEngine.Events.UnityAction close)
@@ -4763,10 +4767,9 @@ namespace Caravans.Play
 
             ClearChildren(logbookNotes);
             ClearChildren(logbookRows);
-            string mapBlock = session.MapLogbookBlock();
-            string notes = session.RoadNotesBlock();
-            float notesHeight = LogbookBlock(logbookNotes, "SarnsMap", mapBlock);
-            notesHeight += LogbookBlock(logbookNotes, "RoadNotes", notes) + 10f;
+            float notesHeight = LogbookSection(logbookNotes, "SarnsMap", "SARN HEIRLOOMS", AfterTitle(session.MapLogbookBlock(), "Sarn Heirlooms"));
+            notesHeight += LogbookSection(logbookNotes, "RoadNotes", "ROAD NOTES", AfterTitle(session.RoadNotesBlock(), "Road notes"));
+            notesHeight += 10f;
             PlaceLogbookTable(notesHeight);
             for (int i = 0; i < WorldIds.GoodCount; i++)
             {
@@ -4781,30 +4784,91 @@ namespace Caravans.Play
                 layout.childAlignment = TextAnchor.MiddleCenter;
                 layout.childControlWidth = true;
                 layout.childControlHeight = true;
-                layout.childForceExpandWidth = false;
+                layout.childForceExpandWidth = true;
                 layout.childForceExpandHeight = true;
-                LogbookIcon(row, good);
-                TextMeshProUGUI goodName = ChartLabel(row, CaravanSession.GoodName(good), LogGoodW);
+                RectTransform goodCol = ChartColumn(row, "Good");
+                LogbookIcon(goodCol, good);
+                TextMeshProUGUI goodName = ChartFlex(goodCol, CaravanSession.GoodName(good));
                 goodName.raycastTarget = true;
                 var goodTip = goodName.gameObject.AddComponent<HoverTooltip>();
                 goodTip.SetText(EconomyCatalog.DecayTip(good));
-                ChartLabel(row, LoggedBuyText(good), LogPriceW).color = Ink;
-                ChartLabel(row, LoggedSaleText(good), LogPriceW).color = Ink;
+                ChartFlex(row, LoggedBuyText(good)).color = Ink;
+                ChartFlex(row, LoggedSaleText(good)).color = Ink;
             }
         }
 
-        float LogbookBlock(RectTransform parent, string name, string block)
+        float LogbookSection(RectTransform parent, string name, string title, string body)
         {
-            int lines = LogbookLines(block);
-            float height = lines * 28f + 8f;
-            var row = Child(parent, name);
-            row.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
-            TextMeshProUGUI text = Body(row, UiType.LogRow, TextAlignmentOptions.TopLeft);
+            int lines = LogbookLines(body);
+            float bodyH = lines * 28f + 4f;
+            float height = 36f + bodyH;
+            var block = Child(parent, name);
+            block.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
+            var column = block.gameObject.AddComponent<VerticalLayoutGroup>();
+            column.spacing = 2f;
+            column.padding = new RectOffset(0, 0, 0, 4);
+            column.childAlignment = TextAnchor.UpperLeft;
+            column.childControlWidth = true;
+            column.childControlHeight = true;
+            column.childForceExpandWidth = true;
+            column.childForceExpandHeight = false;
+            BookSectionHead(block, title);
+            TextMeshProUGUI text = Body(block, UiType.LogRow, TextAlignmentOptions.TopLeft);
             text.color = Ink;
-            text.text = block;
-            Stretch(text.rectTransform);
+            text.text = body ?? "";
             text.textWrappingMode = TextWrappingModes.Normal;
+            text.gameObject.AddComponent<LayoutElement>().preferredHeight = bodyH;
             return height;
+        }
+
+        static string AfterTitle(string block, string title)
+        {
+            if (string.IsNullOrEmpty(block))
+                return "";
+            if (!string.IsNullOrEmpty(title) && block.StartsWith(title, System.StringComparison.Ordinal))
+            {
+                if (block.Length == title.Length)
+                    return "";
+                if (block[title.Length] == '\n')
+                    return block.Substring(title.Length + 1);
+            }
+
+            return block;
+        }
+
+        void BookSectionHead(RectTransform parent, string title)
+        {
+            var head = Child(parent, "Head");
+            var headFit = head.gameObject.AddComponent<LayoutElement>();
+            headFit.preferredHeight = 32f;
+            headFit.minHeight = 32f;
+            var row = head.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 12f;
+            row.childAlignment = TextAnchor.MiddleLeft;
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = true;
+            var label = Body(head, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            label.font = FrontArt.Bold();
+            label.fontStyle = FontStyles.Normal;
+            label.color = FrontUi.Gold;
+            label.text = title;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            var ruleHost = Child(head, "Rule");
+            var ruleFit = ruleHost.gameObject.AddComponent<LayoutElement>();
+            ruleFit.flexibleWidth = 1f;
+            ruleFit.minHeight = 28f;
+            var line = Child(ruleHost, "Line");
+            line.anchorMin = new Vector2(0f, 0.5f);
+            line.anchorMax = new Vector2(1f, 0.5f);
+            line.pivot = new Vector2(0.5f, 0.5f);
+            line.sizeDelta = new Vector2(0f, 2f);
+            line.anchoredPosition = Vector2.zero;
+            var ruleImage = line.gameObject.AddComponent<Image>();
+            ruleImage.sprite = quad;
+            ruleImage.color = new Color(FrontUi.Gold.r, FrontUi.Gold.g, FrontUi.Gold.b, 0.45f);
+            ruleImage.raycastTarget = false;
         }
 
         static int LogbookLines(string block)
@@ -4900,7 +4964,24 @@ namespace Caravans.Play
             return CaravanSession.PlaceName(town) + ", " + price + " coin, " + CaravanSession.PriceAge(daysAgo);
         }
 
-        TextMeshProUGUI ChartLabel(RectTransform parent, string label, float width)
+        RectTransform ChartColumn(RectTransform parent, string name)
+        {
+            RectTransform col = Child(parent, name);
+            var fit = col.gameObject.AddComponent<LayoutElement>();
+            fit.flexibleWidth = 1f;
+            fit.minWidth = 0f;
+            fit.preferredWidth = 0f;
+            var row = col.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 8f;
+            row.childAlignment = TextAnchor.MiddleLeft;
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = true;
+            return col;
+        }
+
+        TextMeshProUGUI ChartFlex(RectTransform parent, string label)
         {
             var text = Body(parent, UiType.LogRow, TextAlignmentOptions.MidlineLeft);
             text.color = Ink;
@@ -4908,9 +4989,53 @@ namespace Caravans.Play
             text.textWrappingMode = TextWrappingModes.Normal;
             text.overflowMode = TextOverflowModes.Overflow;
             var element = text.gameObject.AddComponent<LayoutElement>();
-            element.preferredWidth = width;
-            element.minWidth = width;
+            element.flexibleWidth = 1f;
+            element.minWidth = 0f;
+            element.preferredWidth = 0f;
             return text;
+        }
+
+        void AttachSlimScrollbar(ScrollRect scroll)
+        {
+            if (scroll == null || scroll.viewport == null)
+                return;
+            RectTransform host = scroll.transform as RectTransform;
+            if (host == null || host.Find("Bar") != null)
+                return;
+
+            var barRt = Child(host, "Bar");
+            barRt.anchorMin = new Vector2(1f, 0f);
+            barRt.anchorMax = new Vector2(1f, 1f);
+            barRt.pivot = new Vector2(1f, 0.5f);
+            barRt.sizeDelta = new Vector2(SlimScroll, 0f);
+            barRt.anchoredPosition = Vector2.zero;
+            var track = barRt.gameObject.AddComponent<Image>();
+            track.sprite = quad;
+            track.color = new Color(0.08f, 0.06f, 0.04f, 0.94f);
+            track.raycastTarget = true;
+
+            var sliding = Child(barRt, "Sliding Area");
+            Stretch(sliding, 1f);
+            var handle = Child(sliding, "Handle");
+            Stretch(handle);
+            var thumb = handle.gameObject.AddComponent<Image>();
+            thumb.sprite = quad;
+            thumb.color = FrontUi.GoldBright;
+            thumb.raycastTarget = true;
+
+            var bar = barRt.gameObject.AddComponent<Scrollbar>();
+            bar.direction = Scrollbar.Direction.BottomToTop;
+            bar.handleRect = handle;
+            bar.targetGraphic = thumb;
+            bar.value = 1f;
+            bar.size = 0.35f;
+
+            scroll.verticalScrollbar = bar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+            scroll.verticalScrollbarSpacing = SlimScrollGap;
+
+            RectTransform view = scroll.viewport;
+            view.offsetMax = new Vector2(-(SlimScroll + SlimScrollGap), view.offsetMax.y);
         }
 
         string FillLabel(string verb, GoodId good, float held, float capacity)
@@ -4945,10 +5070,6 @@ namespace Caravans.Play
                 var holder = new GameObject("RoadEdge", typeof(RectTransform));
                 holder.transform.SetParent(button.transform, false);
                 edge = holder.GetComponent<RectTransform>();
-                edge.anchorMin = Vector2.zero;
-                edge.anchorMax = Vector2.one;
-                edge.offsetMin = Vector2.zero;
-                edge.offsetMax = Vector2.zero;
                 RoadEdgeBar(edge, true, true);
                 RoadEdgeBar(edge, true, false);
                 RoadEdgeBar(edge, false, false);
@@ -4958,6 +5079,15 @@ namespace Caravans.Play
             {
                 edge = (RectTransform)existing;
             }
+
+            var ignore = edge.GetComponent<LayoutElement>();
+            if (ignore == null)
+                ignore = edge.gameObject.AddComponent<LayoutElement>();
+            ignore.ignoreLayout = true;
+            edge.anchorMin = Vector2.zero;
+            edge.anchorMax = Vector2.one;
+            edge.offsetMin = Vector2.zero;
+            edge.offsetMax = Vector2.zero;
 
             edge.gameObject.SetActive(true);
             edge.SetAsLastSibling();
@@ -4973,21 +5103,36 @@ namespace Caravans.Play
                 bar.anchorMin = new Vector2(0f, end ? 1f : 0f);
                 bar.anchorMax = new Vector2(1f, end ? 1f : 0f);
                 bar.pivot = new Vector2(0.5f, end ? 1f : 0f);
-                bar.sizeDelta = new Vector2(0f, 3f);
+                bar.sizeDelta = new Vector2(0f, 4f);
             }
             else
             {
                 bar.anchorMin = new Vector2(end ? 1f : 0f, 0f);
                 bar.anchorMax = new Vector2(end ? 1f : 0f, 1f);
                 bar.pivot = new Vector2(end ? 1f : 0f, 0.5f);
-                bar.sizeDelta = new Vector2(3f, 0f);
+                bar.sizeDelta = new Vector2(4f, 0f);
             }
 
             bar.anchoredPosition = Vector2.zero;
             var image = go.AddComponent<Image>();
             image.sprite = quad;
-            image.color = FrontUi.Gold;
+            image.color = FrontUi.GoldBright;
             image.raycastTarget = false;
+        }
+
+        void TintRoad(Button button, bool selected)
+        {
+            TintPace(button, selected);
+            ButtonSkin.SetRoadPick(button, selected);
+            ShowRoadEdge(button, selected);
+            if (button == null)
+                return;
+            var plateColors = button.colors;
+            plateColors.normalColor = selected ? ButtonSkin.ScrubstoneRoad : Color.white;
+            plateColors.highlightedColor = selected
+                ? ButtonSkin.ScrubstoneRoad
+                : new Color(1.12f, 1.08f, 1.02f, 1f);
+            button.colors = plateColors;
         }
 
         void TintPace(Button button, bool selected)
@@ -6048,7 +6193,7 @@ namespace Caravans.Play
             if (session == null)
                 return;
             if (standingText != null)
-                standingText.text = session.StandingLine();
+                standingText.text = "House " + CaravanSession.HouseName(HouseId.Kharun);
             if (patronText != null)
                 patronText.text = session.PatronCaption();
             if (patronTip != null)
@@ -6101,7 +6246,14 @@ namespace Caravans.Play
                 return;
             if (string.IsNullOrEmpty(session.RankUpNotice))
                 return;
-            ShowStandingToast(session.RankUpNotice);
+#if UNITY_EDITOR
+            if (trailerShot == "14_rank_up_toast")
+            {
+                ShowStandingToast(session.RankUpNotice);
+                session.ClearRankUpNotice();
+                return;
+            }
+#endif
             session.ClearRankUpNotice();
         }
 

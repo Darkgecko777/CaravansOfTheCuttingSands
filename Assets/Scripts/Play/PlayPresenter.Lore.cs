@@ -149,6 +149,7 @@ namespace Caravans.Play
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             loreScroll.content = loreRows;
+            AttachSlimScrollbar(loreScroll);
 
             var rule = Child(loreRoot, "Rule");
             rule.anchorMin = new Vector2(LoreList, 0f);

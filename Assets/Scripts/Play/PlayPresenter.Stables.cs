@@ -254,7 +254,7 @@ namespace Caravans.Play
                 type.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
             }
 
-            AddFacts(stablesOwned, row, true);
+            AddFacts(stablesOwned, row, true, !picked);
             if (picked)
             {
                 TextMeshProUGUI trade = Body(stablesOwned, UiType.Small, TextAlignmentOptions.MidlineLeft);
@@ -298,7 +298,7 @@ namespace Caravans.Play
             int price = row.price < 0 ? 0 : row.price;
             MountCell(host, MountDisplayName(row.name), picked ? FrontUi.Gold : Ink, ColName, 1f, TextAlignmentOptions.MidlineLeft, false);
             MountCell(host, MountTypeName(id), Ink, ColType, 0f, TextAlignmentOptions.MidlineLeft, false);
-            MountCell(host, price.ToString(CultureInfo.InvariantCulture), FrontUi.Gold, ColPrice, 0f, TextAlignmentOptions.MidlineRight, false);
+            MountCell(host, price.ToString(CultureInfo.InvariantCulture), FrontUi.GoldBright, ColPrice, 0f, TextAlignmentOptions.MidlineRight, false);
             Button buy = TradeSeal(host, "Buy", () => BuyStable(id));
             ResizePlate(buy, ColBuy, 64f);
             buy.interactable = session.CanPayForMount(id);
@@ -520,15 +520,25 @@ namespace Caravans.Play
             riderImage.raycastTarget = false;
         }
 
-        void AddFacts(RectTransform parent, MountCatalog.Row row, bool wrap)
+        void AddFacts(RectTransform parent, MountCatalog.Row row, bool wrap, bool owned)
         {
             string speed = row.speed.ToString("0.00", CultureInfo.InvariantCulture);
             string rations = row.rationKg.ToString("0.#", CultureInfo.InvariantCulture);
             string water = row.waterLitres.ToString("0.#", CultureInfo.InvariantCulture);
             string food = row.dailyRations.ToString("0.#", CultureInfo.InvariantCulture);
             string drink = row.dailyWater.ToString("0.#", CultureInfo.InvariantCulture);
-            int price = row.price < 0 ? 0 : row.price;
-            Fact(parent, "Price", price.ToString(CultureInfo.InvariantCulture));
+            if (owned)
+            {
+                int sale = session != null ? session.TradeIn() : 0;
+                if (sale > 0)
+                    Fact(parent, "Sells for", sale.ToString(CultureInfo.InvariantCulture));
+            }
+            else
+            {
+                int price = row.price < 0 ? 0 : row.price;
+                Fact(parent, "Price", price.ToString(CultureInfo.InvariantCulture));
+            }
+
             Fact(parent, "Speed", speed);
             Fact(parent, "Cargo space", row.cargoSpace.ToString(CultureInfo.InvariantCulture));
             Fact(parent, "Cargo weight", row.cargoWeight.ToString(CultureInfo.InvariantCulture));
@@ -551,7 +561,7 @@ namespace Caravans.Play
             if (string.IsNullOrEmpty(number))
                 line.text = label;
             else
-                line.text = label + " <color=#" + ColorUtility.ToHtmlStringRGB(FrontUi.Gold) + ">" + number + "</color>";
+                line.text = label + " <color=#" + ColorUtility.ToHtmlStringRGB(FrontUi.GoldBright) + ">" + number + "</color>";
             line.textWrappingMode = TextWrappingModes.NoWrap;
             line.overflowMode = TextOverflowModes.Overflow;
             line.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
@@ -559,7 +569,7 @@ namespace Caravans.Play
 
         static string TradeLine(int tradeIn, int cost)
         {
-            string gold = ColorUtility.ToHtmlStringRGB(FrontUi.Gold);
+            string gold = ColorUtility.ToHtmlStringRGB(FrontUi.GoldBright);
             if (cost < 0)
                 return "Trade-in <color=#" + gold + ">" + tradeIn + "</color>. The Stables pay <color=#" + gold + ">" + (-cost) + "</color>.";
             return "Trade-in <color=#" + gold + ">" + tradeIn + "</color>. You pay <color=#" + gold + ">" + cost + "</color>.";

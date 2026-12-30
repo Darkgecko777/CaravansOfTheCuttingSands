@@ -15,6 +15,7 @@ namespace Caravans.FrontDoor
         bool over;
         bool down;
         bool chosen;
+        bool roadPick;
         bool scrubstone;
 
         public void Bind(Button host, Image face, Sprite quiet, Sprite chosenFace)
@@ -41,6 +42,15 @@ namespace Caravans.FrontDoor
 
         public void SetChosen(bool value)
         {
+            chosen = value;
+            if (!value)
+                roadPick = false;
+            Paint();
+        }
+
+        public void SetRoadPick(bool value)
+        {
+            roadPick = value;
             chosen = value;
             Paint();
         }
@@ -92,7 +102,9 @@ namespace Caravans.FrontDoor
             if (scrubstone && image != null)
             {
                 Color face = Color.white;
-                if (button != null && button.interactable && chosen)
+                if (button != null && button.interactable && roadPick)
+                    face = ButtonSkin.ScrubstoneRoad;
+                else if (button != null && button.interactable && chosen)
                     face = ButtonSkin.ScrubstoneChosen;
                 if (image.color != face)
                     image.color = face;
@@ -111,6 +123,8 @@ namespace Caravans.FrontDoor
             {
                 if (button != null && !button.interactable)
                     return ButtonSkin.ScrubstoneDisabled;
+                if (roadPick)
+                    return ButtonSkin.ScrubstoneRoadInk;
                 return ButtonSkin.ScrubstoneInk;
             }
 

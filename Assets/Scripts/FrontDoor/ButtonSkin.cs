@@ -17,6 +17,8 @@ namespace Caravans.FrontDoor
         public static readonly Color ScrubstoneOutline = new Color32(0x2B, 0x0F, 0x04, 0xFF);
         public static readonly Color ScrubstoneChosen = new Color(1.32f, 1.22f, 1.06f, 1f);
         public static readonly Color ScrubstoneChosenHot = new Color(1.38f, 1.26f, 1.08f, 1f);
+        public static readonly Color ScrubstoneRoad = new Color(1.58f, 1.42f, 1.12f, 1f);
+        public static readonly Color ScrubstoneRoadInk = new Color32(0x3A, 0x14, 0x06, 0xFF);
 
         const string PlatePath = "Ui/Locked/ui_button_plate_";
         const string ScrubstonePath = "Ui/Buttons/ui_button_scrubstone";
@@ -119,6 +121,16 @@ namespace Caravans.FrontDoor
             if (plate == null)
                 return;
             plate.SetChosen(chosen);
+        }
+
+        public static void SetRoadPick(Button button, bool chosen)
+        {
+            if (button == null)
+                return;
+            ButtonPlate plate = button.GetComponent<ButtonPlate>();
+            if (plate == null)
+                return;
+            plate.SetRoadPick(chosen);
         }
 
         public static void Refresh(Button button)
