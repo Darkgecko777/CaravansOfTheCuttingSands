@@ -147,23 +147,23 @@ namespace Caravans.Play
         {
             if (cardPanel == null || cardBody == null || continueButton == null)
                 return;
-            float textH = MeasureCardBody();
+            ShowCardBodyBar(false);
+            float textNeed = MeasureCardBody();
             float buttonBlock = twoButtons ? 148f : 72f;
             float head = CardInset + 56f;
-            float panelH = head + textH + 24f + buttonBlock + CardInset;
-            float maxH = CardBandMax();
-            bool scroll = false;
-            if (panelH > maxH)
+            float textH;
+            float panelH;
+            bool scroll;
+            FitCardBand(textNeed, buttonBlock, out textH, out panelH, out scroll);
+            if (scroll)
             {
-                float overflow = panelH - maxH;
-                textH = Mathf.Max(96f, textH - overflow);
-                panelH = maxH;
-                scroll = true;
+                ShowCardBodyBar(true);
+                textNeed = MeasureCardBody();
+                FitCardBand(textNeed, buttonBlock, out textH, out panelH, out scroll);
             }
 
-            if (panelH < 520f)
-                panelH = 520f;
             FitCardBody(textH, scroll);
+            ShowCardBodyBar(scroll);
             PlaceRoadCard(panelH);
             float top = -(head + textH + 20f);
             if (!twoButtons)

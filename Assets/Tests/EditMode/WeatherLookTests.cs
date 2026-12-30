@@ -255,12 +255,27 @@ namespace Caravans.Play.Tests
             try
             {
                 AssertSame(bank, bankAgain);
+                float rim = 0f;
+                for (int x = 0; x < bank.width; x++)
+                {
+                    rim = Mathf.Max(rim, AlphaAt(bank, x, 0));
+                    rim = Mathf.Max(rim, AlphaAt(bank, x, bank.height - 1));
+                }
+
+                for (int y = 0; y < bank.height; y++)
+                {
+                    rim = Mathf.Max(rim, AlphaAt(bank, 0, y));
+                    rim = Mathf.Max(rim, AlphaAt(bank, bank.width - 1, y));
+                }
+
+                Assert.LessOrEqual(rim, 0.01f);
                 float low = 0f;
                 float high = 0f;
                 int band = Mathf.Max(1, bank.height / 8);
-                for (int y = 0; y < band; y++)
+                int inset = Mathf.Max(1, bank.width / 6);
+                for (int y = band; y < band * 2; y++)
                 {
-                    for (int x = 0; x < bank.width; x++)
+                    for (int x = inset; x < bank.width - inset; x++)
                     {
                         low += AlphaAt(bank, x, y);
                         high += AlphaAt(bank, x, bank.height - 1 - y);
@@ -268,6 +283,7 @@ namespace Caravans.Play.Tests
                 }
 
                 Assert.Greater(low, high);
+                Assert.Greater(low, 1f);
             }
             finally
             {

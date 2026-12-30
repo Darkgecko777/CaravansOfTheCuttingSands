@@ -78,7 +78,6 @@ namespace Caravans.Play
 
         Page page = Page.None;
         PlazaSpot plazaSpot = PlazaSpot.Gates;
-        string heardTownSpot;
         bool wasTraveling;
         ShopSort shopSort = ShopSort.Catalog;
         bool sortMenuOpen;
@@ -128,6 +127,7 @@ namespace Caravans.Play
         RectTransform cardBodyView;
         RectTransform cardBodyContent;
         ScrollRect cardBodyRect;
+        RectTransform cardBodyBar;
         const float CardWidth = 920f;
         const float CardInset = 98f;
         Button steadyButton;
@@ -657,10 +657,10 @@ namespace Caravans.Play
             grid.childAlignment = TextAnchor.MiddleCenter;
             grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
             grid.startAxis = GridLayoutGroup.Axis.Horizontal;
-            gatesTab = DockSeal(seals, "Gates", "seal_gates", OpenGates);
-            marketTab = DockSeal(seals, "Market", "seal_market", OpenMarket);
-            tavernTab = DockSeal(seals, "Tavern", "seal_tavern", OpenTavern);
-            stablesTab = DockSeal(seals, "Stables", "seal_stables", OpenStables);
+            gatesTab = DockSeal(seals, "Gates", "seal_gates", ClickGates);
+            marketTab = DockSeal(seals, "Market", "seal_market", ClickMarket);
+            tavernTab = DockSeal(seals, "Tavern", "seal_tavern", ClickTavern);
+            stablesTab = DockSeal(seals, "Stables", "seal_stables", ClickStables);
         }
 
         GameObject BuildMarket(RectTransform body)
@@ -1028,7 +1028,6 @@ namespace Caravans.Play
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Gates;
             wasTraveling = session != null && session.Traveling;
-            NoteTownSpotSound();
             Redraw();
         }
 
@@ -1036,7 +1035,6 @@ namespace Caravans.Play
         {
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
-            NoteTownSpotSound();
             Redraw();
         }
 
@@ -1044,8 +1042,38 @@ namespace Caravans.Play
         {
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Stables;
-            NoteTownSpotSound();
             Redraw();
+        }
+
+        void ClickGates()
+        {
+            HearTownSpotSwitch("gates");
+            OpenGates();
+        }
+
+        void ClickMarket()
+        {
+            HearTownSpotSwitch("market");
+            OpenMarket();
+        }
+
+        void ClickTavern()
+        {
+            HearTownSpotSwitch("tavern");
+            OpenTavern();
+        }
+
+        void ClickStables()
+        {
+            HearTownSpotSwitch("stables");
+            OpenStables();
+        }
+
+        void HearTownSpotSwitch(string next)
+        {
+            if (TownSpotKey() == next)
+                return;
+            PlaySfx.PlayLocation(next);
         }
 
         void BuildTravel()
@@ -1603,7 +1631,7 @@ namespace Caravans.Play
             cardBodyView = Child(cardBodyScroll, "Viewport");
             Stretch(cardBodyView);
             var viewImage = cardBodyView.gameObject.AddComponent<Image>();
-            viewImage.color = new Color(1f, 1f, 1f, 0.01f);
+            viewImage.color = Color.clear;
             viewImage.raycastTarget = true;
             cardBodyView.gameObject.AddComponent<RectMask2D>();
             cardBodyContent = Child(cardBodyView, "Content");
@@ -2018,7 +2046,6 @@ namespace Caravans.Play
             optionsPage = false;
             GameMusic.StopForTitle();
             PlaySfx.StopForTitle();
-            heardTownSpot = "";
             RoadAmbience.StopForTitle();
             Gate.ReturnToTitle();
         }
@@ -2128,7 +2155,8 @@ namespace Caravans.Play
             drawn = session.Revision;
             ClearRaised();
             HideUnfinished();
-            NoteTownSpotSound();
+            if (string.IsNullOrEmpty(TownSpotKey()))
+                PlaySfx.StopLocation();
             bool gatesMap = !session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Gates;
             bool townUi = !session.Traveling && !lookingAtMap && !session.RestPending;
             dock.gameObject.SetActive(townUi);
@@ -2370,6 +2398,7 @@ namespace Caravans.Play
             if (!written)
             {
                 FitCardBody(72f, false);
+                ShowCardBodyBar(false);
                 PlaceRoadCard(520f);
                 continueRt.anchorMin = continueRt.anchorMax = new Vector2(0.5f, 0.5f);
                 continueRt.pivot = new Vector2(0.5f, 0.5f);
@@ -2378,27 +2407,27 @@ namespace Caravans.Play
                 return;
             }
 
-            float textH = MeasureCardBody();
+            ShowCardBodyBar(false);
+            float textNeed = MeasureCardBody();
             bool third = encounterChoiceC != null && encounterChoiceC.gameObject.activeSelf;
             float rowA = choices ? ChoicePlateHeight(encounterChoiceA) : 0f;
             float rowB = choices ? ChoicePlateHeight(encounterChoiceB) : 0f;
             float rowC = third ? ChoicePlateHeight(encounterChoiceC) : 0f;
             float buttonBlock = choices ? rowA + 12f + rowB + (third ? 12f + rowC : 0f) : 64f;
             float head = CardInset + 56f;
-            float panelH = head + textH + 24f + buttonBlock + CardInset;
-            float maxH = CardBandMax();
-            bool scroll = false;
-            if (panelH > maxH)
+            float textH;
+            float panelH;
+            bool scroll;
+            FitCardBand(textNeed, buttonBlock, out textH, out panelH, out scroll);
+            if (scroll)
             {
-                float overflow = panelH - maxH;
-                textH = Mathf.Max(96f, textH - overflow);
-                panelH = maxH;
-                scroll = true;
+                ShowCardBodyBar(true);
+                textNeed = MeasureCardBody();
+                FitCardBand(textNeed, buttonBlock, out textH, out panelH, out scroll);
             }
 
-            if (panelH < 520f)
-                panelH = 520f;
             FitCardBody(textH, scroll);
+            ShowCardBodyBar(scroll);
             PlaceRoadCard(panelH);
             float top = -(head + textH + 20f);
             if (choices)
@@ -2420,16 +2449,114 @@ namespace Caravans.Play
             ResizePlate(continueButton, 320f, 56f);
         }
 
+        void FitCardBand(float textNeed, float buttonBlock, out float textH, out float panelH, out bool scroll)
+        {
+            float head = CardInset + 56f;
+            float gap = 24f;
+            float chrome = head + gap + buttonBlock;
+            float maxH = CardBandMax();
+            float need = chrome + textNeed + CardInset;
+            scroll = false;
+            if (need <= maxH)
+            {
+                textH = textNeed;
+                panelH = Mathf.Max(520f, need);
+                return;
+            }
+
+            panelH = maxH;
+            float room = maxH - chrome - CardInset;
+            if (textNeed <= room + 1f)
+            {
+                textH = textNeed;
+                return;
+            }
+
+            const float framePad = 64f;
+            float tightRoom = maxH - chrome - framePad;
+            if (textNeed <= tightRoom + 1f)
+            {
+                textH = textNeed;
+                return;
+            }
+
+            scroll = true;
+            textH = SnapCardBodyLines(Mathf.Max(CardBodyLineHeight(), room));
+        }
+
         float MeasureCardBody()
         {
-            float width = CardWidth - CardInset * 2f;
+            float width = CardBodyWidth();
             string copy = cardBody.text ?? "";
-            float textH = cardBody.GetPreferredValues(copy, width, 0f).y;
-            float line = UiType.Body * 1.25f;
-            float guess = Mathf.Max(line, Mathf.Ceil(Mathf.Max(copy.Length, 1) / 42f) * line);
-            if (textH < guess * 0.6f)
-                textH = guess;
-            return Mathf.Max(96f, textH + 8f);
+            cardBody.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            cardBody.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 640f);
+            cardBody.ForceMeshUpdate();
+            float line = CardBodyLineHeight();
+            int lines = 1;
+            if (cardBody.textInfo != null)
+                lines = Mathf.Max(1, cardBody.textInfo.lineCount);
+            float preferred = cardBody.GetPreferredValues(copy, width, 0f).y;
+            int prefLines = Mathf.Max(1, Mathf.CeilToInt((preferred - 0.5f) / Mathf.Max(1f, line)));
+            if (prefLines > lines)
+                lines = prefLines;
+            return lines * line + 6f;
+        }
+
+        float CardBodyWidth()
+        {
+            float width = CardWidth - CardInset * 2f;
+            if (cardBodyBar != null && cardBodyBar.gameObject.activeSelf)
+                width -= SlimScroll + SlimScrollGap;
+            return width;
+        }
+
+        float CardBodyLineHeight()
+        {
+            if (cardBody != null)
+            {
+                cardBody.ForceMeshUpdate();
+                if (cardBody.textInfo != null && cardBody.textInfo.lineCount > 0)
+                    return Mathf.Max(UiType.Body, cardBody.textInfo.lineInfo[0].lineHeight);
+            }
+
+            return UiType.Body * 1.25f;
+        }
+
+        float SnapCardBodyLines(float height)
+        {
+            float line = CardBodyLineHeight();
+            int lines = Mathf.Max(1, Mathf.FloorToInt((height + 0.5f) / Mathf.Max(1f, line)));
+            return lines * line;
+        }
+
+        void ShowCardBodyBar(bool scroll)
+        {
+            if (cardBodyScroll == null || cardBodyRect == null)
+                return;
+            if (cardBodyBar == null)
+            {
+                AttachSlimScrollbar(cardBodyRect);
+                Transform found = cardBodyScroll.Find("Bar");
+                if (found != null)
+                    cardBodyBar = found as RectTransform;
+            }
+
+            if (cardBodyBar != null)
+                cardBodyBar.gameObject.SetActive(scroll);
+            if (cardBodyView != null)
+            {
+                cardBodyView.offsetMin = Vector2.zero;
+                cardBodyView.offsetMax = scroll
+                    ? new Vector2(-(SlimScroll + SlimScrollGap), 0f)
+                    : Vector2.zero;
+            }
+
+            if (cardBodyRect != null)
+            {
+                cardBodyRect.verticalScrollbarVisibility = scroll
+                    ? ScrollRect.ScrollbarVisibility.Permanent
+                    : ScrollRect.ScrollbarVisibility.AutoHide;
+            }
         }
 
         void FitCardBody(float textH, bool scroll)
@@ -4816,20 +4943,7 @@ namespace Caravans.Play
         void OpenMarket()
         {
             page = Page.Market;
-            NoteTownSpotSound();
             Redraw();
-        }
-
-        void NoteTownSpotSound()
-        {
-            string spot = TownSpotKey();
-            if (spot == heardTownSpot)
-                return;
-            heardTownSpot = spot;
-            if (string.IsNullOrEmpty(spot))
-                PlaySfx.StopLocation();
-            else
-                PlaySfx.PlayLocation(spot);
         }
 
         string TownSpotKey()

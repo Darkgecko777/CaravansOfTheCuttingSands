@@ -418,6 +418,10 @@ namespace Caravans.Play
                 Destroy(fogBankTexture);
             if (fogBankSprite != null)
                 Destroy(fogBankSprite);
+            if (windWispTexture != null)
+                Destroy(windWispTexture);
+            if (windWispSprite != null)
+                Destroy(windWispSprite);
             foreach (KeyValuePair<EntityId, Sprite> pair in reachSprites)
             {
                 if (pair.Value != null)
@@ -428,7 +432,7 @@ namespace Caravans.Play
         }
 
         const int StormOrder = 320;
-        const int StormStreakCount = 7;
+        const int StormStreakCount = 9;
         const int FogBankCount = 4;
         Transform stormRoot;
         SpriteRenderer stormHaze;
@@ -453,6 +457,8 @@ namespace Caravans.Play
         Sprite fogBankSprite;
         SpriteRenderer[] fogBanks;
         float[] fogBankShift;
+        Texture2D windWispTexture;
+        Sprite windWispSprite;
         float roadFog;
         float roadStorm;
         int fogWashFrame = -1;
@@ -713,17 +719,21 @@ namespace Caravans.Play
             weatherTint.sortingOrder = StormOrder - 1;
             UseSprite(weatherTint);
 
-            Sprite solid = TravelDemoSprites.Solid();
+            windWispTexture = WeatherLook.BuildWindWispTexture();
+            windWispSprite = Sprite.Create(
+                windWispTexture,
+                new Rect(0f, 0f, windWispTexture.width, windWispTexture.height),
+                new Vector2(0.5f, 0.18f),
+                100f);
+            windWispSprite.hideFlags = HideFlags.HideAndDontSave;
             stormStreaks = new SpriteRenderer[StormStreakCount];
             for (int i = 0; i < StormStreakCount; i++)
             {
-                var streakObject = new GameObject("Streak");
+                var streakObject = new GameObject("Wisp");
                 streakObject.transform.SetParent(stormRoot, false);
                 var streak = streakObject.AddComponent<SpriteRenderer>();
-                streak.sprite = solid;
+                streak.sprite = windWispSprite;
                 streak.sortingOrder = StormOrder + 1;
-                float length = 2.8f + (i % 3) * 0.7f;
-                streakObject.transform.localScale = new Vector3(length, 0.035f + (i % 2) * 0.012f, 1f);
                 UseSprite(streak);
                 stormStreaks[i] = streak;
             }
@@ -852,19 +862,29 @@ namespace Caravans.Play
             stormShift += Mathf.Max(0f, dt) * (1.6f + wind);
             Color sand = WeatherLook.RoadGrainColour();
             float left = cx - width * 0.5f;
+            Vector2 wispSize = windWispSprite != null ? windWispSprite.bounds.size : Vector2.one;
             for (int i = 0; i < stormStreaks.Length; i++)
             {
                 SpriteRenderer streak = stormStreaks[i];
                 if (streak == null)
                     continue;
                 float lane = (i + 0.5f) / stormStreaks.Length;
-                float x = left + Mathf.Repeat(lane * width + stormShift * (0.8f + (i % 3) * 0.25f), width);
+                float x = left + Mathf.Repeat(lane * width + stormShift * (0.55f + (i % 3) * 0.18f), width);
                 float crest = CrestOrSand(x);
-                float lift = 0.08f + 0.10f * Mathf.Abs(Mathf.Sin(stormShift * 1.7f + i));
-                streak.enabled = true;
-                streak.color = new Color(sand.r, sand.g, sand.b, 0.28f + 0.18f * wind);
+                float life = Mathf.Repeat(stormShift * (0.42f + (i % 3) * 0.07f) + i * 0.37f, 1f);
+                float fade = life < 0.16f ? life / 0.16f : (life > 0.70f ? (1f - life) / 0.30f : 1f);
+                float lift = 0.10f + 0.22f * life;
+                float length = 1.12f + (i % 3) * 0.18f;
+                float tall = 0.30f + (i % 2) * 0.08f;
+                streak.enabled = fade > 0.04f;
+                Color wisp = Color.Lerp(sand, Color.white, 0.48f);
+                streak.color = new Color(wisp.r, wisp.g, wisp.b, (0.78f + 0.16f * wind) * fade);
                 streak.transform.position = new Vector3(x, crest + lift, 0f);
-                streak.transform.localRotation = Quaternion.Euler(0f, 0f, 18f + (i % 3) * 6f);
+                streak.transform.localRotation = Quaternion.Euler(0f, 0f, 10f + (i % 3) * 5f);
+                streak.transform.localScale = new Vector3(
+                    length / Mathf.Max(0.01f, wispSize.x),
+                    tall / Mathf.Max(0.01f, wispSize.y),
+                    1f);
             }
         }
 

@@ -815,6 +815,8 @@ namespace Caravans.Play
             if (now == lastWeather)
                 return;
             lastWeather = now;
+            if (SuppressEncounters)
+                return;
             if (now == WeatherKind.Clear)
                 return;
             FireWeather(now);

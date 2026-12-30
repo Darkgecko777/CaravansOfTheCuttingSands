@@ -372,21 +372,49 @@ namespace Caravans.Play
             const int width = 256;
             const int height = 128;
             var texture = NewTexture(width, height);
-            texture.wrapMode = TextureWrapMode.Repeat;
+            texture.wrapMode = TextureWrapMode.Clamp;
             var pixels = new Color32[width * height];
             for (int y = 0; y < height; y++)
             {
                 float v = (y + 0.5f) / height;
-                float ground = 1f - Edge(0.18f, 0.88f, v);
+                float fadeY = Edge(0f, 0.22f, v) * Edge(0f, 0.30f, 1f - v);
+                float ground = Mathf.Lerp(1f, 0.42f, v);
                 for (int x = 0; x < width; x++)
                 {
                     float u = (x + 0.5f) / width;
-                    float n = SmoothNoise.Sample(u * 3.4f, v * 1.5f, seed + 3);
-                    float n2 = SmoothNoise.Sample(u * 6.8f, v * 2.6f, seed + 9);
-                    float mix = n * 0.68f + n2 * 0.32f;
-                    float patch = Edge(-0.22f, 0.18f, mix);
-                    float alpha = ground * patch;
+                    float fadeX = Edge(0f, 0.24f, u) * Edge(0f, 0.24f, 1f - u);
+                    float n = SmoothNoise.Sample(u * 2.15f + 0.41f, v * 1.35f + 0.27f, seed + 3);
+                    float n2 = SmoothNoise.Sample(u * 4.05f + 1.17f, v * 2.05f + 0.63f, seed + 11);
+                    float mix = (n * 0.5f + 0.5f) * 0.66f + (n2 * 0.5f + 0.5f) * 0.34f;
+                    float patch = Edge(0.30f, 0.64f, mix);
+                    float alpha = fadeX * fadeY * ground * patch;
                     pixels[y * width + x] = White(alpha);
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            return texture;
+        }
+
+        public static Texture2D BuildWindWispTexture()
+        {
+            const int width = 128;
+            const int height = 40;
+            var texture = NewTexture(width, height);
+            texture.wrapMode = TextureWrapMode.Clamp;
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            {
+                float ny = ((y + 0.5f) / height) * 2f - 1f;
+                float across = Mathf.Exp(-ny * ny * 3.6f);
+                for (int x = 0; x < width; x++)
+                {
+                    float nx = ((x + 0.5f) / width) * 2f - 1f;
+                    float along = 1f - nx * nx;
+                    along *= along;
+                    float grit = 0.82f + 0.18f * (SmoothNoise.Sample(x * 0.11f, y * 0.17f, 4765691) * 0.5f + 0.5f);
+                    pixels[y * width + x] = White(along * across * grit);
                 }
             }
 

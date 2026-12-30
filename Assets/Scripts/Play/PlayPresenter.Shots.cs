@@ -92,6 +92,9 @@ namespace Caravans.Play
                 case "road-fog":
                     ShotFillRoadHold(false);
                     return ShotFogRoad();
+                case "road-wind":
+                    ShotFillRoadHold(false);
+                    return ShotWindRoad();
                 case "road-storm":
                     ShotFillRoadHold(true);
                     return ShotCleanRoad(13.5f, true, false);
@@ -99,6 +102,8 @@ namespace Caravans.Play
                     return ShotCleanRoad(21f, false, false);
                 case "event-card":
                     return ShotCleanRoad(13.5f, false, true);
+                case "event-card-long":
+                    return ShotLongEventCard();
                 case "event-card-agent":
                     return ShotAgentEventCard(true);
                 case "event-card-agent-open":
@@ -437,8 +442,7 @@ namespace Caravans.Play
 
             int day = session.Day < 1 ? 1 : session.Day;
             session.TrailerSetClock(day, 13.5f);
-            if (!session.ShotPlaceWeather(WeatherKind.Fog, session.CaravanPoint, 0.12f))
-                return false;
+            session.DebugSetWeather(WeatherKind.Fog, true);
             SnapWeatherLook();
             PaintRoadWeather();
             if (travelDemo != null)
@@ -446,7 +450,133 @@ namespace Caravans.Play
             session.SetPaused(true);
             if (travelDemo == null || !travelDemo.SecondLegShown)
                 return false;
-            return session.Traveling && session.WeatherAt(session.CaravanPoint) == WeatherKind.Fog;
+            if (WeatherLook.FogPulse(Time.unscaledTime) < 0.90f)
+                return false;
+            return session.Traveling
+                && session.WeatherAt(session.CaravanPoint) == WeatherKind.Fog
+                && !session.EncounterPending;
+        }
+
+        bool ShotWindRoad()
+        {
+            if (!travelRoadShot || !session.Traveling || session.LegDestination != PlaceId.Kaleth)
+            {
+                ShotCloseCards();
+                if (session.Dock != PlaceId.Kharun || session.Traveling)
+                    session.ShotDockAt(PlaceId.Kharun);
+                session.SuppressEncounters = true;
+                session.ChooseRoadPace(RoadPace.Steady);
+                if (!session.DepartTo(PlaceId.Kaleth))
+                    return false;
+                session.ChoosePace(1);
+                page = Page.Plaza;
+                travelRoadShot = true;
+                roadPushed = false;
+                rivalPassHeld = false;
+                eventCardShot = false;
+                eventCardPushed = false;
+                FinishShot();
+                return false;
+            }
+
+            if (travelDemo == null || !travelDemo.OpeningShown)
+                return false;
+            if (!roadPushed)
+            {
+                int guard = 0;
+                while (session.Traveling && !session.HoldTravel && session.LegProgress < 0.5f && guard < 8000)
+                {
+                    session.Tick(0.5f);
+                    guard++;
+                }
+
+                session.SetPaused(true);
+                session.ClearPasses();
+                if (travelDemo != null)
+                    travelDemo.DismissPass();
+                roadPushed = true;
+                FinishShot();
+            }
+
+            int day = session.Day < 1 ? 1 : session.Day;
+            session.TrailerSetClock(day, 13.5f);
+            session.DebugSetWeather(WeatherKind.Wind, true);
+            SnapWeatherLook();
+            PaintRoadWeather();
+            if (travelDemo != null)
+                travelDemo.RefreshAmbient();
+            session.SetPaused(true);
+            if (travelDemo == null || !travelDemo.SecondLegShown)
+                return false;
+            return session.Traveling
+                && session.WeatherAt(session.CaravanPoint) == WeatherKind.Wind
+                && !session.EncounterPending;
+        }
+
+        bool ShotLongEventCard()
+        {
+            if (session != null && session.CargoOf(GoodId.CrimsonEyedMelonJuice) < 1 && !session.Traveling)
+                session.GiveCargo(GoodId.CrimsonEyedMelonJuice, 1f);
+            if (!travelRoadShot || !session.Traveling || session.LegDestination != PlaceId.Kaleth)
+            {
+                ShotCloseCards();
+                if (session.Dock != PlaceId.Kharun || session.Traveling)
+                    session.ShotDockAt(PlaceId.Kharun);
+                if (session.CargoOf(GoodId.CrimsonEyedMelonJuice) < 1)
+                    session.GiveCargo(GoodId.CrimsonEyedMelonJuice, 1f);
+                session.SuppressEncounters = true;
+                session.ChooseRoadPace(RoadPace.Steady);
+                if (!session.DepartTo(PlaceId.Kaleth))
+                    return false;
+                session.ChoosePace(1);
+                page = Page.Plaza;
+                travelRoadShot = true;
+                roadPushed = false;
+                rivalPassHeld = false;
+                eventCardShot = false;
+                eventCardPushed = false;
+                FinishShot();
+                return false;
+            }
+
+            if (travelDemo == null || !travelDemo.OpeningShown)
+                return false;
+            if (!roadPushed)
+            {
+                int guard = 0;
+                while (session.Traveling && !session.HoldTravel && session.LegProgress < 0.5f && guard < 8000)
+                {
+                    session.Tick(0.5f);
+                    guard++;
+                }
+
+                session.SetPaused(true);
+                session.ClearPasses();
+                if (travelDemo != null)
+                    travelDemo.DismissPass();
+                roadPushed = true;
+                FinishShot();
+            }
+
+            int day = session.Day < 1 ? 1 : session.Day;
+            session.TrailerSetClock(day, 13.5f);
+            session.ShotEnsureClear();
+            SnapWeatherLook();
+            PaintRoadWeather();
+            session.SetPaused(true);
+            if (travelDemo == null || !travelDemo.SecondLegShown)
+                return false;
+            if (!eventCardPushed)
+            {
+                session.ShotEncounter("TE-CB-06");
+                eventCardPushed = true;
+                FinishShot();
+            }
+
+            return session.EncounterPending
+                && !session.EncounterResolved
+                && session.EncounterId == "TE-CB-06"
+                && travelDemo.PictureShown;
         }
 
         static int CountCopies(string text, string needle)
