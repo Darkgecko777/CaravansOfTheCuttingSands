@@ -213,6 +213,7 @@ namespace Caravans.Play
             public float halfWidth;
             public float y;
             public float born = -1f;
+            public SpriteRenderer reach;
             public readonly List<PropPiece> riders = new List<PropPiece>();
         }
 
@@ -408,6 +409,13 @@ namespace Caravans.Play
                 Destroy(stormGrainMesh);
             if (windGrainMesh != null)
                 Destroy(windGrainMesh);
+            foreach (KeyValuePair<EntityId, Sprite> pair in reachSprites)
+            {
+                if (pair.Value != null)
+                    Destroy(pair.Value);
+            }
+
+            reachSprites.Clear();
         }
 
         const int StormOrder = 200;
@@ -1420,6 +1428,8 @@ namespace Caravans.Play
             DropStreams();
 
             float half = ViewWidth() * 0.5f;
+            if (TravelRoad.BarePicture || TravelRoad.FullFrame)
+                half = BareSpanWidth() * 0.5f;
             for (int i = 0; i < streams.Count; i++)
             {
                 LayerStream stream = streams[i];
@@ -2040,6 +2050,7 @@ namespace Caravans.Play
                 piece.renderer.maskInteraction = SpriteMaskInteraction.None;
                 Color lift = stream.lift;
                 piece.renderer.color = new Color(lift.r * day.r, lift.g * day.g, lift.b * day.b, alpha * fade);
+                FitNearReach(stream, piece);
                 if (piece.riders.Count > 0)
                     TintRiders(piece, day, alpha * fade);
             }
@@ -2739,10 +2750,104 @@ namespace Caravans.Play
             }
         }
 
+        // The near strips carry the foreground to the frame edge. The flat sand fill stays off the live road.
+        void FitNearReach(LayerStream stream, Piece piece)
+        {
+            if (piece == null || piece.root == null)
+                return;
+            bool want = stream != null && stream.tiles && stream.layer == 2
+                && (TravelRoad.FullFrame || TravelRoad.BarePicture)
+                && piece.renderer != null && piece.renderer.sprite != null;
+            if (!want)
+            {
+                if (piece.reach != null)
+                    piece.reach.gameObject.SetActive(false);
+                return;
+            }
+
+            float spanW;
+            float spanH;
+            float cx;
+            float cy;
+            if (!VisibleSpan(out spanW, out spanH, out cx, out cy))
+            {
+                if (piece.reach != null)
+                    piece.reach.gameObject.SetActive(false);
+                return;
+            }
+
+            Sprite source = piece.renderer.sprite;
+            Sprite band = ReachSprite(source);
+            if (band == null)
+            {
+                if (piece.reach != null)
+                    piece.reach.gameObject.SetActive(false);
+                return;
+            }
+
+            if (piece.reach == null)
+            {
+                var host = new GameObject("Reach");
+                host.transform.SetParent(piece.root, false);
+                piece.reach = host.AddComponent<SpriteRenderer>();
+                UseSprite(piece.reach);
+            }
+
+            float scaleY = Mathf.Abs(piece.root.lossyScale.y);
+            if (scaleY < 0.01f)
+                scaleY = 1f;
+            float stripBottom = piece.root.position.y + source.bounds.min.y * scaleY;
+            float visBottom = cy - spanH * 0.5f;
+            float need = stripBottom - visBottom + 0.12f;
+            if (need < 0.02f)
+            {
+                piece.reach.gameObject.SetActive(false);
+                return;
+            }
+
+            piece.reach.gameObject.SetActive(true);
+            piece.reach.sprite = band;
+            piece.reach.drawMode = SpriteDrawMode.Tiled;
+            piece.reach.sortingOrder = piece.renderer.sortingOrder - 1;
+            piece.reach.color = piece.renderer.color;
+            float width = source.bounds.size.x;
+            piece.reach.size = new Vector2(width, need / scaleY);
+            piece.reach.transform.localPosition = new Vector3(0f, source.bounds.min.y + 0.04f / scaleY, 0f);
+            piece.reach.transform.localScale = Vector3.one;
+            piece.reach.transform.localRotation = Quaternion.identity;
+        }
+
+        Sprite ReachSprite(Sprite source)
+        {
+            if (source == null || source.texture == null)
+                return null;
+            EntityId key = source.GetEntityId();
+            Sprite cached;
+            if (reachSprites.TryGetValue(key, out cached) && cached != null)
+                return cached;
+
+            Texture2D texture = source.texture;
+            texture.wrapMode = TextureWrapMode.Repeat;
+            Rect rect = source.textureRect;
+            float band = Mathf.Min(96f, rect.height);
+            if (band < 8f || rect.width < 8f)
+                return null;
+            // The crop is the opaque sand at the strip bottom. A top pivot hangs it under the strip.
+            var crop = new Rect(rect.x, rect.y, rect.width, band);
+            Sprite made = Sprite.Create(texture, crop, new Vector2(0.5f, 1f), source.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+            reachSprites[key] = made;
+            return made;
+        }
+
         void ShowSand(TravelDemoChart chart, TravelDemoChart.Mix mix, Color day)
         {
             if (sandFill == null)
                 return;
+            if (TravelRoad.FullFrame)
+            {
+                sandRoot.gameObject.SetActive(false);
+                return;
+            }
             float alpha = 0f;
             if (NearTiles(chart, mix.a))
                 alpha += Weight(mix, mix.a);
@@ -3823,6 +3928,7 @@ namespace Caravans.Play
         }
 
         static readonly Dictionary<EntityId, SurfaceProfile> profiles = new Dictionary<EntityId, SurfaceProfile>();
+        readonly Dictionary<EntityId, Sprite> reachSprites = new Dictionary<EntityId, Sprite>();
 
         static void Profile(Sprite sprite)
         {

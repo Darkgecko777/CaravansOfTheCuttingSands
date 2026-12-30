@@ -23,13 +23,10 @@ namespace Caravans.Play
         [SerializeField] float fadeInSeconds = 0.5f;
         [SerializeField] float pickerCooldownSeconds = 3f;
 
-        // SandFill sits about 20 reference px under the near strips, inside the
-        // travel picture. The orthographic size is fixed, so raising the camera
-        // band would slide that fill up with it. The panel grows past the band
-        // and covers the fill plus a few pixels of the strip. The fade follows
-        // the panel, over the picture that stays visible. The road bar is 40
-        // percent taller than the town bar. The picture runs edge to edge
-        // behind that bar and this panel. The horizon, the road, and this panel stay put.
+        // The near foreground runs to the bottom and side edges behind this panel.
+        // The road bar is 40 percent taller than the town bar. The picture runs
+        // edge to edge behind that bar and this panel. The horizon, the road,
+        // and this panel stay put.
         public const float TownBar = 76f;
         public const float TravelBar = TownBar * 1.4f;
         const float CameraBand = 152f;
@@ -619,7 +616,7 @@ namespace Caravans.Play
 
             cam.enabled = false;
             cam.depth = 20f;
-            // The picture runs under the panel. The panel covers the sand fill at its bottom.
+            // The picture runs under the panel, out to the bottom and side edges.
             FrameTravelCamera();
             AudioListener[] listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude);
             for (int i = 0; i < listeners.Length; i++)

@@ -17,7 +17,7 @@ namespace Caravans.Play
         const float TopBarHeight = UiType.Bar;
         const float DockSealRow = 120f;
         const float GroundOverscan = 8f;
-        // The hide bar's lower edge does not fill its rect. Scene art overlaps that edge; anything still beside it is dark ink.
+        // Scene art overlaps the hide bar's lower edge so the town grain or city picture shows past the trim.
         const float SceneTuck = 8f;
         // The dock grows so the seals stay 120 tall inside the hide-bar frame.
         static float DockHeight
@@ -136,7 +136,6 @@ namespace Caravans.Play
         Canvas topBarCanvas;
         RectTransform topBar;
         Image topBarImage;
-        Image topBarInk;
         RectTransform barContent;
         bool roadBarOn;
         RectTransform optionsRoot;
@@ -1180,13 +1179,6 @@ namespace Caravans.Play
             var bar = topBar;
             TopStrip(bar, TopBarHeight);
             topBarCanvas = RaiseCanvas(bar.gameObject, 20);
-            var ink = Child(bar, "Ink");
-            Stretch(ink);
-            var inkImage = ink.gameObject.AddComponent<Image>();
-            inkImage.sprite = quad;
-            inkImage.color = LoreEdgeInk;
-            inkImage.raycastTarget = false;
-            topBarInk = inkImage;
             var hide = Child(bar, "Hide");
             Stretch(hide);
             topBarImage = hide.gameObject.AddComponent<Image>();
@@ -5070,8 +5062,6 @@ namespace Caravans.Play
             TopStrip(topBar, height);
             if (topBarImage != null)
                 FrontUi.HideBar(topBarImage, height);
-            if (topBarInk != null)
-                topBarInk.enabled = !road;
             if (barContent != null)
             {
                 FrontUi.HideBarContent(height, out float contentLeft, out float contentRight, out float contentTop, out float contentBottom);
