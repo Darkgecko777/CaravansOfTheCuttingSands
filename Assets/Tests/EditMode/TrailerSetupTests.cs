@@ -147,16 +147,6 @@ namespace Caravans.Play.Tests
             Assert.GreaterOrEqual(weights.Sandstorm, 0.999f);
         }
 
-        [Test]
-        public void OneSaleReachesRankFive()
-        {
-            CaravanSession session = Pinned();
-            Assert.IsTrue(session.TrailerApply("18_rank_up"));
-            Assert.AreEqual(4, session.GetKharunRank());
-            Assert.IsTrue(session.TrySellStack(0));
-            Assert.AreEqual(5, session.GetKharunRank());
-            Assert.IsTrue(session.RankUpNotice != null && session.RankUpNotice.Contains("rank 5"));
-        }
 
         [Test]
         public void RushLosesTheForcedUnitAndTheGuardDoesNot()

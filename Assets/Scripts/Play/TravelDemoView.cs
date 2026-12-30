@@ -118,9 +118,10 @@ namespace Caravans.Play
         const int NearOrder = 56;
         // Sky haze sits above the back props and below the rival shadow.
         const int SkyHazeOrder = 42;
-        // Front-row Y-sort starts above the near strips. Haze stays above the deepest base.
+        // Front-row Y-sort starts above the near strips. Weather stays above the deepest base.
         const int NearPropBase = 64;
         const int HazeOrder = 300;
+        const int RoadOrderCap = 310;
         const float MountFollow = 12f;
         const float FarRampSeconds = 0.3f;
 
@@ -345,7 +346,7 @@ namespace Caravans.Play
                 mountRenderer.sprite = TravelDemoSprites.LoadOrNull("Travel/caravan");
             if (mountRenderer.sprite == null)
                 mountRenderer.sprite = TravelDemoSprites.Caravan();
-            mountRenderer.sortingOrder = MountOrder;
+            mountRenderer.sortingOrder = RoadOrder(MountOrder);
             UseSprite(mountRenderer);
             mountShadow = MakeDisc("MountShadow", TravelDemoSprites.ContactShadow());
             escortGuard = MakeEscort("EscortGuard");
@@ -409,6 +410,10 @@ namespace Caravans.Play
                 Destroy(stormGrainMesh);
             if (windGrainMesh != null)
                 Destroy(windGrainMesh);
+            if (fogBankTexture != null)
+                Destroy(fogBankTexture);
+            if (fogBankSprite != null)
+                Destroy(fogBankSprite);
             foreach (KeyValuePair<EntityId, Sprite> pair in reachSprites)
             {
                 if (pair.Value != null)
@@ -418,8 +423,9 @@ namespace Caravans.Play
             reachSprites.Clear();
         }
 
-        const int StormOrder = 200;
+        const int StormOrder = 320;
         const int StormStreakCount = 7;
+        const int FogBankCount = 3;
         Transform stormRoot;
         SpriteRenderer stormHaze;
         SpriteRenderer weatherTint;
@@ -436,6 +442,17 @@ namespace Caravans.Play
         Vector3[] windGrainVerts;
         Color32[] stormGrainColors;
         Color32[] windGrainColors;
+        Texture2D fogBankTexture;
+        Sprite fogBankSprite;
+        SpriteRenderer[] fogBanks;
+        float[] fogBankShift;
+        float roadFog;
+        int fogWashFrame = -1;
+        Color mountFogBase = Color.white;
+        Color escortGuardFogBase = Color.white;
+        Color escortHagglerFogBase = Color.white;
+        Color passerFogBase = Color.white;
+        Color passerRiderFogBase = Color.white;
 
         public void ShowCaptureStorm(float weight)
         {
@@ -448,10 +465,16 @@ namespace Caravans.Play
             float heat = Mathf.Clamp01(weights.Heat);
             float wind = Mathf.Clamp01(weights.Wind);
             float fog = Mathf.Clamp01(weights.Fog);
+            roadFog = fog;
             if (storm <= 0.001f && heat <= 0.001f && wind <= 0.001f && fog <= 0.001f)
             {
                 if (stormRoot != null)
                     stormRoot.gameObject.SetActive(false);
+                if (fogWashFrame != Time.frameCount)
+                {
+                    ApplyFogFigures();
+                    fogWashFrame = Time.frameCount;
+                }
                 return;
             }
 
@@ -534,6 +557,14 @@ namespace Caravans.Play
             }
             else if (windGrains != null)
                 windGrains.enabled = false;
+
+            PaintFogBanks(fog, dt, width, height, cx, cy);
+            KeepWeatherOnTop();
+            if (fogWashFrame != Time.frameCount)
+            {
+                ApplyFogFigures();
+                fogWashFrame = Time.frameCount;
+            }
         }
 
         static void TickRoadGrains(SandBedSim sim, float dt)
@@ -623,7 +654,127 @@ namespace Caravans.Play
             windGrainMesh = BuildGrainMesh(windSim.GrainCount, out windGrainVerts, out windGrainColors);
             stormGrains = MakeGrainRenderer("StormGrains", stormGrainMesh, StormOrder + 2);
             windGrains = MakeGrainRenderer("WindGrains", windGrainMesh, StormOrder + 2);
+            EnsureFogBanks();
             stormRoot.gameObject.SetActive(false);
+        }
+
+        void EnsureFogBanks()
+        {
+            if (fogBanks != null)
+                return;
+            fogBankTexture = WeatherLook.BuildFogBankTexture(GameConfig.WeatherLook.noiseSeed);
+            fogBankSprite = Sprite.Create(
+                fogBankTexture,
+                new Rect(0f, 0f, fogBankTexture.width, fogBankTexture.height),
+                new Vector2(0.5f, 0.5f),
+                100f);
+            fogBankSprite.hideFlags = HideFlags.HideAndDontSave;
+            fogBanks = new SpriteRenderer[FogBankCount * 2];
+            fogBankShift = new float[FogBankCount];
+            for (int i = 0; i < fogBanks.Length; i++)
+            {
+                var host = new GameObject("FogBank");
+                host.transform.SetParent(stormRoot, false);
+                var renderer = host.AddComponent<SpriteRenderer>();
+                renderer.sprite = fogBankSprite;
+                renderer.sortingOrder = StormOrder + 3 + i / 2;
+                UseSprite(renderer);
+                renderer.enabled = false;
+                fogBanks[i] = renderer;
+            }
+        }
+
+        void PaintFogBanks(float fog, float dt, float width, float height, float cx, float cy)
+        {
+            if (fogBanks == null)
+                return;
+            bool show = fog > 0.001f && GameConfig.WeatherLook.showMasses;
+            Color bank = WeatherLook.MassColour(WeatherKind.Fog);
+            float bottom = cy - height * 0.5f;
+            float[] bandY = { 0.22f, 0.42f, 0.66f };
+            float[] bandH = { 0.50f, 0.40f, 0.34f };
+            float[] bandA = { 1f, 0.68f, 0.40f };
+            float step = Mathf.Max(0f, dt);
+            float cover = width * 1.12f;
+            for (int i = 0; i < FogBankCount; i++)
+            {
+                if (show)
+                    fogBankShift[i] += WeatherLook.FogBankSpeed(i) * step;
+                float wrap = Mathf.Repeat(fogBankShift[i], cover);
+                for (int copy = 0; copy < 2; copy++)
+                {
+                    SpriteRenderer renderer = fogBanks[i * 2 + copy];
+                    renderer.enabled = show;
+                    if (!show)
+                        continue;
+                    Vector2 size = renderer.sprite != null ? renderer.sprite.bounds.size : Vector2.one;
+                    renderer.transform.localScale = new Vector3(
+                        cover / Mathf.Max(0.01f, size.x),
+                        height * bandH[i] / Mathf.Max(0.01f, size.y),
+                        1f);
+                    float x = cx - cover + wrap + copy * cover;
+                    renderer.transform.position = new Vector3(x, bottom + height * bandY[i], 0f);
+                    renderer.color = new Color(bank.r, bank.g, bank.b, bank.a * bandA[i] * fog);
+                }
+            }
+        }
+
+        void KeepWeatherOnTop()
+        {
+            if (stormRoot != null)
+                stormRoot.SetAsLastSibling();
+            if (weatherTint != null)
+                weatherTint.sortingOrder = StormOrder - 1;
+            if (stormHaze != null)
+                stormHaze.sortingOrder = StormOrder;
+            if (stormStreaks != null)
+            {
+                for (int i = 0; i < stormStreaks.Length; i++)
+                {
+                    if (stormStreaks[i] != null)
+                        stormStreaks[i].sortingOrder = StormOrder + 1;
+                }
+            }
+
+            if (stormGrains != null)
+                stormGrains.sortingOrder = StormOrder + 2;
+            if (windGrains != null)
+                windGrains.sortingOrder = StormOrder + 2;
+            if (fogBanks != null)
+            {
+                for (int i = 0; i < fogBanks.Length; i++)
+                {
+                    if (fogBanks[i] != null)
+                        fogBanks[i].sortingOrder = StormOrder + 3 + i / 2;
+                }
+            }
+        }
+
+        void ApplyFogFigures()
+        {
+            WashFigure(mountRenderer, mountFogBase, 1f);
+            WashFigure(escortGuard, escortGuardFogBase, 0.78f);
+            WashFigure(escortHaggler, escortHagglerFogBase, 0.70f);
+            WashFigure(passer, passerFogBase, 0.55f);
+            WashFigure(passerRider, passerRiderFogBase, 0.55f);
+        }
+
+        void WashFigure(SpriteRenderer figure, Color baseColour, float nearness)
+        {
+            if (figure == null || !figure.gameObject.activeSelf)
+                return;
+            if (roadFog <= 0.001f)
+            {
+                figure.color = baseColour;
+                return;
+            }
+
+            Color fog = WeatherLook.FogWashColour();
+            float visible = Mathf.Lerp(0.55f, 0.64f, Mathf.Clamp01(nearness));
+            visible = Mathf.Lerp(1f, visible, roadFog);
+            Color washed = Color.Lerp(baseColour, new Color(fog.r, fog.g, fog.b, baseColour.a), 0.32f * roadFog);
+            washed.a = baseColour.a * visible;
+            figure.color = washed;
         }
 
         Mesh BuildGrainMesh(int quads, out Vector3[] vertices, out Color32[] colors)
@@ -702,6 +853,8 @@ namespace Caravans.Play
             TintCaravan(day, distance, scroll, nearSpeed);
             TickPasser();
             FadeEscorts();
+            ApplyFogFigures();
+            fogWashFrame = Time.frameCount;
             opened = true;
         }
 
@@ -787,10 +940,12 @@ namespace Caravans.Play
             Sprite sprite = RivalSprite(rivalTier);
             passer.sprite = sprite;
             passer.color = Color.white;
+            passerFogBase = Color.white;
             if (passerRider != null)
             {
                 passerRider.sprite = null;
                 passerRider.enabled = false;
+                passerRiderFogBase = Color.white;
             }
             if (sprite == null)
             {
@@ -871,8 +1026,9 @@ namespace Caravans.Play
             float face = passerFromAhead ? -1f : 1f;
             passer.transform.localScale = new Vector3(face * scale, scale, 1f);
             float fade = PasserFade(x, rivalWidth);
-            passer.color = new Color(1f, 1f, 1f, fade);
-            passer.sortingOrder = PasserOrder;
+            passerFogBase = new Color(1f, 1f, 1f, fade);
+            passer.color = passerFogBase;
+            passer.sortingOrder = RoadOrder(PasserOrder);
             passer.gameObject.SetActive(true);
             PlaceContactShadow(passerShadow, x, rivalWidth, PasserOrder, fade);
         }
@@ -950,17 +1106,18 @@ namespace Caravans.Play
             var host = new GameObject("Passer");
             host.transform.SetParent(transform, false);
             passer = host.AddComponent<SpriteRenderer>();
-            passer.sortingOrder = PasserOrder;
+            passer.sortingOrder = RoadOrder(PasserOrder);
             passer.color = Color.white;
+            passerFogBase = Color.white;
             UseSprite(passer);
             var riderHost = new GameObject("Rider");
             riderHost.transform.SetParent(host.transform, false);
             passerRider = riderHost.AddComponent<SpriteRenderer>();
-            passerRider.sortingOrder = PasserOrder + 1;
+            passerRider.sortingOrder = RoadOrder(PasserOrder + 1);
             passerRider.enabled = false;
             UseSprite(passerRider);
             passerShadow = MakeDisc("PasserShadow", TravelDemoSprites.ContactShadow());
-            passerShadow.sortingOrder = PasserShadowOrder;
+            passerShadow.sortingOrder = RoadOrder(PasserShadowOrder);
         }
 
         static TravelDemoChart.Mix SolidMix(string terrain)
@@ -1816,7 +1973,7 @@ namespace Caravans.Play
             piece.renderer.flipX = false;
             piece.renderer.sharedMaterial = SpriteMaterial();
             piece.renderer.SetPropertyBlock(null);
-            piece.renderer.sortingOrder = stream.order;
+            piece.renderer.sortingOrder = RoadOrder(stream.order);
             piece.halfWidth = width * 0.5f;
             piece.stripX = stream.cursor + piece.halfWidth;
             // Centre pivot. The crest line, not the texture top, is the ground.
@@ -1889,7 +2046,7 @@ namespace Caravans.Play
             piece.root.localScale = new Vector3(scale, scale, 1f);
             piece.renderer.sprite = sprite;
             piece.renderer.flipX = false;
-            piece.renderer.sortingOrder = stream.order;
+            piece.renderer.sortingOrder = RoadOrder(stream.order);
             piece.stripX = center;
             piece.halfWidth = halfWidth;
             piece.y = PlantedY(stream, scale, jitter);
@@ -2000,7 +2157,7 @@ namespace Caravans.Play
             float signed = flip ? -scale : scale;
             piece.root.localScale = new Vector3(signed, scale, 1f);
             piece.renderer.sprite = sprite;
-            piece.renderer.sortingOrder = art.order;
+            piece.renderer.sortingOrder = RoadOrder(art.order);
             piece.stripX = stream.cursor;
             piece.halfWidth = halfWidth;
             // Bottom pivot. The fade hangs below the contact line into the surface behind it.
@@ -2081,7 +2238,7 @@ namespace Caravans.Play
                 int boost = count - 1 - above;
                 if (boost > 3)
                     boost = 3;
-                stream.pieces[i].renderer.sortingOrder = stream.order + boost;
+                stream.pieces[i].renderer.sortingOrder = RoadOrder(stream.order + boost);
             }
         }
 
@@ -2134,7 +2291,7 @@ namespace Caravans.Play
                     host.transform.SetParent(transform, false);
                     var renderer = host.AddComponent<SpriteRenderer>();
                     renderer.sprite = sprite;
-                    renderer.sortingOrder = PropOrder;
+                    renderer.sortingOrder = RoadOrder(PropOrder);
                     UseSprite(renderer);
                     props.Add(renderer);
                     propRouteX.Add(mark.routeX);
@@ -2608,20 +2765,20 @@ namespace Caravans.Play
 
                 piece.root.position = new Vector3(worldX, piece.y, 0f);
                 int order = piece.back ? BackPropOrder : FrontSort(piece.depth);
-                piece.renderer.sortingOrder = order;
+                piece.renderer.sortingOrder = RoadOrder(order);
                 piece.renderer.color = PropTint(piece.depth, day, alpha);
                 bool lips = !piece.back && piece.lip != null && piece.lip.gameObject.activeSelf;
                 if (lips && piece.shadow != null)
                 {
                     piece.shadow.transform.position = new Vector3(worldX, piece.shadowY, 0f);
-                    piece.shadow.sortingOrder = order - 1;
+                    piece.shadow.sortingOrder = RoadOrder(order - 1);
                     piece.shadow.color = new Color(0.30f, 0.18f, 0.08f, piece.shadowAlpha * alpha);
                 }
 
                 if (lips)
                 {
                     piece.lip.transform.position = new Vector3(worldX, piece.lipY, 0f);
-                    piece.lip.sortingOrder = order + 1;
+                    piece.lip.sortingOrder = RoadOrder(order + 1);
                     piece.lip.color = new Color(sand.r, sand.g, sand.b, alpha);
                 }
             }
@@ -2707,7 +2864,7 @@ namespace Caravans.Play
         {
             if (mountRenderer == null)
                 return;
-            mountRenderer.sortingOrder = MountOrder;
+            mountRenderer.sortingOrder = RoadOrder(MountOrder);
             PlaceContactShadow(mountShadow, CaravanX, MountWorldWidth(), MountOrder, 1f);
         }
 
@@ -2719,15 +2876,24 @@ namespace Caravans.Play
             FitDisc(shadow, width, 0.16f);
             float shadowY = LowestCrest(worldX, width * 0.5f) - 0.08f;
             shadow.transform.position = new Vector3(worldX, shadowY, 0f);
-            shadow.sortingOrder = figureOrder - 1;
+            shadow.sortingOrder = RoadOrder(figureOrder - 1);
             shadow.color = new Color(0.08f, 0.05f, 0.04f, 0.6f * Mathf.Clamp01(fade));
             shadow.gameObject.SetActive(fade > 0.001f);
+        }
+
+        static int RoadOrder(int order)
+        {
+            if (order > RoadOrderCap)
+                return RoadOrderCap;
+            return order;
         }
 
         static int FrontSort(float depth)
         {
             float t = Mathf.Clamp01(depth);
             int limit = HazeOrder - 4;
+            if (limit > RoadOrderCap)
+                limit = RoadOrderCap;
             int order = NearPropBase + Mathf.RoundToInt(t * (limit - NearPropBase));
             if (order > limit)
                 order = limit;
@@ -2814,7 +2980,7 @@ namespace Caravans.Play
             piece.reach.gameObject.SetActive(true);
             piece.reach.sprite = band;
             piece.reach.drawMode = SpriteDrawMode.Tiled;
-            piece.reach.sortingOrder = piece.renderer.sortingOrder - 1;
+            piece.reach.sortingOrder = RoadOrder(piece.renderer.sortingOrder - 1);
             piece.reach.color = piece.renderer.color;
             float width = source.bounds.size.x;
             piece.reach.size = new Vector2(width, need / scaleY);
@@ -2879,7 +3045,7 @@ namespace Caravans.Play
             var host = new GameObject(name);
             host.transform.SetParent(transform, false);
             var renderer = host.AddComponent<SpriteRenderer>();
-            renderer.sortingOrder = MountOrder;
+            renderer.sortingOrder = RoadOrder(MountOrder);
             renderer.color = Color.white;
             UseSprite(renderer);
             return renderer;
@@ -3059,7 +3225,11 @@ namespace Caravans.Play
                 return;
             figure.sprite = sprite;
             figure.color = Color.white;
-            figure.sortingOrder = MountOrder;
+            if (figure == escortGuard)
+                escortGuardFogBase = Color.white;
+            else if (figure == escortHaggler)
+                escortHagglerFogBase = Color.white;
+            figure.sortingOrder = RoadOrder(MountOrder);
             figure.transform.localScale = new Vector3(scale, scale, 1f);
             float height = sprite.bounds.size.y * scale;
             float minY = sprite.bounds.min.y * scale;
@@ -3110,7 +3280,12 @@ namespace Caravans.Play
                 fade = BodyFade(figure.transform.position.x, escortWidth, passer.transform.position.x, rivalWidth);
             }
 
-            figure.color = new Color(1f, 1f, 1f, fade);
+            Color fadeColour = new Color(1f, 1f, 1f, fade);
+            figure.color = fadeColour;
+            if (figure == escortGuard)
+                escortGuardFogBase = fadeColour;
+            else if (figure == escortHaggler)
+                escortHagglerFogBase = fadeColour;
             float width = Mathf.Abs(figure.sprite.bounds.size.x * figure.transform.localScale.x);
             PlaceContactShadow(shadow, figure.transform.position.x, width, MountOrder, fade);
         }
@@ -3295,6 +3470,7 @@ namespace Caravans.Play
             caravan.position = new Vector3(CaravanX, mountY, 0f);
             SortMount();
             mountRenderer.color = Color.white;
+            mountFogBase = Color.white;
         }
 
         void TintCaravan(Color day, float distance, float scroll, float nearSpeed)
@@ -3313,6 +3489,7 @@ namespace Caravans.Play
             if (mountRenderer == null)
                 return;
             mountRenderer.color = Color.white;
+            mountFogBase = Color.white;
             SortMount();
             PlaceEscorts(distance, scroll, nearSpeed, bob);
         }
@@ -3820,7 +3997,7 @@ namespace Caravans.Play
                 rider.root.localScale = new Vector3(childScale, childScale, 1f);
                 rider.root.localPosition = new Vector3(local, localBase - minY * childScale, 0f);
                 rider.renderer.sprite = sprite;
-                rider.renderer.sortingOrder = MidPropOrder;
+                rider.renderer.sortingOrder = RoadOrder(MidPropOrder);
                 rider.renderer.flipX = false;
                 rider.anchorX = anchor;
                 rider.back = false;
@@ -3865,7 +4042,7 @@ namespace Caravans.Play
                 if (renderer == null)
                     continue;
                 renderer.color = tint;
-                renderer.sortingOrder = MidPropOrder;
+                renderer.sortingOrder = RoadOrder(MidPropOrder);
             }
         }
 

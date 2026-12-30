@@ -6,7 +6,6 @@ namespace Caravans.Play
     public sealed partial class CaravanSession
     {
         const int HoardCoin = 12000;
-        const int SwiftDays = 100;
 
         readonly bool[] visitedPlaces = new bool[WorldIds.PlaceCount];
 
@@ -61,8 +60,6 @@ namespace Caravans.Play
             MapPieceFile file = GameConfig.MapPieces;
             if (file != null)
                 achievements.Unlock(file.embarkAchievement);
-            if (embarkedDay - 1 <= SwiftDays)
-                achievements.Unlock(RunAchievements.SwiftHands);
         }
 
         int[] CaptureVisitedPlaces()

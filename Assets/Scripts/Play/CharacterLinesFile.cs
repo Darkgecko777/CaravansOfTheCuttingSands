@@ -59,8 +59,6 @@ namespace Caravans.Play
             public string[] dayPart;
             public string[] month;
             public int[] mountTier;
-            public int rankMin;
-            public int rankMax;
             public int tradesMin;
             public int tradesMax;
             public int ownedMapPiecesMin;

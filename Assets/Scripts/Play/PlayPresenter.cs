@@ -157,10 +157,6 @@ namespace Caravans.Play
         HoverTooltip travelTimeTip;
         RectTransform gatesInfo;
         TextMeshProUGUI legText;
-        TextMeshProUGUI standingText;
-        TextMeshProUGUI standingToast;
-        float standingToastLeft;
-        bool standingToastHold;
         RectTransform shopHost;
         RectTransform shopLeft;
         RectTransform shopRight;
@@ -678,45 +674,10 @@ namespace Caravans.Play
 
             FillBody(marketPanel, 0f, -(CaravanPanelWidth + LocationGap));
 
-            var standingBand = Child(panel.rectTransform, "Standing");
-            standingBand.anchorMin = new Vector2(0f, 1f);
-            standingBand.anchorMax = new Vector2(1f, 1f);
-            standingBand.pivot = new Vector2(0f, 1f);
-            standingBand.anchoredPosition = new Vector2(36f, -6f);
-            standingBand.sizeDelta = new Vector2(-72f, 26f);
-            var standingRow = standingBand.gameObject.AddComponent<HorizontalLayoutGroup>();
-            standingRow.spacing = 16f;
-            standingRow.childAlignment = TextAnchor.MiddleCenter;
-            standingRow.childControlWidth = true;
-            standingRow.childControlHeight = true;
-            standingRow.childForceExpandWidth = false;
-            standingRow.childForceExpandHeight = true;
-            standingText = Body(standingBand, UiType.Small, TextAlignmentOptions.MidlineLeft);
-            standingText.color = Ink;
-            standingText.textWrappingMode = TextWrappingModes.NoWrap;
-            standingText.overflowMode = TextOverflowModes.Overflow;
-            var standingFit = standingText.gameObject.AddComponent<LayoutElement>();
-            standingFit.flexibleWidth = 1f;
-            standingFit.minWidth = 0f;
-
-            var toastBar = Child(panel.rectTransform, "RankToast");
-            toastBar.anchorMin = new Vector2(0.5f, 1f);
-            toastBar.anchorMax = new Vector2(0.5f, 1f);
-            toastBar.pivot = new Vector2(0.5f, 1f);
-            toastBar.anchoredPosition = new Vector2(0f, -48f);
-            toastBar.sizeDelta = new Vector2(980f, 44f);
-            FrameSheet(toastBar, false);
-            standingToast = Body(toastBar, UiType.Small, TextAlignmentOptions.Center);
-            standingToast.color = Ink;
-            Stretch(standingToast.rectTransform);
-            standingToast.textWrappingMode = TextWrappingModes.NoWrap;
-            standingToast.overflowMode = TextOverflowModes.Overflow;
-            toastBar.gameObject.SetActive(false);
-
             var columns = Child(panel.rectTransform, "Columns");
             Stretch(columns);
             columns.offsetMin = new Vector2(16f, 20f);
-            columns.offsetMax = new Vector2(-16f, -34f);
+            columns.offsetMax = new Vector2(-16f, -8f);
             var row = columns.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.spacing = 0f;
             row.padding = new RectOffset(4, 4, 2, 2);
@@ -2194,8 +2155,7 @@ namespace Caravans.Play
             ShowRoadChoice(roadChoice);
 
             ApplyGround(session.Dock);
-            PaintStanding();
-            PollRankToast();
+            PaintHaggleNote();
             SyncRoads();
             PlaceRoadButtons();
             PaintGatesInfo();
@@ -4217,27 +4177,9 @@ namespace Caravans.Play
             }
 
             PaintLegStrip();
-            PaintStanding();
-            PollRankToast();
+            PaintHaggleNote();
             PollAgentToast();
             ConsiderLoreNotice();
-            if (!RankToastStays() && standingToastLeft > 0f)
-            {
-#if UNITY_EDITOR
-                standingToastLeft -= Caravans.FrontDoor.TrailerClock.Delta(Time.unscaledDeltaTime);
-#else
-                standingToastLeft -= Time.unscaledDeltaTime;
-#endif
-                if (standingToast != null && standingToastLeft < 0.8f)
-                {
-                    Color ink = Ink;
-                    ink.a = Mathf.Clamp01(standingToastLeft / 0.8f);
-                    standingToast.color = ink;
-                }
-
-                if (standingToastLeft <= 0f)
-                    HideStandingToast();
-            }
             TintPace(pauseButton, session.Pace == 0 && session.Traveling);
             TintPace(pace1, session.Pace == 1);
             TintPace(pace2, session.Pace == 2);
@@ -6227,22 +6169,6 @@ namespace Caravans.Play
         }
 #endif
 
-        bool StandingToastVisible()
-        {
-            return standingToast != null && standingToast.transform.parent.gameObject.activeSelf;
-        }
-
-
-        void PaintStanding()
-        {
-            if (session == null)
-                return;
-            if (standingText != null)
-                standingText.text = "House " + CaravanSession.HouseName(HouseId.Kharun);
-
-            PaintHaggleNote();
-        }
-
         void PaintHaggleNote()
         {
             if (haggleNote == null || session == null)
@@ -6276,76 +6202,6 @@ namespace Caravans.Play
             if (session.HagglerHired)
                 tip += " Haggler: spread cut from " + baseSpread + "% to " + hagglerSpread + "%.";
             haggleTip.SetText(tip);
-        }
-
-        void PollRankToast()
-        {
-            if (standingToastHold || session == null || page != Page.Market || session.Traveling)
-                return;
-            if (string.IsNullOrEmpty(session.RankUpNotice))
-                return;
-#if UNITY_EDITOR
-            if (trailerShot == "14_rank_up_toast")
-            {
-                ShowStandingToast(session.RankUpNotice);
-                session.ClearRankUpNotice();
-                return;
-            }
-#endif
-            session.ClearRankUpNotice();
-        }
-
-        bool RankToastStays()
-        {
-#if UNITY_EDITOR
-            return standingToastHold || trailerShot == "14_rank_up_toast";
-#else
-            return standingToastHold;
-#endif
-        }
-
-        void FitRankToast()
-        {
-            if (standingToast == null)
-                return;
-            bool large = false;
-#if UNITY_EDITOR
-            large = trailerShot == "14_rank_up_toast";
-#endif
-            RectTransform bar = standingToast.transform.parent as RectTransform;
-            if (bar != null)
-                bar.sizeDelta = large ? new Vector2(1568f, 70f) : new Vector2(980f, 44f);
-#if UNITY_EDITOR
-            if (bar != null)
-            {
-                if (rankToastSibling < 0)
-                    rankToastSibling = bar.GetSiblingIndex();
-                if (large)
-                    bar.SetAsLastSibling();
-                else
-                    bar.SetSiblingIndex(rankToastSibling);
-            }
-#endif
-            standingToast.fontSize = large ? 35f : UiType.Small;
-        }
-
-        void ShowStandingToast(string line)
-        {
-            if (standingToast == null)
-                return;
-            FitRankToast();
-            standingToast.text = line;
-            standingToast.color = Ink;
-            standingToast.transform.parent.gameObject.SetActive(true);
-            standingToastLeft = 4.5f;
-        }
-
-        void HideStandingToast()
-        {
-            standingToastHold = false;
-            standingToastLeft = 0f;
-            if (standingToast != null)
-                standingToast.transform.parent.gameObject.SetActive(false);
         }
 
         void PaintScoutGates()

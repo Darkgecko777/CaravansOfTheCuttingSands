@@ -92,18 +92,15 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(0, session.CargoCount);
 
             session.SetCoin(80000);
-            session.SetKharunPoints(EconomyRates.StandingPointsPerRank);
             session.ShotOfferAgent("Guard");
             Assert.IsTrue(session.TryHireAgent("Guard"));
             Assert.IsTrue(session.GuardHired);
             session.SetCaravan(2, session.AgentCount);
             session.SetPackBeasts(1, 2);
-            session.SetKharunPoints(1000f);
             Assert.IsTrue(session.TryBuyMapPiece(1));
             session.ShotDockAt(PlaceId.Zamath);
             Assert.IsTrue(session.TryBuyMapPiece(2));
             session.ShotDockAt(PlaceId.Kharun);
-            session.SetKharunPoints(240f);
             session.ChooseRoadPace(RoadPace.Careful);
             session.TickMorning();
             session.TickMorning();
@@ -233,7 +230,6 @@ namespace Caravans.Play.Tests
 
             SaveSlot.Clear();
             var rest = new CaravanSession();
-            rest.SetKharunPoints(1000f);
             rest.SetCoin(40000);
             PlaceId[] cities =
             {
@@ -574,9 +570,6 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(session.NpcCount, save.npcs.Length);
             Assert.IsNotNull(save.weather);
             Assert.IsTrue(save.legWeatherSet);
-            Assert.AreEqual(240f, session.KharunPoints, 0.0001f);
-            Assert.AreEqual(240f, save.kharunPoints, 0.0001f);
-            Assert.AreEqual(2, session.GetKharunRank());
             Assert.IsTrue(session.MapPieceOwned(1));
             Assert.IsTrue(session.MapPieceOwned(2));
             Assert.IsTrue(save.held[0].owned);
@@ -675,7 +668,6 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(a.weather.Length, b.weather.Length);
             for (int i = 0; i < a.weather.Length; i++)
                 SameWeather(a.weather[i], b.weather[i]);
-            Near(a.kharunPoints, b.kharunPoints);
             CollectionAssert.AreEqual(a.runFlags, b.runFlags);
             Assert.AreEqual(a.friendOfBandits, b.friendOfBandits);
             Assert.AreEqual(a.rescueCount, b.rescueCount);

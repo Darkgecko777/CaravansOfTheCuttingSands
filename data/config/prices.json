@@ -11,10 +11,6 @@
   "rationBasePrice": 5,
   "rationWeight": 1,
   "rationSpace": 1,
-  "standingCap": 10,
-  "standingPointsPerRank": 100,
-  "standingCoinPerPointBase": 18,
-  "standingCoinPerPointStep": 8,
   "tavernStock": {
     "cityCap": 4,
     "villagePostCap": 2,

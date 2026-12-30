@@ -57,7 +57,6 @@ namespace Caravans.Play
         TMP_InputField rationInput;
         TMP_InputField coinInput;
         TMP_InputField hourInput;
-        TMP_InputField rankInput;
         TMP_InputField pieceInput;
         RectTransform terrainList;
         RectTransform encounterList;
@@ -143,7 +142,6 @@ namespace Caravans.Play
             Release(rationInput);
             Release(coinInput);
             Release(hourInput);
-            Release(rankInput);
             Release(pieceInput);
             if (EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(null);
@@ -279,7 +277,6 @@ namespace Caravans.Play
             teleportButton = AddButton(content, "Teleport", 0f, Teleport);
 
             AddHeader(content, "Progress");
-            rankInput = FieldRow(content, "Rank", "Set rank", TMP_InputField.ContentType.IntegerNumber, ApplyRank);
             pieceInput = FieldRow(content, "Pieces", "Grant", TMP_InputField.ContentType.IntegerNumber, ApplyPieces);
 
             SetOpen(false);
@@ -327,7 +324,6 @@ namespace Caravans.Play
             ShowNumber(rationInput, session.RationKg.ToString("0.##", CultureInfo.InvariantCulture));
             ShowNumber(coinInput, session.Coin.ToString(CultureInfo.InvariantCulture));
             ShowNumber(hourInput, session.Hour.ToString("0.##", CultureInfo.InvariantCulture));
-            ShowNumber(rankInput, session.GetKharunRank().ToString(CultureInfo.InvariantCulture));
             ShowNumber(pieceInput, session.OwnedMapPieces.ToString(CultureInfo.InvariantCulture));
             if (readout != null)
             {
@@ -338,7 +334,6 @@ namespace Caravans.Play
                     + "\nCoin " + session.Coin.ToString(CultureInfo.InvariantCulture)
                     + "\nCargo " + session.CargoSpace() + " / " + session.CargoSpaceCap
                     + "\n" + (session.TravelConsequences ? "Consequences on" : "Consequences off")
-                    + "\n" + session.StandingLine()
                     + "\nMap pieces " + session.OwnedMapPieces;
             }
         }
@@ -659,21 +654,6 @@ namespace Caravans.Play
             int guard = 0;
             while (session.DebugAddRandomCargo() && guard < 64)
                 guard++;
-        }
-
-        void ApplyRank()
-        {
-            if (session == null || rankInput == null)
-                return;
-            int rank;
-            if (!int.TryParse(rankInput.text, NumberStyles.Integer, CultureInfo.InvariantCulture, out rank))
-                return;
-            int cap = EconomyRates.StandingCap;
-            if (rank < 0)
-                rank = 0;
-            if (rank > cap)
-                rank = cap;
-            session.SetKharunPoints(rank * EconomyRates.StandingPointsPerRank);
         }
 
         void ApplyPieces()

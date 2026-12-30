@@ -31,6 +31,11 @@ namespace Caravans.Play
         public float massHeatAlpha;
         public string massWind;
         public float massWindAlpha;
+        public string massFog;
+        public float massFogAlpha;
+        public float fogBankNearSpeed;
+        public float fogBankMidSpeed;
+        public float fogBankFarSpeed;
         public float massCore;
         public float noiseScale;
         public float noiseStrength;

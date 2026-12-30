@@ -26,7 +26,6 @@ namespace Caravans.Play
         bool trailerSawVision;
         bool trailerSawHaze;
         int trailerBuys;
-        int rankToastSibling = -1;
         readonly List<TrailerEvent> trailerEvents = new List<TrailerEvent>();
 
         public bool TrailerShotDone
@@ -660,15 +659,6 @@ namespace Caravans.Play
             {
                 FailTrailer("Sell did not leave the pack.");
                 return;
-            }
-
-            if (eventName == "toast")
-            {
-                if (standingToast == null || standingToast.text.IndexOf("rank 5", System.StringComparison.Ordinal) < 0)
-                {
-                    FailTrailer("The rank toast did not say rank 5.");
-                    return;
-                }
             }
 
             NoteTrailer(eventName);

@@ -194,7 +194,6 @@ namespace Caravans.Play
             choosingRoad = false;
             lookingAtMap = false;
             departureOpen = false;
-            standingToastHold = false;
             HideLoreNotice();
             leafOpen = false;
             tavernFocusMap = false;
@@ -203,7 +202,6 @@ namespace Caravans.Play
             if (rumourRoot != null)
                 rumourRoot.gameObject.SetActive(false);
             ClearJuice();
-            HideStandingToast();
             HideAgentToast();
         }
 
@@ -600,7 +598,6 @@ namespace Caravans.Play
             sarnRoadLit = false;
             landmarkDepart = LandmarkDepart.None;
             departureOpen = false;
-            standingToastHold = false;
             HideLoreNotice();
             leafOpen = false;
             tavernFocusMap = false;
@@ -611,7 +608,6 @@ namespace Caravans.Play
                 session.ShotResetWeather();
                 SnapWeatherLook();
                 session.ShotClearSupply();
-                session.ClearRankUpNotice();
                 session.ClearLoreAdded();
                 session.ShotClearMapState();
                 session.ShotClearAgents();
@@ -628,7 +624,6 @@ namespace Caravans.Play
                 npcFacing[i] = 1f;
 
             draftPace = RoadPace.Steady;
-            HideStandingToast();
             HideAgentToast();
         }
 

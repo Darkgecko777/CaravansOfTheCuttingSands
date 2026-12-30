@@ -15,8 +15,7 @@ namespace Caravans.Steam
             "ACH_FIRST_HEIRLOOM",
             "ACH_EVERY_ROAD",
             "ACH_SCRUBSTONE_HOARD",
-            "ACH_BUY_LOW",
-            "ACH_SWIFT_HANDS"
+            "ACH_BUY_LOW"
         };
         static bool ready;
 

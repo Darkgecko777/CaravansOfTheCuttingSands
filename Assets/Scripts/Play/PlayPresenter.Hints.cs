@@ -318,8 +318,6 @@ namespace Caravans.Play
                 return;
             if (session.DeathPending || session.RestPending || session.CriticalPending)
                 return;
-            if (!string.IsNullOrEmpty(session.RankUpNotice) || StandingToastVisible())
-                return;
             if (session.EncounterPending)
                 return;
 

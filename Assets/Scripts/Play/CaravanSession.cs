@@ -78,7 +78,6 @@ namespace Caravans.Play
         readonly Shelf[,] shelves = new Shelf[WorldIds.PlaceCount, WorldIds.GoodCount];
         readonly float[,] eatAcc = new float[WorldIds.PlaceCount, WorldIds.GoodCount];
         readonly float[,] makeAcc = new float[WorldIds.PlaceCount, WorldIds.GoodCount];
-        float kharunPoints;
         readonly List<CargoUnit> stacks = new List<CargoUnit>();
         readonly LoggedPrice[] loggedBuy = new LoggedPrice[WorldIds.GoodCount];
         readonly LoggedPrice[] loggedSale = new LoggedPrice[WorldIds.GoodCount];
@@ -280,7 +279,7 @@ namespace Caravans.Play
             return shelves[(int)place, (int)good].Cap;
         }
 
-        // A hired haggler uses the tighter spread. Standing does not change it.
+        // A hired haggler uses the tighter spread.
         public float MerchantSpread()
         {
             if (hagglerHired)
@@ -1070,7 +1069,6 @@ namespace Caravans.Play
                 if (saved < 0)
                     saved = 0;
             }
-            int rankBefore = GetKharunRank();
             stacks.RemoveAt(index);
             GoodId shelf = ShelfGood(good);
             PutStock(Dock, shelf, StockOf(Dock, shelf) + 1);
@@ -1078,22 +1076,7 @@ namespace Caravans.Play
             NoteSale(good, net, Dock);
             NoteBuyLow(basis, net);
             NoteTrade(good, false, net, saved);
-            bool sameVisit = TakeVisitBuy(good);
-
-            if (basis >= 0 && !sameVisit && good != GoodId.Rations)
-            {
-                int profit = net - basis;
-                if (profit > 0)
-                {
-                    float divisor = EconomyRates.StandingCoinPerPointBase
-                        + EconomyRates.StandingCoinPerPointStep * (float)rankBefore;
-                    if (divisor > 0f)
-                        AddPoints(profit / divisor, false);
-                }
-            }
-
-            if (GetKharunRank() > rankBefore)
-                RankUpNotice = "Your standing with House Kharûn has risen to rank " + GetKharunRank() + ".";
+            TakeVisitBuy(good);
 
             if (deal)
             {
@@ -1778,76 +1761,9 @@ namespace Caravans.Play
             Touch();
         }
 
-        public float KharunPoints
-        {
-            get { return kharunPoints; }
-        }
-
-        public string RankUpNotice { get; private set; }
-
-        public int GetKharunRank()
-        {
-            int span = EconomyRates.StandingPointsPerRank;
-            if (span <= 0)
-                return 0;
-            int rank = Mathf.FloorToInt(kharunPoints / span);
-            int cap = EconomyRates.StandingCap;
-            if (rank > cap)
-                rank = cap;
-            if (rank < 0)
-                rank = 0;
-            return rank;
-        }
-
-        public string StandingLine()
-        {
-            int rank = GetKharunRank();
-            string line = "House " + HouseName(HouseId.Kharun) + "  ·  Rank " + rank;
-            int cap = EconomyRates.StandingCap;
-            if (rank >= cap && cap > 0)
-                return line;
-            int span = EconomyRates.StandingPointsPerRank;
-            if (span <= 0)
-                return line;
-            int into = Mathf.FloorToInt(kharunPoints) - rank * span;
-            if (into < 0)
-                into = 0;
-            if (into > span)
-                into = span;
-            return line + "  ·  " + into + " / " + span;
-        }
-
-        public void AddKharunPoints(float delta)
-        {
-            AddPoints(delta, true);
-            if (delta > 0f)
-                Touch();
-        }
-
-        public void SetKharunPoints(float points)
-        {
-            kharunPoints = points < 0f ? 0f : points;
-            Touch();
-        }
-
-        public void ClearRankUpNotice()
-        {
-            RankUpNotice = null;
-        }
-
         internal int BasisAt(int index)
         {
             return stacks[index].Basis;
-        }
-
-        void AddPoints(float delta, bool toast)
-        {
-            if (delta <= 0f)
-                return;
-            int before = GetKharunRank();
-            kharunPoints += delta;
-            if (toast && GetKharunRank() > before)
-                RankUpNotice = "Your standing with House Kharûn has risen to rank " + GetKharunRank() + ".";
         }
 
         public static string PlaceName(PlaceId place)
@@ -1976,11 +1892,6 @@ namespace Caravans.Play
                         ApplyCargo(effects.cargo[i]);
                 }
 
-                int standingGrant = effects.kharunPoints;
-                if (standingGrant > 25)
-                    standingGrant = 25;
-                if (standingGrant > 0)
-                    AddKharunPoints(standingGrant);
                 if (effects.setFlags != null)
                 {
                     for (int i = 0; i < effects.setFlags.Length; i++)
@@ -3404,9 +3315,7 @@ namespace Caravans.Play
             stacks.Clear();
             OpenShelves();
 
-            kharunPoints = 0f;
             ClearTownQuotes();
-            RankUpNotice = null;
             ClearVisitBuys();
             ClearLore();
             ClearTavernEntry();

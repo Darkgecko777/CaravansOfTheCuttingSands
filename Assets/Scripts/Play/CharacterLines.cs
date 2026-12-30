@@ -229,8 +229,6 @@ namespace Caravans.Play
                 return false;
             if (!Tier(line.mountTier, session.MerchantMountTier))
                 return false;
-            if (!Range(session.GetKharunRank(), line.rankMin, line.rankMax))
-                return false;
             if (!Range(session.RecentTradeCount(), line.tradesMin, line.tradesMax))
                 return false;
             if (!Range(session.OwnedMapPieces, line.ownedMapPiecesMin, line.ownedMapPiecesMax))
@@ -254,8 +252,7 @@ namespace Caravans.Play
         {
             if (string.IsNullOrEmpty(text) || text.IndexOf('{') < 0)
                 return text ?? "";
-            return text.Replace("{rank}", session.GetKharunRank().ToString())
-                .Replace("{owned}", session.OwnedMapPieces.ToString())
+            return text.Replace("{owned}", session.OwnedMapPieces.ToString())
                 .Replace("{mount}", session.MountName());
         }
 

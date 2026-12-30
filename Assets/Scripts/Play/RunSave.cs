@@ -66,8 +66,6 @@ namespace Caravans.Play
         public NpcRow[] npcs;
         public WeatherRow[] weather;
 
-        public float kharunPoints;
-
         public string[] runFlags;
         public bool friendOfBandits;
 

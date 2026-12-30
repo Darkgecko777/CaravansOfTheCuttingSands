@@ -279,13 +279,11 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(1, tavern.CargoOf(GoodId.DreamLotusNectar));
             Assert.AreEqual(asked, tavern.BasisAt(0));
             Assert.IsTrue(tavern.LoreGoodOpen(GoodId.DreamLotusNectar));
-            Assert.AreEqual(0f, tavern.KharunPoints, 0.001f);
             int pay = tavern.TavernBuyPrice(GoodId.DreamLotusNectar);
             int purse = tavern.Coin;
             Assert.IsTrue(tavern.TryTavernSell(GoodId.DreamLotusNectar));
             Assert.AreEqual(1, tavern.StockOf(PlaceId.Kharun, GoodId.DreamLotusNectar));
             Assert.AreEqual(purse + pay, tavern.Coin);
-            Assert.AreEqual(0f, tavern.KharunPoints, 0.001f);
             tavern.SetShelf(PlaceId.Kharun, GoodId.DreamLotusNectar, 0);
             Assert.IsFalse(tavern.TryTavernBuy(GoodId.DreamLotusNectar));
 
@@ -305,7 +303,6 @@ namespace Caravans.Play.Tests
             gate.ShotArrive(PlaceId.Kharun);
             Assert.AreEqual(1, gate.CargoOf(GoodId.DreamLotusNectar));
             Assert.AreEqual(coin - 160, gate.Coin);
-            Assert.AreEqual(0f, gate.KharunPoints, 0.001f);
             Assert.IsTrue(gate.InspectionNotice.Contains("160"));
             gate.ForceInspection(CaravanSession.InspectionForce.Confiscate);
             gate.ShotArrive(PlaceId.Kharun);
@@ -1592,112 +1589,16 @@ namespace Caravans.Play.Tests
 
             session.ShotDockAt(PlaceId.Zamath);
             session.SetShelf(PlaceId.Zamath, GoodId.ShimmersteelFineware, 0);
-            int net = session.SellValue(PlaceId.Zamath, GoodId.ShimmersteelFineware);
-            int profit = net - cost;
-            Assert.Greater(profit, 0);
-            float before = session.KharunPoints;
             Assert.IsTrue(session.TrySell(GoodId.ShimmersteelFineware));
-            float divisor = EconomyRates.StandingCoinPerPointBase;
-            Assert.AreEqual(before + profit / divisor, session.KharunPoints, 0.001f);
             Assert.AreEqual(later, session.BasisAt(0));
-            Assert.AreEqual(0, session.GetKharunRank());
         }
 
-        [Test]
-        public void FillsAndPoursAwardNoStanding()
-        {
-            var session = new CaravanSession();
-            session.SetCoin(400);
-            session.SetKit(10f, 16f);
-            float points = session.KharunPoints;
-            Assert.IsTrue(session.TryFillWater());
-            Assert.AreEqual(points, session.KharunPoints, 0.001f);
-            session.SetKit(40f, 4f);
-            Assert.IsTrue(session.TryFillFood());
-            Assert.AreEqual(points, session.KharunPoints, 0.001f);
 
-            session.GiveCargo(GoodId.Water, 1f);
-            Assert.AreEqual(-1, session.BasisAt(0));
-            session.SetKit(8f, 16f);
-            Assert.IsTrue(session.DepartTo(PlaceId.Draven));
-            session.SpendRoadHours(1f);
-            Assert.AreEqual(1, session.CargoOf(GoodId.Water));
-            Assert.AreEqual(points, session.KharunPoints, 0.001f);
 
-            var food = new CaravanSession();
-            food.GiveCargo(GoodId.Rations, 1f);
-            food.SetKit(40f, 3.2f);
-            Assert.IsTrue(food.DepartTo(PlaceId.Draven));
-            food.SpendRoadHours(1f);
-            Assert.AreEqual(1, food.CargoOf(GoodId.Rations));
-            Assert.AreEqual(0f, food.KharunPoints, 0.001f);
-        }
 
         [Test]
-        public void AProfitableSaleAnywhereRaisesKharunPoints()
+        public void AFoundGoodPaysTheSaleCoin()
         {
-            var kharun = new CaravanSession();
-            float city = SellDear(kharun, PlaceId.Kharun, PlaceId.Zamath);
-            Assert.Greater(city, 0f);
-            Assert.AreEqual(city, kharun.KharunPoints, 0.001f);
-
-            var rival = new CaravanSession();
-            float away = SellDear(rival, PlaceId.Draven, PlaceId.Zamath);
-            Assert.Greater(away, 0f);
-            Assert.AreEqual(away, rival.KharunPoints, 0.001f);
-
-            var village = new CaravanSession();
-            float home = SellDear(village, PlaceId.Kharun, PlaceId.Draven);
-            Assert.Greater(home, 0f);
-            Assert.AreEqual(home, village.KharunPoints, 0.001f);
-        }
-
-        [Test]
-        public void EighteenHundredCoinOfProfitReachesRankOne()
-        {
-            var session = new CaravanSession();
-            float profitCoin = 0f;
-            float points = 0f;
-            for (int n = 0; n < 40 && session.GetKharunRank() < 1; n++)
-            {
-                int rankBefore = session.GetKharunRank();
-                Assert.AreEqual(0, rankBefore);
-                float added = SellDear(session, PlaceId.Draven, PlaceId.Kharun);
-                Assert.Greater(added, 0f);
-                profitCoin += added * (EconomyRates.StandingCoinPerPointBase + EconomyRates.StandingCoinPerPointStep * rankBefore);
-                points += added;
-                Assert.AreEqual(points, session.KharunPoints, 0.02f);
-            }
-
-            Assert.GreaterOrEqual(profitCoin, 1800f);
-            Assert.GreaterOrEqual(session.KharunPoints, 100f);
-            Assert.AreEqual(1, session.GetKharunRank());
-        }
-
-        [Test]
-        public void StandingSkipsLossesResalesFindsAndRations()
-        {
-            var loss = new CaravanSession();
-            loss.SetCoin(4000);
-            loss.ShotDockAt(PlaceId.Kharun);
-            loss.SetShelf(PlaceId.Kharun, GoodId.ShimmersteelFineware, 1);
-            Assert.IsTrue(loss.TryBuy(GoodId.ShimmersteelFineware));
-            loss.ShotDockAt(PlaceId.Zamath);
-            loss.SetShelf(PlaceId.Zamath, GoodId.ShimmersteelFineware, 40);
-            int basis = loss.BasisAt(0);
-            int net = loss.SellValueAt(0);
-            Assert.LessOrEqual(net, basis);
-            Assert.IsTrue(loss.TrySell(GoodId.ShimmersteelFineware));
-            Assert.AreEqual(0f, loss.KharunPoints, 0.001f);
-
-            var resale = new CaravanSession();
-            resale.SetCoin(4000);
-            resale.ShotDockAt(PlaceId.Draven);
-            resale.SetShelf(PlaceId.Draven, GoodId.ShimmersteelJars, 6);
-            Assert.IsTrue(resale.TryBuy(GoodId.ShimmersteelJars));
-            Assert.IsTrue(resale.TrySell(GoodId.ShimmersteelJars));
-            Assert.AreEqual(0f, resale.KharunPoints, 0.001f);
-
             var found = new CaravanSession();
             found.GiveCargo(GoodId.ShimmersteelJars, 1f);
             Assert.AreEqual(-1, found.BasisAt(0));
@@ -1706,51 +1607,14 @@ namespace Caravans.Play.Tests
             int sold = found.SellValueAt(0);
             Assert.IsTrue(found.TrySellStack(0));
             Assert.AreEqual(purse + sold, found.Coin);
-            Assert.AreEqual(0f, found.KharunPoints, 0.001f);
         }
 
-        [Test]
-        public void RankCapsAtTenAndDoesNotDrop()
-        {
-            var session = new CaravanSession();
-            Assert.AreEqual(0, session.GetKharunRank());
-            Assert.AreEqual("House Kharûn  ·  Rank 0  ·  0 / 100", session.StandingLine());
-            session.SetKharunPoints(540f);
-            Assert.AreEqual(5, session.GetKharunRank());
-            Assert.AreEqual("House Kharûn  ·  Rank 5  ·  40 / 100", session.StandingLine());
-            Assert.IsTrue(string.IsNullOrEmpty(session.RankUpNotice));
-            session.SetKharunPoints(2500f);
-            Assert.AreEqual(10, session.GetKharunRank());
-            Assert.AreEqual(EconomyRates.StandingCap, session.GetKharunRank());
-            Assert.AreEqual("House Kharûn  ·  Rank 10", session.StandingLine());
-            float points = session.KharunPoints;
-            session.AddKharunPoints(80f);
-            Assert.AreEqual(points + 80f, session.KharunPoints, 0.001f);
-            Assert.AreEqual(10, session.GetKharunRank());
-            session.AddKharunPoints(0f);
-            Assert.AreEqual(points + 80f, session.KharunPoints, 0.001f);
-            session.SetCoin(4000);
-            session.ShotDockAt(PlaceId.Kharun);
-            session.SetShelf(PlaceId.Kharun, GoodId.ShimmersteelFineware, 1);
-            Assert.IsTrue(session.TryBuy(GoodId.ShimmersteelFineware));
-            session.ShotDockAt(PlaceId.Zamath);
-            session.SetShelf(PlaceId.Zamath, GoodId.ShimmersteelFineware, 40);
-            int basis = session.BasisAt(0);
-            int net = session.SellValueAt(0);
-            Assert.LessOrEqual(net, basis);
-            Assert.IsTrue(session.TrySell(GoodId.ShimmersteelFineware));
-            Assert.AreEqual(points + 80f, session.KharunPoints, 0.001f);
-        }
 
         [Test]
-        public void ASoftResetKeepsKharunStanding()
+        public void ASoftResetClearsThePacks()
         {
             var session = new CaravanSession();
-            SellDear(session, PlaceId.Kharun, PlaceId.Draven);
             session.ShotDockAt(PlaceId.Kharun);
-            session.SetKharunPoints(250f);
-            session.ClearRankUpNotice();
-            Assert.AreEqual(2, session.GetKharunRank());
             session.GiveCargo(GoodId.MorRoot, 1f);
             Assert.AreEqual(-1, session.BasisAt(session.CargoCount - 1));
             session.SetKit(0f, 0f);
@@ -1759,32 +1623,7 @@ namespace Caravans.Play.Tests
             Assert.IsFalse(session.DeathPending);
             session.ShotOpenDeath();
             session.ContinueDeath();
-            Assert.AreEqual(250f, session.KharunPoints, 0.001f);
-            Assert.AreEqual(2, session.GetKharunRank());
             Assert.AreEqual(0, session.CargoCount);
-            Assert.IsTrue(string.IsNullOrEmpty(session.RankUpNotice));
-        }
-
-        static float SellDear(CaravanSession session, PlaceId buyAt, PlaceId sellAt)
-        {
-            session.SetCoin(8000);
-            session.ShotDockAt(buyAt);
-            session.SetShelf(buyAt, GoodId.ShimmersteelFineware, 30);
-            Assert.IsTrue(session.TryBuy(GoodId.ShimmersteelFineware), "buy at " + buyAt);
-            int index = session.CargoCount - 1;
-            int basis = session.BasisAt(index);
-            int rankBefore = session.GetKharunRank();
-            session.ShotDockAt(sellAt);
-            session.SetShelf(sellAt, GoodId.ShimmersteelFineware, 0);
-            int net = session.SellValueAt(index);
-            int profit = net - basis;
-            Assert.Greater(profit, 0, buyAt + " to " + sellAt);
-            float before = session.KharunPoints;
-            Assert.IsTrue(session.TrySellStack(index));
-            float divisor = EconomyRates.StandingCoinPerPointBase + EconomyRates.StandingCoinPerPointStep * rankBefore;
-            float added = profit / divisor;
-            Assert.AreEqual(before + added, session.KharunPoints, 0.02f);
-            return added;
         }
 
         [Test]

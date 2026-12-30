@@ -320,8 +320,6 @@ namespace Caravans.Play
                 "fullCoverDays", "ordinaryCoverDays", "emptyMultiplier", "fullMultiplier", "merchantSpread", "productionScale",
                 "waterBasePrice", "waterWeight", "waterSpace",
                 "rationBasePrice", "rationWeight", "rationSpace",
-                "standingCap", "standingPointsPerRank",
-                "standingCoinPerPointBase", "standingCoinPerPointStep",
                 "tavernStock", "cityCap", "villagePostCap", "refillDays",
                 "salePitchLow", "salePitchHigh", "salePitchLowCoin", "salePitchHighCoin");
             weather = Read<WeatherFile>("weather.json",
@@ -388,6 +386,7 @@ namespace Caravans.Play
                 "fogGrade", "fogGradeStrength", "fogHaze", "fogHazeAlpha",
                 "hazeCenterRatio",
                 "massSandstorm", "massSandstormAlpha", "massHeat", "massHeatAlpha", "massWind", "massWindAlpha",
+                "massFog", "massFogAlpha", "fogBankNearSpeed", "fogBankMidSpeed", "fogBankFarSpeed",
                 "massCore", "noiseScale", "noiseStrength", "noiseSeed");
             global::Caravans.Play.WeatherLook.Validate(weatherLook);
             mapTokens = TryRead<MapTokenFile>("map_tokens.json", "schemaVersion", "pixelSize");
@@ -925,10 +924,6 @@ namespace Caravans.Play
         public int rationBasePrice;
         public int rationWeight;
         public int rationSpace;
-        public int standingCap;
-        public int standingPointsPerRank;
-        public int standingCoinPerPointBase;
-        public int standingCoinPerPointStep;
         public TavernStockFile tavernStock;
         public float salePitchLow;
         public float salePitchHigh;

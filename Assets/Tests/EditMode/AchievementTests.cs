@@ -40,35 +40,11 @@ namespace Caravans.Play.Tests
             }
         }
 
-        [Test]
-        public void RankFiveUnlocksAtRankFive()
-        {
-            var below = new CaravanSession();
-            below.SetKharunPoints(439f);
-            Assert.AreEqual(4, below.GetKharunRank());
-            Assert.IsFalse(below.AchievementUnlocked("ACH_RANK_5"));
-
-            below.SetKharunPoints(540f);
-            Assert.AreEqual(5, below.GetKharunRank());
-            Assert.IsFalse(below.AchievementUnlocked("ACH_RANK_5"));
-            Assert.AreEqual(0, below.AchievementUnlocks("ACH_RANK_5"));
-            below.AddKharunPoints(80f);
-            Assert.AreEqual(0, below.AchievementUnlocks("ACH_RANK_5"));
-
-            var crossed = new CaravanSession();
-            crossed.SetKharunPoints(400f);
-            Assert.IsFalse(crossed.AchievementUnlocked("ACH_RANK_5"));
-            crossed.AddKharunPoints(140f);
-            Assert.AreEqual(5, crossed.GetKharunRank());
-            Assert.IsFalse(crossed.AchievementUnlocked("ACH_RANK_5"));
-            Assert.AreEqual(0, crossed.AchievementUnlocks("ACH_RANK_5"));
-        }
 
         [Test]
         public void TheFirstPieceStillUnlocksOnceAndEmbarkStaysLocked()
         {
             var session = new CaravanSession();
-            session.SetKharunPoints(1000f);
             session.SetCoin(40000);
             Assert.IsFalse(session.AchievementUnlocked("ACH_FIRST_HEIRLOOM"));
             Assert.IsFalse(session.AchievementUnlocked("ACH_SARNS_REST"));
@@ -94,7 +70,6 @@ namespace Caravans.Play.Tests
         public void ContinueKeepsUnlocksAndAFreshRunClearsThem()
         {
             var session = new CaravanSession();
-            session.SetKharunPoints(540f);
             session.ShotDockAt(PlaceId.Kharun);
             session.SetCoin(40000);
             Assert.IsTrue(session.TryBuyMapPiece(1));
@@ -115,30 +90,11 @@ namespace Caravans.Play.Tests
             Assert.IsFalse(fresh.AchievementUnlocked("ACH_RANK_5"));
         }
 
-        [Test]
-        public void ASavedRankUnlocksOnceWhenTheFlagWasMissing()
-        {
-            var session = new CaravanSession();
-            session.SetKharunPoints(540f);
-            RunSave save = session.CaptureSave();
-            save.achievementIds = new string[0];
-            save.achievementFires = new int[0];
-
-            CaravanSession restored;
-            Assert.IsTrue(CaravanSession.TryRestore(save, out restored));
-            Assert.IsFalse(restored.AchievementUnlocked("ACH_RANK_5"));
-            Assert.AreEqual(0, restored.AchievementUnlocks("ACH_RANK_5"));
-
-            CaravanSession second;
-            Assert.IsTrue(CaravanSession.TryRestore(restored.CaptureSave(), out second));
-            Assert.AreEqual(0, second.AchievementUnlocks("ACH_RANK_5"));
-        }
 
         [Test]
         public void ASoftResetKeepsTheFlagsAndDoesNotRefireThem()
         {
             var session = new CaravanSession();
-            session.SetKharunPoints(540f);
             session.SetCoin(40000);
             Assert.IsTrue(session.TryBuyMapPiece(1));
             Assert.AreEqual(1, session.AchievementUnlocks("ACH_FIRST_HEIRLOOM"));

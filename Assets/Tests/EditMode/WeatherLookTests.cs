@@ -20,6 +20,10 @@ namespace Caravans.Play.Tests
             AssertIn(file.massSandstormAlpha, 0f, 0.45f);
             AssertIn(file.massHeatAlpha, 0f, 0.45f);
             AssertIn(file.massWindAlpha, 0f, 0.45f);
+            AssertIn(file.massFogAlpha, 0f, 0.45f);
+            AssertIn(file.fogBankNearSpeed, 0.01f, 0.5f);
+            AssertIn(file.fogBankMidSpeed, 0.01f, 0.5f);
+            AssertIn(file.fogBankFarSpeed, 0.01f, 0.5f);
             AssertIn(file.sandstormGradeStrength, 0f, 1f);
             AssertIn(file.heatGradeStrength, 0f, 1f);
             AssertIn(file.windGradeStrength, 0f, 1f);
@@ -35,6 +39,7 @@ namespace Caravans.Play.Tests
             AssertHex(file.massSandstorm);
             AssertHex(file.massHeat);
             AssertHex(file.massWind);
+            AssertHex(file.massFog);
 
             WeatherLookFile badHex = Copy(file);
             badHex.sandstormGrade = "not-a-colour";
@@ -47,6 +52,10 @@ namespace Caravans.Play.Tests
             WeatherLookFile badAlpha = Copy(file);
             badAlpha.sandstormHazeAlpha = 0.9f;
             StringAssert.Contains("sandstormHazeAlpha", Assert.Throws<InvalidOperationException>(() => WeatherLook.Validate(badAlpha)).Message);
+
+            WeatherLookFile badFog = Copy(file);
+            badFog.massFogAlpha = 0.9f;
+            StringAssert.Contains("massFogAlpha", Assert.Throws<InvalidOperationException>(() => WeatherLook.Validate(badFog)).Message);
         }
 
         [Test]
@@ -226,6 +235,31 @@ namespace Caravans.Play.Tests
                 UnityEngine.Object.DestroyImmediate(massAgain);
                 UnityEngine.Object.DestroyImmediate(haze);
                 UnityEngine.Object.DestroyImmediate(hazeAgain);
+            }
+
+            Texture2D bank = WeatherLook.BuildFogBankTexture(4765690);
+            Texture2D bankAgain = WeatherLook.BuildFogBankTexture(4765690);
+            try
+            {
+                AssertSame(bank, bankAgain);
+                float low = 0f;
+                float high = 0f;
+                int band = Mathf.Max(1, bank.height / 8);
+                for (int y = 0; y < band; y++)
+                {
+                    for (int x = 0; x < bank.width; x++)
+                    {
+                        low += AlphaAt(bank, x, y);
+                        high += AlphaAt(bank, x, bank.height - 1 - y);
+                    }
+                }
+
+                Assert.Greater(low, high);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(bank);
+                UnityEngine.Object.DestroyImmediate(bankAgain);
             }
         }
 

@@ -102,8 +102,6 @@ namespace Caravans.Play
                 return false;
             if (!Finite(save.travelHours) || save.travelHours < 0f)
                 return false;
-            if (!Finite(save.kharunPoints) || save.kharunPoints < 0f)
-                return false;
             if (save.merchantMountTier < 1 || save.merchantMountTier > 3)
                 return false;
             if (save.packBeasts == null)

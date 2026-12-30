@@ -11,13 +11,13 @@ namespace Caravans.Play
         public const string EveryRoad = "ACH_EVERY_ROAD";
         public const string ScrubstoneHoard = "ACH_SCRUBSTONE_HOARD";
         public const string BuyLow = "ACH_BUY_LOW";
-        public const string SwiftHands = "ACH_SWIFT_HANDS";
 
         const string PrefsKey = "caravans.achievements";
         const string LegacyFirstPiece = "ACH_FIRST_PIECE";
         const string LegacyEmbark = "ACH_EMBARK";
         const string RetiredRank = "ACH_RANK_5";
         const string RetiredFlip = "ACH_FIRST_FLIP";
+        const string RetiredSwift = "ACH_SWIFT_HANDS";
 
         static readonly string[] LiveIds =
         {
@@ -25,8 +25,7 @@ namespace Caravans.Play
             FirstHeirloom,
             EveryRoad,
             ScrubstoneHoard,
-            BuyLow,
-            SwiftHands
+            BuyLow
         };
 
         readonly HashSet<string> unlocked = new HashSet<string>(System.StringComparer.Ordinal);
@@ -153,7 +152,7 @@ namespace Caravans.Play
                 return FirstHeirloom;
             if (id == LegacyEmbark)
                 return SarnsRest;
-            if (id == RetiredRank || id == RetiredFlip)
+            if (id == RetiredRank || id == RetiredFlip || id == RetiredSwift)
                 return null;
             for (int i = 0; i < LiveIds.Length; i++)
             {

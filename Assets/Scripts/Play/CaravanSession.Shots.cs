@@ -185,7 +185,6 @@ namespace Caravans.Play
                 Coin = TravelScale.StartingCoin + 400;
             if (actionPoints < 2)
                 actionPoints = 2;
-            SetKharunPoints(3f * EconomyRates.StandingPointsPerRank);
             ShotDressLore();
             ShotPlantLogNotes();
             ShotPlantStoreRumours();
@@ -417,7 +416,6 @@ namespace Caravans.Play
         internal void ShotClearMapState()
         {
             ClearMapProgress();
-            SetKharunPoints(0f);
             SetCoin(TravelScale.StartingCoin);
             Traveling = false;
             HoldTravel = false;

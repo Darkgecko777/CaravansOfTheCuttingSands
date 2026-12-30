@@ -65,7 +65,6 @@ namespace Caravans.Play.Tests
         public void AShortPurseOrTheWrongDockCannotBuy()
         {
             var session = new CaravanSession();
-            session.SetKharunPoints(100f);
             session.SetCoin(599);
             Assert.IsTrue(session.MapPieceOnSale(1));
             Assert.IsFalse(session.TryBuyMapPiece(1));
@@ -149,7 +148,6 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.EndScreenUp);
             Assert.IsTrue(session.AchievementUnlocked("ACH_SARNS_REST"));
             Assert.AreEqual(1, session.AchievementUnlocks("ACH_SARNS_REST"));
-            Assert.IsFalse(session.EndLedger().Contains("Standing with House Kharûn"));
             Assert.AreEqual("20100 coin", session.EndStat("mapCoin"));
             Assert.IsTrue(session.EndStat("mapDays").Contains("1 Vekmar, Year 112"));
             Assert.IsTrue(session.EndStat("mapDays").Contains(WorldClock.Date(session.MapPieceDay(5))));
@@ -229,7 +227,6 @@ namespace Caravans.Play.Tests
             Assert.AreNotEqual(session.MapPieceBody(), caption);
             Assert.IsFalse(session.CanReadMapLeaf(1));
 
-            session.SetKharunPoints(1000f);
             session.SetCoin(20000);
             Assert.IsTrue(session.TryBuyMapPiece(1));
             string title;
@@ -280,7 +277,6 @@ namespace Caravans.Play.Tests
         static CaravanSession Ready()
         {
             var session = new CaravanSession();
-            session.SetKharunPoints(1000f);
             session.SetCoin(40000);
             return session;
         }

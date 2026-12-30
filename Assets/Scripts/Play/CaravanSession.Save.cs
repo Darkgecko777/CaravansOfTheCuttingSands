@@ -138,7 +138,6 @@ namespace Caravans.Play
                 save.npcs[i] = CaptureNpc(npcs[i]);
             save.weather = new RunSave.WeatherRow[0];
 
-            save.kharunPoints = kharunPoints;
             var flags = new System.Collections.Generic.List<string>(runFlags);
             flags.Sort(StringComparer.Ordinal);
             save.runFlags = flags.ToArray();
@@ -289,7 +288,6 @@ namespace Caravans.Play
                 npcs.Add(RestoreNpc(save.npcs[i]));
             StampNpcMasters();
 
-            kharunPoints = save.kharunPoints;
             runFlags.Clear();
             for (int i = 0; i < save.runFlags.Length; i++)
                 runFlags.Add(save.runFlags[i]);
@@ -337,7 +335,6 @@ namespace Caravans.Play
             ClearEncounter();
             ClearMapTravel();
             ClearSupplyFlags();
-            RankUpNotice = null;
             lastNotice = string.Empty;
             SyncHiredCount();
             if (save.runSeed == 0)

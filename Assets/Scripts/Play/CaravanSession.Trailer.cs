@@ -185,8 +185,6 @@ namespace Caravans.Play
                 line.Append(stacks[i].Good);
             }
 
-            line.Append('|').Append(kharunPoints.ToString("0.00", culture));
-            line.Append('|').Append(GetKharunRank());
             line.Append('|').Append(OwnedMapPieces);
             line.Append('|').Append(EncounterId ?? string.Empty);
             line.Append('|').Append(EncounterResult ?? string.Empty);
@@ -236,9 +234,8 @@ namespace Caravans.Play
                     return TrailerOpenLeg(PlaceId.Brineford, 2, 0.25f, 3, 16.5f);
                 case "09_tavern_hire":
                     ShotDockAt(PlaceId.Kharun);
-                    SetKharunPoints(EconomyRates.StandingPointsPerRank);
                     SetCoin(Mathf.Max(400, EconomyRates.SmugglerHire));
-                    return !GuardHired && !HagglerHired && Coin >= EconomyRates.SmugglerHire && GetKharunRank() >= 1;
+                    return !GuardHired && !HagglerHired && Coin >= EconomyRates.SmugglerHire;
                 case "10_gates_scout_rush":
                     ShotDockAt(PlaceId.Kharun);
                     FillKit();
@@ -259,7 +256,6 @@ namespace Caravans.Play
                     return CriticalPending && HoldTravel;
                 case "13_guard_save":
                     ShotDockAt(PlaceId.Kharun);
-                    SetKharunPoints(EconomyRates.StandingPointsPerRank);
                     SetCoin(Mathf.Max(Coin, EconomyRates.SmugglerHire));
                     ShotOfferAgent("Guard");
                     if (!TryHireAgent("Guard"))
@@ -291,16 +287,14 @@ namespace Caravans.Play
                     return TrailerArmRank();
                 case "19_tavern_map_piece":
                     ShotDockAt(PlaceId.Kharun);
-                    SetKharunPoints(100f);
                     SetCoin(2000);
-                    return GetKharunRank() == 1 && MapPieceOnSale(1) && !MapPieceOwned(1);
+                    return MapPieceOnSale(1) && !MapPieceOwned(1);
                 case "20_westmark_gate":
                     return TrailerArmWestmark();
                 case "21_sarn_road":
                     return TrailerArmWestmark();
                 case "22_embarked":
                     ShotOwnPieces(5, true);
-                    SetKharunPoints(1000f);
                     ShotShowEnd();
                     return EndScreenUp;
                 case "23_camp_card":
@@ -320,7 +314,6 @@ namespace Caravans.Play
                     return DeathPending;
                 case "26_sarns_rest":
                     ShotOwnPieces(5, true);
-                    SetKharunPoints(1000f);
                     ShotDockAt(PlaceId.Westmark);
                     if (!TryStartGateRoad())
                         return false;
@@ -380,9 +373,8 @@ namespace Caravans.Play
                     return TrailerGiveBought(PlaceId.Draven, 3, 20);
                 case "06_tavern_hire":
                     ShotDockAt(PlaceId.Kharun);
-                    SetKharunPoints(EconomyRates.StandingPointsPerRank);
                     SetCoin(Mathf.Max(400, EconomyRates.SmugglerHire));
-                    return !GuardHired && !HagglerHired && Coin >= EconomyRates.SmugglerHire && GetKharunRank() >= 1;
+                    return !GuardHired && !HagglerHired && Coin >= EconomyRates.SmugglerHire;
                 case "07_gates_scout_report":
                     ShotDockAt(PlaceId.Kharun);
                     FillKit();
@@ -418,9 +410,8 @@ namespace Caravans.Play
                     return !Traveling && Dock == PlaceId.Kharun && Coin >= 800 && !MountOwned("duzhu_3");
                 case "17_tavern_sarn_heirloom":
                     ShotDockAt(PlaceId.Kharun);
-                    SetKharunPoints(100f);
                     SetCoin(2000);
-                    return GetKharunRank() == 1 && MapPieceOnSale(1) && !MapPieceOwned(1);
+                    return MapPieceOnSale(1) && !MapPieceOwned(1);
                 case "18_sarn_road_embark":
                     return TrailerArmWestmark();
                 case "19_city_market":
@@ -463,7 +454,7 @@ namespace Caravans.Play
             ShotDockAt(PlaceId.Kharun);
             ForgetCharacterSeen("kharun.market.sadek");
             TrailerSetClock(1, EconomyRates.MorningHour);
-            return !Traveling && Dock == PlaceId.Kharun && CargoCount >= 5 && GetKharunRank() >= 3 && MerchantMountTier == 2;
+            return !Traveling && Dock == PlaceId.Kharun && CargoCount >= 5 && MerchantMountTier == 2;
         }
 
         bool TrailerStoreGates()
@@ -500,7 +491,7 @@ namespace Caravans.Play
             ShotArmStoreCapture();
             ShotDockAt(PlaceId.Kharun);
             MarkCharacterSeen(CharacterLines.TamsaId);
-            return !Traveling && Dock == PlaceId.Kharun && MapPieceOwned(1) && GetKharunRank() >= 3;
+            return !Traveling && Dock == PlaceId.Kharun && MapPieceOwned(1);
         }
 
         bool TrailerStoreLore()
@@ -743,7 +734,6 @@ namespace Caravans.Play
         bool TrailerArmRank()
         {
             ShotDockAt(PlaceId.Kharun);
-            SetKharunPoints(499f);
             stacks.Clear();
             for (int i = 0; i < WorldIds.GoodCount; i++)
             {
@@ -762,7 +752,7 @@ namespace Caravans.Play
                 unit.Basis = worth - 60;
                 stacks[0] = unit;
                 Touch();
-                return GetKharunRank() == 4 && CargoCount == 1;
+                return CargoCount == 1;
             }
 
             return false;
@@ -771,7 +761,6 @@ namespace Caravans.Play
         bool TrailerArmWestmark()
         {
             ShotOwnPieces(5, true);
-            SetKharunPoints(1000f);
             FillKit();
             ShotDockAt(PlaceId.Westmark);
             return Dock == PlaceId.Westmark && MapJourneyUnlocked && MapJourneyAtGate && CanTakeRoad();

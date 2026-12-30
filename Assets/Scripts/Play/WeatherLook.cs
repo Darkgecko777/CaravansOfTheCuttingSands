@@ -35,9 +35,14 @@ namespace Caravans.Play
             public Color MassSandstorm;
             public Color MassHeat;
             public Color MassWind;
+            public Color MassFog;
             public float MassSandstormAlpha;
             public float MassHeatAlpha;
             public float MassWindAlpha;
+            public float MassFogAlpha;
+            public float FogBankNearSpeed;
+            public float FogBankMidSpeed;
+            public float FogBankFarSpeed;
             public float MassCore;
             public float NoiseScale;
             public float NoiseStrength;
@@ -61,6 +66,10 @@ namespace Caravans.Play
             Range(file.massSandstormAlpha, 0f, 0.45f, "massSandstormAlpha");
             Range(file.massHeatAlpha, 0f, 0.45f, "massHeatAlpha");
             Range(file.massWindAlpha, 0f, 0.45f, "massWindAlpha");
+            Range(file.massFogAlpha, 0f, 0.45f, "massFogAlpha");
+            Range(file.fogBankNearSpeed, 0.01f, 0.5f, "fogBankNearSpeed");
+            Range(file.fogBankMidSpeed, 0.01f, 0.5f, "fogBankMidSpeed");
+            Range(file.fogBankFarSpeed, 0.01f, 0.5f, "fogBankFarSpeed");
             Range(file.sandstormGradeStrength, 0f, 1f, "sandstormGradeStrength");
             Range(file.heatGradeStrength, 0f, 1f, "heatGradeStrength");
             Range(file.windGradeStrength, 0f, 1f, "windGradeStrength");
@@ -88,6 +97,7 @@ namespace Caravans.Play
             Hex(file.massSandstorm, "massSandstorm");
             Hex(file.massHeat, "massHeat");
             Hex(file.massWind, "massWind");
+            Hex(file.massFog, "massFog");
         }
 
         public static WeatherKind Target(bool onRoad, WeatherKind local)
@@ -163,9 +173,27 @@ namespace Caravans.Play
                     return WithAlpha(palette.MassWind, palette.MassWindAlpha);
                 case WeatherKind.Sandstorm:
                     return WithAlpha(palette.MassSandstorm, palette.MassSandstormAlpha);
+                case WeatherKind.Fog:
+                    return WithAlpha(palette.MassFog, palette.MassFogAlpha);
                 default:
                     return new Color(1f, 1f, 1f, 0f);
             }
+        }
+
+        public static float FogBankSpeed(int layer)
+        {
+            EnsurePalette();
+            if (layer <= 0)
+                return palette.FogBankNearSpeed;
+            if (layer == 1)
+                return palette.FogBankMidSpeed;
+            return palette.FogBankFarSpeed;
+        }
+
+        public static Color FogWashColour()
+        {
+            EnsurePalette();
+            return palette.MassFog;
         }
 
         public static float MassDiameter(float radius, float sheetHeight)
@@ -230,6 +258,31 @@ namespace Caravans.Play
             return texture;
         }
 
+        public static Texture2D BuildFogBankTexture(int seed)
+        {
+            EnsurePalette();
+            const int width = 256;
+            const int height = 128;
+            var texture = NewTexture(width, height);
+            texture.wrapMode = TextureWrapMode.Repeat;
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            {
+                float v = (y + 0.5f) / height;
+                float ground = 1f - Mathf.SmoothStep(0.08f, 0.92f, v);
+                for (int x = 0; x < width; x++)
+                {
+                    float n = Noise((x + 0.5f) / width, (y + 0.5f) / height, seed + 3);
+                    float alpha = ground * n;
+                    pixels[y * width + x] = White(alpha);
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            return texture;
+        }
+
         internal static void Forget()
         {
             ready = false;
@@ -262,9 +315,14 @@ namespace Caravans.Play
                 MassSandstorm = Parse(file.massSandstorm),
                 MassHeat = Parse(file.massHeat),
                 MassWind = Parse(file.massWind),
+                MassFog = Parse(file.massFog),
                 MassSandstormAlpha = file.massSandstormAlpha,
                 MassHeatAlpha = file.massHeatAlpha,
                 MassWindAlpha = file.massWindAlpha,
+                MassFogAlpha = file.massFogAlpha,
+                FogBankNearSpeed = file.fogBankNearSpeed,
+                FogBankMidSpeed = file.fogBankMidSpeed,
+                FogBankFarSpeed = file.fogBankFarSpeed,
                 MassCore = file.massCore,
                 NoiseScale = file.noiseScale,
                 NoiseStrength = file.noiseStrength
