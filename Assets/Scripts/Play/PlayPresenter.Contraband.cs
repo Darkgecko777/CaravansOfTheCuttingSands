@@ -174,9 +174,9 @@ namespace Caravans.Play
                 priceFit.preferredHeight = 44f;
                 priceFit.flexibleWidth = 0f;
                 TextMeshProUGUI priceLabel = price;
-                AddQuietPlate(deal, session.CanTavernBuy(id) ? "Buy" : QuietBuyLock(id), session.CanTavernBuy(id), () => PressQuietBuy(id, priceLabel));
+                AddQuietPlate(deal, "Buy", session.CanTavernBuy(id), QuietBuyLock(id), () => PressQuietBuy(id, priceLabel));
                 if (held)
-                    AddQuietPlate(deal, session.CanTavernSell(id) ? "Sell" : QuietSellLock(id), session.CanTavernSell(id), () => PressQuietSell(id, priceLabel));
+                    AddQuietPlate(deal, "Sell", session.CanTavernSell(id), QuietSellLock(id), () => PressQuietSell(id, priceLabel));
                 var juice = Child(host, "Juice");
                 var juiceFit = juice.gameObject.AddComponent<LayoutElement>();
                 juiceFit.preferredHeight = 56f;
@@ -236,20 +236,11 @@ namespace Caravans.Play
                 ShowProfitLine(profit, id);
         }
 
-        void AddQuietPlate(RectTransform parent, string label, bool live, UnityEngine.Events.UnityAction action)
+        void AddQuietPlate(RectTransform parent, string ready, bool live, string reason, UnityEngine.Events.UnityAction action)
         {
-            Button plate = TradeSeal(parent, label, action);
+            Button plate = TradeSeal(parent, ready, action);
             ResizePlate(plate, 130f, 44f);
-            plate.interactable = live;
-            TextMeshProUGUI plateText = plate.GetComponentInChildren<TextMeshProUGUI>();
-            if (plateText != null)
-            {
-                plateText.textWrappingMode = TextWrappingModes.Normal;
-                plateText.overflowMode = TextOverflowModes.Truncate;
-                plateText.enableAutoSizing = true;
-                plateText.fontSizeMin = 11f;
-            }
-
+            PaintLock(plate, live, ready, reason);
             PaintTrade(plate);
             quietBuys.Add(plate);
         }

@@ -406,6 +406,10 @@ namespace Caravans.Play
                 Destroy(edge);
             if (stormHazeTexture != null)
                 Destroy(stormHazeTexture);
+            if (stormSkyTexture != null)
+                Destroy(stormSkyTexture);
+            if (stormSkySprite != null)
+                Destroy(stormSkySprite);
             if (stormGrainMesh != null)
                 Destroy(stormGrainMesh);
             if (windGrainMesh != null)
@@ -428,9 +432,12 @@ namespace Caravans.Play
         const int FogBankCount = 3;
         Transform stormRoot;
         SpriteRenderer stormHaze;
+        SpriteRenderer stormSky;
         SpriteRenderer weatherTint;
         SpriteRenderer[] stormStreaks;
         Texture2D stormHazeTexture;
+        Texture2D stormSkyTexture;
+        Sprite stormSkySprite;
         float stormShift;
         SandBedSim stormSim;
         SandBedSim windSim;
@@ -492,12 +499,64 @@ namespace Caravans.Play
                 1f);
             stormHaze.transform.localScale = cover;
             stormHaze.transform.position = new Vector3(cx, cy, 0f);
+            if (stormSky != null)
+            {
+                Vector2 skySize = stormSky.sprite != null ? stormSky.sprite.bounds.size : Vector2.one;
+                stormSky.transform.localScale = new Vector3(
+                    width * 1.04f / Mathf.Max(0.01f, skySize.x),
+                    height * 1.04f / Mathf.Max(0.01f, skySize.y),
+                    1f);
+                stormSky.transform.position = new Vector3(cx, cy, 0f);
+            }
+
             weatherTint.transform.localScale = new Vector3(width * 1.04f, height * 1.04f, 1f);
             weatherTint.transform.position = new Vector3(cx, cy, 0f);
 
-            Color haze = WeatherLook.HazeColour(weights);
-            stormHaze.color = haze;
-            stormHaze.enabled = haze.a >= 0.002f && (storm > 0.001f || fog > 0.001f);
+            float step = Mathf.Max(0f, dt);
+            float stormGust = 1f;
+            if (storm > 0.001f && stormSim != null)
+            {
+                TickRoadGrains(stormSim, step);
+                stormGust = WeatherLook.RoadStormGust(stormSim.Gust);
+            }
+
+            float windGust = 1f;
+            if (wind > 0.001f && storm <= 0.001f && windSim != null)
+            {
+                TickRoadGrains(windSim, step);
+                windGust = WeatherLook.RoadStormGust(windSim.Gust);
+            }
+
+            float fogPulse = fog > 0.001f ? WeatherLook.FogPulse(Time.unscaledTime) : 1f;
+            if (storm > 0.001f)
+            {
+                Color sky = WeatherLook.RoadStormSkyColour();
+                float skyAlpha = WeatherLook.RoadStormSkyAlpha() * storm * stormGust;
+                if (stormSky != null)
+                {
+                    stormSky.color = new Color(sky.r, sky.g, sky.b, skyAlpha);
+                    stormSky.enabled = skyAlpha >= 0.002f;
+                }
+
+                Color haze = WeatherLook.RoadStormHazeColour();
+                float hazeAlpha = WeatherLook.RoadStormHazeAlpha() * storm * stormGust;
+                stormHaze.color = new Color(haze.r, haze.g, haze.b, hazeAlpha);
+                stormHaze.enabled = hazeAlpha >= 0.002f;
+            }
+            else
+            {
+                if (stormSky != null)
+                    stormSky.enabled = false;
+                Color haze = WeatherLook.HazeColour(weights);
+                if (fog > 0.001f)
+                {
+                    Color fogHaze = WeatherLook.FogWashColour();
+                    haze = new Color(fogHaze.r, fogHaze.g, fogHaze.b, WeatherLook.RoadFogHazeAlpha() * fog * fogPulse);
+                }
+
+                stormHaze.color = haze;
+                stormHaze.enabled = haze.a >= 0.002f && fog > 0.001f;
+            }
 
             float tintAlpha = 0f;
             Color tint = Color.white;
@@ -506,7 +565,7 @@ namespace Caravans.Play
                 if (fog >= heat && fog >= wind)
                 {
                     tint = new Color(0.82f, 0.84f, 0.86f, 1f);
-                    tintAlpha = Mathf.Min(0.22f, 0.22f * fog);
+                    tintAlpha = Mathf.Min(0.08f, 0.08f * fog * fogPulse);
                 }
                 else if (heat >= wind)
                 {
@@ -523,42 +582,26 @@ namespace Caravans.Play
             weatherTint.color = new Color(tint.r, tint.g, tint.b, tintAlpha);
             weatherTint.enabled = tintAlpha >= 0.002f;
 
-            stormShift += 0.12f * Mathf.Max(storm, 0.15f);
-            float span = width + 8f;
-            for (int i = 0; i < stormStreaks.Length; i++)
+            if (stormStreaks != null)
             {
-                SpriteRenderer streak = stormStreaks[i];
-                bool show = storm > 0.001f;
-                streak.enabled = show;
-                if (!show)
-                    continue;
-                float band = (i + 0.5f) / stormStreaks.Length;
-                float y = cy + height * (0.42f + 0.50f * band) - height * 0.5f;
-                float speed = 1.1f + i * 0.16f;
-                float x = cx - span * 0.5f + Mathf.Repeat(stormShift * speed + i * 2.4f, span);
-                streak.transform.position = new Vector3(x, y, 0f);
-                float alpha = haze.a * (0.28f + 0.12f * (i % 3));
-                streak.color = new Color(haze.r, haze.g, haze.b, alpha);
+                for (int i = 0; i < stormStreaks.Length; i++)
+                {
+                    if (stormStreaks[i] != null)
+                        stormStreaks[i].enabled = false;
+                }
             }
 
-            float step = Mathf.Max(0f, dt);
             if (storm > 0.001f)
-            {
-                TickRoadGrains(stormSim, step);
-                DrawRoadGrains(stormSim, stormGrainMesh, stormGrains, stormGrainVerts, stormGrainColors, storm, height);
-            }
+                DrawRoadGrains(stormSim, stormGrainMesh, stormGrains, stormGrainVerts, stormGrainColors, storm * stormGust, width, height, cx, cy);
             else if (stormGrains != null)
                 stormGrains.enabled = false;
 
             if (wind > 0.001f && storm <= 0.001f)
-            {
-                TickRoadGrains(windSim, step);
-                DrawRoadGrains(windSim, windGrainMesh, windGrains, windGrainVerts, windGrainColors, wind, height);
-            }
+                DrawRoadGrains(windSim, windGrainMesh, windGrains, windGrainVerts, windGrainColors, wind * windGust * WeatherLook.RoadWindGrainFade(), width, height, cx, cy);
             else if (windGrains != null)
                 windGrains.enabled = false;
 
-            PaintFogBanks(fog, dt, width, height, cx, cy);
+            PaintFogBanks(fog * fogPulse, dt, width, height, cx, cy);
             KeepWeatherOnTop();
             if (fogWashFrame != Time.frameCount)
             {
@@ -588,21 +631,43 @@ namespace Caravans.Play
             Vector3[] vertices,
             Color32[] colors,
             float fade,
-            float viewHeight)
+            float viewWidth,
+            float viewHeight,
+            float cx,
+            float cy)
         {
             if (sim == null || mesh == null || renderer == null || cam == null)
                 return;
-            float scale = viewHeight / SandBedSim.ViewH;
+            float scaleX = viewWidth / SandBedSim.ViewW;
+            float scaleY = viewHeight / SandBedSim.ViewH;
+            float scale = Mathf.Max(scaleX, scaleY);
             renderer.transform.SetParent(stormRoot, false);
-            renderer.transform.position = cam.transform.position;
+            renderer.transform.position = new Vector3(cx, cy, cam.transform.position.z);
             renderer.transform.rotation = Quaternion.identity;
             renderer.transform.localScale = new Vector3(scale, scale, 1f);
             var origin = new Vector3(-SandBedSim.ViewW * 0.5f, -SandBedSim.ViewH * 0.5f, 1f);
             sim.Write(vertices, colors, origin, SandBedSim.ViewW * 0.5f, SandBedSim.ViewH * 0.5f, fade);
+            LiftRoadGrainColours(colors);
             mesh.vertices = vertices;
             mesh.colors32 = colors;
             mesh.RecalculateBounds();
             renderer.enabled = fade >= 0.002f;
+        }
+
+        static void LiftRoadGrainColours(Color32[] colors)
+        {
+            if (colors == null)
+                return;
+            Color lift = WeatherLook.RoadGrainColour();
+            byte r = (byte)(Mathf.Clamp01(lift.r) * 255f);
+            byte g = (byte)(Mathf.Clamp01(lift.g) * 255f);
+            byte b = (byte)(Mathf.Clamp01(lift.b) * 255f);
+            for (int i = 0; i < colors.Length; i++)
+            {
+                colors[i].r = r;
+                colors[i].g = g;
+                colors[i].b = b;
+            }
         }
 
         void EnsureRoadWeather()
@@ -612,6 +677,21 @@ namespace Caravans.Play
             var host = new GameObject("RoadWeather");
             host.transform.SetParent(transform, false);
             stormRoot = host.transform;
+            stormSkyTexture = WeatherLook.BuildStormSkyTexture();
+            stormSkySprite = Sprite.Create(
+                stormSkyTexture,
+                new Rect(0f, 0f, stormSkyTexture.width, stormSkyTexture.height),
+                new Vector2(0.5f, 0.5f),
+                100f);
+            stormSkySprite.hideFlags = HideFlags.HideAndDontSave;
+            var skyObject = new GameObject("StormSky");
+            skyObject.transform.SetParent(stormRoot, false);
+            stormSky = skyObject.AddComponent<SpriteRenderer>();
+            stormSky.sprite = stormSkySprite;
+            stormSky.sortingOrder = StormOrder;
+            UseSprite(stormSky);
+            stormSky.enabled = false;
+
             stormHazeTexture = WeatherLook.BuildHazeTexture(4765690);
             Sprite hazeSprite = Sprite.Create(
                 stormHazeTexture,
@@ -689,11 +769,12 @@ namespace Caravans.Play
             if (fogBanks == null)
                 return;
             bool show = fog > 0.001f && GameConfig.WeatherLook.showMasses;
-            Color bank = WeatherLook.MassColour(WeatherKind.Fog);
+            Color bank = WeatherLook.FogWashColour();
+            float bankAlpha = WeatherLook.RoadFogBankAlpha();
             float bottom = cy - height * 0.5f;
-            float[] bandY = { 0.22f, 0.42f, 0.66f };
-            float[] bandH = { 0.50f, 0.40f, 0.34f };
-            float[] bandA = { 1f, 0.68f, 0.40f };
+            float[] bandY = { 0.14f, 0.26f, 0.40f };
+            float[] bandH = { 0.42f, 0.34f, 0.28f };
+            float[] bandA = { 1f, 0.72f, 0.46f };
             float step = Mathf.Max(0f, dt);
             float cover = width * 1.12f;
             for (int i = 0; i < FogBankCount; i++)
@@ -714,7 +795,7 @@ namespace Caravans.Play
                         1f);
                     float x = cx - cover + wrap + copy * cover;
                     renderer.transform.position = new Vector3(x, bottom + height * bandY[i], 0f);
-                    renderer.color = new Color(bank.r, bank.g, bank.b, bank.a * bandA[i] * fog);
+                    renderer.color = new Color(bank.r, bank.g, bank.b, bankAlpha * bandA[i] * fog);
                 }
             }
         }
@@ -725,6 +806,8 @@ namespace Caravans.Play
                 stormRoot.SetAsLastSibling();
             if (weatherTint != null)
                 weatherTint.sortingOrder = StormOrder - 1;
+            if (stormSky != null)
+                stormSky.sortingOrder = StormOrder;
             if (stormHaze != null)
                 stormHaze.sortingOrder = StormOrder;
             if (stormStreaks != null)

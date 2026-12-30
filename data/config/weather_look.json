@@ -33,5 +33,18 @@
   "massCore": 0.55,
   "noiseScale": 6.0,
   "noiseStrength": 0.35,
-  "noiseSeed": 4765690
+  "noiseSeed": 4765690,
+  "roadStormSky": "#C4843A",
+  "roadStormSkyAlpha": 0.88,
+  "roadStormHaze": "#8C5A2E",
+  "roadStormHazeAlpha": 0.64,
+  "roadStormGroundKeep": 0.20,
+  "roadStormGustFloor": 0.62,
+  "roadGrainColour": "#F6E7B0",
+  "roadWindGrainFade": 0.84,
+  "roadFogHazeAlpha": 0.24,
+  "roadFogBankAlpha": 0.66,
+  "fogPulseSeconds": 60,
+  "fogPulseMin": 0.58,
+  "fogPulseMax": 1.0
 }

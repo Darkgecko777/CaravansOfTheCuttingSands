@@ -40,5 +40,18 @@ namespace Caravans.Play
         public float noiseScale;
         public float noiseStrength;
         public int noiseSeed;
+        public string roadStormSky;
+        public float roadStormSkyAlpha;
+        public string roadStormHaze;
+        public float roadStormHazeAlpha;
+        public float roadStormGroundKeep;
+        public float roadStormGustFloor;
+        public string roadGrainColour;
+        public float roadWindGrainFade;
+        public float roadFogHazeAlpha;
+        public float roadFogBankAlpha;
+        public float fogPulseSeconds;
+        public float fogPulseMin;
+        public float fogPulseMax;
     }
 }

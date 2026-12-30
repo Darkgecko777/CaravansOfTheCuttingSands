@@ -3357,6 +3357,8 @@ namespace Caravans.Play
 
             ButtonSkin.ApplyScrubstone(button);
             ButtonSkin.Fit(button);
+            if (button.GetComponent<HoverTooltip>() == null)
+                button.gameObject.AddComponent<HoverTooltip>();
             return button;
         }
 
@@ -3419,11 +3421,12 @@ namespace Caravans.Play
             if (tradeQtyText != null)
                 tradeQtyText.text = tradeQty.ToString();
             PlateText(maxBuyButton, "Max buy " + maxBuy);
-            PlateText(buyButton, buyTaken > 0 ? "Buy " + buyTaken + " \u00b7 " + buyCoin : BuyLock(live, good));
-            PlateText(sellButton, sellTaken > 0 ? "Sell " + sellTaken + " \u00b7 " + sellCoin : SellLock(live, good));
+            PlateText(buyButton, buyTaken > 0 ? "Buy " + buyTaken + " \u00b7 " + buyCoin : "Buy");
+            PlateText(sellButton, sellTaken > 0 ? "Sell " + sellTaken + " \u00b7 " + sellCoin : "Sell");
             PaintLastTrade(good, live);
             PaintHaggleTip();
             FitTradeStrip();
+            ApplyFreeButtons();
         }
 
         void NoteTradeQty()
@@ -4144,13 +4147,42 @@ namespace Caravans.Play
             TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
             if (label == null)
                 return;
-            label.text = on || string.IsNullOrEmpty(reason) ? ready : reason;
-            label.textWrappingMode = TextWrappingModes.Normal;
-            label.overflowMode = TextOverflowModes.Truncate;
-            label.enableAutoSizing = true;
-            label.fontSizeMin = 11f;
-            if (label.fontSizeMax < 12f)
-                label.fontSizeMax = Mathf.Max(12f, label.fontSize);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.overflowMode = TextOverflowModes.Overflow;
+            label.enableAutoSizing = false;
+            bool locked = !on && !string.IsNullOrEmpty(reason);
+            bool selectOnly = locked && reason == "Select a good";
+            bool showReason = locked && !selectOnly && ReasonFits(button, label, reason);
+            label.text = showReason ? reason : ready;
+            SetLockTip(button, locked && !showReason ? reason : "");
+        }
+
+        static bool ReasonFits(Button button, TextMeshProUGUI label, string reason)
+        {
+            RectTransform rect = button.transform as RectTransform;
+            if (rect == null || label == null || string.IsNullOrEmpty(reason))
+                return false;
+            float width = rect.rect.width - 10f;
+            if (width < 28f)
+                return false;
+            Vector2 size = label.GetPreferredValues(reason);
+            if (size.x > width)
+                return false;
+            float line = Mathf.Max(12f, label.fontSize) * 1.45f;
+            return size.y <= line;
+        }
+
+        static void SetLockTip(Button button, string tip)
+        {
+            HoverTooltip hover = button.GetComponent<HoverTooltip>();
+            if (hover == null)
+            {
+                if (string.IsNullOrEmpty(tip))
+                    return;
+                hover = button.gameObject.AddComponent<HoverTooltip>();
+            }
+
+            hover.SetText(tip ?? "");
         }
 
         string BuyLock(bool trading, GoodId good)

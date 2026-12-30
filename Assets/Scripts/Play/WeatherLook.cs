@@ -46,6 +46,19 @@ namespace Caravans.Play
             public float MassCore;
             public float NoiseScale;
             public float NoiseStrength;
+            public Color RoadStormSky;
+            public float RoadStormSkyAlpha;
+            public Color RoadStormHaze;
+            public float RoadStormHazeAlpha;
+            public float RoadStormGroundKeep;
+            public float RoadStormGustFloor;
+            public Color RoadGrain;
+            public float RoadWindGrainFade;
+            public float RoadFogHazeAlpha;
+            public float RoadFogBankAlpha;
+            public float FogPulseSeconds;
+            public float FogPulseMin;
+            public float FogPulseMax;
         }
 
         static bool ready;
@@ -75,6 +88,16 @@ namespace Caravans.Play
             Range(file.windGradeStrength, 0f, 1f, "windGradeStrength");
             Range(file.fogGradeStrength, 0f, 1f, "fogGradeStrength");
             Range(file.noiseStrength, 0f, 1f, "noiseStrength");
+            Range(file.roadStormSkyAlpha, 0f, 0.9f, "roadStormSkyAlpha");
+            Range(file.roadStormHazeAlpha, 0f, 0.8f, "roadStormHazeAlpha");
+            Range(file.roadStormGroundKeep, 0f, 1f, "roadStormGroundKeep");
+            Range(file.roadStormGustFloor, 0.2f, 1f, "roadStormGustFloor");
+            Range(file.roadWindGrainFade, 0f, 1f, "roadWindGrainFade");
+            Range(file.roadFogHazeAlpha, 0f, 0.6f, "roadFogHazeAlpha");
+            Range(file.roadFogBankAlpha, 0f, 0.7f, "roadFogBankAlpha");
+            Range(file.fogPulseSeconds, 20f, 120f, "fogPulseSeconds");
+            Range(file.fogPulseMin, 0.2f, 1f, "fogPulseMin");
+            Range(file.fogPulseMax, file.fogPulseMin, 1f, "fogPulseMax");
 
             float largestHaze = file.sandstormHazeAlpha;
             if (file.heatHazeAlpha > largestHaze)
@@ -98,6 +121,9 @@ namespace Caravans.Play
             Hex(file.massHeat, "massHeat");
             Hex(file.massWind, "massWind");
             Hex(file.massFog, "massFog");
+            Hex(file.roadStormSky, "roadStormSky");
+            Hex(file.roadStormHaze, "roadStormHaze");
+            Hex(file.roadGrainColour, "roadGrainColour");
         }
 
         public static WeatherKind Target(bool onRoad, WeatherKind local)
@@ -196,6 +222,68 @@ namespace Caravans.Play
             return palette.MassFog;
         }
 
+        public static Color RoadStormSkyColour()
+        {
+            EnsurePalette();
+            return palette.RoadStormSky;
+        }
+
+        public static float RoadStormSkyAlpha()
+        {
+            EnsurePalette();
+            return palette.RoadStormSkyAlpha;
+        }
+
+        public static Color RoadStormHazeColour()
+        {
+            EnsurePalette();
+            return palette.RoadStormHaze;
+        }
+
+        public static float RoadStormHazeAlpha()
+        {
+            EnsurePalette();
+            return palette.RoadStormHazeAlpha;
+        }
+
+        public static float RoadStormGust(float gust)
+        {
+            EnsurePalette();
+            return Mathf.Lerp(palette.RoadStormGustFloor, 1f, Mathf.Clamp01(gust));
+        }
+
+        public static float RoadWindGrainFade()
+        {
+            EnsurePalette();
+            return palette.RoadWindGrainFade;
+        }
+
+        public static Color RoadGrainColour()
+        {
+            EnsurePalette();
+            return palette.RoadGrain;
+        }
+
+        public static float RoadFogHazeAlpha()
+        {
+            EnsurePalette();
+            return palette.RoadFogHazeAlpha;
+        }
+
+        public static float RoadFogBankAlpha()
+        {
+            EnsurePalette();
+            return palette.RoadFogBankAlpha;
+        }
+
+        public static float FogPulse(float time)
+        {
+            EnsurePalette();
+            float seconds = Mathf.Max(1f, palette.FogPulseSeconds);
+            float wave = 0.5f + 0.5f * Mathf.Sin(time * (Mathf.PI * 2f) / seconds);
+            return Mathf.Lerp(palette.FogPulseMin, palette.FogPulseMax, wave);
+        }
+
         public static float MassDiameter(float radius, float sheetHeight)
         {
             return 2f * radius * sheetHeight;
@@ -273,9 +361,33 @@ namespace Caravans.Play
                 for (int x = 0; x < width; x++)
                 {
                     float n = Noise((x + 0.5f) / width, (y + 0.5f) / height, seed + 3);
-                    float alpha = ground * n;
+                    float patch = Mathf.SmoothStep(0.42f, 0.72f, n);
+                    float alpha = ground * Mathf.Lerp(0.02f, 1f, patch);
                     pixels[y * width + x] = White(alpha);
                 }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, false);
+            return texture;
+        }
+
+        public static Texture2D BuildStormSkyTexture()
+        {
+            EnsurePalette();
+            const int width = 4;
+            const int height = 64;
+            var texture = NewTexture(width, height);
+            var pixels = new Color32[width * height];
+            float keep = palette.RoadStormGroundKeep;
+            for (int y = 0; y < height; y++)
+            {
+                float v = (y + 0.5f) / height;
+                float sky = Mathf.SmoothStep(0.18f, 0.48f, v);
+                float alpha = Mathf.Lerp(keep, 1f, sky);
+                Color32 pixel = White(alpha);
+                for (int x = 0; x < width; x++)
+                    pixels[y * width + x] = pixel;
             }
 
             texture.SetPixels32(pixels);
@@ -325,7 +437,20 @@ namespace Caravans.Play
                 FogBankFarSpeed = file.fogBankFarSpeed,
                 MassCore = file.massCore,
                 NoiseScale = file.noiseScale,
-                NoiseStrength = file.noiseStrength
+                NoiseStrength = file.noiseStrength,
+                RoadStormSky = Parse(file.roadStormSky),
+                RoadStormSkyAlpha = file.roadStormSkyAlpha,
+                RoadStormHaze = Parse(file.roadStormHaze),
+                RoadStormHazeAlpha = file.roadStormHazeAlpha,
+                RoadStormGroundKeep = file.roadStormGroundKeep,
+                RoadStormGustFloor = file.roadStormGustFloor,
+                RoadGrain = Parse(file.roadGrainColour),
+                RoadWindGrainFade = file.roadWindGrainFade,
+                RoadFogHazeAlpha = file.roadFogHazeAlpha,
+                RoadFogBankAlpha = file.roadFogBankAlpha,
+                FogPulseSeconds = file.fogPulseSeconds,
+                FogPulseMin = file.fogPulseMin,
+                FogPulseMax = file.fogPulseMax
             };
             ready = true;
         }

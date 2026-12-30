@@ -387,7 +387,10 @@ namespace Caravans.Play
                 "hazeCenterRatio",
                 "massSandstorm", "massSandstormAlpha", "massHeat", "massHeatAlpha", "massWind", "massWindAlpha",
                 "massFog", "massFogAlpha", "fogBankNearSpeed", "fogBankMidSpeed", "fogBankFarSpeed",
-                "massCore", "noiseScale", "noiseStrength", "noiseSeed");
+                "massCore", "noiseScale", "noiseStrength", "noiseSeed",
+                "roadStormSky", "roadStormSkyAlpha", "roadStormHaze", "roadStormHazeAlpha",
+                "roadStormGroundKeep", "roadStormGustFloor", "roadGrainColour", "roadWindGrainFade",
+                "roadFogHazeAlpha", "roadFogBankAlpha", "fogPulseSeconds", "fogPulseMin", "fogPulseMax");
             global::Caravans.Play.WeatherLook.Validate(weatherLook);
             mapTokens = TryRead<MapTokenFile>("map_tokens.json", "schemaVersion", "pixelSize");
             characterLines = Read<CharacterLinesFile>("character_lines.json", "schemaVersion", "characters", "pools", "venues");
