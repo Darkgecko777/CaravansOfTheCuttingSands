@@ -46,7 +46,7 @@ namespace Caravans.Play
         static readonly Color ConditionRed = new Color(184f / 255f, 69f / 255f, 46f / 255f, 1f);
         static readonly Color SocketDim = new Color(0.55f, 0.48f, 0.38f, 0.35f);
         const float TopInset = TravelBar;
-        static float PanelHeight
+        public static float PanelHeight
         {
             get
             {

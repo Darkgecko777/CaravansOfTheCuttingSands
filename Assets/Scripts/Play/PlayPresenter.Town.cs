@@ -8,7 +8,7 @@ namespace Caravans.Play
 {
     public sealed partial class PlayPresenter
     {
-        const float TownBottom = 24f;
+        const float TownBottom = 0f;
 
         RectTransform marketPanel;
         RectTransform caravanPanel;
@@ -35,8 +35,13 @@ namespace Caravans.Play
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
             rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.offsetMin = new Vector2(x0, 1056f - y1);
-            rect.offsetMax = new Vector2(x1 - 1920f, -(y0 - TopBarHeight));
+            rect.offsetMin = new Vector2(x0, y0);
+            rect.offsetMax = new Vector2(x1, -y1);
+        }
+
+        static void FillBody(RectTransform rect, float x0, float x1)
+        {
+            PlaceOnBody(rect, x0, 0f, x1, 0f);
         }
 
         static void PlaceOnScreen(RectTransform rect, float x0, float y0, float x1, float y1)
@@ -54,41 +59,60 @@ namespace Caravans.Play
         {
             if (session == null || session.Traveling)
                 return;
-            PlaceOnBody(gatesColumn, 170f, 388f, 620f, 1056f);
+            LayoutLocationBar();
+            float bodyW = townBody != null && townBody.rect.width > 8f ? townBody.rect.width : 1920f - LocationGap * 2f;
+            float travelH = 1080f - TopBarHeight;
+            float midH = travelH - DockHeight - LocationGap * 2f;
+            float mapW = Mathf.Max(8f, midH) * RoadPath.Aspect;
+            float rowW = GatesPanelWidth + LocationGap + mapW;
+            float rowLeft = Mathf.Max(0f, (bodyW - rowW) * 0.5f);
+            FillBody(gatesColumn, rowLeft, rowLeft + GatesPanelWidth - bodyW);
             if (marketPanel != null)
-                PlaceOnBody(marketPanel, 170f, 104f, 1380f, 1056f);
+                FillBody(marketPanel, 0f, -(CaravanPanelWidth + LocationGap));
             if (caravanPanel != null)
-                PlaceOnBody(caravanPanel, 1400f, 256f, 1900f, 1056f);
+                FillBody(caravanPanel, bodyW - CaravanPanelWidth, 0f);
             PlaceTavernKit(session.Dock == PlaceId.Kharun);
             PlaceStables();
             PlaceSpeaker();
         }
 
+        void LayoutLocationBar()
+        {
+            if (locationBar == null)
+                return;
+            Transform seals = locationBar.Find("Content/Seals");
+            if (seals == null)
+                return;
+            var grid = seals.GetComponent<GridLayoutGroup>();
+            var sealsRt = seals as RectTransform;
+            if (grid == null || sealsRt == null)
+                return;
+            float w = sealsRt.rect.width;
+            float h = sealsRt.rect.height;
+            if (w < 8f || h < 8f)
+                return;
+            float cellW = (w - grid.padding.horizontal - grid.spacing.x) * 0.5f;
+            float cellH = (h - grid.padding.vertical - grid.spacing.y) * 0.5f;
+            grid.cellSize = new Vector2(Mathf.Max(8f, cellW), Mathf.Max(8f, cellH));
+        }
+
         void PlaceSpeaker()
         {
-            if (speakerRoot == null)
+            if (speakerRoot == null || locationBar == null)
                 return;
-            string screen = SpeakerScreen();
-            if (screen == "gates")
+            Transform content = locationBar.Find("Content");
+            if (content is RectTransform contentRt)
             {
-                PlaceOnScreen(speakerRoot, 170f, 104f, 620f, 376f);
-                PlaceSpeakerParts(160f, 0f, 0f, 160f, 160f, 172f, 8f, 278f, 144f, 0f, 172f, 450f, 100f);
+                speakerRoot.SetParent(contentRt, false);
+                speakerRoot.anchorMin = new Vector2(0f, 0f);
+                speakerRoot.anchorMax = new Vector2(0.60f, 1f);
+                speakerRoot.pivot = new Vector2(0.5f, 0.5f);
+                speakerRoot.offsetMin = Vector2.zero;
+                speakerRoot.offsetMax = new Vector2(-8f, 0f);
             }
-            else if (screen == "market")
-            {
-                PlaceOnScreen(speakerRoot, 1400f, 104f, 1900f, 244f);
-                PlaceSpeakerParts(140f, 0f, 0f, 140f, 140f, 152f, 0f, 348f, 48f, 152f, 50f, 348f, 90f);
-            }
-            else if (screen == "tavern")
-            {
-                PlaceOnScreen(speakerRoot, 170f, 104f, 600f, 264f);
-                PlaceSpeakerParts(160f, 0f, 0f, 160f, 160f, 172f, 0f, 258f, 48f, 172f, 50f, 258f, 110f);
-            }
-            else if (screen == "stables")
-            {
-                PlaceOnScreen(speakerRoot, 600f, 120f, 1880f, 270f);
-                PlaceSpeakerParts(150f, 0f, 0f, 150f, 150f, 166f, 0f, 1114f, 48f, 166f, 50f, 1114f, 100f);
-            }
+
+            float portrait = 132f;
+            PlaceSpeakerParts(portrait, 8f, 8f, portrait, portrait, portrait + 20f, 4f, 360f, 88f, portrait + 20f, 92f, 0f, 0f);
         }
 
         void PlaceSpeakerParts(float portrait, float px, float py, float pw, float ph, float nx, float ny, float nw, float nh, float tx, float ty, float tw, float th)
@@ -114,25 +138,24 @@ namespace Caravans.Play
             if (names is RectTransform namesRt)
             {
                 namesRt.anchorMin = new Vector2(0f, 1f);
-                namesRt.anchorMax = new Vector2(0f, 1f);
+                namesRt.anchorMax = new Vector2(1f, 1f);
                 namesRt.pivot = new Vector2(0f, 1f);
                 namesRt.anchoredPosition = new Vector2(nx, -ny);
-                namesRt.sizeDelta = new Vector2(nw, nh);
+                namesRt.sizeDelta = new Vector2(-nx - 8f, nh);
             }
 
-            bool compact = nh < 80f;
             if (speakerName != null)
             {
                 speakerName.enableAutoSizing = false;
-                speakerName.fontSize = compact ? 20f : 26f;
+                speakerName.fontSize = 26f;
                 speakerName.alignment = TextAlignmentOptions.MidlineLeft;
                 speakerName.textWrappingMode = TextWrappingModes.NoWrap;
                 speakerName.overflowMode = TextOverflowModes.Overflow;
                 var nameFit = speakerName.GetComponent<LayoutElement>();
                 if (nameFit != null)
                 {
-                    nameFit.minHeight = compact ? 28f : 40f;
-                    nameFit.preferredHeight = nameFit.minHeight;
+                    nameFit.minHeight = 36f;
+                    nameFit.preferredHeight = 36f;
                 }
 
                 speakerName.ForceMeshUpdate();
@@ -141,40 +164,32 @@ namespace Caravans.Play
             if (speakerRole != null)
             {
                 speakerRole.enableAutoSizing = false;
-                speakerRole.fontSize = compact ? 16f : 18f;
+                speakerRole.fontSize = UiType.Small;
                 speakerRole.alignment = TextAlignmentOptions.MidlineLeft;
                 speakerRole.textWrappingMode = TextWrappingModes.NoWrap;
-                speakerRole.overflowMode = TextOverflowModes.Ellipsis;
+                speakerRole.overflowMode = TextOverflowModes.Overflow;
                 var roleFit = speakerRole.GetComponent<LayoutElement>();
                 if (roleFit != null)
                 {
-                    roleFit.minHeight = compact ? 20f : 22f;
-                    roleFit.preferredHeight = roleFit.minHeight;
+                    roleFit.minHeight = 28f;
+                    roleFit.preferredHeight = 28f;
                 }
             }
 
             if (speakerBody != null)
             {
                 var talk = speakerBody.rectTransform;
-                talk.anchorMin = new Vector2(0f, 1f);
-                talk.anchorMax = new Vector2(0f, 1f);
+                talk.anchorMin = new Vector2(0f, 0f);
+                talk.anchorMax = new Vector2(1f, 1f);
                 talk.pivot = new Vector2(0f, 1f);
-                talk.anchoredPosition = new Vector2(tx, -ty);
-                talk.sizeDelta = new Vector2(tw, th);
+                talk.offsetMin = new Vector2(tx, 4f);
+                talk.offsetMax = new Vector2(-8f, -ty);
                 speakerBody.textWrappingMode = TextWrappingModes.Normal;
-                speakerBody.overflowMode = TextOverflowModes.Ellipsis;
-                speakerBody.maxVisibleLines = 3;
-                speakerBody.enableAutoSizing = true;
-                speakerBody.fontSizeMin = 16f;
-                speakerBody.fontSizeMax = 22f;
+                speakerBody.overflowMode = TextOverflowModes.Overflow;
+                speakerBody.maxVisibleLines = 99999;
+                speakerBody.enableAutoSizing = false;
+                speakerBody.fontSize = UiType.Small;
                 speakerBody.alignment = TextAlignmentOptions.TopLeft;
-                speakerBody.ForceMeshUpdate();
-                for (int size = 22; size >= 16 && speakerBody.textInfo.lineCount > 3; size--)
-                {
-                    speakerBody.enableAutoSizing = false;
-                    speakerBody.fontSize = size;
-                    speakerBody.ForceMeshUpdate();
-                }
             }
 
             if (speakerPortrait != null && speakerPortrait.sprite != null)

@@ -14,20 +14,17 @@ namespace Caravans.Play
 {
     public sealed partial class PlayPresenter : MonoBehaviour
     {
-        const float TopBarHeight = UiType.Bar;
-        const float DockSealRow = 120f;
+        const float TopBarHeight = TravelRoad.TravelBar;
         const float GroundOverscan = 8f;
         // Scene art overlaps the hide bar's lower edge so the town grain shows past the trim.
         const float SceneTuck = 8f;
-        // The dock grows so the seals stay 120 tall inside the hide-bar frame.
-        static float DockHeight
-        {
-            get
-            {
-                FrontUi.HideBarContent(TopBarHeight, out _, out _, out float top, out float bottom);
-                return top + DockSealRow + bottom;
-            }
-        }
+        const float LocationGap = 8f;
+        const float GatesPanelWidth = 450f;
+        const float CaravanPanelWidth = 500f;
+        const float QuietPanelWidth = 580f;
+        const float AgentsPanelWidth = 680f;
+        const float StablesKitWidth = 390f;
+        static float DockHeight => TravelRoad.PanelHeight;
 
         // Canvas y where sub-location sheets stop. The speaker band sits on the dock, and the gap above it is the settlement ground.
         static float ContentBottom => TownBottom;
@@ -99,6 +96,8 @@ namespace Caravans.Play
         PlaceId pendingDest;
         RoadPace draftPace = RoadPace.Steady;
         RectTransform dock;
+        RectTransform townBody;
+        RectTransform locationBar;
         RectTransform travel;
         RectTransform mapFrame;
         RectTransform mapRoot;
@@ -553,6 +552,7 @@ namespace Caravans.Play
 
             BuildDock();
             BuildTravel();
+            BuildLocationBar(root);
             BuildTopBar(root);
             BuildLogbook(root);
             BuildLore(root);
@@ -568,18 +568,19 @@ namespace Caravans.Play
             BuildInspection(root);
             BuildEndScreen(root);
             BuildMapLeaf(root);
-            BuildSpeaker(root);
+            BuildSpeaker(locationBar);
             BuildRumourPopup(root);
             BuildJumpFade(root);
         }
 
         void BuildDock()
         {
-            var body = Child(dock, "Body");
-            body.anchorMin = Vector2.zero;
-            body.anchorMax = Vector2.one;
-            body.offsetMin = new Vector2(0f, TownBottom);
-            body.offsetMax = Vector2.zero;
+            townBody = Child(dock, "Body");
+            townBody.anchorMin = Vector2.zero;
+            townBody.anchorMax = Vector2.one;
+            townBody.offsetMin = new Vector2(LocationGap, DockHeight + LocationGap);
+            townBody.offsetMax = new Vector2(-LocationGap, -LocationGap);
+            var body = townBody;
 
             marketPage = BuildMarket(body);
             plazaPage = BuildPlaza(body);
@@ -598,17 +599,45 @@ namespace Caravans.Play
             agentToast.textWrappingMode = TextWrappingModes.NoWrap;
             agentToast.overflowMode = TextOverflowModes.Overflow;
             agentBar.gameObject.SetActive(false);
+        }
 
-            var tabs = Child(dock, "Tabs");
-            Stretch(tabs);
-            gatesTab = DockSeal(tabs, "Gates", "seal_gates", OpenGates);
-            marketTab = DockSeal(tabs, "Market", "seal_market", OpenMarket);
-            tavernTab = DockSeal(tabs, "Tavern", "seal_tavern", OpenTavern);
-            stablesTab = DockSeal(tabs, "Stables", "seal_stables", OpenStables);
-            PlaceOnDock(gatesTab.GetComponent<RectTransform>(), 20f, 104f, 150f, 176f);
-            PlaceOnDock(marketTab.GetComponent<RectTransform>(), 20f, 196f, 150f, 268f);
-            PlaceOnDock(tavernTab.GetComponent<RectTransform>(), 20f, 288f, 150f, 360f);
-            PlaceOnDock(stablesTab.GetComponent<RectTransform>(), 20f, 380f, 150f, 452f);
+        void BuildLocationBar(RectTransform root)
+        {
+            locationBar = Child(root, "LocationBar");
+            locationBar.anchorMin = new Vector2(0f, 0f);
+            locationBar.anchorMax = new Vector2(1f, 0f);
+            locationBar.pivot = new Vector2(0.5f, 0f);
+            locationBar.anchoredPosition = Vector2.zero;
+            locationBar.sizeDelta = new Vector2(0f, DockHeight);
+            var frame = locationBar.gameObject.AddComponent<Image>();
+            FrontUi.HideBar(frame, TopBarHeight);
+            frame.raycastTarget = true;
+            RaiseCanvas(locationBar.gameObject, 16);
+
+            FrontUi.HideBarContent(TopBarHeight, out float side, out float sideRight, out float top, out float bottom);
+            var content = Child(locationBar, "Content");
+            content.anchorMin = Vector2.zero;
+            content.anchorMax = Vector2.one;
+            content.offsetMin = new Vector2(side, bottom);
+            content.offsetMax = new Vector2(-sideRight, -top);
+
+            var seals = Child(content, "Seals");
+            seals.anchorMin = new Vector2(0.60f, 0f);
+            seals.anchorMax = new Vector2(1f, 1f);
+            seals.offsetMin = Vector2.zero;
+            seals.offsetMax = Vector2.zero;
+            var grid = seals.gameObject.AddComponent<GridLayoutGroup>();
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 2;
+            grid.spacing = new Vector2(8f, 4f);
+            grid.padding = new RectOffset(8, 4, 4, 4);
+            grid.childAlignment = TextAnchor.MiddleCenter;
+            grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
+            grid.startAxis = GridLayoutGroup.Axis.Horizontal;
+            gatesTab = DockSeal(seals, "Gates", "seal_gates", OpenGates);
+            marketTab = DockSeal(seals, "Market", "seal_market", OpenMarket);
+            tavernTab = DockSeal(seals, "Tavern", "seal_tavern", OpenTavern);
+            stablesTab = DockSeal(seals, "Stables", "seal_stables", OpenStables);
         }
 
         GameObject BuildMarket(RectTransform body)
@@ -626,7 +655,7 @@ namespace Caravans.Play
                 panel.pixelsPerUnitMultiplier = 1f;
             }
 
-            PlaceOnBody(marketPanel, 170f, 104f, 1380f, 1056f);
+            FillBody(marketPanel, 0f, -(CaravanPanelWidth + LocationGap));
 
             var standingBand = Child(panel.rectTransform, "Standing");
             standingBand.anchorMin = new Vector2(0f, 1f);
@@ -786,7 +815,7 @@ namespace Caravans.Play
                 wagonFace.pixelsPerUnitMultiplier = 1f;
             }
 
-            PlaceOnBody(caravanPanel, 1400f, 256f, 1900f, 1056f);
+            FillBody(caravanPanel, 0f, 0f);
             wagonColumn = wagon;
             var wagonCol = wagon.gameObject.AddComponent<VerticalLayoutGroup>();
             wagonCol.spacing = 4f;
@@ -897,7 +926,7 @@ namespace Caravans.Play
             var gates = Spot(page, "Gates");
             gatesSpot = gates.gameObject;
             gatesColumn = Child(gates, "Column");
-            PlaceOnBody(gatesColumn, 170f, 388f, 620f, 1056f);
+            FillBody(gatesColumn, 0f, GatesPanelWidth);
             FrameSheet(gatesColumn, true);
             var gatesLayout = gatesColumn.gameObject.AddComponent<VerticalLayoutGroup>();
             gatesLayout.spacing = 1f;
@@ -1034,12 +1063,6 @@ namespace Caravans.Play
         {
             mapFrame = Child(travel, "MapFrame");
             Stretch(mapFrame, 12f);
-            var rim = mapFrame.gameObject.AddComponent<Image>();
-            Sprite rod = Resources.Load<Sprite>("Ui/shimmersteel-rod");
-            rim.sprite = rod != null ? rod : quad;
-            rim.type = Image.Type.Simple;
-            rim.color = Color.white;
-            rim.raycastTarget = false;
             mapRoot = Child(mapFrame, "Map");
             Stretch(mapRoot);
             var fit = mapRoot.gameObject.AddComponent<AspectRatioFitter>();
@@ -2074,7 +2097,10 @@ namespace Caravans.Play
             ClearRaised();
             HideUnfinished();
             bool gatesMap = !session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Gates;
-            dock.gameObject.SetActive(!session.Traveling && !lookingAtMap && !session.RestPending);
+            bool townUi = !session.Traveling && !lookingAtMap && !session.RestPending;
+            dock.gameObject.SetActive(townUi);
+            if (locationBar != null)
+                locationBar.gameObject.SetActive(townUi);
             travel.gameObject.SetActive(session.Traveling || lookingAtMap || gatesMap);
             PaintLegStrip();
             FitMapFrame();
@@ -4100,10 +4126,18 @@ namespace Caravans.Play
                 return;
             }
 
+            float travelH = 1080f - TopBarHeight;
+            float midH = travelH - DockHeight - LocationGap * 2f;
+            float mapH = Mathf.Max(8f, midH);
+            float mapW = mapH * RoadPath.Aspect;
+            float rowW = GatesPanelWidth + LocationGap + mapW;
+            float bodyW = 1920f - LocationGap * 2f;
+            float rowLeft = LocationGap + Mathf.Max(0f, (bodyW - rowW) * 0.5f);
+            float mapLeft = rowLeft + GatesPanelWidth + LocationGap;
             mapFrame.anchorMin = Vector2.zero;
             mapFrame.anchorMax = Vector2.one;
-            mapFrame.offsetMin = new Vector2(640f, 1080f - 1056f);
-            mapFrame.offsetMax = new Vector2(1900f - 1920f, -(104f - TopBarHeight));
+            mapFrame.offsetMin = new Vector2(mapLeft, DockHeight + LocationGap);
+            mapFrame.offsetMax = new Vector2(mapLeft + mapW - 1920f, -LocationGap);
         }
 
         void UpdateRoute()
@@ -4833,50 +4867,53 @@ namespace Caravans.Play
         {
             var go = new GameObject(label, typeof(RectTransform));
             go.transform.SetParent(parent, false);
+            var hit = go.AddComponent<Image>();
+            hit.sprite = quad;
+            hit.color = new Color(1f, 1f, 1f, 0f);
+            hit.raycastTarget = true;
             var button = go.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             var nav = button.navigation;
             nav.mode = Navigation.Mode.None;
             button.navigation = nav;
             button.onClick.AddListener(action);
-            var column = go.AddComponent<VerticalLayoutGroup>();
-            column.spacing = 2f;
-            column.padding = new RectOffset(0, 0, 0, 0);
-            column.childAlignment = TextAnchor.UpperCenter;
-            column.childControlWidth = true;
-            column.childControlHeight = true;
-            column.childForceExpandWidth = false;
-            column.childForceExpandHeight = false;
+            var row = go.AddComponent<HorizontalLayoutGroup>();
+            row.spacing = 10f;
+            row.padding = new RectOffset(8, 8, 4, 4);
+            row.childAlignment = TextAnchor.MiddleLeft;
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = false;
 
             var mark = Child(go.GetComponent<RectTransform>(), "Mark");
             var markFit = mark.gameObject.AddComponent<LayoutElement>();
-            markFit.preferredWidth = 56f;
-            markFit.preferredHeight = 56f;
-            markFit.minWidth = 56f;
-            markFit.minHeight = 56f;
+            markFit.preferredWidth = 64f;
+            markFit.preferredHeight = 64f;
+            markFit.minWidth = 64f;
+            markFit.minHeight = 64f;
             var sealRt = Child(mark, "Seal");
             var seal = sealRt.gameObject.AddComponent<Image>();
             seal.sprite = Resources.Load<Sprite>("Ui/Locked/Seals/" + sealName);
             seal.type = Image.Type.Simple;
             seal.preserveAspect = true;
-            seal.raycastTarget = true;
-            seal.alphaHitTestMinimumThreshold = 0.5f;
+            seal.raycastTarget = false;
             sealRt.anchorMin = new Vector2(0.5f, 0.5f);
             sealRt.anchorMax = new Vector2(0.5f, 0.5f);
             sealRt.pivot = new Vector2(0.5f, 0.5f);
-            sealRt.sizeDelta = new Vector2(56f, 56f);
+            sealRt.sizeDelta = new Vector2(64f, 64f);
             sealRt.anchoredPosition = Vector2.zero;
             sealRt.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            Image selectLine = SealChrome(mark, "SelectLine", "Ui/Locked/ui_shimmer_select_line", new Vector2(56f, 8f), new Vector2(0f, -28f), new Vector2(0.5f, 0f), true);
+            Image selectLine = SealChrome(mark, "SelectLine", "Ui/Locked/ui_shimmer_select_line", new Vector2(64f, 8f), new Vector2(0f, -32f), new Vector2(0.5f, 0f), true);
 
-            var text = Body(go.GetComponent<RectTransform>(), 18f, TextAlignmentOptions.Center);
+            var text = Body(go.GetComponent<RectTransform>(), UiType.Small, TextAlignmentOptions.MidlineLeft);
             text.text = label;
             text.color = ButtonSkin.LabelNormal;
-            text.raycastTarget = true;
+            text.raycastTarget = false;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             var textFit = text.gameObject.AddComponent<LayoutElement>();
-            textFit.preferredWidth = 120f;
-            textFit.preferredHeight = 18f;
+            textFit.flexibleWidth = 1f;
+            textFit.preferredHeight = 28f;
             button.targetGraphic = seal;
             go.AddComponent<DockMark>().Bind(seal, text, selectLine);
             buttons.Add(button);
@@ -4908,9 +4945,11 @@ namespace Caravans.Play
         {
             if (tavernKit == null)
                 return;
-            PlaceOnBody(tavernKit, 170f, 276f, 600f, 1056f);
+            float bodyW = townBody != null && townBody.rect.width > 8f ? townBody.rect.width : 1920f - LocationGap * 2f;
+            float kitW = Mathf.Max(430f, bodyW - QuietPanelWidth - AgentsPanelWidth - LocationGap * 2f);
+            FillBody(tavernKit, 0f, kitW - bodyW);
             if (tavernBoard != null)
-                PlaceOnBody(tavernBoard.GetComponent<RectTransform>(), 1220f, 104f, 1900f, 1056f);
+                FillBody(tavernBoard.GetComponent<RectTransform>(), bodyW - AgentsPanelWidth, 0f);
             PlaceQuietTrade(kharun);
         }
 
@@ -5029,7 +5068,7 @@ namespace Caravans.Play
             if (topBar == null)
                 return;
             roadBarOn = road;
-            float height = road ? TravelRoad.TravelBar : TopBarHeight;
+            float height = TopBarHeight;
             TopStrip(topBar, height);
             if (topBarImage != null)
                 FrontUi.HideBar(topBarImage, height);
@@ -5057,7 +5096,7 @@ namespace Caravans.Play
                 return;
             if (barContent != null && topBar != null)
             {
-                float height = topBar.rect.height > 8f ? topBar.rect.height : (roadBarOn ? TravelRoad.TravelBar : TopBarHeight);
+                float height = topBar.rect.height > 8f ? topBar.rect.height : TopBarHeight;
                 FrontUi.HideBarContent(height, out float contentLeft, out float contentRight, out float contentTop, out float contentBottom);
                 barContent.offsetMin = new Vector2(contentLeft, contentBottom);
                 barContent.offsetMax = new Vector2(-contentRight, -contentTop);
@@ -5251,6 +5290,7 @@ namespace Caravans.Play
             rect.anchorMax = Vector2.one;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = new Vector2(0f, -TopBarHeight);
+            rect.offsetMin = new Vector2(0f, 0f);
         }
 
         static void TopStrip(RectTransform rect, float height)

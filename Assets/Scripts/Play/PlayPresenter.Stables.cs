@@ -176,16 +176,17 @@ namespace Caravans.Play
         {
             if (stablesKit == null)
                 return;
-            PlaceOnBody(stablesKit, 170f, 104f, 560f, 1056f);
+            float bodyW = townBody != null && townBody.rect.width > 8f ? townBody.rect.width : 1920f - LocationGap * 2f;
+            FillBody(stablesKit, 0f, StablesKitWidth - bodyW);
             if (stablesBoard == null)
                 return;
             var board = stablesBoard.GetComponent<RectTransform>();
-            PlaceOnBody(board, 580f, 104f, 1900f, 1056f);
+            FillBody(board, StablesKitWidth + LocationGap, 0f);
             var scroll = board.Find("Scroll") as RectTransform;
             if (scroll != null)
             {
                 scroll.offsetMin = new Vector2(8f, 8f);
-                scroll.offsetMax = new Vector2(-8f, -178f);
+                scroll.offsetMax = new Vector2(-8f, -8f);
             }
         }
 

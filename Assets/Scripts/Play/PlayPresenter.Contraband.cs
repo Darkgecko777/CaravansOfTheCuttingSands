@@ -77,7 +77,9 @@ namespace Caravans.Play
             if (quietBoard == null)
                 return;
             var board = quietBoard.GetComponent<RectTransform>();
-            PlaceOnBody(board, 620f, 104f, 1200f, 1056f);
+            float bodyW = townBody != null && townBody.rect.width > 8f ? townBody.rect.width : 1920f - LocationGap * 2f;
+            float kitW = Mathf.Max(430f, bodyW - QuietPanelWidth - AgentsPanelWidth - LocationGap * 2f);
+            FillBody(board, kitW + LocationGap, kitW + LocationGap + QuietPanelWidth - bodyW);
         }
 
         void PaintQuietTrade()

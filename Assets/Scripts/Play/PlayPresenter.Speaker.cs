@@ -45,7 +45,7 @@ namespace Caravans.Play
         void BuildSpeaker(RectTransform parent)
         {
             speakerRoot = Child(parent, "Speaker");
-            PlaceOnScreen(speakerRoot, 170f, 104f, 620f, 376f);
+            Stretch(speakerRoot);
             var speakerImage = speakerRoot.gameObject.AddComponent<Image>();
             speakerImage.sprite = quad;
             speakerImage.color = new Color(1f, 1f, 1f, 0f);
