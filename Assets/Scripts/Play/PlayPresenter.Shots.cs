@@ -66,15 +66,24 @@ namespace Caravans.Play
             {
                 case "market":
                     return ShotCleanMarket();
+                case "market-top":
+                    return ShotMarketScroll(false);
+                case "market-bottom":
+                    return ShotMarketScroll(true);
                 case "tavern-zamath":
                     return ShotCityTavern(PlaceId.Zamath);
                 case "gates":
                     return ShotCleanGates();
+                case "gates-rations":
+                    return ShotGatesRations();
                 case "stables":
                     return ShotCleanStables();
                 case "road-day":
                     ShotFillRoadHold(false);
                     return ShotCleanRoad(13.5f, false, false);
+                case "road-fog":
+                    ShotFillRoadHold(false);
+                    return ShotFogRoad();
                 case "road-storm":
                     ShotFillRoadHold(true);
                     return ShotCleanRoad(13.5f, true, false);
@@ -195,6 +204,14 @@ namespace Caravans.Play
             return page == Page.Market && !session.Traveling && session.Dock == PlaceId.Kharun && ShotCardsClear;
         }
 
+        bool ShotMarketScroll(bool bottom)
+        {
+            if (!ShotCleanMarket())
+                return false;
+            ShotScrollShop(bottom);
+            return true;
+        }
+
         bool ShotCleanGates()
         {
             ShotCloseCards();
@@ -210,6 +227,17 @@ namespace Caravans.Play
             choosingRoad = false;
             FinishShot();
             return roadLit && pendingDest == PlaceId.Draven && !session.Traveling && ShotMapReady;
+        }
+
+        bool ShotGatesRations()
+        {
+            if (!ShotCleanGates())
+                return false;
+            if (travelTimeTip == null)
+                return false;
+            travelTimeTip.SetBeside(gatesInfo);
+            travelTimeTip.ShowPinned(true);
+            return true;
         }
 
         bool ShotCleanStables()
@@ -303,6 +331,61 @@ namespace Caravans.Play
             return session.Traveling
                 && (!storm || session.WeatherAt(session.CaravanPoint) == WeatherKind.Sandstorm)
                 && (storm || session.WeatherAt(session.CaravanPoint) == WeatherKind.Clear);
+        }
+
+        bool ShotFogRoad()
+        {
+            if (!travelRoadShot || !session.Traveling || session.LegDestination != PlaceId.Kaleth)
+            {
+                ShotCloseCards();
+                if (session.Dock != PlaceId.Kharun || session.Traveling)
+                    session.ShotDockAt(PlaceId.Kharun);
+                session.SuppressEncounters = true;
+                session.ChooseRoadPace(RoadPace.Steady);
+                if (!session.DepartTo(PlaceId.Kaleth))
+                    return false;
+                session.ChoosePace(1);
+                page = Page.Plaza;
+                travelRoadShot = true;
+                roadPushed = false;
+                rivalPassHeld = false;
+                eventCardShot = false;
+                eventCardPushed = false;
+                FinishShot();
+                return false;
+            }
+
+            if (travelDemo == null || !travelDemo.OpeningShown)
+                return false;
+            if (!roadPushed)
+            {
+                int guard = 0;
+                while (session.Traveling && !session.HoldTravel && session.LegProgress < 0.5f && guard < 8000)
+                {
+                    session.Tick(0.5f);
+                    guard++;
+                }
+
+                session.SetPaused(true);
+                session.ClearPasses();
+                if (travelDemo != null)
+                    travelDemo.DismissPass();
+                roadPushed = true;
+                FinishShot();
+            }
+
+            int day = session.Day < 1 ? 1 : session.Day;
+            session.TrailerSetClock(day, 13.5f);
+            if (!session.ShotPlaceWeather(WeatherKind.Fog, session.CaravanPoint, 0.12f))
+                return false;
+            SnapWeatherLook();
+            PaintRoadWeather();
+            if (travelDemo != null)
+                travelDemo.RefreshAmbient();
+            session.SetPaused(true);
+            if (travelDemo == null || !travelDemo.SecondLegShown)
+                return false;
+            return session.Traveling && session.WeatherAt(session.CaravanPoint) == WeatherKind.Fog;
         }
 
         static int CountCopies(string text, string needle)

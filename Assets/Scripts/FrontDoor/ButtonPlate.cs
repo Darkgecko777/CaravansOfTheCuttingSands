@@ -89,6 +89,15 @@ namespace Caravans.FrontDoor
                     image.sprite = face;
             }
 
+            if (scrubstone && image != null)
+            {
+                Color face = Color.white;
+                if (button != null && button.interactable && chosen)
+                    face = ButtonSkin.ScrubstoneChosen;
+                if (image.color != face)
+                    image.color = face;
+            }
+
             if (label == null)
                 return;
             Color ink = LabelInk();

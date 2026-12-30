@@ -15,6 +15,8 @@ namespace Caravans.FrontDoor
         public static readonly Color ScrubstoneInk = new Color32(0x6B, 0x29, 0x0B, 0xFF);
         public static readonly Color ScrubstoneDisabled = new Color32(0x6B, 0x29, 0x0B, 230);
         public static readonly Color ScrubstoneOutline = new Color32(0x2B, 0x0F, 0x04, 0xFF);
+        public static readonly Color ScrubstoneChosen = new Color(1.32f, 1.22f, 1.06f, 1f);
+        public static readonly Color ScrubstoneChosenHot = new Color(1.38f, 1.26f, 1.08f, 1f);
 
         const string PlatePath = "Ui/Locked/ui_button_plate_";
         const string ScrubstonePath = "Ui/Buttons/ui_button_scrubstone";

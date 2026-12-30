@@ -987,8 +987,6 @@ namespace Caravans.Play
                 return;
             string rowName = remakeTipGood.ToString();
             Transform row = shopLeft != null ? shopLeft.Find(rowName) : null;
-            if (row == null && shopRight != null)
-                row = shopRight.Find(rowName);
             if (row == null)
                 return;
             HoverTooltip tip = row.GetComponent<HoverTooltip>();

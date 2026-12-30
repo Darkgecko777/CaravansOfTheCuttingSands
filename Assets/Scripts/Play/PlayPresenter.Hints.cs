@@ -565,7 +565,6 @@ namespace Caravans.Play
             {
                 for (int i = 0; i < neighborRoads.Count; i++)
                     MarkHint(neighborRoads[i]);
-                MarkHint(nextCampText);
             }
             else if (hintId == FactorHintCopy.Depart)
             {

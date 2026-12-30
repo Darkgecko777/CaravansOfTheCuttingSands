@@ -402,6 +402,9 @@ namespace Caravans.Play
             RefreshCargo();
             TickCargoOutlines();
             RefreshRoute();
+            WeatherKind weather = CurrentWeather();
+            if (weather != shownWeather)
+                LogBiome(ShownTerrain());
         }
 
         void LoadTuning()
@@ -1880,15 +1883,45 @@ namespace Caravans.Play
             label.ForceMeshUpdate(true);
         }
 
+        WeatherKind shownWeather = WeatherKind.Clear;
+        string lastAmbient;
+
         void LogBiome(string terrain)
         {
-            string line = BiomeLine(terrain);
+            string line = AmbientLine(terrain, CurrentWeather());
+            lastAmbient = line;
+            shownWeather = CurrentWeather();
             if (roadCount > 0 && roadLines[1] == line)
                 return;
             LogRoad(line);
         }
 
-        static string BiomeLine(string terrain)
+        internal void RefreshAmbient()
+        {
+            if (chart == null)
+                return;
+            LogBiome(ShownTerrain());
+        }
+
+        WeatherKind CurrentWeather()
+        {
+            if (boundSession == null)
+                return WeatherKind.Clear;
+            return boundSession.WeatherAt(boundSession.CaravanPoint);
+        }
+
+        string AmbientLine(string terrain, WeatherKind weather)
+        {
+            if (weather == WeatherKind.Wind)
+                return WindLine(terrain);
+            if (weather == WeatherKind.Heat)
+                return HeatLine(terrain);
+            if (weather == WeatherKind.Sandstorm)
+                return StormLine(terrain);
+            return BiomeLine(terrain);
+        }
+
+        static string WindLine(string terrain)
         {
             if (terrain == "Salt Flats")
                 return "Heat shimmer over the flats.";
@@ -1901,6 +1934,51 @@ namespace Caravans.Play
             if (terrain == "Coast")
                 return "There's salt spray on the wind.";
             return "Wind combs the dunes into new ridges.";
+        }
+
+        static string HeatLine(string terrain)
+        {
+            if (terrain == "Salt Flats")
+                return "Heat shimmer over the flats.";
+            if (terrain == "Badlands")
+                return "Broken ledges crowd the road.";
+            if (terrain == "Dry Scrub")
+                return "Dry brush hangs still in the heat.";
+            if (terrain == "Highlands")
+                return "The road climbs into cooler air.";
+            if (terrain == "Coast")
+                return "The shore bakes under a hard sun.";
+            return "Heat lies heavy on the dunes.";
+        }
+
+        static string StormLine(string terrain)
+        {
+            if (terrain == "Salt Flats")
+                return "Sand sheets across the flats.";
+            if (terrain == "Badlands")
+                return "Grit rattles off the broken ledges.";
+            if (terrain == "Dry Scrub")
+                return "Sand hisses through the dry brush.";
+            if (terrain == "Highlands")
+                return "Dust climbs the highland road.";
+            if (terrain == "Coast")
+                return "Sand blows in off the shore.";
+            return "Sand combs the dunes into new ridges.";
+        }
+
+        static string BiomeLine(string terrain)
+        {
+            if (terrain == "Salt Flats")
+                return "The flats run pale to the horizon.";
+            if (terrain == "Badlands")
+                return "Broken ledges crowd the road.";
+            if (terrain == "Dry Scrub")
+                return "Dry brush lines the road.";
+            if (terrain == "Highlands")
+                return "The road climbs into cooler air.";
+            if (terrain == "Coast")
+                return "Salt hangs over the shore.";
+            return "The dunes run on beside the road.";
         }
 
         static Sprite TravelSprite(string name)

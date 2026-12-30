@@ -72,7 +72,7 @@ namespace Caravans.Play
 
         enum Page { None, Market, Plaza }
         enum PlazaSpot { Gates, Tavern, Stables }
-        enum ShopSort { Catalog, Name, PriceHigh, PriceLow, Demand }
+        enum ShopSort { Catalog, Name, PriceHigh, PriceLow, Demand, DemandLow }
 
         Page page = Page.None;
         PlazaSpot plazaSpot = PlazaSpot.Gates;
@@ -161,6 +161,10 @@ namespace Caravans.Play
         RectTransform shopHost;
         RectTransform shopLeft;
         RectTransform shopRight;
+        ScrollRect shopScroll;
+        const float ShopRowHeight = 48f;
+        const float ShopIconSize = 40f;
+        const float ShopHeaderHeight = 40f;
         RectTransform wagonHost;
         RectTransform wagonColumn;
         TextMeshProUGUI wagonTitle;
@@ -712,7 +716,7 @@ namespace Caravans.Play
 
             var columns = Child(panel.rectTransform, "Columns");
             Stretch(columns);
-            columns.offsetMin = new Vector2(16f, 4f);
+            columns.offsetMin = new Vector2(16f, 20f);
             columns.offsetMax = new Vector2(-16f, -34f);
             var row = columns.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.spacing = 0f;
@@ -743,22 +747,13 @@ namespace Caravans.Play
             headFit.minHeight = 32f;
             headFit.flexibleHeight = 0f;
             var shopRow = shopHead.gameObject.AddComponent<HorizontalLayoutGroup>();
-            shopRow.spacing = 8f;
+            shopRow.spacing = 16f;
             shopRow.padding = new RectOffset(2, 0, 0, 0);
             shopRow.childAlignment = TextAnchor.MiddleLeft;
             shopRow.childControlWidth = true;
             shopRow.childControlHeight = true;
             shopRow.childForceExpandWidth = false;
             shopRow.childForceExpandHeight = true;
-            var shopTitle = Body(shopHead, UiType.Hud, TextAlignmentOptions.MidlineLeft);
-            shopTitle.color = FrontUi.Gold;
-            shopTitle.text = "For sale here";
-            shopTitle.textWrappingMode = TextWrappingModes.NoWrap;
-            shopTitle.overflowMode = TextOverflowModes.Overflow;
-            var titleFit = shopTitle.gameObject.AddComponent<LayoutElement>();
-            titleFit.preferredWidth = 270f;
-            titleFit.minWidth = 200f;
-            titleFit.flexibleWidth = 0f;
             RoleLegend(shopHead);
             sortButton = Tab(shopHead, "Sort", ToggleSortMenu, true);
             ResizePlate(sortButton, 96f, 32f);
@@ -773,6 +768,8 @@ namespace Caravans.Play
                 sortLabel.rectTransform.offsetMax = new Vector2(-10f, -2f);
             }
 
+            LedgerHeader(shop);
+
             shopHost = Child(shop, "Cells");
             var shopHostFit = shopHost.gameObject.AddComponent<LayoutElement>();
             shopHostFit.minWidth = 0f;
@@ -780,39 +777,33 @@ namespace Caravans.Play
             shopHostFit.minHeight = 0f;
             shopHostFit.flexibleHeight = 1f;
             shopHostFit.flexibleWidth = 1f;
-            shopLeft = LedgerColumn(shopHost, "Left");
-            Stretch(shopLeft);
-
-            ColumnRule(columns);
-
-            var needed = Child(columns, "Needed");
-            var neededFit = needed.gameObject.AddComponent<LayoutElement>();
-            neededFit.minWidth = 0f;
-            neededFit.preferredWidth = 0f;
-            neededFit.flexibleWidth = 1f;
-            var neededCol = needed.gameObject.AddComponent<VerticalLayoutGroup>();
-            neededCol.spacing = 2f;
-            neededCol.padding = new RectOffset(8, 4, 0, 0);
-            neededCol.childAlignment = TextAnchor.UpperLeft;
-            neededCol.childControlWidth = true;
-            neededCol.childControlHeight = true;
-            neededCol.childForceExpandWidth = true;
-            neededCol.childForceExpandHeight = false;
-            var neededHead = Child(needed, "Head");
-            var neededHeadFit = neededHead.gameObject.AddComponent<LayoutElement>();
-            neededHeadFit.preferredHeight = 32f;
-            neededHeadFit.minHeight = 32f;
-            neededHeadFit.flexibleHeight = 0f;
-            var neededTitle = Body(neededHead, UiType.Hud, TextAlignmentOptions.MidlineLeft);
-            neededTitle.color = FrontUi.Gold;
-            neededTitle.text = "Needed here / Contraband";
-            neededTitle.textWrappingMode = TextWrappingModes.NoWrap;
-            neededTitle.overflowMode = TextOverflowModes.Overflow;
-            Stretch(neededTitle.rectTransform);
-            shopRight = LedgerColumn(needed, "Right");
-            var shopRightFit = shopRight.GetComponent<LayoutElement>();
-            shopRightFit.flexibleHeight = 1f;
-            shopRightFit.minHeight = 0f;
+            shopScroll = shopHost.gameObject.AddComponent<ScrollRect>();
+            shopScroll.horizontal = false;
+            shopScroll.vertical = true;
+            shopScroll.movementType = ScrollRect.MovementType.Clamped;
+            shopScroll.scrollSensitivity = 28f;
+            var viewport = Child(shopHost, "Viewport");
+            Stretch(viewport);
+            var viewportImage = viewport.gameObject.AddComponent<Image>();
+            viewportImage.sprite = quad;
+            viewportImage.color = new Color(1f, 1f, 1f, 0.01f);
+            viewportImage.raycastTarget = true;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            shopLeft = LedgerColumn(viewport, "Left");
+            var shopLeftFit = shopLeft.GetComponent<LayoutElement>();
+            if (shopLeftFit != null)
+                shopLeftFit.flexibleHeight = 0f;
+            shopLeft.anchorMin = new Vector2(0f, 1f);
+            shopLeft.anchorMax = new Vector2(1f, 1f);
+            shopLeft.pivot = new Vector2(0.5f, 1f);
+            shopLeft.anchoredPosition = Vector2.zero;
+            shopLeft.sizeDelta = new Vector2(0f, 0f);
+            var shopContentFit = shopLeft.gameObject.AddComponent<ContentSizeFitter>();
+            shopContentFit.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            shopContentFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            shopScroll.viewport = viewport;
+            shopScroll.content = shopLeft;
+            shopRight = null;
 
             var wagon = Child(page, "Caravan");
             caravanPanel = wagon;
@@ -883,7 +874,9 @@ namespace Caravans.Play
             AddSortChoice(sortMenu, "Name", ShopSort.Name);
             AddSortChoice(sortMenu, "Price, high to low", ShopSort.PriceHigh);
             AddSortChoice(sortMenu, "Price, low to high", ShopSort.PriceLow);
-            AddSortChoice(sortMenu, "Demand", ShopSort.Demand);
+            AddSortChoice(sortMenu, "Demand, high to low", ShopSort.Demand);
+            AddSortChoice(sortMenu, "Demand, low to high", ShopSort.DemandLow);
+            sortMenu.sizeDelta = new Vector2(420f, 300f);
             RaiseCanvas(sortMenu.gameObject, 8);
             sortMenu.gameObject.SetActive(false);
 
@@ -965,15 +958,14 @@ namespace Caravans.Play
             weatherPredictText.color = Ink;
             weatherPredictText.raycastTarget = true;
             weatherPredictTip = weatherPredictText.gameObject.AddComponent<HoverTooltip>();
+            weatherPredictTip.SetBeside(gatesInfo);
             weatherChangeText = Body(gatesInfo, UiType.Body, TextAlignmentOptions.Center);
             weatherChangeText.color = Ink;
             travelTimeText = Body(gatesInfo, UiType.Body, TextAlignmentOptions.Center);
             travelTimeText.color = Ink;
             travelTimeText.raycastTarget = true;
             travelTimeTip = travelTimeText.gameObject.AddComponent<HoverTooltip>();
-            nextCampText = Body(gatesInfo, UiType.Body, TextAlignmentOptions.Center);
-            nextCampText.color = Ink;
-            nextCampText.richText = true;
+            travelTimeTip.SetBeside(gatesInfo);
             var spacer = Child(gatesColumn, "Spacer");
             spacer.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
             scoutMarketButton = StackButton(gatesColumn, "Send a sand swift", PressScout);
@@ -2561,7 +2553,6 @@ namespace Caravans.Play
                 shopSelected = false;
             // Preferred heights are fixed up front, so the first visible frame is the final layout.
             ClearChildren(shopLeft);
-            ClearChildren(shopRight);
             ClearChildren(wagonHost);
             HideHover();
             buttons.RemoveAll(button => button == null);
@@ -2571,16 +2562,9 @@ namespace Caravans.Play
                 sortMenuOpen = false;
 
             List<GoodId> goods = OrderShop();
-            LedgerHeader(shopLeft);
-            LedgerHeader(shopRight);
             for (int i = 0; i < goods.Count; i++)
-            {
-                LocalRoleKind role = EconomyCatalog.LocalRole(session.Dock, goods[i]);
-                RectTransform host = role == LocalRoleKind.NeededHere || role == LocalRoleKind.Contraband
-                    ? shopRight
-                    : shopLeft;
-                LedgerGood(host, goods[i]);
-            }
+                LedgerGood(shopLeft, goods[i]);
+            KeepSelectedShopRow();
 
             int groups = 0;
             var seen = new bool[WorldIds.GoodCount];
@@ -2642,6 +2626,8 @@ namespace Caravans.Play
                 order = session.BuyCost(session.Dock, a).CompareTo(session.BuyCost(session.Dock, b));
             else if (shopSort == ShopSort.Demand)
                 order = DemandRank(a).CompareTo(DemandRank(b));
+            else if (shopSort == ShopSort.DemandLow)
+                order = DemandRankLow(a).CompareTo(DemandRankLow(b));
             if (order != 0)
                 return order;
             return ((int)a).CompareTo((int)b);
@@ -2656,6 +2642,21 @@ namespace Caravans.Play
                 case DemandBand.Mid:
                     return 1;
                 case DemandBand.Low:
+                    return 2;
+                default:
+                    return 3;
+            }
+        }
+
+        int DemandRankLow(GoodId good)
+        {
+            switch (EconomyCatalog.DemandOf(session.Dock, good, session.StockOf(session.Dock, good)))
+            {
+                case DemandBand.Low:
+                    return 0;
+                case DemandBand.Mid:
+                    return 1;
+                case DemandBand.High:
                     return 2;
                 default:
                     return 3;
@@ -2682,6 +2683,49 @@ namespace Caravans.Play
             wagonPick = -1;
             sortMenuOpen = false;
             drawn = -1;
+        }
+
+        void KeepSelectedShopRow()
+        {
+            if (shopScroll == null || shopLeft == null || shopScroll.viewport == null || !shopSelected)
+                return;
+            Canvas.ForceUpdateCanvases();
+            Transform found = shopLeft.Find(pickedGood.ToString());
+            RectTransform row = found as RectTransform;
+            if (row == null)
+                return;
+            RectTransform viewport = shopScroll.viewport;
+            float contentH = shopLeft.rect.height;
+            float viewH = viewport.rect.height;
+            if (contentH <= viewH + 1f)
+            {
+                shopScroll.verticalNormalizedPosition = 1f;
+                return;
+            }
+
+            Vector3[] viewCorners = new Vector3[4];
+            Vector3[] rowCorners = new Vector3[4];
+            viewport.GetWorldCorners(viewCorners);
+            row.GetWorldCorners(rowCorners);
+            float shift = 0f;
+            if (rowCorners[1].y > viewCorners[1].y)
+                shift = rowCorners[1].y - viewCorners[1].y;
+            else if (rowCorners[0].y < viewCorners[0].y)
+                shift = rowCorners[0].y - viewCorners[0].y;
+            if (Mathf.Abs(shift) < 0.5f)
+                return;
+            float range = contentH - viewH;
+            float current = (1f - shopScroll.verticalNormalizedPosition) * range;
+            float next = Mathf.Clamp(current - shift, 0f, range);
+            shopScroll.verticalNormalizedPosition = 1f - next / range;
+        }
+
+        internal void ShotScrollShop(bool bottom)
+        {
+            if (shopScroll == null)
+                return;
+            Canvas.ForceUpdateCanvases();
+            shopScroll.verticalNormalizedPosition = bottom ? 0f : 1f;
         }
 
         void SelectWagon(int index)
@@ -2862,7 +2906,7 @@ namespace Caravans.Play
             fit.flexibleWidth = 1f;
             fit.minWidth = 0f;
             fit.preferredWidth = 0f;
-            RowLayout(row, 14f);
+            RowLayout(row, 28f);
             LegendItem(row, LocalRoleKind.MadeHere, "Made here");
             LegendItem(row, LocalRoleKind.NeededHere, "Needed here");
             LegendItem(row, LocalRoleKind.Contraband, "Contraband");
@@ -2871,23 +2915,33 @@ namespace Caravans.Play
         void LegendItem(RectTransform parent, LocalRoleKind role, string label)
         {
             var item = Child(parent, label);
-            RowLayout(item, 4f);
+            RowLayout(item, 6f);
+            var itemFit = item.gameObject.AddComponent<LayoutElement>();
+            itemFit.flexibleWidth = 0f;
             RoleMark(item, role);
             TextMeshProUGUI text = Body(item, UiType.Small, TextAlignmentOptions.MidlineLeft);
             text.text = label;
             text.color = Ink;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.overflowMode = TextOverflowModes.Overflow;
+            float width = Mathf.Ceil(text.GetPreferredValues(label).x) + 4f;
+            var textFit = text.gameObject.AddComponent<LayoutElement>();
+            textFit.preferredWidth = width;
+            textFit.minWidth = width;
+            textFit.flexibleWidth = 0f;
+            itemFit.preferredWidth = 16f + 6f + width;
+            itemFit.minWidth = itemFit.preferredWidth;
         }
 
         void LedgerHeader(RectTransform host)
         {
             var row = Child(host, "Head");
-            PinHeight(row, 22f, 0f);
-            RowLayout(row, 4f);
+            PinHeight(row, ShopHeaderHeight, 0f);
+            RowLayout(row, 8f);
+            LedgerIcon(row, null, ShopIconSize);
+            ShopName(row, "Good", Quiet);
             RoleMark(row, LocalRoleKind.None);
-            LedgerIcon(row, null);
-            LedgerName(row, "Good", Quiet);
+            ShopGap(row);
             LedgerLine(row, "Stock", 78f, TextAlignmentOptions.MidlineRight, Quiet);
             LedgerLine(row, "Buy", 72f, TextAlignmentOptions.MidlineRight, Quiet);
             LedgerLine(row, "Demand", 112f, TextAlignmentOptions.MidlineRight, Quiet);
@@ -2898,8 +2952,8 @@ namespace Caravans.Play
             var row = Child(host, good.ToString());
             var fit = row.gameObject.AddComponent<LayoutElement>();
             fit.flexibleHeight = 0f;
-            fit.minHeight = 22f;
-            fit.preferredHeight = 22f;
+            fit.minHeight = ShopRowHeight;
+            fit.preferredHeight = ShopRowHeight;
             fit.flexibleWidth = 1f;
             var hit = row.gameObject.AddComponent<Image>();
             hit.sprite = quad;
@@ -2914,12 +2968,13 @@ namespace Caravans.Play
             GoodId captured = good;
             button.onClick.AddListener(() => SelectShop(captured));
             buttons.Add(button);
-            RowLayout(row, 4f);
+            RowLayout(row, 8f);
 
             LocalRoleKind role = EconomyCatalog.LocalRole(session.Dock, good);
+            LedgerIcon(row, good, ShopIconSize);
+            ShopName(row, CaravanSession.GoodName(good), Ink);
             RoleMark(row, role);
-            LedgerIcon(row, good);
-            LedgerName(row, CaravanSession.GoodName(good), Ink);
+            ShopGap(row);
             int stock = session.StockOf(session.Dock, good);
             LedgerLine(row, stock.ToString(), 78f, TextAlignmentOptions.MidlineRight, Ink);
             LedgerLine(row, session.BuyCost(session.Dock, good).ToString(), 72f, TextAlignmentOptions.MidlineRight, RoleInk(role));
@@ -3502,11 +3557,17 @@ namespace Caravans.Play
 
         void LedgerIcon(RectTransform row, GoodId? good)
         {
+            LedgerIcon(row, good, 28f);
+        }
+
+        void LedgerIcon(RectTransform row, GoodId? good, float size)
+        {
             var slot = Child(row, "Icon");
             var fit = slot.gameObject.AddComponent<LayoutElement>();
-            fit.preferredWidth = 28f;
-            fit.minWidth = 28f;
-            fit.preferredHeight = 0f;
+            fit.preferredWidth = size;
+            fit.minWidth = size;
+            fit.preferredHeight = size;
+            fit.minHeight = size;
             fit.flexibleWidth = 0f;
             if (!good.HasValue)
                 return;
@@ -3537,6 +3598,31 @@ namespace Caravans.Play
             text.color = color;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.overflowMode = TextOverflowModes.Overflow;
+        }
+
+        void ShopName(RectTransform row, string value, Color color)
+        {
+            var box = Child(row, "Name");
+            var fit = box.gameObject.AddComponent<LayoutElement>();
+            TextMeshProUGUI text = Body(box, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            Stretch(text.rectTransform);
+            text.text = value;
+            text.color = color;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
+            float width = Mathf.Ceil(text.GetPreferredValues(value).x) + 2f;
+            fit.preferredWidth = width;
+            fit.minWidth = width;
+            fit.flexibleWidth = 0f;
+        }
+
+        void ShopGap(RectTransform row)
+        {
+            var gap = Child(row, "Gap");
+            var fit = gap.gameObject.AddComponent<LayoutElement>();
+            fit.minWidth = 8f;
+            fit.preferredWidth = 8f;
+            fit.flexibleWidth = 1f;
         }
 
         TextMeshProUGUI LedgerLine(RectTransform row, string value, float width, TextAlignmentOptions align, Color color)
@@ -3875,12 +3961,8 @@ namespace Caravans.Play
                 return;
             }
 
-            string campLine = NextCampLine();
             if (nextCampText != null)
-            {
-                nextCampText.text = campLine;
-                nextCampText.gameObject.SetActive(!string.IsNullOrEmpty(campLine));
-            }
+                nextCampText.gameObject.SetActive(false);
 
             if (sarnRoadLit)
             {
@@ -3932,7 +4014,6 @@ namespace Caravans.Play
             FitGatesLine(weatherPredictText, null);
             FitGatesLine(weatherChangeText, null);
             FitGatesLine(travelTimeText, null);
-            FitGatesLine(nextCampText, null);
             if (gatesInfo != null)
                 LayoutRebuilder.ForceRebuildLayoutImmediate(gatesInfo);
             if (gatesColumn != null)
@@ -3974,13 +4055,16 @@ namespace Caravans.Play
                 if (neighborRoads[i] == null)
                     continue;
                 neighborRoads[i].interactable = session.CanTakeRoad();
-                TintPace(neighborRoads[i], roadLit && neighborDests[i] == pendingDest);
+                bool chosen = roadLit && neighborDests[i] == pendingDest;
+                TintPace(neighborRoads[i], chosen);
+                ShowRoadEdge(neighborRoads[i], chosen);
             }
 
             if (sarnRoadButton != null)
             {
                 sarnRoadButton.interactable = session.CanTakeRoad();
                 TintPace(sarnRoadButton, sarnRoadLit);
+                ShowRoadEdge(sarnRoadButton, sarnRoadLit);
             }
             embarkButton.interactable = (roadLit || sarnRoadLit) && session.CanTakeRoad();
             bool trading = SelectionLive();
@@ -4713,6 +4797,69 @@ namespace Caravans.Play
             return value.ToString("0.#", CultureInfo.InvariantCulture);
         }
 
+        void ShowRoadEdge(Button button, bool on)
+        {
+            if (button == null)
+                return;
+            Transform existing = button.transform.Find("RoadEdge");
+            if (!on)
+            {
+                if (existing != null)
+                    existing.gameObject.SetActive(false);
+                return;
+            }
+
+            RectTransform edge;
+            if (existing == null)
+            {
+                var holder = new GameObject("RoadEdge", typeof(RectTransform));
+                holder.transform.SetParent(button.transform, false);
+                edge = holder.GetComponent<RectTransform>();
+                edge.anchorMin = Vector2.zero;
+                edge.anchorMax = Vector2.one;
+                edge.offsetMin = Vector2.zero;
+                edge.offsetMax = Vector2.zero;
+                RoadEdgeBar(edge, true, true);
+                RoadEdgeBar(edge, true, false);
+                RoadEdgeBar(edge, false, false);
+                RoadEdgeBar(edge, false, true);
+            }
+            else
+            {
+                edge = (RectTransform)existing;
+            }
+
+            edge.gameObject.SetActive(true);
+            edge.SetAsLastSibling();
+        }
+
+        void RoadEdgeBar(RectTransform parent, bool horizontal, bool end)
+        {
+            var go = new GameObject(horizontal ? "EdgeH" : "EdgeV", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            RectTransform bar = go.GetComponent<RectTransform>();
+            if (horizontal)
+            {
+                bar.anchorMin = new Vector2(0f, end ? 1f : 0f);
+                bar.anchorMax = new Vector2(1f, end ? 1f : 0f);
+                bar.pivot = new Vector2(0.5f, end ? 1f : 0f);
+                bar.sizeDelta = new Vector2(0f, 3f);
+            }
+            else
+            {
+                bar.anchorMin = new Vector2(end ? 1f : 0f, 0f);
+                bar.anchorMax = new Vector2(end ? 1f : 0f, 1f);
+                bar.pivot = new Vector2(end ? 1f : 0f, 0.5f);
+                bar.sizeDelta = new Vector2(3f, 0f);
+            }
+
+            bar.anchoredPosition = Vector2.zero;
+            var image = go.AddComponent<Image>();
+            image.sprite = quad;
+            image.color = FrontUi.Gold;
+            image.raycastTarget = false;
+        }
+
         void TintPace(Button button, bool selected)
         {
             if (button == null)
@@ -4727,6 +4874,18 @@ namespace Caravans.Play
             if (button.transition == Selectable.Transition.SpriteSwap)
             {
                 ButtonSkin.SetChosen(button, selected);
+                return;
+            }
+
+            if (button.GetComponent<ButtonPlate>() != null)
+            {
+                ButtonSkin.SetChosen(button, selected);
+                var plateColors = button.colors;
+                plateColors.normalColor = selected ? ButtonSkin.ScrubstoneChosen : Color.white;
+                plateColors.highlightedColor = selected
+                    ? ButtonSkin.ScrubstoneChosenHot
+                    : new Color(1.12f, 1.08f, 1.02f, 1f);
+                button.colors = plateColors;
                 return;
             }
 
@@ -5798,8 +5957,13 @@ namespace Caravans.Play
                 ? GameConfig.Actions.haggleTravellingSpread
                 : GameConfig.Actions.haggleSpread;
             int haggled = Mathf.RoundToInt(deal * 100f);
-            haggleTip.SetText("Haggle for 1 action point. Your next trade here loses less to the spread: "
-                + haggled + "% instead of " + standing + "% each way. It only lasts for one trade.");
+            int baseSpread = Mathf.RoundToInt(EconomyRates.MerchantSpread * 100f);
+            int hagglerSpread = Mathf.RoundToInt(EconomyRates.HagglerSpread * 100f);
+            string tip = "Haggle for 1 action point. Your next trade here loses less to the spread: "
+                + haggled + "% instead of " + standing + "% each way. It only lasts for one trade.";
+            if (session.HagglerHired)
+                tip += " Haggler: spread cut from " + baseSpread + "% to " + hagglerSpread + "%.";
+            haggleTip.SetText(tip);
         }
 
         void PollRankToast()

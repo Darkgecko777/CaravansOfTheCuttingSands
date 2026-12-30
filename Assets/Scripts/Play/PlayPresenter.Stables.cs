@@ -244,7 +244,7 @@ namespace Caravans.Play
             MountPicture(stablesOwned, row.id);
             TextMeshProUGUI title = Body(stablesOwned, UiType.Body, TextAlignmentOptions.Center);
             title.color = FrontUi.Gold;
-            title.text = string.IsNullOrEmpty(row.name) ? "" : row.name;
+            title.text = MountDisplayName(row.name);
             title.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
             if (picked)
             {
@@ -256,7 +256,15 @@ namespace Caravans.Play
 
             AddFacts(stablesOwned, row, true);
             if (picked)
-                Fact(stablesOwned, TradeLine(session.TradeIn(), session.MountCost(row.id)), true);
+            {
+                TextMeshProUGUI trade = Body(stablesOwned, UiType.Small, TextAlignmentOptions.MidlineLeft);
+                trade.color = Ink;
+                trade.richText = true;
+                trade.text = TradeLine(session.TradeIn(), session.MountCost(row.id));
+                trade.textWrappingMode = TextWrappingModes.Normal;
+                trade.overflowMode = TextOverflowModes.Overflow;
+                trade.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
+            }
         }
 
         const float ColName = 220f;
@@ -288,9 +296,9 @@ namespace Caravans.Play
             select.transition = Selectable.Transition.None;
             select.onClick.AddListener(() => SelectMount(id));
             int price = row.price < 0 ? 0 : row.price;
-            MountCell(host, string.IsNullOrEmpty(row.name) ? "" : row.name, picked ? FrontUi.Gold : Ink, ColName, 1f, TextAlignmentOptions.MidlineLeft, false);
+            MountCell(host, MountDisplayName(row.name), picked ? FrontUi.Gold : Ink, ColName, 1f, TextAlignmentOptions.MidlineLeft, false);
             MountCell(host, MountTypeName(id), Ink, ColType, 0f, TextAlignmentOptions.MidlineLeft, false);
-            MountCell(host, price.ToString(CultureInfo.InvariantCulture), Ink, ColPrice, 0f, TextAlignmentOptions.MidlineRight, false);
+            MountCell(host, price.ToString(CultureInfo.InvariantCulture), FrontUi.Gold, ColPrice, 0f, TextAlignmentOptions.MidlineRight, false);
             Button buy = TradeSeal(host, "Buy", () => BuyStable(id));
             ResizePlate(buy, ColBuy, 64f);
             buy.interactable = session.CanPayForMount(id);
@@ -302,6 +310,21 @@ namespace Caravans.Play
         {
             selectedMount = id;
             PaintStables();
+        }
+
+        static string MountDisplayName(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return "";
+            string[] parts = name.Split(' ');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (parts[i].Length == 0)
+                    continue;
+                parts[i] = char.ToUpperInvariant(parts[i][0]) + parts[i].Substring(1);
+            }
+
+            return string.Join(" ", parts);
         }
 
         static string MountTypeName(string id)
@@ -505,27 +528,41 @@ namespace Caravans.Play
             string food = row.dailyRations.ToString("0.#", CultureInfo.InvariantCulture);
             string drink = row.dailyWater.ToString("0.#", CultureInfo.InvariantCulture);
             int price = row.price < 0 ? 0 : row.price;
-            Fact(parent, "Price " + price + ". Speed " + speed + ".", wrap);
-            Fact(parent, "Cargo space " + row.cargoSpace + ". Cargo weight " + row.cargoWeight + ".", wrap);
-            Fact(parent, "Ration capacity " + rations + " kg. Water capacity " + water + " L.", wrap);
-            Fact(parent, "Daily water " + drink + " L. Daily rations " + food + " kg.", wrap);
+            Fact(parent, "Price", price.ToString(CultureInfo.InvariantCulture));
+            Fact(parent, "Speed", speed);
+            Fact(parent, "Cargo space", row.cargoSpace.ToString(CultureInfo.InvariantCulture));
+            Fact(parent, "Cargo weight", row.cargoWeight.ToString(CultureInfo.InvariantCulture));
+            Fact(parent, "Ration capacity", rations + " kg");
+            Fact(parent, "Water capacity", water + " L");
+            Fact(parent, "Daily water", drink + " L");
+            Fact(parent, "Daily rations", food + " kg");
         }
 
         void Fact(RectTransform parent, string text, bool wrap)
         {
+            Fact(parent, text, "");
+        }
+
+        void Fact(RectTransform parent, string label, string number)
+        {
             TextMeshProUGUI line = Body(parent, UiType.Small, TextAlignmentOptions.MidlineLeft);
             line.color = Ink;
-            line.text = text;
-            line.textWrappingMode = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+            line.richText = true;
+            if (string.IsNullOrEmpty(number))
+                line.text = label;
+            else
+                line.text = label + " <color=#" + ColorUtility.ToHtmlStringRGB(FrontUi.Gold) + ">" + number + "</color>";
+            line.textWrappingMode = TextWrappingModes.NoWrap;
             line.overflowMode = TextOverflowModes.Overflow;
-            line.gameObject.AddComponent<LayoutElement>().preferredHeight = wrap ? 52f : 28f;
+            line.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
         }
 
         static string TradeLine(int tradeIn, int cost)
         {
+            string gold = ColorUtility.ToHtmlStringRGB(FrontUi.Gold);
             if (cost < 0)
-                return "Trade-in " + tradeIn + ". The Stables pay " + (-cost) + ".";
-            return "Trade-in " + tradeIn + ". You pay " + cost + ".";
+                return "Trade-in <color=#" + gold + ">" + tradeIn + "</color>. The Stables pay <color=#" + gold + ">" + (-cost) + "</color>.";
+            return "Trade-in <color=#" + gold + ">" + tradeIn + "</color>. You pay <color=#" + gold + ">" + cost + "</color>.";
         }
 
         void ForgetButtons(List<Button> list)

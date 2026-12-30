@@ -35,12 +35,18 @@ namespace Caravans.Play
 #endif
         RectTransform tip;
         TextMeshProUGUI label;
+        RectTransform beside;
 
         public void SetText(string value)
         {
             body = value ?? "";
             if (label != null)
                 label.text = body;
+        }
+
+        public void SetBeside(RectTransform panel)
+        {
+            beside = panel;
         }
 
         public void ShowPinned(bool on)
@@ -194,7 +200,9 @@ namespace Caravans.Play
             if (root != null)
                 root = root.rootCanvas;
             var panel = root != null ? (RectTransform)root.transform : tip.parent as RectTransform;
-            if (pinned)
+            if (beside != null)
+                PlaceBeside(panel, root, height);
+            else if (pinned)
                 PlaceOnItem(panel, root, height);
 #if UNITY_EDITOR
             else if (forceUnder)
@@ -236,6 +244,44 @@ namespace Caravans.Play
                     local.y = floor;
                 tip.anchoredPosition = local;
             }
+        }
+
+        void PlaceBeside(RectTransform panel, Canvas root, float height)
+        {
+            if (panel == null || beside == null)
+                return;
+            Camera camera = EventCamera(root);
+            Vector3[] corners = new Vector3[4];
+            beside.GetWorldCorners(corners);
+            Vector2 right = RectTransformUtility.WorldToScreenPoint(camera, (corners[2] + corners[3]) * 0.5f);
+            Vector2 local;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(panel, right, camera, out local))
+                return;
+
+            var host = (RectTransform)transform;
+            Vector3 hostMid = host.TransformPoint(new Vector3(host.rect.center.x, host.rect.center.y, 0f));
+            Vector2 hostScreen = RectTransformUtility.WorldToScreenPoint(camera, hostMid);
+            Vector2 hostLocal;
+            float y = local.y;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(panel, hostScreen, camera, out hostLocal))
+                y = hostLocal.y - height * 0.5f;
+
+            float half = tip.sizeDelta.x * 0.5f;
+            float x = local.x + 12f + half;
+            float min = panel.rect.xMin + half + PanelMargin;
+            float max = panel.rect.xMax - half - PanelMargin;
+            if (x < min)
+                x = min;
+            if (x > max)
+                x = max;
+            float floor = panel.rect.yMin + PanelMargin;
+            float ceil = panel.rect.yMax - PanelMargin - height;
+            if (y < floor)
+                y = floor;
+            if (y > ceil)
+                y = ceil;
+            tip.pivot = new Vector2(0.5f, 0f);
+            tip.anchoredPosition = new Vector2(x, y);
         }
 
         void PlaceUnderPointer(RectTransform panel, Canvas root, float height)
