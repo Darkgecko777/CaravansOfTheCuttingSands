@@ -2161,8 +2161,8 @@ namespace Caravans.Play
             PaintGatesInfo();
             FitOutlook();
             PaintScoutGates();
-            waterButton.GetComponentInChildren<TextMeshProUGUI>().text = FillLabel("Fill water", GoodId.Water, session.WaterLitres, session.KitWaterCapacity);
-            foodButton.GetComponentInChildren<TextMeshProUGUI>().text = FillLabel("Fill food", GoodId.Rations, session.RationKg, session.KitRationCapacity);
+            PaintLock(waterButton, session.CanFillWater(), FillReady("Fill water", GoodId.Water, session.WaterLitres, session.KitWaterCapacity), FillLock("Fill water", GoodId.Water, session.WaterLitres, session.KitWaterCapacity));
+            PaintLock(foodButton, session.CanFillFood(), FillReady("Fill food", GoodId.Rations, session.RationKg, session.KitRationCapacity), FillLock("Fill food", GoodId.Rations, session.RationKg, session.KitRationCapacity));
 
             RebuildMarket();
             NoteSelection();
@@ -2432,7 +2432,14 @@ namespace Caravans.Play
             button.interactable = on;
             var text = button.GetComponentInChildren<TextMeshProUGUI>();
             if (text != null)
+            {
                 text.color = on ? ButtonSkin.LabelNormal : ButtonSkin.LabelDisabled;
+                text.textWrappingMode = TextWrappingModes.Normal;
+                text.overflowMode = TextOverflowModes.Truncate;
+                text.enableAutoSizing = true;
+                text.fontSizeMin = 12f;
+                text.fontSizeMax = UiType.Body;
+            }
         }
 
         void ShowDeparture(bool pace)
@@ -2483,8 +2490,14 @@ namespace Caravans.Play
 
             if (session.RestPending)
             {
-                encounterChoiceA.interactable = session.MapJourneyUnlocked;
+                bool embark = session.MapJourneyUnlocked;
+                encounterChoiceA.interactable = embark;
                 encounterChoiceB.interactable = true;
+                if (!embark)
+                    PaintLock(encounterChoiceA, false, session.RestEmbarkLabel, "Need all five Sarn Heirlooms");
+                else
+                    PaintLock(encounterChoiceA, true, session.RestEmbarkLabel, "");
+                PaintLock(encounterChoiceB, true, session.RestReturnLabel, "");
                 return;
             }
 
@@ -2517,10 +2530,10 @@ namespace Caravans.Play
             backPaceButton.interactable = choosingRoad;
             if (session.AwaitingPace)
             {
-                dawnButton.interactable = session.CanWaitUntilDawn();
-                duskButton.interactable = session.CanWaitUntilDusk();
+                PaintLock(dawnButton, session.CanWaitUntilDawn(), "Wait until dawn", "Already dawn");
+                PaintLock(duskButton, session.CanWaitUntilDusk(), "Wait until dusk", "Already dusk");
                 if (foragePaceButton != null && foragePaceButton.gameObject.activeSelf)
-                    foragePaceButton.interactable = session.CanForage();
+                    PaintLock(foragePaceButton, session.CanForage(), "Forage", ForageLock());
             }
         }
 
@@ -3406,8 +3419,8 @@ namespace Caravans.Play
             if (tradeQtyText != null)
                 tradeQtyText.text = tradeQty.ToString();
             PlateText(maxBuyButton, "Max buy " + maxBuy);
-            PlateText(buyButton, buyTaken > 0 ? "Buy " + buyTaken + " \u00b7 " + buyCoin : "Buy");
-            PlateText(sellButton, sellTaken > 0 ? "Sell " + sellTaken + " \u00b7 " + sellCoin : "Sell");
+            PlateText(buyButton, buyTaken > 0 ? "Buy " + buyTaken + " \u00b7 " + buyCoin : BuyLock(live, good));
+            PlateText(sellButton, sellTaken > 0 ? "Sell " + sellTaken + " \u00b7 " + sellCoin : SellLock(live, good));
             PaintLastTrade(good, live);
             PaintHaggleTip();
             FitTradeStrip();
@@ -4032,21 +4045,25 @@ namespace Caravans.Play
             logbookButton.interactable = true;
             loreButton.interactable = true;
             marketTab.interactable = true;
+            bool canRoad = session.CanTakeRoad();
             for (int i = 0; i < neighborRoads.Count; i++)
             {
                 if (neighborRoads[i] == null)
                     continue;
-                neighborRoads[i].interactable = session.CanTakeRoad();
+                string roadReady = "Take the road to " + CaravanSession.PlaceName(neighborDests[i]);
+                PaintLock(neighborRoads[i], canRoad, roadReady, "Already on the road");
                 bool chosen = roadLit && neighborDests[i] == pendingDest;
                 TintRoad(neighborRoads[i], chosen);
             }
 
             if (sarnRoadButton != null)
             {
-                sarnRoadButton.interactable = session.CanTakeRoad();
+                PaintLock(sarnRoadButton, canRoad, "Take the road to Sarn's Rest", "Already on the road");
                 TintRoad(sarnRoadButton, sarnRoadLit);
             }
-            embarkButton.interactable = (roadLit || sarnRoadLit) && session.CanTakeRoad();
+            bool embarkOn = (roadLit || sarnRoadLit) && canRoad;
+            string embarkLock = !canRoad ? "Already on the road" : "Light a road first";
+            PaintLock(embarkButton, embarkOn, "Embark", embarkLock);
             bool trading = SelectionLive();
             GoodId tradeGood = SelectedGood();
             int buyTaken = 0;
@@ -4059,43 +4076,159 @@ namespace Caravans.Play
                 session.QuoteBuyRun(tradeGood, 9999, out maxBuy);
             }
 
-            buyButton.interactable = buyTaken > 0;
-            sellButton.interactable = sellTaken > 0;
+            PaintLock(buyButton, buyTaken > 0, buyTaken > 0 ? "Buy " + buyTaken + " · " + session.QuoteBuyRun(tradeGood, tradeQty, out _) : "Buy", BuyLock(trading, tradeGood));
+            int sellCoin = 0;
+            if (trading)
+                sellCoin = session.QuoteSellRun(tradeGood, tradeQty, out sellTaken);
+            PaintLock(sellButton, sellTaken > 0, sellTaken > 0 ? "Sell " + sellTaken + " · " + sellCoin : "Sell", SellLock(trading, tradeGood));
             if (qtyMinus != null)
-                qtyMinus.interactable = trading && tradeQty > 1;
+                PaintLock(qtyMinus, trading && tradeQty > 1, "\u2212", trading ? "Quantity is 1" : "Select a good");
             if (qtyPlus != null)
-                qtyPlus.interactable = trading && tradeQty < QtyCap(tradeGood);
+                PaintLock(qtyPlus, trading && tradeQty < QtyCap(tradeGood), "+", trading ? "Cannot buy more" : "Select a good");
             if (maxBuyButton != null)
-                maxBuyButton.interactable = trading && maxBuy > 0;
+                PaintLock(maxBuyButton, trading && maxBuy > 0, "Max buy " + maxBuy, trading ? BuyLock(true, tradeGood) : "Select a good");
             if (sellAllButton != null)
-                sellAllButton.interactable = trading
+            {
+                bool sellAll = trading
                     && session.CargoOf(tradeGood) > 0
                     && EconomyCatalog.Buys(session.Dock, tradeGood);
+                PaintLock(sellAllButton, sellAll, "Sell all", SellLock(trading, tradeGood));
+            }
             sortButton.interactable = true;
             for (int i = 0; i < sortChoices.Count; i++)
                 sortChoices[i].interactable = true;
             gatesTab.interactable = true;
             tavernTab.interactable = true;
             stablesTab.interactable = true;
-            restButton.interactable = session.CanRest();
+            PaintLock(restButton, session.CanRest(), "Rest", session.Traveling ? "Already on the road" : "Already rested this visit");
             if (socializeButton != null)
-                socializeButton.interactable = session.CanSocialize();
+                PaintLock(socializeButton, session.CanSocialize(), "Socialise", SocializeLock());
             if (haggleButton != null)
             {
                 bool pending = session.HagglePending;
-                haggleButton.interactable = pending || session.CanHaggle();
+                bool haggleOn = pending || session.CanHaggle();
+                PaintLock(haggleButton, haggleOn, "Haggle", HaggleLock());
                 TintPace(haggleButton, pending);
+                if (haggleTip != null && !haggleOn)
+                    haggleTip.SetText(HaggleLock());
+                else
+                    PaintHaggleTip();
             }
 
             if (scoutMarketButton != null)
-                scoutMarketButton.interactable = roadLit && !sarnRoadLit && session.CanScoutMarket(pendingDest);
-            waterButton.interactable = session.CanFillWater();
-            foodButton.interactable = session.CanFillFood();
-            pauseButton.interactable = session.Traveling && !session.HoldTravel;
-            pace1.interactable = session.Traveling && !session.HoldTravel;
-            pace2.interactable = session.Traveling && !session.HoldTravel;
-            pace4.interactable = session.Traveling && !session.HoldTravel;
+            {
+                bool scoutOn = roadLit && !sarnRoadLit && session.CanScoutMarket(pendingDest);
+                string scoutLock = ScoutLock();
+                PaintLock(scoutMarketButton, scoutOn, "Send a sand swift", scoutLock);
+                if (scoutTip != null)
+                    scoutTip.SetText(scoutOn
+                        ? "Send a sand swift for 2 action points. It brings back every price in this town, and they go in your logbook."
+                        : scoutLock);
+            }
+            PaintLock(waterButton, session.CanFillWater(), FillReady("Fill water", GoodId.Water, session.WaterLitres, session.KitWaterCapacity), FillLock("Fill water", GoodId.Water, session.WaterLitres, session.KitWaterCapacity));
+            PaintLock(foodButton, session.CanFillFood(), FillReady("Fill food", GoodId.Rations, session.RationKg, session.KitRationCapacity), FillLock("Fill food", GoodId.Rations, session.RationKg, session.KitRationCapacity));
+            string paceLock = !session.Traveling ? "Not on the road" : "The road is held";
+            bool paceOn = session.Traveling && !session.HoldTravel;
+            PaintLock(pauseButton, paceOn, "Pause", paceLock);
+            PaintLock(pace1, paceOn, "1×", paceLock);
+            PaintLock(pace2, paceOn, "2×", paceLock);
+            PaintLock(pace4, paceOn, "4×", paceLock);
             backButton.interactable = true;
+        }
+
+        static void PaintLock(Button button, bool on, string ready, string reason)
+        {
+            if (button == null)
+                return;
+            button.interactable = on;
+            TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (label == null)
+                return;
+            label.text = on || string.IsNullOrEmpty(reason) ? ready : reason;
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.overflowMode = TextOverflowModes.Truncate;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 11f;
+            if (label.fontSizeMax < 12f)
+                label.fontSizeMax = Mathf.Max(12f, label.fontSize);
+        }
+
+        string BuyLock(bool trading, GoodId good)
+        {
+            if (!trading)
+                return "Select a good";
+            if (session.StockOf(session.Dock, good) <= 0)
+                return "None for sale";
+            int price = session.DealBuy(good);
+            if (session.Coin < price)
+                return "Need " + price + " coin";
+            if (session.CargoSpace() + EconomyCatalog.Space(good) > session.CargoSpaceCap)
+                return "Cargo full";
+            if (session.CargoWeight() + EconomyCatalog.Weight(good) > session.CargoWeightCap)
+                return "Too heavy";
+            return "Cannot buy";
+        }
+
+        string SellLock(bool trading, GoodId good)
+        {
+            if (!trading)
+                return "Select a good";
+            if (session.CargoOf(good) <= 0)
+                return "None held";
+            if (!EconomyCatalog.Buys(session.Dock, good))
+                return "This place does not buy it";
+            return "Cannot sell";
+        }
+
+        string SocializeLock()
+        {
+            if (session.Traveling)
+                return "Already on the road";
+            int need = GameConfig.Actions.socialize;
+            return "Need " + need + (need == 1 ? " action point" : " action points");
+        }
+
+        string HaggleLock()
+        {
+            if (session.Traveling)
+                return "Already on the road";
+            int need = GameConfig.Actions.haggle;
+            return "Need " + need + (need == 1 ? " action point" : " action points");
+        }
+
+        string ScoutLock()
+        {
+            if (session.Traveling)
+                return "Already on the road";
+            if (sarnRoadLit)
+                return "Sarn's Rest has no market to scout";
+            if (!roadLit)
+                return "Light a neighbour road first";
+            int need = GameConfig.Actions.scout;
+            return "Need " + need + (need == 1 ? " action point" : " action points");
+        }
+
+        string FillReady(string verb, GoodId good, float held, float capacity)
+        {
+            if (held >= capacity - 0.0001f)
+                return verb + " · full";
+            if (session.StockOf(session.Dock, good) <= 0)
+                return verb + " · none for sale";
+            return verb + " · " + session.BuyCost(session.Dock, good) + " coin";
+        }
+
+        string FillLock(string verb, GoodId good, float held, float capacity)
+        {
+            if (session.Traveling)
+                return "Already on the road";
+            if (held >= capacity - 0.0001f)
+                return verb + " · full";
+            if (session.StockOf(session.Dock, good) <= 0)
+                return verb + " · none for sale";
+            int price = session.BuyCost(session.Dock, good);
+            if (session.Coin < price)
+                return "Need " + price + " coin";
+            return verb;
         }
 
         void LockButtons()
@@ -5023,13 +5156,15 @@ namespace Caravans.Play
             view.offsetMax = new Vector2(-(SlimScroll + SlimScrollGap), view.offsetMax.y);
         }
 
-        string FillLabel(string verb, GoodId good, float held, float capacity)
+        string ForageLock()
         {
-            if (held >= capacity - 0.0001f)
-                return verb + " · full";
-            if (session.StockOf(session.Dock, good) <= 0)
-                return verb + " · none for sale";
-            return verb + " · " + session.BuyCost(session.Dock, good) + " coin";
+            if (session.ActionPoints < GameConfig.Actions.forage)
+            {
+                int need = GameConfig.Actions.forage;
+                return "Need " + need + (need == 1 ? " action point" : " action points");
+            }
+
+            return "Already foraged this camp";
         }
 
         static string Amount(float value)

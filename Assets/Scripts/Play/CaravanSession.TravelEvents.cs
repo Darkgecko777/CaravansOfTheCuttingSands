@@ -88,13 +88,13 @@ namespace Caravans.Play
                     line += " · Free with your smuggler";
             }
             else if (cost > 0 && ActionPoints < cost)
-                line += ". You don't have enough AP.";
+                line += ". Need " + cost + (cost == 1 ? " action point." : " action points.");
 
             if (choice.apCost > 0 && PaidChoiceShortOnRations(choice))
             {
                 if (line.Length > 0)
                     line += " · ";
-                line += "You don't have enough rations.";
+                line += "Need more rations.";
             }
 
             int coin = EncounterCoinCost(choice);
@@ -102,7 +102,16 @@ namespace Caravans.Play
             {
                 if (line.Length > 0)
                     line += " · ";
-                line += "You don't have enough coin.";
+                line += "Need " + coin + " coin.";
+            }
+
+            if (string.Equals(EncounterId, "TE-RU-01", System.StringComparison.Ordinal)
+                && ChoiceTurnsBack(choice)
+                && !RumourQuickerViaOrigin())
+            {
+                if (line.Length > 0)
+                    line += " · ";
+                line += "Turn back only when the origin is the quicker road to the rumour.";
             }
 
             return line;

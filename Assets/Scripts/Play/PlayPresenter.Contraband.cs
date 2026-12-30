@@ -174,9 +174,9 @@ namespace Caravans.Play
                 priceFit.preferredHeight = 44f;
                 priceFit.flexibleWidth = 0f;
                 TextMeshProUGUI priceLabel = price;
-                AddQuietPlate(deal, "Buy", session.CanTavernBuy(id), () => PressQuietBuy(id, priceLabel));
+                AddQuietPlate(deal, session.CanTavernBuy(id) ? "Buy" : QuietBuyLock(id), session.CanTavernBuy(id), () => PressQuietBuy(id, priceLabel));
                 if (held)
-                    AddQuietPlate(deal, "Sell", session.CanTavernSell(id), () => PressQuietSell(id, priceLabel));
+                    AddQuietPlate(deal, session.CanTavernSell(id) ? "Sell" : QuietSellLock(id), session.CanTavernSell(id), () => PressQuietSell(id, priceLabel));
                 var juice = Child(host, "Juice");
                 var juiceFit = juice.gameObject.AddComponent<LayoutElement>();
                 juiceFit.preferredHeight = 56f;
@@ -241,8 +241,38 @@ namespace Caravans.Play
             Button plate = TradeSeal(parent, label, action);
             ResizePlate(plate, 130f, 44f);
             plate.interactable = live;
+            TextMeshProUGUI plateText = plate.GetComponentInChildren<TextMeshProUGUI>();
+            if (plateText != null)
+            {
+                plateText.textWrappingMode = TextWrappingModes.Normal;
+                plateText.overflowMode = TextOverflowModes.Truncate;
+                plateText.enableAutoSizing = true;
+                plateText.fontSizeMin = 11f;
+            }
+
             PaintTrade(plate);
             quietBuys.Add(plate);
+        }
+
+        string QuietBuyLock(GoodId id)
+        {
+            if (session.StockOf(session.Dock, id) <= 0)
+                return "None for sale";
+            int price = session.TavernSellPrice(id);
+            if (session.Coin < price)
+                return "Need " + price + " coin";
+            if (session.CargoSpace() + EconomyCatalog.Space(id) > session.CargoSpaceCap)
+                return "Cargo full";
+            if (session.CargoWeight() + EconomyCatalog.Weight(id) > session.CargoWeightCap)
+                return "Too heavy";
+            return "Cannot buy";
+        }
+
+        string QuietSellLock(GoodId id)
+        {
+            if (session.CargoOf(id) <= 0)
+                return "None held";
+            return "Cannot sell";
         }
 
         void ClearQuietFooter()

@@ -368,6 +368,7 @@ namespace Caravans.Play
             if (OwnedMapPieces == 1)
                 achievements.Unlock(FirstAchievement());
             Touch();
+            MarkSaveDue();
             return true;
         }
 

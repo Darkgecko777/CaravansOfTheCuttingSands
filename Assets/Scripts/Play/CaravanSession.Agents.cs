@@ -78,6 +78,7 @@ namespace Caravans.Play
             SetHired(slot, true);
             SyncHiredCount();
             Touch();
+            MarkSaveDue();
             return true;
         }
 

@@ -974,6 +974,7 @@ namespace Caravans.Play
                 NoteHaggleSave(saved);
             }
             Touch();
+            MarkSaveDue();
             return true;
         }
 
@@ -1817,6 +1818,7 @@ namespace Caravans.Play
             eventDest = destination;
             CheckLeg();
             Touch();
+            MarkSaveDue();
             return true;
         }
 

@@ -85,6 +85,7 @@ namespace Caravans.Play
             NoteBuyCoin(price);
             NoteVisitBuy(good);
             Touch();
+            MarkSaveDue();
             return true;
         }
 

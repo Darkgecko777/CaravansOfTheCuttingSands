@@ -708,6 +708,7 @@ namespace Caravans.Play
             PullKit();
             RefreshHud();
             RefreshRoadFlag();
+            FitRoadLog();
         }
 
         void PullKit()
@@ -1684,13 +1685,65 @@ namespace Caravans.Play
         {
             TextMeshProUGUI text = Plain(parent, name, "", UiType.LogRow, UiType.Cream, TextAlignmentOptions.MidlineLeft);
             text.textWrappingMode = TextWrappingModes.Normal;
-            text.overflowMode = TextOverflowModes.Overflow;
+            text.overflowMode = TextOverflowModes.Truncate;
             text.enableAutoSizing = false;
             text.fontSize = UiType.LogRow;
             var fit = text.gameObject.AddComponent<LayoutElement>();
-            fit.preferredHeight = 64f;
+            fit.preferredHeight = 32f;
+            fit.minHeight = 32f;
             fit.flexibleWidth = 1f;
             return text;
+        }
+
+        void FitRoadLog()
+        {
+            if (roadLogNewer == null)
+                return;
+            RectTransform log = roadLogNewer.rectTransform.parent as RectTransform;
+            if (log == null)
+                return;
+            float width = log.rect.width - 16f;
+            if (width < 40f)
+                width = 580f;
+            float avail = log.rect.height - 10f;
+            int size = Mathf.RoundToInt(UiType.LogRow);
+            while (true)
+            {
+                float used = FitRoadLine(roadLogOlder, width, size);
+                if (roadLogOlder != null && roadLogOlder.gameObject.activeSelf)
+                    used += 2f;
+                used += FitRoadLine(roadLogNewer, width, size);
+                if (avail < 24f || used <= avail || size <= 12)
+                    break;
+                size--;
+            }
+        }
+
+        static float FitRoadLine(TextMeshProUGUI label, float width, int size)
+        {
+            if (label == null || !label.gameObject.activeSelf)
+                return 0f;
+            label.enableAutoSizing = false;
+            label.fontSize = size;
+            label.textWrappingMode = TextWrappingModes.Normal;
+            label.overflowMode = TextOverflowModes.Truncate;
+            float need = 32f;
+            if (!string.IsNullOrEmpty(label.text))
+            {
+                need = label.GetPreferredValues(label.text, width, 0f).y;
+                if (need < size)
+                    need = size;
+            }
+
+            need = Mathf.Ceil(need);
+            var fit = label.GetComponent<LayoutElement>();
+            if (fit != null)
+            {
+                fit.preferredHeight = need;
+                fit.minHeight = need;
+            }
+
+            return need;
         }
 
         void RefreshRoute()
@@ -1877,6 +1930,7 @@ namespace Caravans.Play
             SetRoadLine(roadLogNewer, roadLines[1] ?? "");
             if (roadLogOlder != null)
                 roadLogOlder.gameObject.SetActive(roadCount > 1);
+            FitRoadLog();
         }
 
         static void SetRoadLine(TextMeshProUGUI label, string line)

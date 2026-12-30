@@ -303,7 +303,9 @@ namespace Caravans.Play
             MountCell(host, price.ToString(CultureInfo.InvariantCulture), FrontUi.GoldBright, ColPrice, 0f, TextAlignmentOptions.MidlineRight, false);
             Button buy = TradeSeal(host, "Buy", () => BuyStable(id));
             ResizePlate(buy, ColBuy, 64f);
-            buy.interactable = session.CanPayForMount(id);
+            bool canPay = session.CanPayForMount(id);
+            int need = session.MountCost(id);
+            PaintLock(buy, canPay, "Buy", need > 0 ? "Need " + need + " coin" : "Cannot buy");
             PaintTrade(buy);
             stablesBuys.Add(buy);
             if (GameConfig.MountSold(id))
@@ -468,7 +470,8 @@ namespace Caravans.Play
                 shedCoin.text = "Coin from these sales " + session.ShedCoin(shedMarks) + ".";
             if (shedConfirm != null)
             {
-                shedConfirm.interactable = session.CargoFits(pendingMount, shedMarks);
+                bool fits = session.CargoFits(pendingMount, shedMarks);
+                PaintLock(shedConfirm, fits, "Confirm", "Cargo does not fit");
                 PaintTrade(shedConfirm);
             }
         }

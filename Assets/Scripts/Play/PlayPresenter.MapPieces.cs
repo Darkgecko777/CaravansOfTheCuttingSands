@@ -282,7 +282,8 @@ namespace Caravans.Play
                 buyPlate.preferredHeight = 64f;
                 buyPlate.flexibleHeight = 0f;
                 int ask = session.MapPieceAsk(shown);
-                buy.interactable = session.Coin >= ask && ask >= 0;
+                bool canBuy = session.Coin >= ask && ask >= 0;
+                PaintLock(buy, canBuy, "Buy", ask >= 0 ? "Need " + ask + " coin" : "Cannot buy");
                 PaintTrade(buy);
                 tavernBuys.Add(buy);
                 copy.Append(buy.interactable ? "\nBuy" : "\nBuy grey");
@@ -701,7 +702,9 @@ namespace Caravans.Play
             else
             {
                 bool live = session.CanHireAgent(shown) && session.Coin >= cost;
-                AddAgentPlate(row, copy, "HIRE · " + cost + " coin", live, () => HireShownAgent(shown));
+                string hireReady = "HIRE · " + cost + " coin";
+                string hireLock = HireLock(shown, cost);
+                AddAgentPlate(row, copy, live ? hireReady : hireLock, live, () => HireShownAgent(shown));
             }
 
             return 1;
@@ -723,8 +726,10 @@ namespace Caravans.Play
             TextMeshProUGUI plateText = plate.GetComponentInChildren<TextMeshProUGUI>();
             if (plateText != null)
             {
-                plateText.textWrappingMode = TextWrappingModes.NoWrap;
-                plateText.overflowMode = TextOverflowModes.Overflow;
+                plateText.textWrappingMode = TextWrappingModes.Normal;
+                plateText.overflowMode = TextOverflowModes.Truncate;
+                plateText.enableAutoSizing = true;
+                plateText.fontSizeMin = 12f;
             }
 
             float labelWidth = plateText != null ? plateText.GetPreferredValues(label).x : 0f;
@@ -753,6 +758,15 @@ namespace Caravans.Play
             PaintTrade(plate);
             tavernBuys.Add(plate);
             copy.Append(live ? "\n" + label : "\n" + label + " grey");
+        }
+
+        string HireLock(string role, int cost)
+        {
+            if (!session.CanHireAgent(role))
+                return "Both agent slots are full";
+            if (session.Coin < cost)
+                return "Need " + cost + " coin";
+            return "Cannot hire";
         }
 
         void HireShownAgent(string role)
