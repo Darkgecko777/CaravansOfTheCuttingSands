@@ -159,7 +159,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(session.PriceOf(PlaceId.Draven, GoodId.MorRoot), loaded.PriceOf(PlaceId.Draven, GoodId.MorRoot));
             Assert.AreEqual(session.PriceOf(PlaceId.Westmark, GoodId.BrineScrub), loaded.PriceOf(PlaceId.Westmark, GoodId.BrineScrub));
             Assert.AreEqual(session.NpcCount, loaded.NpcCount);
-            Assert.AreEqual(session.Masses.Count, loaded.Masses.Count);
+            Assert.AreEqual(session.LegWeather, loaded.LegWeather);
         }
 
         [Test]
@@ -577,8 +577,8 @@ namespace Caravans.Play.Tests
             Assert.AreEqual((int)HouseId.Kharun, save.patron[(int)PlaceId.Draven]);
             Assert.Greater(save.npcs.Length, 0);
             Assert.AreEqual(session.NpcCount, save.npcs.Length);
-            Assert.Greater(save.weather.Length, 0);
-            Assert.AreEqual(session.Masses.Count, save.weather.Length);
+            Assert.IsNotNull(save.weather);
+            Assert.IsTrue(save.legWeatherSet);
             Assert.AreEqual(240f, session.KharunPoints, 0.0001f);
             Assert.AreEqual(240f, save.kharunPoints, 0.0001f);
             Assert.AreEqual(2, session.GetKharunRank());

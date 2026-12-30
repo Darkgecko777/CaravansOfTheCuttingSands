@@ -2,6 +2,7 @@
   "heatStretch": 1.15,
   "windStretch": 1.15,
   "sandstormStretch": 1.4,
+  "fogStretch": 1.2,
   "visionDay": 0.17,
   "visionNight": 0.09,
   "visionSandstorm": 0.07,

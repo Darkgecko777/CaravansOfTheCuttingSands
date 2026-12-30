@@ -125,17 +125,31 @@ namespace Caravans.Play
 
         public static float TimeScale(WeatherKind kind)
         {
+            return TimeScale(kind, false);
+        }
+
+        public static float TimeScale(WeatherKind kind, bool heavy)
+        {
+            float stretch;
             switch (kind)
             {
                 case WeatherKind.Heat:
-                    return GameConfig.Weather.heatStretch;
+                    stretch = GameConfig.Weather.heatStretch;
+                    break;
                 case WeatherKind.Wind:
-                    return GameConfig.Weather.windStretch;
+                    stretch = GameConfig.Weather.windStretch;
+                    break;
                 case WeatherKind.Sandstorm:
-                    return GameConfig.Weather.sandstormStretch;
+                    stretch = GameConfig.Weather.sandstormStretch;
+                    break;
+                case WeatherKind.Fog:
+                    stretch = GameConfig.Weather.fogStretch;
+                    break;
                 default:
                     return 1f;
             }
+
+            return Climate.ScaleExtra(stretch, heavy);
         }
 
         public static int Severity(WeatherKind kind)
@@ -146,6 +160,7 @@ namespace Caravans.Play
                     return 3;
                 case WeatherKind.Heat:
                 case WeatherKind.Wind:
+                case WeatherKind.Fog:
                     return 2;
                 default:
                     return 0;

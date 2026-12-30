@@ -20,6 +20,10 @@ namespace Caravans.Play
         public float windGradeStrength;
         public string windHaze;
         public float windHazeAlpha;
+        public string fogGrade;
+        public float fogGradeStrength;
+        public string fogHaze;
+        public float fogHazeAlpha;
         public float hazeCenterRatio;
         public string massSandstorm;
         public float massSandstormAlpha;

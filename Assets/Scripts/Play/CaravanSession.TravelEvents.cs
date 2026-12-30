@@ -676,29 +676,11 @@ namespace Caravans.Play
 
         float HoursUntilWeatherChange()
         {
-            if (!TriggersOn() || !Traveling || edgeLength <= 0.000001f)
+            if (!Traveling || edgeLength <= 0.000001f)
                 return float.PositiveInfinity;
-            float speed = MoveSpeed(ChosenPace);
-            if (speed <= 0.000001f)
-                return float.PositiveInfinity;
-            const float step = 0.25f;
-            float hours = 0f;
-            float dist = TravelDistance;
-            WeatherKind seen = lastWeather;
-            int guard = 0;
-            while (dist < edgeLength - 0.000001f && guard < 400)
-            {
-                guard++;
-                hours += step;
-                dist += DistanceAt(step, speed);
-                if (dist > edgeLength)
-                    dist = edgeLength;
-                WeatherKind now = WeatherAt(PointAtDistance(dist));
-                if (now != seen)
-                    return hours;
-            }
-
-            return float.PositiveInfinity;
+            float until = HoursUntilLegWeather();
+            float trailer = HoursUntilTrailerStorm();
+            return trailer < until ? trailer : until;
         }
 
         Vector2 PointAtDistance(float distance)
@@ -777,6 +759,8 @@ namespace Caravans.Play
             if (!TriggersOn())
                 return;
             CatchCrossings();
+            CatchLegWeather();
+            CatchTrailerStorm();
             CatchMidpoint();
             CatchWeather();
         }
@@ -874,15 +858,25 @@ namespace Caravans.Play
                 return;
             if (skipLegEvents)
                 return;
-            EncounterCard card = TravelEvents.DrawWeather(
-                travelFrom,
-                travelTo,
-                weather,
-                RoadNear(LegProgress),
-                HasRunFlag,
-                CargoTypeOk,
-                BeatSkip(),
-                encounterRandom);
+            EncounterCard card = weather == WeatherKind.Fog
+                ? TravelEvents.DrawFog(
+                    travelFrom,
+                    travelTo,
+                    EventBiome(),
+                    RoadNear(LegProgress),
+                    HasRunFlag,
+                    CargoTypeOk,
+                    BeatSkip(),
+                    encounterRandom)
+                : TravelEvents.DrawWeather(
+                    travelFrom,
+                    travelTo,
+                    weather,
+                    RoadNear(LegProgress),
+                    HasRunFlag,
+                    CargoTypeOk,
+                    BeatSkip(),
+                    encounterRandom);
             TakeDrawn(card);
         }
 

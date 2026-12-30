@@ -537,7 +537,7 @@ namespace Caravans.Play
 
         public void SplitLandmarkHours(float steadyHours, RoadPace pace, out float dayHours, out float nightHours)
         {
-            float scale = TravelScale.TimeScale(WeatherOnSegment(RoadGraph.DockPoint(PlaceId.Westmark), RestPoint()));
+            float scale = TravelScale.TimeScale(ForecastSarnRoad(), Traveling && LegHeavy);
             float speed = Mathf.Max(0.01f, MoveSpeed(pace));
             float hours = steadyHours * Mathf.Max(0.01f, scale) / speed;
             TravelScale.SplitDayNight(Hour, hours, out dayHours, out nightHours);
@@ -845,8 +845,7 @@ namespace Caravans.Play
             cardIndex = 0;
             previewSteady = 0f;
             mapSteadyHours = steady;
-            LegWeather = WeatherOnSegment(mapFrom, mapTo);
-            LegScale = TravelScale.TimeScale(LegWeather);
+            BeginMapLegWeather();
             float day = TravelScale.BaseLegHours;
             if (day <= 0f)
                 day = 24f;
@@ -943,7 +942,7 @@ namespace Caravans.Play
 
         SupplyForecast ForecastLandmark(RoadPace pace, float steady, Vector2 from, Vector2 to)
         {
-            previewScale = TravelScale.TimeScale(WeatherOnSegment(from, to));
+            previewScale = TravelScale.TimeScale(ForecastSarnRoad(), Traveling && LegHeavy);
             previewSteady = steady;
             SupplyForecast forecast = ForecastRoad(PlaceId.Westmark, pace);
             previewSteady = 0f;
@@ -952,28 +951,14 @@ namespace Caravans.Play
 
         public WeatherKind ForecastSarnRoad()
         {
-            if (RestPending)
-                return WeatherOnSegment(RestPoint(), RoadGraph.DockPoint(GatePlace()));
-            return WeatherOnSegment(RoadGraph.DockPoint(GatePlace()), RestPoint());
+            if (Traveling)
+                return LegWeather;
+            return WeatherKind.Clear;
         }
 
         public string OutlookSarnLine()
         {
             return Describe(ForecastSarnRoad(), "Ahead: ", "The leg takes longer.");
-        }
-
-        WeatherKind WeatherOnSegment(Vector2 from, Vector2 to)
-        {
-            WeatherKind worst = WeatherKind.Clear;
-            for (int i = 0; i < 8; i++)
-            {
-                Vector2 point = Vector2.Lerp(from, to, i / 7f);
-                WeatherKind kind = WeatherAt(point);
-                if (TravelScale.Severity(kind) > TravelScale.Severity(worst))
-                    worst = kind;
-            }
-
-            return worst;
         }
 
         static Vector2 RestPoint()

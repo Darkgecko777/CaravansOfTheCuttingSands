@@ -590,18 +590,7 @@ namespace Caravans.Play
 
         bool TrailerStormOverlapsVision()
         {
-            IReadOnlyList<WeatherMass> masses = session.Masses;
-            float vision = session.VisionRadius();
-            Vector2 point = session.CaravanPoint;
-            for (int i = 0; i < masses.Count; i++)
-            {
-                WeatherMass mass = masses[i];
-                if (mass.Kind != WeatherKind.Sandstorm)
-                    continue;
-                return RoadPath.MapDistance(point, mass.Center) < vision + mass.Radius;
-            }
-
-            return false;
+            return session != null && session.WeatherAt(session.CaravanPoint) == WeatherKind.Sandstorm;
         }
 
         void TrailerSelectStocked(bool note)

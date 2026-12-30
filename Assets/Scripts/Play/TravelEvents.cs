@@ -254,6 +254,113 @@ namespace Caravans.Play
             return Draw("weather", from, to, "", null, null, weather.ToString().ToLowerInvariant(), nearPlaces, hasFlag, cargoOk, drawn, random, false);
         }
 
+        public static EncounterCard DrawFog(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random)
+        {
+            EnsureLoaded();
+            return DrawDampTied(from, to, biome, nearPlaces, hasFlag, cargoOk, drawn, random);
+        }
+
+        public static int SegmentCount(PlaceId from, PlaceId to)
+        {
+            TravelSegmentsFile.Segment[] order = Ordered(from, to);
+            if (order == null || order.Length == 0)
+                return 1;
+            return order.Length;
+        }
+
+        public static string SegmentTerrain(PlaceId from, PlaceId to, int index)
+        {
+            TravelSegmentsFile.Segment[] order = Ordered(from, to);
+            if (order == null || order.Length == 0)
+                return RoadGraph.IsSea(from, to) ? "Coast" : "Dry Scrub";
+            if (index < 0)
+                index = 0;
+            if (index >= order.Length)
+                index = order.Length - 1;
+            TravelSegmentsFile.Segment segment = order[index];
+            return segment == null || string.IsNullOrEmpty(segment.terrain) ? "Dry Scrub" : segment.terrain;
+        }
+
+        public static float SegmentShare(PlaceId from, PlaceId to, int index)
+        {
+            TravelSegmentsFile.Segment[] order = Ordered(from, to);
+            if (order == null || order.Length == 0)
+                return 1f;
+            if (index < 0 || index >= order.Length || order[index] == null)
+                return 0f;
+            return order[index].sharePercent / 100f;
+        }
+
+        public static int SegmentIndex(PlaceId from, PlaceId to, float fraction)
+        {
+            TravelSegmentsFile.Segment[] order = Ordered(from, to);
+            if (order == null || order.Length == 0)
+                return 0;
+            if (fraction < 0f)
+                fraction = 0f;
+            float acc = 0f;
+            for (int i = 0; i < order.Length; i++)
+            {
+                TravelSegmentsFile.Segment segment = order[i];
+                if (segment == null)
+                    continue;
+                acc += segment.sharePercent / 100f;
+                if (fraction < acc - 0.0000001f || i == order.Length - 1)
+                    return i;
+            }
+
+            return order.Length - 1;
+        }
+
+        static EncounterCard DrawDampTied(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random)
+        {
+            var ready = new List<EncounterCard>();
+            var weights = new List<float>();
+            float sum = 0f;
+            for (int i = 0; i < cards.Count; i++)
+            {
+                EncounterCard card = cards[i];
+                if (!string.Equals(card.status, "live", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                TravelDraw draw = card.draw;
+                if (draw == null || !Listed(draw.requiresCargoTypes, "Damp"))
+                    continue;
+                if (drawn != null && drawn.Contains(card.id))
+                    continue;
+                if (draw.biomes != null && draw.biomes.Length > 0 && !BiomePool(draw.biomes, biome))
+                    continue;
+                if (draw.nearPlaces != null && draw.nearPlaces.Length > 0 && !AnyListed(draw.nearPlaces, nearPlaces))
+                    continue;
+                if (!RoadOk(draw.requireRoads, from, to))
+                    continue;
+                if (!string.IsNullOrEmpty(draw.requireFlag) && (hasFlag == null || !hasFlag(draw.requireFlag)))
+                    continue;
+                if (!string.IsNullOrEmpty(draw.blockFlag) && hasFlag != null && hasFlag(draw.blockFlag))
+                    continue;
+                if (!CargoOk(draw.requiresCargoTypes, cargoOk))
+                    continue;
+                float weight = draw.weight > 0f ? draw.weight : 1f;
+                ready.Add(card);
+                weights.Add(weight);
+                sum += weight;
+            }
+
+            if (ready.Count == 0 || sum <= 0f)
+                return null;
+            if (random == null)
+                random = new System.Random();
+            double roll = random.NextDouble() * sum;
+            float acc = 0f;
+            for (int i = 0; i < ready.Count; i++)
+            {
+                acc += weights[i];
+                if (roll < acc)
+                    return ready[i];
+            }
+
+            return ready[ready.Count - 1];
+        }
+
         static EncounterCard Draw(string trigger, PlaceId from, PlaceId to, string biome, string fromTerrain, string toTerrain, string weatherName, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, bool crossing)
         {
             var ready = new List<EncounterCard>();

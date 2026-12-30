@@ -112,18 +112,7 @@ namespace Caravans.Play
 
         internal bool TrailerPlaceWeather(WeatherKind kind, Vector2 center, float radius, Vector2 velocity)
         {
-            if (!ShotPlaceWeather(kind, center, radius))
-                return false;
-            for (int i = 0; i < masses.Count; i++)
-            {
-                if (masses[i].Kind != kind)
-                    continue;
-                masses[i].Velocity = velocity;
-                Touch();
-                return true;
-            }
-
-            return false;
+            return ShotPlaceWeather(kind, center, radius);
         }
 
         internal void ShotSetBasis(int index, int basis)
@@ -220,17 +209,8 @@ namespace Caravans.Play
             line.Append('|').Append(GuardHired);
             line.Append('|').Append(WaterLitres.ToString("0.00", culture));
             line.Append('|').Append(RationKg.ToString("0.00", culture));
-            Vector2 storm = Vector2.zero;
-            for (int i = 0; i < masses.Count; i++)
-            {
-                if (masses[i].Kind != WeatherKind.Sandstorm)
-                    continue;
-                storm = masses[i].Center;
-                break;
-            }
-
-            line.Append('|').Append(storm.x.ToString("0.000", culture));
-            line.Append('|').Append(storm.y.ToString("0.000", culture));
+            line.Append('|').Append(((int)LegWeather).ToString(culture));
+            line.Append('|').Append(LegHeavy ? "1" : "0");
             return line.ToString();
         }
 
@@ -593,81 +573,26 @@ namespace Caravans.Play
 
         bool TrailerParkClear()
         {
-            bool storm = TrailerPlaceWeather(WeatherKind.Sandstorm, new Vector2(0.98f, 0.98f), 0.02f, Vector2.zero);
-            bool heat = TrailerPlaceWeather(WeatherKind.Heat, new Vector2(0.02f, 0.98f), 0.02f, Vector2.zero);
-            bool wind = TrailerPlaceWeather(WeatherKind.Wind, new Vector2(0.98f, 0.02f), 0.02f, Vector2.zero);
-            return storm && heat && wind;
+            PinClearOutlooks();
+            if (Traveling)
+                ApplyLegWeather(WeatherKind.Clear, false);
+            trailerStormHour = -1f;
+            Touch();
+            return true;
         }
 
         bool TrailerSkyClear()
         {
-            if (WeatherAt(CaravanPoint) != WeatherKind.Clear)
-                return false;
-            float vision = VisionRadius();
-            for (int i = 0; i < masses.Count; i++)
-            {
-                WeatherMass mass = masses[i];
-                if (RoadPath.MapDistance(CaravanPoint, mass.Center) < vision + mass.Radius)
-                    return false;
-            }
-
-            return true;
+            return WeatherAt(CaravanPoint) == WeatherKind.Clear;
         }
 
         bool TrailerPlaceIncomingSandstorm()
         {
-            const float radius = 0.10f;
-            const int horizon = 420;
-            float vision = TravelScale.VisionRadius(Hour, WeatherKind.Clear);
-            float distance = TravelDistance;
-            int bestScore = int.MaxValue;
-            Vector2 bestCenter = Vector2.zero;
-            Vector2 bestVelocity = Vector2.zero;
-            bool found = false;
-            float[] starts = { 0.12f, 0.13f, 0.14f, 0.15f };
-            float[] ends = { 0.04f, 0.05f, 0.07f };
-            for (int s = 0; s < starts.Length; s++)
-            {
-                if (starts[s] <= radius + 0.004f || starts[s] >= vision - 0.008f)
-                    continue;
-                for (int e = 0; e < ends.Length; e++)
-                {
-                    for (int step = 0; step < 24; step++)
-                    {
-                        float angle = step * Mathf.PI * 2f / 24f;
-                        Vector2 origin = RoadGraph.PointAlong(travelFrom, travelTo, distance);
-                        Vector2 later = RoadPointAfter(distance, horizon);
-                        Vector2 center = origin + MapOffset(angle, starts[s]);
-                        Vector2 final = later + MapOffset(angle, ends[e]);
-                        float hours = HoursForTicks(horizon);
-                        if (hours <= 0.0001f)
-                            continue;
-                        Vector2 velocity = (final - center) / hours;
-                        int entry;
-                        bool held;
-                        if (!ScoreStorm(distance, center, velocity, radius, vision, out entry, out held))
-                            continue;
-                        int score = Mathf.Abs(entry - 144);
-                        if (!held)
-                            score += 1000;
-                        if (entry < 120 || entry > 180)
-                            score += 500;
-                        if (score >= bestScore)
-                            continue;
-                        bestScore = score;
-                        bestCenter = center;
-                        bestVelocity = velocity;
-                        found = true;
-                    }
-                }
-            }
-
-            if (!found || bestScore >= 500)
+            if (!Traveling || WeatherAt(CaravanPoint) != WeatherKind.Clear)
                 return false;
-            if (WeatherAt(CaravanPoint) != WeatherKind.Clear)
-                return false;
-            return TrailerPlaceWeather(WeatherKind.Sandstorm, bestCenter, radius, bestVelocity)
-                && WeatherAt(CaravanPoint) == WeatherKind.Clear;
+            trailerStormHour = LegTravelHours + HoursForTicks(144);
+            Touch();
+            return true;
         }
 
         bool ScoreStorm(float distance, Vector2 center, Vector2 velocity, float radius, float vision, out int entry, out bool held)

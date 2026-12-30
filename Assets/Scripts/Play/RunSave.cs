@@ -125,6 +125,17 @@ namespace Caravans.Play
         public float travelDistance;
         public float legTravelHours;
         public int legWeather;
+        public bool legHeavy;
+        public bool legWeatherSet;
+        public int weatherSegment;
+        public int legSegments;
+        public int legKind0;
+        public int legKind1;
+        public int legKind2;
+        public bool legHeavy0;
+        public bool legHeavy1;
+        public bool legHeavy2;
+        public float trailerStormHour;
         public float legScale;
         public bool spent;
         public bool awaitingPace;

@@ -212,7 +212,7 @@ namespace Caravans.Play
                 return false;
             if (!Finite(save.legTravelHours) || save.legTravelHours < 0f)
                 return false;
-            if (save.legWeather < 0 || save.legWeather > (int)WeatherKind.Sandstorm)
+            if (save.legWeather < 0 || save.legWeather > (int)WeatherKind.Fog)
                 return false;
             if (!Finite(save.legScale) || save.legScale <= 0f)
                 return false;

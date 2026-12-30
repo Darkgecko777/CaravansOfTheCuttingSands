@@ -447,7 +447,8 @@ namespace Caravans.Play
             float storm = Mathf.Clamp01(weights.Sandstorm);
             float heat = Mathf.Clamp01(weights.Heat);
             float wind = Mathf.Clamp01(weights.Wind);
-            if (storm <= 0.001f && heat <= 0.001f && wind <= 0.001f)
+            float fog = Mathf.Clamp01(weights.Fog);
+            if (storm <= 0.001f && heat <= 0.001f && wind <= 0.001f && fog <= 0.001f)
             {
                 if (stormRoot != null)
                     stormRoot.gameObject.SetActive(false);
@@ -473,13 +474,18 @@ namespace Caravans.Play
 
             Color haze = WeatherLook.HazeColour(weights);
             stormHaze.color = haze;
-            stormHaze.enabled = haze.a >= 0.002f && storm > 0.001f;
+            stormHaze.enabled = haze.a >= 0.002f && (storm > 0.001f || fog > 0.001f);
 
             float tintAlpha = 0f;
             Color tint = Color.white;
             if (storm <= 0.001f)
             {
-                if (heat >= wind)
+                if (fog >= heat && fog >= wind)
+                {
+                    tint = new Color(0.82f, 0.84f, 0.86f, 1f);
+                    tintAlpha = Mathf.Min(0.22f, 0.22f * fog);
+                }
+                else if (heat >= wind)
                 {
                     tint = new Color(1f, 0.86f, 0.55f, 1f);
                     tintAlpha = Mathf.Min(0.12f, 0.12f * heat);

@@ -145,6 +145,12 @@ namespace Caravans.Play
         TextMeshProUGUI cargoText;
         TextMeshProUGUI outlookText;
         LayoutElement outlookFit;
+        TextMeshProUGUI weatherPredictText;
+        TextMeshProUGUI weatherChangeText;
+        TextMeshProUGUI travelTimeText;
+        HoverTooltip weatherPredictTip;
+        HoverTooltip travelTimeTip;
+        RectTransform gatesInfo;
         TextMeshProUGUI legText;
         TextMeshProUGUI standingText;
         TextMeshProUGUI patronText;
@@ -929,28 +935,47 @@ namespace Caravans.Play
             gatesSpot = gates.gameObject;
             gatesColumn = Child(gates, "Column");
             FillBody(gatesColumn, 0f, GatesPanelWidth);
-            FrameSheet(gatesColumn, true);
             var gatesLayout = gatesColumn.gameObject.AddComponent<VerticalLayoutGroup>();
             gatesLayout.spacing = 1f;
-            gatesLayout.padding = new RectOffset(16, 16, 2, 2);
+            gatesLayout.padding = new RectOffset(8, 8, 2, 2);
             gatesLayout.childAlignment = TextAnchor.UpperCenter;
             gatesLayout.childControlWidth = true;
             gatesLayout.childControlHeight = true;
             gatesLayout.childForceExpandWidth = true;
             gatesLayout.childForceExpandHeight = false;
-            outlookText = Body(gatesColumn, UiType.Body, TextAlignmentOptions.Center);
+            gatesInfo = Child(gatesColumn, "Info");
+            FrameSheet(gatesInfo, true);
+            var infoLayout = gatesInfo.gameObject.AddComponent<VerticalLayoutGroup>();
+            infoLayout.spacing = 4f;
+            infoLayout.padding = new RectOffset(16, 16, 12, 12);
+            infoLayout.childAlignment = TextAnchor.UpperCenter;
+            infoLayout.childControlWidth = true;
+            infoLayout.childControlHeight = true;
+            infoLayout.childForceExpandWidth = true;
+            infoLayout.childForceExpandHeight = false;
+            var infoFit = gatesInfo.gameObject.AddComponent<ContentSizeFitter>();
+            infoFit.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            infoFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            outlookText = Body(gatesInfo, UiType.Body, TextAlignmentOptions.Center);
             outlookText.color = Ink;
             outlookFit = outlookText.gameObject.AddComponent<LayoutElement>();
             outlookFit.preferredHeight = 36f;
             outlookFit.minHeight = 32f;
-            var spacer = Child(gatesColumn, "Spacer");
-            spacer.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
-            nextCampText = Body(gatesColumn, UiType.Body, TextAlignmentOptions.Center);
+            weatherPredictText = Body(gatesInfo, UiType.Body, TextAlignmentOptions.Center);
+            weatherPredictText.color = Ink;
+            weatherPredictText.raycastTarget = true;
+            weatherPredictTip = weatherPredictText.gameObject.AddComponent<HoverTooltip>();
+            weatherChangeText = Body(gatesInfo, UiType.Body, TextAlignmentOptions.Center);
+            weatherChangeText.color = Ink;
+            travelTimeText = Body(gatesInfo, UiType.Body, TextAlignmentOptions.Center);
+            travelTimeText.color = Ink;
+            travelTimeText.raycastTarget = true;
+            travelTimeTip = travelTimeText.gameObject.AddComponent<HoverTooltip>();
+            nextCampText = Body(gatesInfo, UiType.Body, TextAlignmentOptions.Center);
             nextCampText.color = Ink;
             nextCampText.richText = true;
-            var campFit = nextCampText.gameObject.AddComponent<LayoutElement>();
-            campFit.preferredHeight = 68f;
-            campFit.minHeight = 66f;
+            var spacer = Child(gatesColumn, "Spacer");
+            spacer.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
             scoutMarketButton = StackButton(gatesColumn, "Send a sand swift", PressScout);
             ButtonSkin.ApplyScrubstone(scoutMarketButton);
             scoutTip = scoutMarketButton.gameObject.AddComponent<HoverTooltip>();
@@ -2160,17 +2185,9 @@ namespace Caravans.Play
             ApplyGround(session.Dock);
             PaintStanding();
             PollRankToast();
-            if (session.Traveling)
-                outlookText.text = session.OutlookLine();
-            else if (sarnRoadLit)
-                outlookText.text = session.OutlookSarnLine();
-            else if (roadLit)
-                outlookText.text = session.OutlookLine(pendingDest);
-            else
-                outlookText.text = string.Empty;
-            string campLine = NextCampLine();
-            nextCampText.text = campLine;
-            nextCampText.gameObject.SetActive(!string.IsNullOrEmpty(campLine));
+            SyncRoads();
+            PlaceRoadButtons();
+            PaintGatesInfo();
             FitOutlook();
             PaintScoutGates();
             waterButton.GetComponentInChildren<TextMeshProUGUI>().text = FillLabel("Fill water", GoodId.Water, session.WaterLitres, session.KitWaterCapacity);
@@ -2180,8 +2197,6 @@ namespace Caravans.Play
             NoteSelection();
             RebuildLogbook();
             RebuildLore();
-            SyncRoads();
-            PlaceRoadButtons();
             if (introOpen)
             {
                 LockButtons();
@@ -3756,6 +3771,17 @@ namespace Caravans.Play
             roadsDock = session.Dock;
             roadsReady = true;
             PlaceRoadButtons();
+            SelectDefaultRoad();
+        }
+
+        void SelectDefaultRoad()
+        {
+            if (session == null || session.Traveling || roadLit || sarnRoadLit)
+                return;
+            if (neighborDests.Count == 0 || !session.CanTakeRoad())
+                return;
+            pendingDest = neighborDests[0];
+            roadLit = true;
         }
 
         void PlaceRoadButtons()
@@ -3772,6 +3798,8 @@ namespace Caravans.Play
             }
 
             PlaceSarnRoad(host, neighborRoads.Count);
+            if (!onMap && gatesInfo != null)
+                gatesInfo.SetSiblingIndex(neighborRoads.Count + (sarnRoadButton != null ? 1 : 0));
             if (mapRoads != null)
                 mapRoads.gameObject.SetActive(onMap);
         }
@@ -3827,18 +3855,104 @@ namespace Caravans.Play
             CommitEmbark();
         }
 
+        void PaintGatesInfo()
+        {
+            bool show = roadLit || sarnRoadLit;
+            if (gatesInfo != null)
+                gatesInfo.gameObject.SetActive(show);
+            if (!show)
+            {
+                if (outlookText != null)
+                    outlookText.text = string.Empty;
+                if (weatherPredictText != null)
+                    weatherPredictText.text = string.Empty;
+                if (weatherChangeText != null)
+                    weatherChangeText.text = string.Empty;
+                if (travelTimeText != null)
+                    travelTimeText.text = string.Empty;
+                if (nextCampText != null)
+                    nextCampText.gameObject.SetActive(false);
+                return;
+            }
+
+            string campLine = NextCampLine();
+            if (nextCampText != null)
+            {
+                nextCampText.text = campLine;
+                nextCampText.gameObject.SetActive(!string.IsNullOrEmpty(campLine));
+            }
+
+            if (sarnRoadLit)
+            {
+                if (outlookText != null)
+                {
+                    outlookText.gameObject.SetActive(true);
+                    outlookText.text = session.OutlookSarnLine();
+                }
+
+                if (weatherPredictText != null)
+                    weatherPredictText.gameObject.SetActive(false);
+                if (weatherChangeText != null)
+                    weatherChangeText.gameObject.SetActive(false);
+                if (travelTimeText != null)
+                    travelTimeText.gameObject.SetActive(false);
+                return;
+            }
+
+            if (outlookText != null)
+                outlookText.gameObject.SetActive(false);
+            if (weatherPredictText != null)
+            {
+                weatherPredictText.gameObject.SetActive(true);
+                weatherPredictText.text = session.GatesWeatherLine(pendingDest);
+            }
+
+            string change = session.GatesChangeLine(pendingDest);
+            if (weatherChangeText != null)
+            {
+                weatherChangeText.text = change;
+                weatherChangeText.gameObject.SetActive(!string.IsNullOrEmpty(change));
+            }
+
+            if (travelTimeText != null)
+            {
+                travelTimeText.gameObject.SetActive(true);
+                travelTimeText.text = session.GatesTravelLine(pendingDest);
+            }
+
+            if (weatherPredictTip != null)
+                weatherPredictTip.SetText(session.GatesWeatherTip(pendingDest));
+            if (travelTimeTip != null)
+                travelTimeTip.SetText(session.GatesRationTip(pendingDest));
+        }
+
         void FitOutlook()
         {
-            if (outlookText == null || outlookFit == null)
-                return;
-            float width = outlookText.rectTransform.rect.width;
-            if (width < 200f)
-                width = GatesPanelRight - FrameGap - 32f;
-            float height = Mathf.Ceil(outlookText.GetPreferredValues(outlookText.text, width, 0f).y);
-            outlookFit.preferredHeight = height;
-            outlookFit.minHeight = height;
+            FitGatesLine(outlookText, outlookFit);
+            FitGatesLine(weatherPredictText, null);
+            FitGatesLine(weatherChangeText, null);
+            FitGatesLine(travelTimeText, null);
+            FitGatesLine(nextCampText, null);
+            if (gatesInfo != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(gatesInfo);
             if (gatesColumn != null)
                 LayoutRebuilder.ForceRebuildLayoutImmediate(gatesColumn);
+        }
+
+        void FitGatesLine(TextMeshProUGUI line, LayoutElement fit)
+        {
+            if (line == null || !line.gameObject.activeSelf)
+                return;
+            float width = line.rectTransform.rect.width;
+            if (width < 200f)
+                width = GatesPanelRight - FrameGap - 32f;
+            float height = Mathf.Ceil(line.GetPreferredValues(line.text, width, 0f).y);
+            if (fit == null)
+                fit = line.GetComponent<LayoutElement>();
+            if (fit == null)
+                fit = line.gameObject.AddComponent<LayoutElement>();
+            fit.preferredHeight = height;
+            fit.minHeight = height;
         }
 
         string NextCampLine()

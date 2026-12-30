@@ -368,6 +368,11 @@ namespace Caravans.Play
 
         public static float DecayRatePerHour(GoodId good, string weather, string biome, bool night, bool town)
         {
+            return DecayRatePerHour(good, weather, biome, night, town, false);
+        }
+
+        public static float DecayRatePerHour(GoodId good, string weather, string biome, bool night, bool town, bool heavy)
+        {
             DecayKind kind = DecayTypeOf(good);
             float basis = DecayValue("base", kind.ToString(), 0f);
             if (basis <= 0f)
@@ -377,7 +382,7 @@ namespace Caravans.Play
             float mult = DecayMult(good);
             if (town)
                 return effectiveBase * mult * file.townRate;
-            float weatherFactor = DecayValue("weather", kind + "|" + weather, 1f);
+            float weatherFactor = Climate.ScaleExtra(DecayValue("weather", kind + "|" + weather, 1f), heavy);
             float biomeFactor = string.IsNullOrEmpty(biome) ? 1f : DecayValue("biome", kind + "|" + biome, 1f);
             float effectiveWeather = night ? 1f + (weatherFactor - 1f) * file.nightWeather : weatherFactor;
             float combined = effectiveWeather * biomeFactor;
@@ -483,6 +488,9 @@ namespace Caravans.Play
                     break;
                 case WeatherKind.Sandstorm:
                     line = "Sandstorm. Goods that foul go bad three times as fast, and goods that crack go bad a fifth faster. You use water as normal. At night the storm does half as much harm.";
+                    break;
+                case WeatherKind.Fog:
+                    line = "Fog. Goods that damp go bad two and a half times as fast. You use water as normal. At night the fog does half as much harm.";
                     break;
                 default:
                     line = "Clear. No extra harm to cargo, and you use water as normal.";

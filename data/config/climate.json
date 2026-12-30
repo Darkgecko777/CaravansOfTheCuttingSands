@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "forecastAccuracy": 0.7,
+  "forecastLikelyHours": 48,
+  "lightChance": 0.65,
+  "heavyChance": 0.35,
+  "lightScale": 0.7,
+  "heavyScale": 1.6,
+  "clearFloor": 10,
+  "hotHeat": 1.5,
+  "windyWind": 1.4,
+  "windySandstorm": 1.4,
+  "coolFog": 1.6,
+  "coolHeat": 0.6,
+  "hotMonths": 3,
+  "windyMonths": 3,
+  "biomes": [
+    { "biome": "Dune Sea", "clear": 15, "heat": 25, "wind": 25, "sandstorm": 35, "fog": 0 },
+    { "biome": "Salt Flats", "clear": 15, "heat": 40, "wind": 20, "sandstorm": 10, "fog": 15 },
+    { "biome": "Badlands", "clear": 20, "heat": 30, "wind": 30, "sandstorm": 20, "fog": 0 },
+    { "biome": "Dry Scrub", "clear": 25, "heat": 30, "wind": 30, "sandstorm": 15, "fog": 0 },
+    { "biome": "Highlands", "clear": 30, "heat": 10, "wind": 45, "sandstorm": 5, "fog": 10 },
+    { "biome": "Coast", "clear": 20, "heat": 10, "wind": 25, "sandstorm": 5, "fog": 40 }
+  ]
+}

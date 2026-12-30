@@ -242,26 +242,16 @@ namespace Caravans.Play.Tests
 
             var session = new CaravanSession();
             session.ShotResetWeather();
-            Assert.AreEqual(3, session.Masses.Count);
-            ExpectMass(session.Masses[0], WeatherKind.Sandstorm, new Vector2(0.82f, 0.72f), 0.16f, new Vector2(-0.004f, 0.002f));
-            ExpectMass(session.Masses[1], WeatherKind.Heat, new Vector2(0.16f, 0.88f), 0.18f, new Vector2(0.006f, -0.002f));
-            ExpectMass(session.Masses[2], WeatherKind.Wind, new Vector2(0.72f, 0.08f), 0.14f, new Vector2(-0.004f, 0.003f));
-
-            Vector2 velocity = session.Masses[0].Velocity;
+            Assert.AreEqual(WeatherKind.Clear, session.WeatherForecast(PlaceId.Draven));
+            Assert.IsTrue(session.DepartTo(PlaceId.Draven));
+            Assert.AreEqual(WeatherKind.Clear, session.WeatherAt(session.CaravanPoint));
             Assert.IsTrue(session.ShotPlaceWeather(WeatherKind.Sandstorm, RoadGraph.DockPoint(PlaceId.Kharun), 0.10f));
-            Assert.AreEqual(3, session.Masses.Count);
-            Assert.AreEqual(velocity, session.Masses[0].Velocity);
             Assert.AreEqual(WeatherKind.Sandstorm, session.WeatherAt(session.CaravanPoint));
             Assert.AreEqual(0.07f, session.VisionRadius(), 0.0001f);
 
-            session.ShotResetWeather();
-            Assert.AreEqual(3, session.Masses.Count);
-            ExpectMass(session.Masses[0], WeatherKind.Sandstorm, new Vector2(0.82f, 0.72f), 0.16f, new Vector2(-0.004f, 0.002f));
-            ExpectMass(session.Masses[1], WeatherKind.Heat, new Vector2(0.16f, 0.88f), 0.18f, new Vector2(0.006f, -0.002f));
-            ExpectMass(session.Masses[2], WeatherKind.Wind, new Vector2(0.72f, 0.08f), 0.14f, new Vector2(-0.004f, 0.003f));
-
-            Assert.IsFalse(session.ShotPlaceWeather(WeatherKind.Clear, Vector2.zero, 0.1f));
-            Assert.AreEqual(3, session.Masses.Count);
+            session.ShotEnsureClear();
+            Assert.AreEqual(WeatherKind.Clear, session.WeatherAt(session.CaravanPoint));
+            Assert.IsFalse(new CaravanSession().ShotPlaceWeather(WeatherKind.Clear, Vector2.zero, 0.1f));
         }
 
         static Color Noon()
@@ -317,14 +307,6 @@ namespace Caravans.Play.Tests
             if (value <= 0.03928f)
                 return value / 12.92f;
             return Mathf.Pow((value + 0.055f) / 1.055f, 2.4f);
-        }
-
-        static void ExpectMass(WeatherMass mass, WeatherKind kind, Vector2 center, float radius, Vector2 velocity)
-        {
-            Assert.AreEqual(kind, mass.Kind);
-            Assert.AreEqual(center, mass.Center);
-            Assert.AreEqual(radius, mass.Radius, 0.0001f);
-            Assert.AreEqual(velocity, mass.Velocity);
         }
 
         static float AlphaAt(Texture2D texture, int x, int y)

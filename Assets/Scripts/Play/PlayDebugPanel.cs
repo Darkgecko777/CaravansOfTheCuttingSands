@@ -226,6 +226,7 @@ namespace Caravans.Play
 
             AddHeader(content, "Travel");
             nextButton = AddButton(content, "Next segment", 0f, NextSegment);
+            AddWeatherButtons(content);
             var terrainRow = Row(content, "TerrainRow", 36f);
             terrainButton = AddButton(terrainRow, "Terrain", 0f, ToggleTerrainList);
             terrainLabel = terrainButton.GetComponentInChildren<TextMeshProUGUI>();
@@ -496,6 +497,44 @@ namespace Caravans.Play
             bool show = !placeList.gameObject.activeSelf;
             CloseLists();
             placeList.gameObject.SetActive(show);
+        }
+
+        void AddWeatherButtons(RectTransform content)
+        {
+            AddHeader(content, "Weather");
+            AddButton(content, "Re-roll forecasts", 0f, delegate
+            {
+                if (session != null)
+                    session.DebugRerollForecasts();
+            });
+            AddButton(content, "Re-roll weather now", 0f, delegate
+            {
+                if (session != null)
+                    session.DebugRerollWeather();
+            });
+            AddWeatherKindRow(content, WeatherKind.Clear);
+            AddWeatherKindRow(content, WeatherKind.Heat);
+            AddWeatherKindRow(content, WeatherKind.Wind);
+            AddWeatherKindRow(content, WeatherKind.Sandstorm);
+            AddWeatherKindRow(content, WeatherKind.Fog);
+        }
+
+        void AddWeatherKindRow(RectTransform content, WeatherKind kind)
+        {
+            var row = Row(content, kind + "Row", 36f);
+            WeatherKind captured = kind;
+            AddButton(row, Climate.Name(kind) + " light", 0f, delegate
+            {
+                if (session != null)
+                    session.DebugSetWeather(captured, false);
+            });
+            if (kind == WeatherKind.Clear)
+                return;
+            AddButton(row, Climate.Name(kind) + " heavy", 0f, delegate
+            {
+                if (session != null)
+                    session.DebugSetWeather(captured, true);
+            });
         }
 
         void CloseLists()

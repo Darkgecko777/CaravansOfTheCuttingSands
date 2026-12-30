@@ -695,8 +695,7 @@ namespace Caravans.Play
                 return 0f;
             if (RoadGraph.IsSea(Dock, destination) || RoadGraph.Length(Dock, destination) <= 0.000001f)
                 return 0f;
-            float scale = TravelScale.TimeScale(WeatherOn(Dock, destination));
-            return RoadGraph.Hours(Dock, destination) * Mathf.Max(0.01f, scale) / speed;
+            return RoadHours(Dock, destination, pace);
         }
 
         static float RoadNeed(float dayHours, float nightHours, float paceKit, float dayKit, float daily)

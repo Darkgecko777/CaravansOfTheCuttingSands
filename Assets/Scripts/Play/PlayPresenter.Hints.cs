@@ -391,7 +391,7 @@ namespace Caravans.Play
                 if (!TravelScale.IsDayHour(session.Hour))
                     geshNight = true;
                 WeatherKind sky = session.WeatherAt(session.CaravanPoint);
-                if (sky == WeatherKind.Heat || sky == WeatherKind.Wind || sky == WeatherKind.Sandstorm)
+                if (sky == WeatherKind.Heat || sky == WeatherKind.Wind || sky == WeatherKind.Sandstorm || sky == WeatherKind.Fog)
                     geshWeather = true;
             }
 

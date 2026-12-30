@@ -28,6 +28,7 @@ namespace Caravans.Play
         static PlaceBlurbsFile placeBlurbs;
         static LoreBookFile loreBook;
         static WeatherLookFile weatherLook;
+        static ClimateFile climate;
         static MapTokenFile mapTokens;
         static ActionsFile actions;
         static MountCatalog mounts;
@@ -51,6 +52,11 @@ namespace Caravans.Play
         public static WeatherFile Weather
         {
             get { EnsureLoaded(); return weather; }
+        }
+
+        public static ClimateFile Climate
+        {
+            get { EnsureLoaded(); return climate; }
         }
 
         public static TravelFile Travel
@@ -272,6 +278,7 @@ namespace Caravans.Play
             placeBlurbs = null;
             loreBook = null;
             weatherLook = null;
+            climate = null;
             mapTokens = null;
             actions = null;
             mounts = null;
@@ -303,10 +310,16 @@ namespace Caravans.Play
                 "influenceKeep", "tavernStock", "cityCap", "villagePostCap", "refillDays",
                 "salePitchLow", "salePitchHigh", "salePitchLowCoin", "salePitchHighCoin");
             weather = Read<WeatherFile>("weather.json",
-                "heatStretch", "windStretch", "sandstormStretch",
+                "heatStretch", "windStretch", "sandstormStretch", "fogStretch",
                 "visionDay", "visionNight", "visionSandstorm",
                 "sandstormNearStartChance", "mildNearStartChance", "massMinSeparation",
                 "sandstormNearHours", "mildNearHours");
+            climate = Read<ClimateFile>("climate.json",
+                "schemaVersion", "forecastAccuracy", "forecastLikelyHours",
+                "lightChance", "heavyChance", "lightScale", "heavyScale", "clearFloor",
+                "hotHeat", "windyWind", "windySandstorm", "coolFog", "coolHeat",
+                "hotMonths", "windyMonths", "biomes", "biome",
+                "clear", "heat", "wind", "sandstorm", "fog");
             travel = Read<TravelFile>("travel.json",
                 "startingCoin", "wagonSpace", "wagonWeight",
                 "dayHours", "morningHour", "nightHour", "realSeconds", "seaHourFloor",
@@ -357,6 +370,7 @@ namespace Caravans.Play
                 "sandstormGrade", "sandstormGradeStrength", "sandstormHaze", "sandstormHazeAlpha",
                 "heatGrade", "heatGradeStrength", "heatHaze", "heatHazeAlpha",
                 "windGrade", "windGradeStrength", "windHaze", "windHazeAlpha",
+                "fogGrade", "fogGradeStrength", "fogHaze", "fogHazeAlpha",
                 "hazeCenterRatio",
                 "massSandstorm", "massSandstormAlpha", "massHeat", "massHeatAlpha", "massWind", "massWindAlpha",
                 "massCore", "noiseScale", "noiseStrength", "noiseSeed");
@@ -624,6 +638,7 @@ namespace Caravans.Play
         public float heatStretch;
         public float windStretch;
         public float sandstormStretch;
+        public float fogStretch;
         public float visionDay;
         public float visionNight;
         public float visionSandstorm;

@@ -145,20 +145,7 @@ namespace Caravans.Play
             save.npcs = new RunSave.NpcRow[npcs.Count];
             for (int i = 0; i < npcs.Count; i++)
                 save.npcs[i] = CaptureNpc(npcs[i]);
-            save.weather = new RunSave.WeatherRow[masses.Count];
-            for (int i = 0; i < masses.Count; i++)
-            {
-                WeatherMass mass = masses[i];
-                save.weather[i] = new RunSave.WeatherRow
-                {
-                    kind = mass == null ? 0 : (int)mass.Kind,
-                    centerX = mass == null ? 0f : mass.Center.x,
-                    centerY = mass == null ? 0f : mass.Center.y,
-                    radius = mass == null ? 0.1f : mass.Radius,
-                    velocityX = mass == null ? 0f : mass.Velocity.x,
-                    velocityY = mass == null ? 0f : mass.Velocity.y
-                };
-            }
+            save.weather = new RunSave.WeatherRow[0];
 
             save.kharunPoints = kharunPoints;
             var flags = new System.Collections.Generic.List<string>(runFlags);
@@ -303,18 +290,6 @@ namespace Caravans.Play
             for (int i = 0; i < save.npcs.Length; i++)
                 npcs.Add(RestoreNpc(save.npcs[i]));
             StampNpcMasters();
-            masses.Clear();
-            for (int i = 0; i < save.weather.Length; i++)
-            {
-                RunSave.WeatherRow row = save.weather[i];
-                masses.Add(new WeatherMass
-                {
-                    Kind = (WeatherKind)row.kind,
-                    Center = new Vector2(row.centerX, row.centerY),
-                    Radius = row.radius,
-                    Velocity = new Vector2(row.velocityX, row.velocityY)
-                });
-            }
 
             kharunPoints = save.kharunPoints;
             runFlags.Clear();
@@ -387,6 +362,12 @@ namespace Caravans.Play
             ApplyGates(save);
             if (save.onRoad)
                 ApplyRoad(save);
+            else
+            {
+                RollDockWeather();
+                if (save.legWeatherSet)
+                    ApplyLegWeather(ClampWeather(save.legWeather), save.legHeavy);
+            }
             Touch();
         }
 
@@ -397,7 +378,18 @@ namespace Caravans.Play
             save.travelDistance = TravelDistance;
             save.legTravelHours = LegTravelHours;
             save.legWeather = (int)LegWeather;
+            save.legHeavy = LegHeavy;
+            save.legWeatherSet = true;
             save.legScale = LegScale;
+            save.weatherSegment = weatherSegment;
+            save.legSegments = legSegments;
+            save.legKind0 = (int)legKinds[0];
+            save.legKind1 = (int)legKinds[1];
+            save.legKind2 = (int)legKinds[2];
+            save.legHeavy0 = legHeavies[0];
+            save.legHeavy1 = legHeavies[1];
+            save.legHeavy2 = legHeavies[2];
+            save.trailerStormHour = trailerStormHour;
             save.awaitingPace = AwaitingPace;
             save.campPending = CampPending;
             save.playbackPace = Pace;
@@ -581,11 +573,7 @@ namespace Caravans.Play
             if (edgeLength > 0f && TravelDistance > edgeLength)
                 TravelDistance = edgeLength;
             LegTravelHours = save.legTravelHours < 0f ? 0f : save.legTravelHours;
-            int weather = save.legWeather;
-            if (weather < 0 || weather > (int)WeatherKind.Sandstorm)
-                weather = 0;
-            LegWeather = (WeatherKind)weather;
-            LegScale = save.legScale > 0.000001f ? save.legScale : 1f;
+            RestoreSavedLegWeather(save);
             AwaitingPace = save.awaitingPace;
             CampPending = save.campPending;
             Pace = save.playbackPace;
@@ -611,7 +599,7 @@ namespace Caravans.Play
             scriptedFired = save.scriptedFired;
             skipLegEvents = save.skipLegEvents;
             int weatherNow = save.lastWeather;
-            if (weatherNow < 0 || weatherNow > (int)WeatherKind.Sandstorm)
+            if (weatherNow < 0 || weatherNow > (int)WeatherKind.Fog)
                 weatherNow = 0;
             lastWeather = (WeatherKind)weatherNow;
             eventDestKnown = save.eventDestKnown;

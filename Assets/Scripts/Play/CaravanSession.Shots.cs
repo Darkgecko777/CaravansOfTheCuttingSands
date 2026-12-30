@@ -13,7 +13,7 @@ namespace Caravans.Play
             OpenShelves();
             BindStreams(EditorShotSeed);
             SpawnNpcs();
-            SeedFixedWeather();
+            PinClearOutlooks();
         }
 
         PlaceId[] shotNpcDock;
@@ -330,6 +330,7 @@ namespace Caravans.Play
             encounterArmed = false;
             Pace = 1;
             TravelDistance = 0f;
+            RollDockWeather();
             Touch();
         }
 
@@ -370,41 +371,29 @@ namespace Caravans.Play
 
         internal bool ShotPlaceWeather(WeatherKind kind, Vector2 center, float radius)
         {
-            for (int i = 0; i < masses.Count; i++)
-            {
-                WeatherMass mass = masses[i];
-                if (mass.Kind != kind)
-                    continue;
-                mass.Center = center;
-                mass.Radius = radius;
-                Touch();
-                return true;
-            }
-
-            return false;
+            if (!Traveling)
+                return false;
+            ApplyLegWeather(kind, false);
+            lastWeather = kind;
+            Touch();
+            return true;
         }
 
         internal void ShotResetWeather()
         {
-            SeedFixedWeather();
+            PinClearOutlooks();
+            if (Traveling)
+                ApplyLegWeather(WeatherKind.Clear, false);
             Touch();
         }
 
         internal void ShotEnsureClear()
         {
-            Vector2 point = CaravanPoint;
-            bool moved = false;
-            for (int i = 0; i < masses.Count; i++)
-            {
-                WeatherMass mass = masses[i];
-                if (RoadPath.MapDistance(point, mass.Center) > mass.Radius)
-                    continue;
-                mass.Center = new Vector2(0.04f + 0.08f * i, 0.04f);
-                moved = true;
-            }
-
-            if (moved)
-                Touch();
+            if (Traveling)
+                ApplyLegWeather(WeatherKind.Clear, false);
+            else
+                PinClearOutlooks();
+            Touch();
         }
 
         internal void ShotDressLore()

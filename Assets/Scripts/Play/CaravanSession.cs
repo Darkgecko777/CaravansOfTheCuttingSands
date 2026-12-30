@@ -13,7 +13,8 @@ namespace Caravans.Play
         Clear,
         Heat,
         Wind,
-        Sandstorm
+        Sandstorm,
+        Fog
     }
 
     public enum RoadPace
@@ -21,14 +22,6 @@ namespace Caravans.Play
         Careful,
         Steady,
         Rush
-    }
-
-    public sealed class WeatherMass
-    {
-        public WeatherKind Kind;
-        public Vector2 Center;
-        public float Radius;
-        public Vector2 Velocity;
     }
 
     public struct Shelf
@@ -105,7 +98,6 @@ namespace Caravans.Play
         }
         bool tavernEntrySeen;
         readonly List<NpcCaravan> npcs = new List<NpcCaravan>();
-        readonly List<WeatherMass> masses = new List<WeatherMass>();
 
         PlaceId travelFrom;
         PlaceId travelTo;
@@ -175,11 +167,6 @@ namespace Caravans.Play
         }
         bool friendOfBandits;
         readonly HashSet<string> runFlags = new HashSet<string>(System.StringComparer.Ordinal);
-
-        public IReadOnlyList<WeatherMass> Masses
-        {
-            get { return masses; }
-        }
 
         public int NpcCount
         {
@@ -1665,7 +1652,11 @@ namespace Caravans.Play
                     if (untilEvent <= until + 0.00001f && encounterArmed)
                         OpenScheduledEncounter();
                     else
+                    {
+                        CatchLegWeather();
+                        CatchTrailerStorm();
                         CatchTriggers();
+                    }
                     if (HoldTravel || deathPending)
                         return;
                     continue;
@@ -1673,6 +1664,8 @@ namespace Caravans.Play
 
                 MoveRoadHours(left);
                 left = 0f;
+                CatchLegWeather();
+                CatchTrailerStorm();
                 CatchTriggers();
             }
 
@@ -1746,7 +1739,6 @@ namespace Caravans.Play
             }
 
             foragedThisCamp = false;
-            ResampleWeather();
             AwaitingPace = true;
             HoldTravel = true;
             lastNotice = CampSentence(hours);
@@ -1931,66 +1923,6 @@ namespace Caravans.Play
             Touch();
         }
 
-        public WeatherKind WeatherAt(Vector2 topLeft)
-        {
-            WeatherKind best = WeatherKind.Clear;
-            float bestDist = float.MaxValue;
-            for (int i = 0; i < masses.Count; i++)
-            {
-                WeatherMass mass = masses[i];
-                float dist = RoadPath.MapDistance(topLeft, mass.Center);
-                if (dist > mass.Radius)
-                    continue;
-                int severity = TravelScale.Severity(mass.Kind);
-                int bestSeverity = TravelScale.Severity(best);
-                if (severity > bestSeverity || (severity == bestSeverity && dist < bestDist))
-                {
-                    best = mass.Kind;
-                    bestDist = dist;
-                }
-            }
-
-            return best;
-        }
-
-        public WeatherKind WeatherAlongRoad()
-        {
-            if (OnMapLeg())
-                return WeatherOnSegment(mapFrom, mapTo);
-            if (Traveling)
-                return WeatherOn(travelFrom, travelTo);
-            return WeatherKind.Clear;
-        }
-
-        public WeatherKind WeatherForecast(PlaceId dest)
-        {
-            if (OnMapLeg())
-                return WeatherOnSegment(mapFrom, mapTo);
-            if (Traveling)
-                return WeatherOn(travelFrom, travelTo);
-            return WeatherOn(Dock, dest);
-        }
-
-        public string OutlookLine()
-        {
-            return Describe(WeatherAlongRoad(), "Ahead: ", "The leg takes longer.");
-        }
-
-        public string OutlookLine(PlaceId dest)
-        {
-            return Describe(WeatherForecast(dest), "Ahead: ", "The leg takes longer.");
-        }
-
-        public string LegWeatherLine()
-        {
-            return Describe(LegWeather, "On this leg: ", "It takes longer.");
-        }
-
-        public float VisionRadius()
-        {
-            return TravelScale.VisionRadius(Hour, WeatherAt(CaravanPoint));
-        }
-
         public static string PlaceName(PlaceId place)
         {
             return EconomyCatalog.PlaceName(place);
@@ -2023,8 +1955,7 @@ namespace Caravans.Play
             Traveling = true;
             CampPending = false;
             AwaitingPace = false;
-            LegWeather = WeatherOn(travelFrom, travelTo);
-            LegScale = TravelScale.TimeScale(LegWeather);
+            BeginLegWeather(destination);
             Pace = 1;
             HoldTravel = false;
             LegTravelHours = 0f;
@@ -2401,6 +2332,7 @@ namespace Caravans.Play
             ClearHaggle();
             townRestFilledActions = false;
             InspectOnArrival();
+            RollDockWeather();
             MarkSaveDue();
             Touch();
         }
@@ -2431,8 +2363,7 @@ namespace Caravans.Play
             }
             else if (RoadGraph.Connects(Dock, destination))
             {
-                float scale = TravelScale.TimeScale(WeatherOn(Dock, destination));
-                leg = RoadGraph.Hours(Dock, destination) * Mathf.Max(0.01f, scale) / speed;
+                leg = RoadHours(Dock, destination, pace);
             }
             else
             {
@@ -2519,7 +2450,6 @@ namespace Caravans.Play
                 Consider(ref step, ref hit, toMorning, 1);
                 Consider(ref step, ref hit, toNight, 2);
                 MoveNpcs(step);
-                MoveWeather(step);
                 Drink(step);
                 left -= step;
                 if (hit == 3)
@@ -2740,7 +2670,7 @@ namespace Caravans.Play
                 Vector2 point = length <= 0.000001f
                     ? CaravanPoint
                     : RoadGraph.PointAlong(travelFrom, travelTo, Mathf.Min(distance, length));
-                ApplyCargoDecay(step, WeatherAt(point).ToString(), RoadBiome(fraction), night, false);
+                ApplyCargoDecay(step, WeatherOnLeg(fraction).ToString(), RoadBiome(fraction), night, false, HeavyOnLeg(fraction));
                 left -= step;
                 hour = WrapHour(hour + step);
                 distance += DistanceAt(step, speed);
@@ -2767,19 +2697,19 @@ namespace Caravans.Play
                 float step = left < toClock ? left : toClock;
                 if (step <= 0.00001f)
                     step = left;
-                ApplyCargoDecay(step, weather, biome, night, town);
+                ApplyCargoDecay(step, weather, biome, night, town, town ? false : LegHeavy);
                 left -= step;
                 hour = WrapHour(hour + step);
             }
         }
 
-        void ApplyCargoDecay(float hours, string weather, string biome, bool night, bool town)
+        void ApplyCargoDecay(float hours, string weather, string biome, bool night, bool town, bool heavy)
         {
             if (hours <= 0f)
                 return;
             for (int i = stacks.Count - 1; i >= 0; i--)
             {
-                float rate = EconomyCatalog.DecayRatePerHour(stacks[i].Good, weather, biome, night, town);
+                float rate = EconomyCatalog.DecayRatePerHour(stacks[i].Good, weather, biome, night, town, heavy);
                 if (rate <= 0f)
                     continue;
                 CargoUnit unit = stacks[i];
@@ -3558,42 +3488,6 @@ namespace Caravans.Play
             return (price * percent + 50) / 100;
         }
 
-        void ResampleWeather()
-        {
-            WeatherKind again = WeatherAlongRoad();
-            if (TravelScale.Severity(again) > TravelScale.Severity(LegWeather))
-            {
-                LegWeather = again;
-                LegScale = TravelScale.TimeScale(again);
-            }
-        }
-
-        WeatherKind WeatherOn(PlaceId from, PlaceId to)
-        {
-            WeatherKind worst = WeatherKind.Clear;
-            IReadOnlyList<Vector2> samples = RoadGraph.Samples(from, to);
-            for (int i = 0; i < samples.Count; i++)
-            {
-                WeatherKind kind = WeatherAt(samples[i]);
-                if (TravelScale.Severity(kind) > TravelScale.Severity(worst))
-                    worst = kind;
-            }
-
-            return worst;
-        }
-
-        void MoveWeather(float hours)
-        {
-            for (int i = 0; i < masses.Count; i++)
-            {
-                WeatherMass mass = masses[i];
-                Vector2 next = mass.Center + mass.Velocity * hours;
-                next.x = Mathf.Repeat(next.x, 1f);
-                next.y = Mathf.Repeat(next.y, 1f);
-                mass.Center = next;
-            }
-        }
-
         void OpenShelves()
         {
             for (int place = 0; place < WorldIds.PlaceCount; place++)
@@ -3683,9 +3577,11 @@ namespace Caravans.Play
             BindStreams(seed);
             kitFactor = 1f;
             LegWeather = WeatherKind.Clear;
+            LegHeavy = false;
             LegScale = 1f;
             House = null;
-            SeedWeather();
+            pinClearWeather = false;
+            RollDockWeather();
             SpawnNpcs();
             ClearMapProgress();
             NoteVisit(PlaceId.Kharun);
@@ -3717,265 +3613,6 @@ namespace Caravans.Play
         {
             NoteHoard();
             Revision += 1;
-        }
-
-        void SeedWeather()
-        {
-            GameConfig.EnsureLoaded();
-            if (weatherRandom == null)
-                weatherRandom = RunRandom.ForStream(runSeed == 0 ? 1 : runSeed, 0x57EA7E12UL);
-            masses.Clear();
-            WeatherFile weather = GameConfig.Weather;
-            bool stormNear = weatherRandom.NextDouble() < weather.sandstormNearStartChance;
-            bool heatNear = weatherRandom.NextDouble() < weather.mildNearStartChance;
-            bool windNear = weatherRandom.NextDouble() < weather.mildNearStartChance;
-            PlaceSeededMass(WeatherKind.Sandstorm, 0.16f, 0.00447f, stormNear, weather.sandstormNearHours, true);
-            PlaceSeededMass(WeatherKind.Heat, 0.18f, 0.00632f, heatNear, weather.mildNearHours, false);
-            PlaceSeededMass(WeatherKind.Wind, 0.14f, 0.005f, windNear, weather.mildNearHours, false);
-        }
-
-        void SeedFixedWeather()
-        {
-            masses.Clear();
-            masses.Add(new WeatherMass
-            {
-                Kind = WeatherKind.Sandstorm,
-                Center = new Vector2(0.82f, 0.72f),
-                Radius = 0.16f,
-                Velocity = new Vector2(-0.004f, 0.002f)
-            });
-            masses.Add(new WeatherMass
-            {
-                Kind = WeatherKind.Heat,
-                Center = new Vector2(0.16f, 0.88f),
-                Radius = 0.18f,
-                Velocity = new Vector2(0.006f, -0.002f)
-            });
-            masses.Add(new WeatherMass
-            {
-                Kind = WeatherKind.Wind,
-                Center = new Vector2(0.72f, 0.08f),
-                Radius = 0.14f,
-                Velocity = new Vector2(-0.004f, 0.003f)
-            });
-        }
-
-        void PlaceSeededMass(WeatherKind kind, float radius, float speed, bool near, float hours, bool sandstormStart)
-        {
-            const int retries = 48;
-            WeatherMass mass = new WeatherMass
-            {
-                Kind = kind,
-                Radius = radius,
-                Velocity = DriftVelocity(speed)
-            };
-            masses.Add(mass);
-            for (int attempt = 0; attempt < retries; attempt++)
-            {
-                mass.Center = new Vector2((float)weatherRandom.NextDouble(), (float)weatherRandom.NextDouble());
-                mass.Velocity = DriftVelocity(speed);
-                if (MassSeparated(mass) && MassMeetsReach(mass, near, hours, sandstormStart))
-                    return;
-            }
-
-            PlaceFallbackMass(mass, near, hours, sandstormStart);
-        }
-
-        Vector2 DriftVelocity(float speed)
-        {
-            float angle = (float)(weatherRandom.NextDouble() * Mathf.PI * 2.0);
-            return new Vector2(Mathf.Cos(angle) * speed, Mathf.Sin(angle) * speed);
-        }
-
-        bool MassSeparated(WeatherMass mass)
-        {
-            float gap = GameConfig.Weather.massMinSeparation;
-            for (int i = 0; i < masses.Count; i++)
-            {
-                WeatherMass other = masses[i];
-                if (other == mass)
-                    continue;
-                if (RoadPath.MapDistance(mass.Center, other.Center) < gap)
-                    return false;
-            }
-
-            return true;
-        }
-
-        bool MassMeetsReach(WeatherMass mass, bool near, float hours, bool sandstormStart)
-        {
-            bool hit = sandstormStart
-                ? MassHitsKharunStart(mass, hours)
-                : MassHitsNearRoads(mass, hours);
-            return near ? hit : !hit;
-        }
-
-        bool MassHitsKharunStart(WeatherMass mass, float hours)
-        {
-            Vector2[] saved = SaveMassCenters();
-            int steps = Mathf.Max(1, Mathf.CeilToInt(hours));
-            bool hit = false;
-            for (int step = 0; step <= steps && !hit; step++)
-            {
-                if (RoadPath.MapDistance(RoadGraph.DockPoint(PlaceId.Kharun), mass.Center) <= mass.Radius)
-                    hit = true;
-                IReadOnlyList<PlaceId> roads = RoadGraph.Neighbors(PlaceId.Kharun);
-                for (int i = 0; i < roads.Count && !hit; i++)
-                {
-                    if (RoadHitsMass(PlaceId.Kharun, roads[i], mass))
-                        hit = true;
-                }
-
-                if (step < steps)
-                    MoveWeather(1f);
-            }
-
-            RestoreMassCenters(saved);
-            return hit;
-        }
-
-        bool MassHitsNearRoads(WeatherMass mass, float hours)
-        {
-            Vector2[] saved = SaveMassCenters();
-            int steps = Mathf.Max(1, Mathf.CeilToInt(hours));
-            bool hit = false;
-            var from = new List<PlaceId>();
-            var to = new List<PlaceId>();
-            RoadGraph.CopyRoads(from, to);
-            for (int step = 0; step <= steps && !hit; step++)
-            {
-                for (int i = 0; i < from.Count && !hit; i++)
-                {
-                    int hopsA = RoadGraph.Hops(PlaceId.Kharun, from[i]);
-                    int hopsB = RoadGraph.Hops(PlaceId.Kharun, to[i]);
-                    if (hopsA > 2 && hopsB > 2)
-                        continue;
-                    if (RoadHitsMass(from[i], to[i], mass))
-                        hit = true;
-                }
-
-                if (step < steps)
-                    MoveWeather(1f);
-            }
-
-            RestoreMassCenters(saved);
-            return hit;
-        }
-
-        bool RoadHitsMass(PlaceId from, PlaceId to, WeatherMass mass)
-        {
-            IReadOnlyList<Vector2> samples = RoadGraph.Samples(from, to);
-            for (int i = 0; i < samples.Count; i++)
-            {
-                if (RoadPath.MapDistance(samples[i], mass.Center) <= mass.Radius)
-                    return true;
-            }
-
-            return false;
-        }
-
-        void PlaceFallbackMass(WeatherMass mass, bool near, float hours, bool sandstormStart)
-        {
-            Vector2[] spots = near
-                ? (sandstormStart ? KharunRoadSpots() : NearRoadSpots())
-                : FarMapSpots();
-            for (int i = 0; i < spots.Length; i++)
-            {
-                mass.Center = spots[i];
-                if (MassSeparated(mass) && MassMeetsReach(mass, near, hours, sandstormStart))
-                    return;
-            }
-
-            for (int i = 0; i < spots.Length; i++)
-            {
-                mass.Center = spots[i];
-                if (MassSeparated(mass))
-                    return;
-            }
-
-            mass.Center = spots[0];
-        }
-
-        Vector2[] KharunRoadSpots()
-        {
-            IReadOnlyList<PlaceId> roads = RoadGraph.Neighbors(PlaceId.Kharun);
-            var spots = new Vector2[roads.Count + 1];
-            spots[0] = RoadGraph.DockPoint(PlaceId.Kharun);
-            for (int i = 0; i < roads.Count; i++)
-            {
-                IReadOnlyList<Vector2> samples = RoadGraph.Samples(PlaceId.Kharun, roads[i]);
-                spots[i + 1] = samples[samples.Count / 2];
-            }
-
-            return spots;
-        }
-
-        Vector2[] NearRoadSpots()
-        {
-            var spots = new List<Vector2>();
-            var from = new List<PlaceId>();
-            var to = new List<PlaceId>();
-            RoadGraph.CopyRoads(from, to);
-            for (int i = 0; i < from.Count; i++)
-            {
-                int hopsA = RoadGraph.Hops(PlaceId.Kharun, from[i]);
-                int hopsB = RoadGraph.Hops(PlaceId.Kharun, to[i]);
-                if (hopsA > 2 && hopsB > 2)
-                    continue;
-                IReadOnlyList<Vector2> samples = RoadGraph.Samples(from[i], to[i]);
-                if (samples.Count == 0)
-                    continue;
-                spots.Add(samples[samples.Count / 2]);
-            }
-
-            if (spots.Count == 0)
-                spots.Add(RoadGraph.DockPoint(PlaceId.Kharun));
-            return spots.ToArray();
-        }
-
-        static Vector2[] FarMapSpots()
-        {
-            return new[]
-            {
-                new Vector2(0.08f, 0.08f),
-                new Vector2(0.92f, 0.08f),
-                new Vector2(0.08f, 0.92f),
-                new Vector2(0.92f, 0.92f),
-                new Vector2(0.50f, 0.08f),
-                new Vector2(0.50f, 0.92f),
-                new Vector2(0.08f, 0.50f),
-                new Vector2(0.92f, 0.50f)
-            };
-        }
-
-        Vector2[] SaveMassCenters()
-        {
-            var saved = new Vector2[masses.Count];
-            for (int i = 0; i < masses.Count; i++)
-                saved[i] = masses[i].Center;
-            return saved;
-        }
-
-        void RestoreMassCenters(Vector2[] saved)
-        {
-            int count = saved.Length < masses.Count ? saved.Length : masses.Count;
-            for (int i = 0; i < count; i++)
-                masses[i].Center = saved[i];
-        }
-
-        static string Describe(WeatherKind kind, string lead, string longer)
-        {
-            switch (kind)
-            {
-                case WeatherKind.Heat:
-                    return lead + "heat. " + longer;
-                case WeatherKind.Wind:
-                    return lead + "wind. " + longer;
-                case WeatherKind.Sandstorm:
-                    return lead + "sandstorm. " + longer;
-                default:
-                    return lead + "clear.";
-            }
         }
 
 

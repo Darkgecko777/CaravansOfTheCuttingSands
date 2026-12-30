@@ -10,6 +10,7 @@ namespace Caravans.Play
             public float Heat;
             public float Wind;
             public float Sandstorm;
+            public float Fog;
         }
 
         struct Palette
@@ -17,15 +18,19 @@ namespace Caravans.Play
             public Color SandstormGrade;
             public Color HeatGrade;
             public Color WindGrade;
+            public Color FogGrade;
             public float SandstormGradeStrength;
             public float HeatGradeStrength;
             public float WindGradeStrength;
+            public float FogGradeStrength;
             public Color SandstormHaze;
             public Color HeatHaze;
             public Color WindHaze;
+            public Color FogHaze;
             public float SandstormHazeAlpha;
             public float HeatHazeAlpha;
             public float WindHazeAlpha;
+            public float FogHazeAlpha;
             public float HazeCenterRatio;
             public Color MassSandstorm;
             public Color MassHeat;
@@ -52,12 +57,14 @@ namespace Caravans.Play
             Range(file.sandstormHazeAlpha, 0f, 0.6f, "sandstormHazeAlpha");
             Range(file.heatHazeAlpha, 0f, 0.6f, "heatHazeAlpha");
             Range(file.windHazeAlpha, 0f, 0.6f, "windHazeAlpha");
+            Range(file.fogHazeAlpha, 0f, 0.6f, "fogHazeAlpha");
             Range(file.massSandstormAlpha, 0f, 0.45f, "massSandstormAlpha");
             Range(file.massHeatAlpha, 0f, 0.45f, "massHeatAlpha");
             Range(file.massWindAlpha, 0f, 0.45f, "massWindAlpha");
             Range(file.sandstormGradeStrength, 0f, 1f, "sandstormGradeStrength");
             Range(file.heatGradeStrength, 0f, 1f, "heatGradeStrength");
             Range(file.windGradeStrength, 0f, 1f, "windGradeStrength");
+            Range(file.fogGradeStrength, 0f, 1f, "fogGradeStrength");
             Range(file.noiseStrength, 0f, 1f, "noiseStrength");
 
             float largestHaze = file.sandstormHazeAlpha;
@@ -65,6 +72,8 @@ namespace Caravans.Play
                 largestHaze = file.heatHazeAlpha;
             if (file.windHazeAlpha > largestHaze)
                 largestHaze = file.windHazeAlpha;
+            if (file.fogHazeAlpha > largestHaze)
+                largestHaze = file.fogHazeAlpha;
             if (file.hazeCenterRatio * largestHaze > 0.15f)
                 throw new System.InvalidOperationException("weather_look.json hazeCenterRatio exceeds the centre cap.");
 
@@ -74,6 +83,8 @@ namespace Caravans.Play
             Hex(file.heatHaze, "heatHaze");
             Hex(file.windGrade, "windGrade");
             Hex(file.windHaze, "windHaze");
+            Hex(file.fogGrade, "fogGrade");
+            Hex(file.fogHaze, "fogHaze");
             Hex(file.massSandstorm, "massSandstorm");
             Hex(file.massHeat, "massHeat");
             Hex(file.massWind, "massWind");
@@ -90,7 +101,8 @@ namespace Caravans.Play
             {
                 Heat = target == WeatherKind.Heat ? 1f : 0f,
                 Wind = target == WeatherKind.Wind ? 1f : 0f,
-                Sandstorm = target == WeatherKind.Sandstorm ? 1f : 0f
+                Sandstorm = target == WeatherKind.Sandstorm ? 1f : 0f,
+                Fog = target == WeatherKind.Fog ? 1f : 0f
             };
         }
 
@@ -103,7 +115,8 @@ namespace Caravans.Play
             {
                 Heat = Mathf.MoveTowards(current.Heat, target == WeatherKind.Heat ? 1f : 0f, step),
                 Wind = Mathf.MoveTowards(current.Wind, target == WeatherKind.Wind ? 1f : 0f, step),
-                Sandstorm = Mathf.MoveTowards(current.Sandstorm, target == WeatherKind.Sandstorm ? 1f : 0f, step)
+                Sandstorm = Mathf.MoveTowards(current.Sandstorm, target == WeatherKind.Sandstorm ? 1f : 0f, step),
+                Fog = Mathf.MoveTowards(current.Fog, target == WeatherKind.Fog ? 1f : 0f, step)
             };
         }
 
@@ -114,6 +127,7 @@ namespace Caravans.Play
             grade *= Color.Lerp(Color.white, palette.SandstormGrade, palette.SandstormGradeStrength * weights.Sandstorm);
             grade *= Color.Lerp(Color.white, palette.HeatGrade, palette.HeatGradeStrength * weights.Heat);
             grade *= Color.Lerp(Color.white, palette.WindGrade, palette.WindGradeStrength * weights.Wind);
+            grade *= Color.Lerp(Color.white, palette.FogGrade, palette.FogGradeStrength * weights.Fog);
             return sun * grade;
         }
 
@@ -123,10 +137,11 @@ namespace Caravans.Play
             float heat = palette.HeatHazeAlpha * weights.Heat;
             float wind = palette.WindHazeAlpha * weights.Wind;
             float storm = palette.SandstormHazeAlpha * weights.Sandstorm;
-            float sum = heat + wind + storm;
+            float fog = palette.FogHazeAlpha * weights.Fog;
+            float sum = heat + wind + storm + fog;
             if (sum <= 0f)
                 return new Color(1f, 1f, 1f, 0f);
-            Color rgb = (palette.HeatHaze * heat + palette.WindHaze * wind + palette.SandstormHaze * storm) / sum;
+            Color rgb = (palette.HeatHaze * heat + palette.WindHaze * wind + palette.SandstormHaze * storm + palette.FogHaze * fog) / sum;
             rgb.a = sum > 0.6f ? 0.6f : sum;
             return rgb;
         }
@@ -230,15 +245,19 @@ namespace Caravans.Play
                 SandstormGrade = Parse(file.sandstormGrade),
                 HeatGrade = Parse(file.heatGrade),
                 WindGrade = Parse(file.windGrade),
+                FogGrade = Parse(file.fogGrade),
                 SandstormGradeStrength = file.sandstormGradeStrength,
                 HeatGradeStrength = file.heatGradeStrength,
                 WindGradeStrength = file.windGradeStrength,
+                FogGradeStrength = file.fogGradeStrength,
                 SandstormHaze = Parse(file.sandstormHaze),
                 HeatHaze = Parse(file.heatHaze),
                 WindHaze = Parse(file.windHaze),
+                FogHaze = Parse(file.fogHaze),
                 SandstormHazeAlpha = file.sandstormHazeAlpha,
                 HeatHazeAlpha = file.heatHazeAlpha,
                 WindHazeAlpha = file.windHazeAlpha,
+                FogHazeAlpha = file.fogHazeAlpha,
                 HazeCenterRatio = file.hazeCenterRatio,
                 MassSandstorm = Parse(file.massSandstorm),
                 MassHeat = Parse(file.massHeat),
