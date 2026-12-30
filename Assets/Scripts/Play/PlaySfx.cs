@@ -10,12 +10,17 @@ namespace Caravans.Play
         public const string BookOpenResource = "Audio/Sfx/ui_book_open";
         public const string BookCloseResource = "Audio/Sfx/ui_book_close";
         public const string EventResource = "Audio/Sfx/event_sting";
+        public const string MarketResource = "Audio/Sfx/locations/loc_market";
+        public const string TavernResource = "Audio/Sfx/locations/loc_tavern";
+        public const string StablesResource = "Audio/Sfx/locations/loc_stables";
+        public const string GatesResource = "Audio/Sfx/locations/loc_gates";
 
         static PlaySfx instance;
 
         AudioSource voice;
         CaravanSession session;
         bool cardWasOpen;
+        bool locationPlaying;
 
         public static PlaySfx Ensure()
         {
@@ -38,6 +43,7 @@ namespace Caravans.Play
                 return;
             instance.session = null;
             instance.cardWasOpen = false;
+            instance.locationPlaying = false;
             if (instance.voice != null)
                 instance.voice.Stop();
         }
@@ -73,6 +79,19 @@ namespace Caravans.Play
             Ensure().PlayTrimmed(MountResource(mountId), 0f);
         }
 
+        public static void PlayLocation(string spot)
+        {
+            Ensure().PlayTrimmed(LocationResource(spot), 0f, true);
+        }
+
+        public static void StopLocation()
+        {
+            if (instance == null || instance.voice == null || !instance.locationPlaying)
+                return;
+            instance.voice.Stop();
+            instance.locationPlaying = false;
+        }
+
         public static void PlayGood(GoodId good)
         {
             string resource = MarketSounds.BuyResource(good);
@@ -89,6 +108,19 @@ namespace Caravans.Play
             if (tier == 2)
                 return "Audio/Sfx/mounts/duzhu_call";
             return "Audio/Sfx/mounts/thrask_call";
+        }
+
+        public static string LocationResource(string spot)
+        {
+            if (spot == "market")
+                return MarketResource;
+            if (spot == "tavern")
+                return TavernResource;
+            if (spot == "stables")
+                return StablesResource;
+            if (spot == "gates")
+                return GatesResource;
+            return null;
         }
 
         void Awake()
@@ -122,9 +154,18 @@ namespace Caravans.Play
             if (cardOpen && !cardWasOpen)
                 PlayEvent();
             cardWasOpen = cardOpen;
+            if (voice != null && voice.isPlaying)
+                voice.volume = SessionSettings.Sfx;
+            if (locationPlaying && (voice == null || !voice.isPlaying))
+                locationPlaying = false;
         }
 
         void PlayTrimmed(string resource, float trim)
+        {
+            PlayTrimmed(resource, trim, false);
+        }
+
+        void PlayTrimmed(string resource, float trim, bool location)
         {
             if (voice == null || string.IsNullOrEmpty(resource))
                 return;
@@ -136,6 +177,7 @@ namespace Caravans.Play
             voice.clip = clip;
             voice.volume = SessionSettings.Sfx;
             voice.pitch = 1f;
+            locationPlaying = location;
             float start = trim;
             if (start < 0f)
                 start = 0f;

@@ -78,6 +78,7 @@ namespace Caravans.Play
 
         Page page = Page.None;
         PlazaSpot plazaSpot = PlazaSpot.Gates;
+        string heardTownSpot;
         bool wasTraveling;
         ShopSort shopSort = ShopSort.Catalog;
         bool sortMenuOpen;
@@ -1060,6 +1061,7 @@ namespace Caravans.Play
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Gates;
             wasTraveling = session != null && session.Traveling;
+            NoteTownSpotSound();
             Redraw();
         }
 
@@ -1067,6 +1069,7 @@ namespace Caravans.Play
         {
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Tavern;
+            NoteTownSpotSound();
             Redraw();
         }
 
@@ -1074,6 +1077,7 @@ namespace Caravans.Play
         {
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Stables;
+            NoteTownSpotSound();
             Redraw();
         }
 
@@ -1444,13 +1448,13 @@ namespace Caravans.Play
         {
             logbookRoot = Child(root, "Logbook");
             PlaceBook(logbookRoot);
-            FrameSheet(logbookRoot, true);
+            DocumentOn(logbookRoot, true);
             RaiseCanvas(logbookRoot.gameObject, 18);
             BookCloseButton(logbookRoot, CloseBooks);
 
             var dateBand = Child(logbookRoot, "Date");
             logbookDate = Body(dateBand, UiType.Body, TextAlignmentOptions.Center);
-            logbookDate.color = FrontUi.Gold;
+            logbookDate.color = FrontUi.LogHeader;
             Stretch(logbookDate.rectTransform, 4f);
 
             logbookNotes = Child(logbookRoot, "Notes");
@@ -1486,9 +1490,9 @@ namespace Caravans.Play
             iconGapFit.preferredWidth = 48f;
             iconGapFit.minWidth = 48f;
             iconGapFit.flexibleWidth = 0f;
-            ChartFlex(goodHead, "Good").color = FrontUi.Gold;
-            ChartFlex(header, "Cheapest buy").color = FrontUi.Gold;
-            ChartFlex(header, "Best sale").color = FrontUi.Gold;
+            ChartFlex(goodHead, "Good").color = FrontUi.LogHeader;
+            ChartFlex(header, "Cheapest buy").color = FrontUi.LogHeader;
+            ChartFlex(header, "Best sale").color = FrontUi.LogHeader;
 
             var scrollRt = Child(logbookRoot, "Scroll");
             logbookScroll = scrollRt;
@@ -2017,6 +2021,7 @@ namespace Caravans.Play
             optionsPage = false;
             GameMusic.StopForTitle();
             PlaySfx.StopForTitle();
+            heardTownSpot = "";
             RoadAmbience.StopForTitle();
             Gate.ReturnToTitle();
         }
@@ -2126,6 +2131,7 @@ namespace Caravans.Play
             drawn = session.Revision;
             ClearRaised();
             HideUnfinished();
+            NoteTownSpotSound();
             bool gatesMap = !session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Gates;
             bool townUi = !session.Traveling && !lookingAtMap && !session.RestPending;
             dock.gameObject.SetActive(townUi);
@@ -4606,7 +4612,35 @@ namespace Caravans.Play
         void OpenMarket()
         {
             page = Page.Market;
+            NoteTownSpotSound();
             Redraw();
+        }
+
+        void NoteTownSpotSound()
+        {
+            string spot = TownSpotKey();
+            if (spot == heardTownSpot)
+                return;
+            heardTownSpot = spot;
+            if (string.IsNullOrEmpty(spot))
+                PlaySfx.StopLocation();
+            else
+                PlaySfx.PlayLocation(spot);
+        }
+
+        string TownSpotKey()
+        {
+            if (session == null || session.Traveling)
+                return "";
+            if (page == Page.Market)
+                return "market";
+            if (page != Page.Plaza)
+                return "";
+            if (plazaSpot == PlazaSpot.Tavern)
+                return "tavern";
+            if (plazaSpot == PlazaSpot.Stables)
+                return "stables";
+            return "gates";
         }
 
         void ShowPlazaSpot()
@@ -4714,6 +4748,7 @@ namespace Caravans.Play
             book.anchorMax = Vector2.one;
             book.offsetMin = Vector2.zero;
             book.offsetMax = new Vector2(0f, -(TopBarHeight - SceneTuck));
+            FitLoreFace();
         }
 
         Button BookCloseButton(RectTransform book, UnityEngine.Events.UnityAction close)
@@ -4792,6 +4827,7 @@ namespace Caravans.Play
                 RectTransform goodCol = ChartColumn(row, "Good");
                 LogbookIcon(goodCol, good);
                 TextMeshProUGUI goodName = ChartFlex(goodCol, CaravanSession.GoodName(good));
+                goodName.color = FrontUi.LogBody;
                 goodName.raycastTarget = true;
                 var goodTip = goodName.gameObject.AddComponent<HoverTooltip>();
                 string goodHover = EconomyCatalog.DecayTip(good);
@@ -4799,8 +4835,8 @@ namespace Caravans.Play
                 if (!string.IsNullOrEmpty(goodLore))
                     goodHover += "\n" + goodLore;
                 goodTip.SetText(goodHover);
-                ChartFlex(row, LoggedBuyText(good)).color = Ink;
-                ChartFlex(row, LoggedSaleText(good)).color = Ink;
+                ChartFlex(row, LoggedBuyText(good)).color = FrontUi.LogBody;
+                ChartFlex(row, LoggedSaleText(good)).color = FrontUi.LogBody;
             }
         }
 
@@ -4821,7 +4857,7 @@ namespace Caravans.Play
             column.childForceExpandHeight = false;
             BookSectionHead(block, title);
             TextMeshProUGUI text = Body(block, UiType.LogRow, TextAlignmentOptions.TopLeft);
-            text.color = Ink;
+            text.color = FrontUi.LogBody;
             text.text = body ?? "";
             text.textWrappingMode = TextWrappingModes.Normal;
             text.gameObject.AddComponent<LayoutElement>().preferredHeight = bodyH;
@@ -4859,7 +4895,7 @@ namespace Caravans.Play
             var label = Body(head, UiType.Small, TextAlignmentOptions.MidlineLeft);
             label.font = FrontArt.Bold();
             label.fontStyle = FontStyles.Normal;
-            label.color = FrontUi.Gold;
+            label.color = FrontUi.LogHeader;
             label.text = title;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             var ruleHost = Child(head, "Rule");
@@ -4874,7 +4910,7 @@ namespace Caravans.Play
             line.anchoredPosition = Vector2.zero;
             var ruleImage = line.gameObject.AddComponent<Image>();
             ruleImage.sprite = quad;
-            ruleImage.color = new Color(FrontUi.Gold.r, FrontUi.Gold.g, FrontUi.Gold.b, 0.45f);
+            ruleImage.color = new Color(FrontUi.LogHeader.r, FrontUi.LogHeader.g, FrontUi.LogHeader.b, 0.45f);
             ruleImage.raycastTarget = false;
         }
 

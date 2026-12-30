@@ -149,6 +149,7 @@ namespace Caravans.Play
         {
             GameMusic.StopForTitle();
             PlaySfx.StopForTitle();
+            heardTownSpot = "";
             RoadAmbience.StopForTitle();
             Gate.ReturnToTitle();
         }

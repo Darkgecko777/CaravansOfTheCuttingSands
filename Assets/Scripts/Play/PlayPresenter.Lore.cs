@@ -20,19 +20,19 @@ namespace Caravans.Play
         const float LoreTabs = 64f;
         const float LoreListTail = 8f;
 
-        static readonly Color LoreIdle = new Color(1f, 1f, 1f, 0.02f);
-        static readonly Color LoreTabOn = new Color(0.75f, 0.62f, 0.32f, 0.28f);
-        static readonly Color LoreLocked = new Color(0f, 0f, 0f, 0.22f);
+        static readonly Color LoreIdle = new Color(0f, 0f, 0f, 0.02f);
+        static readonly Color LoreTabOn = new Color(0.45f, 0.32f, 0.18f, 0.28f);
+        static readonly Color LoreLocked = new Color(0.28f, 0.20f, 0.12f, 0.22f);
         static readonly Color LorePage = new Color(241f / 255f, 218f / 255f, 187f / 255f, 1f);
         static readonly Color LoreEdgeInk = new Color(0.08f, 0.055f, 0.04f, 1f);
-        static readonly Color LoreFrameInk = new Color(0.78f, 0.70f, 0.52f, 1f);
+        static readonly Color LoreFrameInk = new Color(0.35f, 0.24f, 0.16f, 1f);
         static readonly Color LoreMadeInk = new Color(200f / 255f, 146f / 255f, 62f / 255f, 1f);
-        static readonly Color LoreFactInk = FrontUi.Gold;
-        static readonly Color LoreHouseKharun = new Color32(0xD4, 0xB0, 0x6A, 0xFF);
-        static readonly Color LoreHouseZamath = new Color32(0xD0, 0x8A, 0x7A, 0xFF);
-        static readonly Color LoreHouseThalor = new Color32(0xA8, 0xBE, 0xCC, 0xFF);
-        static readonly Color LoreHouseVeythar = new Color32(0x8A, 0xC4, 0xBC, 0xFF);
-        static readonly Color LoreHouseGhorath = new Color32(0xD4, 0x86, 0x78, 0xFF);
+        static readonly Color LoreFactInk = FrontUi.LogHeader;
+        static readonly Color LoreHouseKharun = new Color32(0x6B, 0x4A, 0x1E, 0xFF);
+        static readonly Color LoreHouseZamath = new Color32(0x52, 0x33, 0x2B, 0xFF);
+        static readonly Color LoreHouseThalor = new Color32(0x3B, 0x4A, 0x54, 0xFF);
+        static readonly Color LoreHouseVeythar = new Color32(0x2F, 0x4F, 0x4F, 0xFF);
+        static readonly Color LoreHouseGhorath = new Color32(0x6E, 0x2C, 0x24, 0xFF);
         static readonly Color LoreSelectedFill = new Color(0.75f, 0.62f, 0.32f, 0.38f);
 
         bool loreOpen;
@@ -86,7 +86,7 @@ namespace Caravans.Play
         {
             loreRoot = Child(root, "LoreBook");
             PlaceBook(loreRoot);
-            FrameSheet(loreRoot, true);
+            LorePageOn(loreRoot);
             RaiseCanvas(loreRoot.gameObject, 18);
             BookCloseButton(loreRoot, CloseBooks);
 
@@ -165,7 +165,7 @@ namespace Caravans.Play
             rule.sizeDelta = new Vector2(2f, -(LorePad * 2f));
             var ruleImage = rule.gameObject.AddComponent<Image>();
             ruleImage.sprite = quad;
-            ruleImage.color = new Color(FrontUi.Gold.r, FrontUi.Gold.g, FrontUi.Gold.b, 0.45f);
+            ruleImage.color = new Color(FrontUi.LogHeader.r, FrontUi.LogHeader.g, FrontUi.LogHeader.b, 0.45f);
             ruleImage.raycastTarget = false;
 
             var entry = Child(loreRoot, "Entry");
@@ -196,13 +196,13 @@ namespace Caravans.Play
             loreTitle = Body(titleHost, UiType.Header, TextAlignmentOptions.MidlineLeft);
             loreTitle.font = FrontArt.Display();
             loreTitle.fontStyle = FontStyles.Normal;
-            loreTitle.color = FrontUi.Gold;
+            loreTitle.color = FrontUi.LogHeader;
             loreTitle.textWrappingMode = TextWrappingModes.NoWrap;
             loreTitle.overflowMode = TextOverflowModes.Ellipsis;
             loreOrigin = Body(titleHost, UiType.Small, TextAlignmentOptions.MidlineLeft);
             loreOrigin.font = FrontArt.Display();
             loreOrigin.fontStyle = FontStyles.Normal;
-            loreOrigin.color = Quiet;
+            loreOrigin.color = FrontUi.LogSecondary;
             loreOrigin.textWrappingMode = TextWrappingModes.NoWrap;
             loreOrigin.overflowMode = TextOverflowModes.Overflow;
             loreOrigin.gameObject.SetActive(false);
@@ -213,7 +213,7 @@ namespace Caravans.Play
             tierFit.minHeight = 32f;
             loreTier = Body(loreTierHost, UiType.Small, TextAlignmentOptions.TopLeft);
             Stretch(loreTier.rectTransform);
-            loreTier.color = Quiet;
+            loreTier.color = FrontUi.LogSecondary;
 
             lorePlate = Child(entry, "Plate");
             var plateFit = lorePlate.gameObject.AddComponent<LayoutElement>();
@@ -259,7 +259,7 @@ namespace Caravans.Play
             loreBody.font = FrontArt.Regular();
             loreBody.fontStyle = FontStyles.Normal;
             Stretch(loreBody.rectTransform);
-            loreBody.color = Ink;
+            loreBody.color = FrontUi.LogBody;
 
             loreFacts = Child(entry, "Facts");
             var factsFit = loreFacts.gameObject.AddComponent<LayoutElement>();
@@ -469,10 +469,32 @@ namespace Caravans.Play
             {
                 raw.texture = slate.texture;
                 raw.uvRect = PalestoneFace(slate);
-                raw.color = Color.white;
+                raw.color = LorePage;
             }
             else
                 raw.color = LorePage;
+            FitLoreFace();
+        }
+
+        void FitLoreFace()
+        {
+            if (loreRoot == null)
+                return;
+            Transform face = loreRoot.Find("Face");
+            if (face == null)
+                return;
+            RawImage raw = face.GetComponent<RawImage>();
+            RectTransform faceRect = face as RectTransform;
+            if (raw == null || faceRect == null || raw.texture == null)
+                return;
+            float faceW = faceRect.rect.width;
+            float faceH = faceRect.rect.height;
+            if (faceW < 1f || faceH < 1f)
+                return;
+            Sprite slate = Resources.Load<Sprite>("Ui/Locked/ui_palestone_slate");
+            if (slate == null || slate.texture == null)
+                return;
+            raw.uvRect = CoverPalestone(PalestoneFace(slate), slate.texture, faceW / faceH);
         }
 
         static Rect PalestoneFace(Sprite slate)
@@ -486,6 +508,25 @@ namespace Caravans.Play
             float w = Mathf.Max(1f, tex.width - border.x - border.z);
             float h = Mathf.Max(1f, tex.height - border.y - border.w);
             return new Rect(x / width, y / height, w / width, h / height);
+        }
+
+        static Rect CoverPalestone(Rect cream, Texture texture, float faceAspect)
+        {
+            float texW = Mathf.Max(1f, texture.width);
+            float texH = Mathf.Max(1f, texture.height);
+            float creamW = cream.width * texW;
+            float creamH = cream.height * texH;
+            float creamAspect = creamW / Mathf.Max(creamH, 1f);
+            if (faceAspect > creamAspect)
+            {
+                float usedH = creamW / Mathf.Max(faceAspect, 0.01f);
+                float y = cream.y + (creamH - usedH) * 0.5f / texH;
+                return new Rect(cream.x, y, cream.width, usedH / texH);
+            }
+
+            float usedW = creamH * faceAspect;
+            float x = cream.x + (creamW - usedW) * 0.5f / texW;
+            return new Rect(x, cream.y, usedW / texW, cream.height);
         }
 
         void BuildLoreFactsHead(RectTransform parent)
@@ -504,7 +545,7 @@ namespace Caravans.Play
             var label = Body(head, UiType.Small, TextAlignmentOptions.MidlineLeft);
             label.font = FrontArt.Bold();
             label.fontStyle = FontStyles.Normal;
-            label.color = FrontUi.Gold;
+            label.color = FrontUi.LogHeader;
             label.text = "TRADE FACTS";
             label.textWrappingMode = TextWrappingModes.NoWrap;
             var ruleHost = Child(head, "Rule");
@@ -519,7 +560,7 @@ namespace Caravans.Play
             line.anchoredPosition = Vector2.zero;
             var ruleImage = line.gameObject.AddComponent<Image>();
             ruleImage.sprite = quad;
-            ruleImage.color = new Color(FrontUi.Gold.r, FrontUi.Gold.g, FrontUi.Gold.b, 0.45f);
+            ruleImage.color = new Color(FrontUi.LogHeader.r, FrontUi.LogHeader.g, FrontUi.LogHeader.b, 0.45f);
             ruleImage.raycastTarget = false;
         }
 
@@ -549,7 +590,7 @@ namespace Caravans.Play
             TextMeshProUGUI text = Body(host, UiType.Small, TextAlignmentOptions.TopLeft);
             text.font = FrontArt.Regular();
             text.fontStyle = FontStyles.Normal;
-            text.color = Ink;
+            text.color = FrontUi.LogBody;
             Stretch(text.rectTransform);
             return text;
         }
@@ -888,11 +929,11 @@ namespace Caravans.Play
         void PaintLoreTabs()
         {
             if (loreGoodsLabel != null)
-                loreGoodsLabel.color = loreTab == 0 ? FrontUi.Gold : Quiet;
+                loreGoodsLabel.color = loreTab == 0 ? FrontUi.LogHeader : FrontUi.LogSecondary;
             if (lorePlacesLabel != null)
-                lorePlacesLabel.color = loreTab == 1 ? FrontUi.Gold : Quiet;
+                lorePlacesLabel.color = loreTab == 1 ? FrontUi.LogHeader : FrontUi.LogSecondary;
             if (loreMountsLabel != null)
-                loreMountsLabel.color = loreTab == 2 ? FrontUi.Gold : Quiet;
+                loreMountsLabel.color = loreTab == 2 ? FrontUi.LogHeader : FrontUi.LogSecondary;
             PaintLoreFace(loreGoodsTab, loreTab == 0 ? LoreTabOn : LoreIdle);
             PaintLoreFace(lorePlacesTab, loreTab == 1 ? LoreTabOn : LoreIdle);
             PaintLoreFace(loreMountsTab, loreTab == 2 ? LoreTabOn : LoreIdle);
@@ -902,7 +943,7 @@ namespace Caravans.Play
         {
             bool selected = index == lorePick;
             TextMeshProUGUI label = loreRowLabels[index];
-            label.color = Ink;
+            label.color = FrontUi.LogBody;
             bool locked = false;
             if (loreTab == 1)
                 label.text = PlaceLoreTitle((PlaceId)index);
@@ -951,7 +992,7 @@ namespace Caravans.Play
             GoodId good = (GoodId)lorePick;
             bool open = session.LoreGoodOpen(good);
             loreTitle.text = open ? GoodLoreTitle(good) : "Not yet bought";
-            loreTitle.color = open ? FrontUi.Gold : Ink;
+            loreTitle.color = open ? FrontUi.LogHeader : FrontUi.LogBody;
             loreTierHost.gameObject.SetActive(false);
             if (!open)
             {
@@ -1030,7 +1071,7 @@ namespace Caravans.Play
         {
             LoreBookFile.Place row = GameConfig.LorePlace(place);
             loreTitle.text = PlaceLoreTitle(place);
-            loreTitle.color = FrontUi.Gold;
+            loreTitle.color = FrontUi.LogHeader;
             int tier = GameConfig.LoreTier(session.TavernVisits(place));
             loreTierHost.gameObject.SetActive(tier >= 1);
             if (tier >= 1)
@@ -1061,7 +1102,7 @@ namespace Caravans.Play
             HideLoreGoodsChrome();
             bool open = session.LoreMountOpen(index);
             loreTitle.text = open ? MountLoreTitle(index) : "Not yet owned";
-            loreTitle.color = open ? FrontUi.Gold : Ink;
+            loreTitle.color = open ? FrontUi.LogHeader : FrontUi.LogBody;
             loreTierHost.gameObject.SetActive(false);
             if (!open)
             {
@@ -1159,7 +1200,7 @@ namespace Caravans.Play
         static Color LoreOriginInk(PlaceId place)
         {
             if (!EconomyCatalog.IsCity(place))
-                return Ink;
+                return FrontUi.LogBody;
             switch (EconomyCatalog.CityHouse(place))
             {
                 case HouseId.Kharun:
@@ -1288,7 +1329,7 @@ namespace Caravans.Play
             element.minHeight = LoreRowHeight;
             element.flexibleWidth = 1f;
             label = Body(go.GetComponent<RectTransform>(), UiType.LogRow, TextAlignmentOptions.MidlineLeft);
-            label.color = Ink;
+            label.color = FrontUi.LogBody;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Ellipsis;
             var labelRt = label.rectTransform;
