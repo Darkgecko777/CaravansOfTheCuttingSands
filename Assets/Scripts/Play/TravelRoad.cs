@@ -965,9 +965,7 @@ namespace Caravans.Play
             BuildCargo(cargo);
             BuildSpeed();
 
-            Transform fill = panel.Find("Fill");
-            if (fill != null)
-                fill.SetAsFirstSibling();
+            FrontUi.HideBarOrder(panel);
         }
 
         static RectTransform Column(RectTransform parent, string name, float width)

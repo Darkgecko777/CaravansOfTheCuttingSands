@@ -13,6 +13,6 @@ A town `makes` the goods produced there. `wants` is that town's appetite for a g
 
 `needs` records an input and is not used. Worked shimmersteel sits there so a later pass can stop production when the metal has not arrived. Eating a good faster does not do that job.
 
-Dream Lotus Nectar has no row. It is not on a legal board.
+Dream Lotus Nectar is a Ghorath make. It is legal on the Ghorath board and banned in every other town.
 
 Production amounts are not in this file. Water and rations are kit, not rows on this sheet.

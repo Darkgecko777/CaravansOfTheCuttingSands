@@ -39,54 +39,11 @@ namespace Caravans.Play
             Arrive(place);
         }
 
-        public int TavernSellPrice(GoodId good)
-        {
-            int ask = AskFromStock(Dock, good, StockOf(Dock, good), EconomyRates.MerchantSpread);
-            return Mathf.Max(1, RoundHalfUp(ask * 1.5f));
-        }
-
         public int TavernBuyPrice(GoodId good)
         {
             int index = WorstStack(good);
             float integrity = index >= 0 ? stacks[index].Integrity : 1f;
             return TavernPay(Dock, good, StockOf(Dock, good), integrity);
-        }
-
-        public bool CanTavernBuy(GoodId good)
-        {
-            if (Traveling || !EconomyCatalog.IsContraband(Dock, good))
-                return false;
-            if (Coin < TavernSellPrice(good))
-                return false;
-            if (CargoSpace() + EconomyCatalog.Space(good) > CargoSpaceCap)
-                return false;
-            if (CargoWeight() + EconomyCatalog.Weight(good) > CargoWeightCap)
-                return false;
-            if (StockOf(Dock, good) <= 0)
-                return false;
-            return true;
-        }
-
-        public bool TryTavernBuy(GoodId good)
-        {
-            if (!CanTavernBuy(good))
-                return false;
-            int price = TavernSellPrice(good);
-            int stock = StockOf(Dock, good);
-            PutStock(Dock, good, stock - 1);
-            stacks.Add(new CargoUnit
-            {
-                Good = good,
-                Integrity = 1f,
-                DecayedOnDay = DecayStamp(),
-                Basis = price
-            });
-            Coin -= price;
-            NoteBuyCoin(price);
-            NoteVisitBuy(good);
-            Touch();
-            MarkSaveDue();
-            return true;
         }
 
         public bool CanTavernSell(GoodId good)
@@ -113,19 +70,6 @@ namespace Caravans.Play
             NoteBuyLow(basis, price);
             Touch();
             return true;
-        }
-
-        public static string TavernOfferLine(GoodId good, int coin)
-        {
-            string name = EconomyCatalog.GoodName(good);
-            int which = (int)good % 3;
-            if (which < 0)
-                which = -which;
-            if (which == 0)
-                return "The market here doesn't sell " + name + ", but I can. It'll cost you " + coin + " coin, and we didn't talk about it.";
-            if (which == 1)
-                return "Keep your voice down. I've got " + name + ", but it's banned here, so the price is higher.";
-            return "Looking for " + name + "? It's not on the market here. I can get you some, for a price.";
         }
 
         public static string TavernBuyLine(GoodId good, int coin)

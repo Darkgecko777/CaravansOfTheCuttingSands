@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -73,6 +74,7 @@ namespace Caravans.FrontDoor
             BuildMenu(SaveSlot.HasValidSave());
             BuildOptions(canvas);
             BuildConfirm(canvas);
+            BuildVersion(canvas);
             SelectDefault();
             StormDirector.Ensure().Resume();
         }
@@ -154,6 +156,41 @@ namespace Caravans.FrontDoor
 
             if (optionsRoot != null && optionsRoot.activeSelf)
                 CloseOptions();
+        }
+
+        void BuildVersion(RectTransform canvas)
+        {
+            var host = FrontUi.Box(canvas, "Version", new Vector2(220f, 32f));
+            host.anchorMin = host.anchorMax = new Vector2(1f, 0f);
+            host.pivot = new Vector2(1f, 0f);
+            host.anchoredPosition = new Vector2(-28f, 20f);
+            string text = "v" + Application.version;
+            var shadow = FrontUi.Box(host, "Shadow", Vector2.zero);
+            shadow.anchorMin = Vector2.zero;
+            shadow.anchorMax = Vector2.one;
+            shadow.offsetMin = new Vector2(1.5f, -1.5f);
+            shadow.offsetMax = new Vector2(1.5f, -1.5f);
+            var shadowLabel = shadow.gameObject.AddComponent<TextMeshProUGUI>();
+            shadowLabel.font = FrontArt.Regular();
+            shadowLabel.fontSize = 20f;
+            shadowLabel.color = FrontUi.Shadow;
+            shadowLabel.alignment = TextAlignmentOptions.BottomRight;
+            shadowLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            shadowLabel.raycastTarget = false;
+            shadowLabel.text = text;
+            var labelRt = FrontUi.Box(host, "Text", Vector2.zero);
+            labelRt.anchorMin = Vector2.zero;
+            labelRt.anchorMax = Vector2.one;
+            labelRt.offsetMin = Vector2.zero;
+            labelRt.offsetMax = Vector2.zero;
+            var label = labelRt.gameObject.AddComponent<TextMeshProUGUI>();
+            label.font = FrontArt.Regular();
+            label.fontSize = 20f;
+            label.color = new Color(0.86f, 0.82f, 0.74f, 0.78f);
+            label.alignment = TextAlignmentOptions.BottomRight;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.raycastTarget = false;
+            label.text = text;
         }
 
         void BuildOptions(RectTransform canvas)

@@ -1748,10 +1748,11 @@ namespace Caravans.Play
             FrontUi.MenuItem(pauseList, "EXIT", true, QuitGame, 440f, 64f);
 
             pauseOptionsFrame = Child(optionsRoot, "Options");
-            Center(pauseOptionsFrame, new Vector2(680f, 800f));
+            Center(pauseOptionsFrame, new Vector2(680f, 860f));
             FrontUi.WoodSheet(pauseOptionsFrame);
             optionsControls = new OptionsSheet();
             optionsControls.Build(pauseOptionsFrame, ClosePauseOptions);
+            FrontUi.Label(pauseOptionsFrame, "v" + Application.version, UiType.Small, false, new Color(0.86f, 0.82f, 0.74f, 0.78f), new Vector2(520f, 28f));
             pauseOptionsFrame.gameObject.SetActive(false);
             optionsRoot.gameObject.SetActive(false);
         }

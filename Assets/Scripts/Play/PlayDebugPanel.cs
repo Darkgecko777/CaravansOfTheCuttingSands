@@ -257,6 +257,9 @@ namespace Caravans.Play
             waterInput = FieldRow(content, "Water", "Set", TMP_InputField.ContentType.DecimalNumber, ApplyWater);
             rationInput = FieldRow(content, "Rations", "Set", TMP_InputField.ContentType.DecimalNumber, ApplyRations);
             coinInput = FieldRow(content, "Coin", "Set", TMP_InputField.ContentType.IntegerNumber, ApplyCoin);
+            var coinRow = coinInput.transform.parent as RectTransform;
+            AddButton(coinRow, "+100", 72f, delegate { AddCoin(100); });
+            AddButton(coinRow, "+1000", 80f, delegate { AddCoin(1000); });
             var kitRow = Row(content, "Kit", 36f);
             AddButton(kitRow, "Refill kit", 0f, RefillKit);
             AddButton(kitRow, "Empty kit", 0f, EmptyKit);
@@ -631,6 +634,14 @@ namespace Caravans.Play
             if (!int.TryParse(coinInput.text, NumberStyles.Integer, CultureInfo.InvariantCulture, out coin))
                 return;
             session.DebugSetCoin(coin);
+        }
+
+        void AddCoin(int amount)
+        {
+            if (session == null)
+                return;
+            session.DebugSetCoin(session.Coin + amount);
+            Paint();
         }
 
         void RefillKit()

@@ -162,24 +162,38 @@ namespace Caravans.FrontDoor
         }
 
         // Bone caps stay in proportion. The trim tiles along the width, and the bone shaft tiles down the height.
+        // The grain is a child under the border, so the bone frame draws on top of the fill.
         public static void HideBar(Image image, float height)
         {
             if (image == null)
                 return;
             ApprovedArt art = ApprovedArt.Load();
             Sprite bar = art != null ? art.hideBar : null;
-            image.sprite = bar;
-            image.type = bar != null ? Image.Type.Tiled : Image.Type.Simple;
-            image.fillCenter = false;
-            image.color = Color.white;
+            image.sprite = null;
+            image.type = Image.Type.Simple;
+            image.fillCenter = true;
+            image.color = Color.clear;
             image.raycastTarget = false;
             if (bar == null || height <= 1f)
                 return;
             float unit = Mathf.Max(bar.pixelsPerUnit, 0.01f);
             float native = bar.rect.height * (100f / unit);
             float multiplier = native / height;
-            image.pixelsPerUnitMultiplier = multiplier;
             HideBarFill(image.rectTransform, height);
+            HideBarBorder(image.rectTransform, bar, multiplier);
+            HideBarOrder(image.rectTransform);
+        }
+
+        public static void HideBarOrder(RectTransform frame)
+        {
+            if (frame == null)
+                return;
+            Transform fill = frame.Find("Fill");
+            Transform border = frame.Find("Border");
+            if (fill != null)
+                fill.SetAsFirstSibling();
+            if (border != null)
+                border.SetSiblingIndex(fill != null ? 1 : 0);
         }
 
         // Bone cap in reference pixels. HideBar maps the sprite height onto the bar, so the cap is that same fraction of the bar height.
@@ -258,6 +272,40 @@ namespace Caravans.FrontDoor
             fill.color = Color.white;
             fill.raycastTarget = false;
             fill.pixelsPerUnitMultiplier = 1f;
+        }
+
+        static void HideBarBorder(RectTransform frame, Sprite bar, float multiplier)
+        {
+            Transform existing = frame.Find("Border");
+            RectTransform borderRt;
+            Image border;
+            if (existing == null)
+            {
+                var go = new GameObject("Border", typeof(RectTransform));
+                go.transform.SetParent(frame, false);
+                borderRt = go.GetComponent<RectTransform>();
+                border = go.AddComponent<Image>();
+                var ignore = go.AddComponent<LayoutElement>();
+                ignore.ignoreLayout = true;
+            }
+            else
+            {
+                borderRt = existing as RectTransform;
+                border = existing.GetComponent<Image>();
+                if (borderRt == null || border == null)
+                    return;
+            }
+
+            borderRt.anchorMin = Vector2.zero;
+            borderRt.anchorMax = Vector2.one;
+            borderRt.offsetMin = Vector2.zero;
+            borderRt.offsetMax = Vector2.zero;
+            border.sprite = bar;
+            border.type = Image.Type.Tiled;
+            border.fillCenter = false;
+            border.color = Color.white;
+            border.raycastTarget = false;
+            border.pixelsPerUnitMultiplier = multiplier;
         }
 
         public static MenuRow MenuItem(
@@ -714,8 +762,8 @@ namespace Caravans.FrontDoor
         public const string StablesLetter = "A bigger mount carries more, but it also drinks and eats more every day, so fill your skins and ration bag to match.\nGesh";
         public const string TavernBody = "Spend time in a town's tavern and you'll learn more about the place. What you learn goes into your Lore Book.";
         public const string TavernLetter = "Spend time in a town's tavern and you'll learn more about the place. What you learn goes into your Lore Book.\nGesh";
-        public const string ContrabandBody = "This tavern sells banned goods quietly for more. If gate guards find them in your packs, they may take them or fine you.";
-        public const string ContrabandLetter = "Some taverns sell banned goods quietly for more. If gate guards find them in your packs, they may take them or fine you.\nGesh";
+        public const string ContrabandBody = "This tavern buys banned goods quietly and pays more than a market would. Buy them where they're legal. If gate guards find them in your packs, they may take them or fine you.";
+        public const string ContrabandLetter = "Some taverns buy banned goods quietly and pay more than a market would. Buy them where they're legal. If gate guards find them in your packs, they may take them or fine you.\nGesh";
         public const string HaggleBody = "Haggling costs an action point and gets you a better price on your next trade here.";
         public const string HaggleLetter = "Haggling costs an action point and gets you a better price on your next trade in that town.\nGesh";
         public const string ActionsBody = "Action points buy town errands and safer road choices. Resting in a town refills them, once per visit.";
