@@ -154,7 +154,28 @@ namespace Caravans.Play
         string PassLine(NpcCaravan npc)
         {
             string master = string.IsNullOrEmpty(npc.Master) ? EconomyCatalog.HouseName(npc.House) : npc.Master;
-            return master + ", House " + EconomyCatalog.HouseName(npc.House) + " \u00b7 " + TopGoods(npc);
+            string label = master + ", House " + EconomyCatalog.HouseName(npc.House) + " \u00b7 " + TopGoods(npc);
+            string spoken = RivalSpoken(npc);
+            if (string.IsNullOrEmpty(spoken))
+                return label;
+            return label + " \u00b7 " + spoken;
+        }
+
+        string RivalSpoken(NpcCaravan npc)
+        {
+            if (npc == null || string.IsNullOrEmpty(npc.Master) || GameConfig.Rivals == null || GameConfig.Rivals.masters == null)
+                return string.Empty;
+            RivalMaster[] masters = GameConfig.Rivals.masters;
+            for (int i = 0; i < masters.Length; i++)
+            {
+                RivalMaster master = masters[i];
+                if (master == null || master.name != npc.Master || master.lines == null || master.lines.Length == 0)
+                    continue;
+                int pick = LineRoll(master.lines.Length);
+                return master.lines[pick] ?? string.Empty;
+            }
+
+            return string.Empty;
         }
 
         static string TopGoods(NpcCaravan npc)

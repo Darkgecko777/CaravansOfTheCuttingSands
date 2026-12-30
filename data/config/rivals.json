@@ -1,14 +1,14 @@
 {
   "hopLimit": 2,
   "masters": [
-    { "name": "Sela", "house": "Kharun", "mount": "duzhu_4", "rider": "D" },
-    { "name": "Dovan", "house": "Zamath", "mount": "thrask_5", "rider": "A" },
-    { "name": "Leshi", "house": "Zamath", "mount": "pincer_3", "rider": "B" },
-    { "name": "Gharm", "house": "Thalor", "mount": "thrask_2", "rider": "C" },
-    { "name": "Thema", "house": "Thalor", "mount": "duzhu_2", "rider": "A" },
-    { "name": "Kolv", "house": "Veythar", "mount": "pincer_5", "rider": "D" },
-    { "name": "Desi", "house": "Veythar", "mount": "thrask_4", "rider": "B" },
-    { "name": "Ravik", "house": "Ghorath", "mount": "duzhu_6", "rider": "C" },
-    { "name": "Shoma", "house": "Ghorath", "mount": "pincer_2", "rider": "A" }
+    { "name": "Sela", "house": "Kharun", "mount": "duzhu_4", "rider": "D", "lines": ["House Kharûn lent me my caravan in Year 101. I'm buying Bane liver for the Kharûn mint now.", "I'm from Kharûn. They say a price once there, and if they don't want your offer, they push your coin back."] },
+    { "name": "Dovan", "house": "Zamath", "mount": "thrask_5", "rider": "A", "lines": ["What are you carrying? In Zamath we ask that before we ask your name.", "I'm hauling Water Witching Rods for House Zamath. The Draven cutters buy them for the deep caves."] },
+    { "name": "Leshi", "house": "Zamath", "mount": "pincer_3", "rider": "B", "lines": ["I'm with House Zamath. Have you got anything worth bargaining over? We take our time with a price back home.", "The Old One was creaking when I left Zamath. Somebody on the top terrace was arguing with it again."] },
+    { "name": "Gharm", "house": "Thalor", "mount": "thrask_2", "rider": "C", "lines": ["In Thalor, we say our house and our load before our name. I'm Gharm, and I carry for House Thalor.", "I'm from Thalor. Kadmar weighs every Ishka bundle twice at the door and writes down the lower figure."] },
+    { "name": "Thema", "house": "Thalor", "mount": "duzhu_2", "rider": "A", "lines": ["I haul shimmersteel for House Thalor. You'll still find violet ore dust on my packs.", "The wind's usually strong up in Thalor. You get violet ore dust in every crease of your hands."] },
+    { "name": "Kolv", "house": "Veythar", "mount": "pincer_5", "rider": "D", "lines": ["I'm from Veythar. Show me your hands, that's how we greet people at the first terrace.", "I'm carrying Zethi-bulbs for House Veythar. We pull them at night, because sun-pulled ones go bitter."] },
+    { "name": "Desi", "house": "Veythar", "mount": "thrask_4", "rider": "B", "lines": ["I'm buying shimmersteel for House Veythar's fineware smiths. Outsiders only trade at our first terrace.", "Veythar's asleep around midday. We work the terraces at night, so I'm used to travelling late."] },
+    { "name": "Ravik", "house": "Ghorath", "mount": "duzhu_6", "rider": "C", "lines": ["People talk quietly in Ghorath. I suppose I've got used to it, even out here on the road.", "I'm carrying Mor Root and Numbspindle for House Ghorath. The hulv spindlers in Ghûl buy the Numbspindle."] },
+    { "name": "Shoma", "house": "Ghorath", "mount": "pincer_2", "rider": "A", "lines": ["I'm with House Ghorath. Back home, every debt hangs as a knot in the wick hall until it's paid.", "House Ghorath sells Numbspindle to the Ghûl spindlers. I sell it by how many darts it makes."] }
   ]
 }

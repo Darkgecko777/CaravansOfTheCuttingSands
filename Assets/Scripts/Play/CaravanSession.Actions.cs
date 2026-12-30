@@ -73,8 +73,7 @@ namespace Caravans.Play
             if (!TrySpend(GameConfig.Actions.socialize))
                 return false;
             RecordSell(town, good);
-            rumourPopupLine = "You'd get a good price for " + GoodName(good)
-                + " in " + PlaceName(town) + ": " + price + " coin.";
+            rumourPopupLine = RumourLine(good, town, price);
             Touch();
             NoteSpend();
             return true;
@@ -491,8 +490,17 @@ namespace Caravans.Play
         {
             RecordSell(town, good);
             int price = QuoteSell(town, good);
-            rumourPopupLine = "You'd get a good price for " + GoodName(good)
-                + " in " + PlaceName(town) + ": " + price + " coin.";
+            rumourPopupLine = RumourLine(good, town, price);
+        }
+
+        string RumourLine(GoodId good, PlaceId town, int price)
+        {
+            string text = GameConfig.TownRumour(Dock);
+            if (string.IsNullOrEmpty(text))
+                text = "You'd get a good price for {good} in {place}: {price} coin.";
+            return text.Replace("{good}", GoodName(good))
+                .Replace("{place}", PlaceName(town))
+                .Replace("{price}", price.ToString());
         }
 
         static string Amount(float value)

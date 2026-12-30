@@ -547,7 +547,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "good",
-              "result": "\"{place}. They're short of {good}, and they're paying for it.\" Danu heard it from a drover two days ago.",
+              "result": "\"I heard it here by my salt pan,\" says Danu. \"{place} is short of {good}, and they're paying for it.\"",
               "effects": {
                 "priceMods": [
                   {
@@ -1093,7 +1093,7 @@
               "key": "a2",
               "weight": 30,
               "tone": "bad",
-              "result": "A terrace keeper steps out of a crack in the rock holding a spear. \"Twenty-five.\" He won't haggle, and you've already drunk the water.",
+              "result": "A terrace keeper steps out of a crack holding a spear. \"This spring water belongs to House Veythar. Twenty-five.\" He won't haggle, and you've already drunk it.",
               "effects": {
                 "coin": -25,
                 "waterDays": 0.75
@@ -2092,7 +2092,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "\"Suit yourself,\" one of them shouts after you, and the others laugh until the wind carries it off."
+              "result": "\"Ask the tree, then,\" one of the Zamath workers shouts after you, and the others go back to filling skins with sea water."
             }
           ]
         },
@@ -2986,7 +2986,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Drover's Word",
-      "scene": "One of Gorm's drovers from the Torvern pens pulls up beside you, his thrask covered in sweat. \"{place} has run out of {good}. There's none left on the market.\" He's riding there himself, and you can see he regrets telling you.",
+      "scene": "One of Gorm's drovers from the Torvern pens pulls up on his sweating thrask. \"I came through {place}. There's no {good} left on the market there.\" He's heading back, and he looks like he regrets telling you.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3126,7 +3126,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "Kolv tells you just once: {place} is the opposite. They're short of {good2}, and they're paying for it.",
+              "result": "Kolv opens his hands, as people do in Veythar, and tells you once: {place} is short of {good2}, and they're paying for it.",
               "effects": {
                 "priceMods": [
                   {
@@ -3151,7 +3151,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "For ten coin, Kolv tells you just once: {place} is the opposite. They're short of {good2}, and they're paying for it.",
+              "result": "For ten coin, Kolv tells you once: {place} is short of {good2}, and they're paying for it. Then he turns back toward Veythar.",
               "effects": {
                 "coin": -10,
                 "priceMods": [
@@ -4313,7 +4313,7 @@
       "skillTag": "",
       "traitTag": "FriendOfBandits",
       "title": "Sova's Fires",
-      "scene": "Six small fires surround the well across the road, with a dozen figures in the smoke and the smell of burning thrask dung. A woman calls out to you by your trade: \"Merchant. Come and show Sova what you've got.\"",
+      "scene": "Six small fires surround the well where Sova's crew is camped. A woman calls out: \"Merchant. Sova waits at the water. Come and show her what you've got.\"",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -4337,7 +4337,7 @@
             "key": "t1",
             "weight": 100,
             "tone": "good",
-            "result": "\"You again.\" Sova makes room for you at the well. You rest among her crew and set off with skins filled to the top.",
+            "result": "\"You again,\" Sova says, and makes room by the water. You rest among her crew and set off with filled skins.",
             "effects": {
               "fillKit": true
             }
@@ -4480,7 +4480,7 @@
               "weight": 40,
               "tone": "bad",
               "milder": true,
-              "result": "Dagh weighs your most valuable goods in one hand, nods and steps aside. \"You were polite,\" he says. \"Remember that.\"",
+              "result": "Dagh weighs your most valuable goods and taps his hulv-bone club on the rock. \"Go on through the cut,\" he says. \"You were polite.\"",
               "effects": {
                 "cargo": [
                   {
@@ -4602,7 +4602,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "bad",
-              "result": "\"It's soft ground ahead,\" he calls after you. Later, stuck up to the hocks, you know what he meant.",
+              "result": "\"Soft ground ahead,\" he calls, touching his Kharûn caravan tally. Later you're stuck up to the hocks.",
               "effects": {
                 "delayHours": 2
               }
@@ -6735,7 +6735,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Light Through the Pack",
-      "scene": "A drover coming from {dest} stops beside your caravan. \"They're opening small packs at the gate in {dest} today,\" he says. Your Dream Lotus Nectar is in a small pack, and its pale violet light shows through a gap in the wrapping.",
+      "scene": "A Moraq husk-cutter coming from {dest} stops beside you. \"They're opening small packs at the gate in {dest} today.\" Your Dream Lotus Nectar is in a small pack, and its pale violet light shows through the wrapping.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -6820,7 +6820,7 @@
       "notes": "New (Dec 29). Contraband card. Draw only if carrying DreamLotusNectar and DreamLotusNectar is contraband at the destination. gateCheck applies at the destination gate on arrival.",
       "scope": "launch",
       "see": "coming",
-      "tell": "A drover says the gate in {dest} is checking small packs today.",
+      "tell": "A Moraq husk-cutter says the gate in {dest} is checking small packs today.",
       "tellVisual": "TBD",
       "ffDefault": 0
     },
@@ -6834,7 +6834,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Sweet Smell on the Road",
-      "scene": "One of your Sweet Bliss Pomegranates has split, and the juice has soaked through its wrapping. Sweet Bliss Pomegranates are banned in {dest}. A traveller coming the other way tells you that the gate there is looking for them.",
+      "scene": "One of your Sweet Bliss Pomegranates has split, soaking its wrapping. A Torvern drover heading the other way tells you the gate in {dest} is looking for Sweet Bliss Pomegranates, which are banned there.",
       "visual": "none",
       "draw": {
         "biomes": [

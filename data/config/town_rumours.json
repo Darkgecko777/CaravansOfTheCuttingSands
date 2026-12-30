@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "rumours": [
+    {
+      "place": "Kharun",
+      "text": "From the Kharûn mint plaza: {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Zamath",
+      "text": "Down by the Zamath salt pans, I heard {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Thalor",
+      "text": "At Thalor's Ishka door, I heard {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Veythar",
+      "text": "At Veythar's gate market, I heard {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Ghorath",
+      "text": "Keep it quiet, but in Ghorath I heard {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Ashar",
+      "text": "Up here in Ashar, I heard {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Moraq",
+      "text": "At Moraq's well, I heard {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Torvern",
+      "text": "By the Torvern pens, I heard {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Draven",
+      "text": "From the Draven cutters: {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Sorel",
+      "text": "At the Sorel salt pans, I heard {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Kethra",
+      "text": "From Kethra's molt-draggers: {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Neth",
+      "text": "From a Neth boatman: {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Rukh",
+      "text": "At Rukh's rendering vat, I heard {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Ghul",
+      "text": "From Ghûl's spindlers: {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Westmark",
+      "text": "At Westmark's tower, I heard {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Kaleth",
+      "text": "At Kaleth's old tower, I heard {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Southmark",
+      "text": "At Southmark's water gate, I heard {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Highmark",
+      "text": "From the Ishka at Highmark: {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Brineford",
+      "text": "On Brineford's shore, I heard {good} sells for {price} coin in {place}."
+    },
+    {
+      "place": "Ridgewatch",
+      "text": "At Ridgewatch, I heard {good} sells for {price} coin in {place}."
+    }
+  ]
+}

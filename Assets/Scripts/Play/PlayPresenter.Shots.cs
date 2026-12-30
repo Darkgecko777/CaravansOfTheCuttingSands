@@ -885,7 +885,8 @@ namespace Caravans.Play
             OpenRumourPopup();
             return rumourOpen
                 && rumourBody != null
-                && rumourBody.text.Contains("You'd get a good price for");
+                && !string.IsNullOrEmpty(session.RumourPopupLine())
+                && rumourBody.text.Contains(session.RumourPopupLine());
         }
 
         bool ShotStoreGatesRoute()

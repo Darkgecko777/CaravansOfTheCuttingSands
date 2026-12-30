@@ -36,6 +36,7 @@ namespace Caravans.Play
         static GoodsTooltipsFile goodsTooltips;
         static MountLoreFile mountLore;
         static AmbientRoadLinesFile ambientRoadLines;
+        static TownRumoursFile townRumours;
 
         public static ConsumptionFile Consumption
         {
@@ -289,6 +290,7 @@ namespace Caravans.Play
             goodsTooltips = null;
             mountLore = null;
             ambientRoadLines = null;
+            townRumours = null;
             global::Caravans.Play.WeatherLook.Forget();
             EconomyCatalog.ForgetLoaded();
             EncounterCards.ForgetLoaded();
@@ -392,6 +394,8 @@ namespace Caravans.Play
             ambientRoadLines = Read<AmbientRoadLinesFile>("ambient_road_lines.json",
                 "schemaVersion", "lines", "id", "biome", "weather", "seasons", "text");
             CheckAmbientRoadLines(ambientRoadLines);
+            townRumours = Read<TownRumoursFile>("town_rumours.json", "schemaVersion", "rumours", "place", "text");
+            CheckTownRumours(townRumours);
             EncounterCards.EnsureLoaded();
             TravelEvents.EnsureLoaded();
             loaded = true;
@@ -430,6 +434,8 @@ namespace Caravans.Play
             if (variant != null)
                 typeText = MountTypeText(variant.type);
             string phrase = variant != null ? variant.phrase ?? "" : "";
+            if (!string.IsNullOrEmpty(phrase) && phrase[phrase.Length - 1] != '.')
+                phrase += ".";
             if (string.IsNullOrEmpty(name))
                 return string.Empty;
             if (string.IsNullOrEmpty(typeText) && string.IsNullOrEmpty(phrase))
@@ -531,6 +537,39 @@ namespace Caravans.Play
             }
 
             return null;
+        }
+
+        public static string TownRumour(PlaceId place)
+        {
+            EnsureLoaded();
+            if (townRumours == null || townRumours.rumours == null)
+                return string.Empty;
+            string key = place.ToString();
+            for (int i = 0; i < townRumours.rumours.Length; i++)
+            {
+                TownRumoursFile.Rumour row = townRumours.rumours[i];
+                if (row != null && row.place == key)
+                    return row.text ?? string.Empty;
+            }
+
+            return string.Empty;
+        }
+
+        static void CheckTownRumours(TownRumoursFile file)
+        {
+            if (file == null || file.rumours == null || file.rumours.Length != WorldIds.PlaceCount)
+                throw new InvalidOperationException("town_rumours.json needs one rumour for every place.");
+            var seen = new bool[WorldIds.PlaceCount];
+            for (int i = 0; i < file.rumours.Length; i++)
+            {
+                TownRumoursFile.Rumour row = file.rumours[i];
+                PlaceId place;
+                if (row == null || string.IsNullOrEmpty(row.text) || !Enum.TryParse(row.place, false, out place))
+                    throw new InvalidOperationException("town_rumours.json has an unknown place.");
+                if (seen[(int)place])
+                    throw new InvalidOperationException("town_rumours.json repeats " + row.place + ".");
+                seen[(int)place] = true;
+            }
         }
 
         static string MountTypeText(string type)
@@ -933,6 +972,7 @@ namespace Caravans.Play
         public string house;
         public string mount;
         public string rider;
+        public string[] lines;
     }
 
     [Serializable]

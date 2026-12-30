@@ -826,7 +826,7 @@
       "skillTag": "Guard",
       "traitTag": "FriendOfBandits",
       "title": "Sova's Fires",
-      "scene": "Six small fires surround the well across the road, with a dozen figures in the smoke and the smell of burning thrask dung. A woman calls out to you by your trade: \"Merchant. Come and show Sova what you've got.\"",
+      "scene": "Six small fires surround the well, with a dozen figures in the smoke. A woman calls out: \"Merchant. Sova's crew holds this water. Come and show her what you've got.\"",
       "choices": [
         {
           "label": "Walk into the firelight",
@@ -839,7 +839,7 @@
             "weight": 60,
             "tone": "good",
             "milder": true,
-            "result": "\"You again.\" Sova makes room for you at the well. You sleep among her crew and wake up to skins filled to the top.",
+            "result": "\"You again,\" Sova says, and makes room by the water. Her crew already filled their skins here. You sleep among them and wake with your own skins full.",
             "effects": {
               "camp": true,
               "fillKit": true
@@ -968,7 +968,7 @@
               "weight": 40,
               "tone": "bad",
               "milder": true,
-              "result": "Dagh weighs your most valuable goods in one hand, nods and steps aside. \"You were polite,\" he says. \"Remember that.\"",
+              "result": "Dagh weighs your most valuable goods and taps his hulv-bone club on the rock. \"My crew won't stop you again in this cut,\" he says. \"You were polite.\"",
               "effects": {
                 "cargo": [
                   {
@@ -1075,7 +1075,7 @@
               "weight": 40,
               "tone": "bad",
               "milder": false,
-              "result": "\"It's soft ground ahead,\" he calls after you. Two hours later, stuck up to the hocks, you know what he meant.",
+              "result": "\"Soft ground ahead,\" he calls, touching his Kharûn caravan tally. You go straight on and get stuck up to the hocks.",
               "effects": {
                 "delayHours": 2
               }
