@@ -621,7 +621,10 @@
           "Salt Flats"
         ],
         "weight": 1.0,
-        "trigger": "biome"
+        "trigger": "biome",
+        "requireRoads": [
+          "Southmark-Sorel"
+        ]
       },
       "choices": [
         {
@@ -703,7 +706,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Salt Thirst",
-      "scene": "The wind lifts salt dust off the flats and cakes it on your lips and your {mount}'s mouth. Every swallow tastes of salt. You and your {mount} keep drinking, and the skins empty faster than the road goes by.",
+      "scene": "Salt dust coats your lips and your {mount}'s mouth. Every swallow tastes of salt. You and your {mount} keep drinking, and the skins empty faster than the road goes by.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -890,7 +893,11 @@
           "Badlands"
         ],
         "weight": 1.2,
-        "trigger": "biome"
+        "trigger": "biome",
+        "requireRoads": [
+          "Kharun-Draven",
+          "Kharun-Westmark"
+        ]
       },
       "choices": [
         {
@@ -1259,7 +1266,10 @@
           "Dry Scrub"
         ],
         "weight": 1.0,
-        "trigger": "biome"
+        "trigger": "biome",
+        "requireRoads": [
+          "Kharun-Kaleth"
+        ]
       },
       "choices": [
         {
@@ -1439,7 +1449,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Thin Shade",
-      "scene": "It's noon, and the scrub casts shade no wider than your hand. It's the only shade for a day in any direction. Your {mount} wants to stop, and so do you. The resin seals on the food packs have gone soft.",
+      "scene": "It's noon, and the only shade is the narrow strip under your {mount}. Your {mount} wants to stop, and so do you. The resin seals on the food packs have gone soft.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -1518,7 +1528,7 @@
       "notes": "",
       "scope": "launch",
       "see": "happens",
-      "tell": "It's noon, and the scrub casts shade no wider than your hand.",
+      "tell": "It's noon, and your {mount} casts the only shade in sight.",
       "tellVisual": "heat-haze (WeatherLook)",
       "ffDefault": 0
     },
@@ -1751,7 +1761,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "The Ledge",
-      "scene": "The switchback ahead is gone. It slid into the gorge along with a stretch of road. A ledge goes around, one hand wider than your {mount}. The wind coming up the gorge is cold enough to make your eyes water. Going back around would take half a day.",
+      "scene": "The switchback ahead is gone. It slid into the gorge along with a stretch of road. A ledge goes around, one hand wider than your {mount}. The air rising from the gorge is cold enough to make your eyes water. Going back around would take half a day.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -1966,7 +1976,10 @@
           "Coast"
         ],
         "weight": 1.0,
-        "trigger": "biome"
+        "trigger": "biome",
+        "nearPlaces": [
+          "Brineford"
+        ]
       },
       "choices": [
         {
@@ -2158,9 +2171,12 @@
           "Coast"
         ],
         "weight": 1.0,
-        "trigger": "biome",
+        "trigger": "weather",
         "requiresCargoTypes": [
           "Damp"
+        ],
+        "weather": [
+          "fog"
         ]
       },
       "choices": [
@@ -2186,7 +2202,7 @@
               "key": "b2",
               "weight": 40,
               "tone": "good",
-              "result": "The sun burns off the fog early, and the packs steam dry on the frame."
+              "result": "The fog lifts early, and the packs start to dry on the frame."
             }
           ]
         },
@@ -2200,7 +2216,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You open the wettest packs on the hot sand and leave the rest wrapped. Once they're dry enough to travel, you pack them up again. This costs you a day's rations.",
+              "result": "You unwrap the wettest packs and hang their wrappings over the frame, leaving the rest wrapped. Once they're dry enough to travel, you pack them again. This costs you a day's rations.",
               "effects": {
                 "rationDays": -1
               }
@@ -2243,8 +2259,7 @@
       "visual": "zar_kun_carcass",
       "draw": {
         "biomes": [
-          "Coast",
-          "Dune Sea"
+          "Coast"
         ],
         "nearPlaces": [
           "Ghul"
@@ -3316,7 +3331,7 @@
               "weight": 70,
               "tone": "good",
               "milder": true,
-              "result": "You ride on. Behind you, the strip flaps more slowly as the wind drops."
+              "result": "You ride on. Behind you, the strip has turned to point along the road after you."
             },
             {
               "key": "b2",
@@ -3369,12 +3384,19 @@
       "visual": "none",
       "draw": {
         "biomes": [
-          "Dune Sea",
-          "Dry Scrub",
-          "Salt Flats"
+          "Badlands",
+          "Highlands"
         ],
         "weight": 1.0,
-        "trigger": "biome"
+        "trigger": "biome",
+        "nearPlaces": [
+          "Torvern"
+        ],
+        "requireRoads": [
+          "Brineford-Torvern",
+          "Torvern-Thalor",
+          "Torvern-Ridgewatch"
+        ]
       },
       "choices": [
         {
@@ -3476,7 +3498,7 @@
               "key": "b1",
               "weight": 60,
               "tone": "bad",
-              "result": "The long way really is long. You spend a long time hauling in the sun, and the skins go slack.",
+              "result": "The long way really is long. You spend a long time hauling your {mount}, and the skins go slack.",
               "effects": {
                 "delayHours": 2,
                 "waterLitres": -6
@@ -3541,7 +3563,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Splinterthorn",
-      "scene": "Grey splinterthorn lies across the track, every stem covered in thorns as clear as palestone. They snap at a touch, and the wind carries the slivers into your eyes, the seams and the load. They squeak against a blade.",
+      "scene": "Grey splinterthorn lies across the track, every stem covered in thorns as clear as palestone. They snap at a touch, and the slivers catch in your eyes, the seams and the load. They squeak against a blade.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3638,7 +3660,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "False Dawn",
-      "scene": "Light grows in the wrong part of the sky, grey and then rose. Your {mount} wakes up and strains toward it. By the stars, real morning is still a long way off.",
+      "scene": "Light grows in the wrong part of the sky, grey and then rose. Your {mount} wakes up and strains toward it. You woke only a little while ago, and real morning should still be a long way off.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3680,7 +3702,7 @@
           ]
         },
         {
-          "label": "Take a proper reading off the stars",
+          "label": "Take a proper reading off the road markers",
           "hint": "You stay on the right line and lose no ground.",
           "skillMode": "none",
           "apCost": 1,
@@ -3689,7 +3711,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You wait and take your bearing from three stars the false light hasn't washed out. You set off on the right line and lose no ground."
+              "result": "You wait and take your bearing from the road markers the false light hasn't washed out. You set off on the right line and lose no ground."
             }
           ]
         },
@@ -3703,7 +3725,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "You take your bearing from three stars the false light hasn't washed out, then follow the road markers from one to the next. You stay on the right line and get ahead.",
+              "result": "You take your bearing from the lie of the packed earth, then follow the road markers from one to the next. You get ahead.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -3778,7 +3800,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You pick two stars, line them up and drop a stone every few paces. The seams lead off everywhere, but you stay on the track."
+              "result": "You pick out the harder ground, line up with it and drop a stone every few paces. The seams lead off everywhere, but you stay on the track."
             }
           ]
         },
@@ -3792,7 +3814,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "You pick two stars, line them up and drop a stone every few paces. Where the old riverbed runs straight along the track, you follow it and get ahead.",
+              "result": "You pick out the harder ground, line up with it and drop a stone every few paces. Where the old riverbed runs straight along the track, you follow it and get ahead.",
               "effects": {
                 "shortcutHours": 1
               }
@@ -3818,7 +3840,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Heat in the Sand",
-      "scene": "Dusk is long gone, but the sand is still giving off heat into the dark. You can feel it through the soles of your boots. Your {mount} pants with its tongue grey, and the skins slosh lighter than they should.",
+      "scene": "Dusk is long gone, but the sand is warmer than it should be. You can feel it through the soles of your boots. Your {mount} pants with its tongue grey, and the skins slosh lighter than they should.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -3840,7 +3862,7 @@
               "key": "a1",
               "weight": 60,
               "tone": "bad",
-              "result": "You drink, your {mount} drinks, and the heat sweats every drop back out of you.",
+              "result": "You drink, your {mount} drinks, and the sand draws the water out of your skins again.",
               "effects": {
                 "waterLitres": -10
               }
@@ -3867,7 +3889,7 @@
               "key": "b1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You pull the loads off and let your {mount} catch its breath on a rise where the air moves, then you go on. This costs you a day's rations.",
+              "result": "You pull the loads off and let your {mount} catch its breath on a rise of colder ground, then you go on. This costs you a day's rations.",
               "effects": {
                 "rationDays": -1
               }
@@ -3892,7 +3914,7 @@
       "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
       "scope": "launch",
       "see": "happens",
-      "tell": "Dusk is long gone, but the sand is still giving off heat.",
+      "tell": "Dusk is long gone, but the sand is warmer than it should be.",
       "tellVisual": "heat-haze (WeatherLook, night)",
       "ffDefault": 0
     },
@@ -4180,12 +4202,14 @@
       "visual": "none",
       "draw": {
         "biomes": [
-          "Dune Sea",
           "Badlands",
-          "Dry Scrub"
+          "Dune Sea"
         ],
         "weight": 0.25,
-        "trigger": "biome"
+        "trigger": "biome",
+        "requireRoads": [
+          "Ghorath-Veythar"
+        ]
       },
       "choices": [
         {
@@ -4294,13 +4318,13 @@
       "draw": {
         "biomes": [
           "Badlands",
-          "Dune Sea",
-          "Dry Scrub",
-          "Highlands",
-          "Coast"
+          "Dune Sea"
         ],
         "weight": 0.25,
-        "trigger": "biome"
+        "trigger": "biome",
+        "requireRoads": [
+          "Ghorath-Veythar"
+        ]
       },
       "choices": [
         {
@@ -4408,11 +4432,14 @@
       "visual": "none",
       "draw": {
         "biomes": [
-          "Badlands",
-          "Highlands"
+          "Badlands"
         ],
         "weight": 0.25,
-        "trigger": "biome"
+        "trigger": "biome",
+        "requireRoads": [
+          "Kharun-Draven",
+          "Kharun-Westmark"
+        ]
       },
       "choices": [
         {
@@ -4569,7 +4596,7 @@
               "weight": 60,
               "tone": "good",
               "milder": true,
-              "result": "He watches you go without a word. The tally on its cord turns in the wind."
+              "result": "He watches you go without a word. The tally on its cord turns by itself."
             },
             {
               "key": "b2",
@@ -4645,7 +4672,7 @@
               "key": "b1",
               "weight": 60,
               "tone": "bad",
-              "result": "You can hear her voice a long way down the road, saying the same thing over and over until the wind carries it off.",
+              "result": "You can hear her voice a long way down the road, saying the same thing over and over.",
               "effects": {
                 "setFlags": [
                   "prophet_ignored"
@@ -4742,14 +4769,10 @@
       "visual": "none",
       "draw": {
         "biomes": [
-          "any"
+          "Coast"
         ],
         "requireRoads": [
-          "Kaleth-Zamath",
-          "Zamath-Southmark",
-          "Kharun-Kaleth",
-          "Southmark-Sorel",
-          "Southmark-Ghul"
+          "Kaleth-Zamath"
         ],
         "requireFlag": "prophet_ignored",
         "weight": 1.0,
@@ -4869,7 +4892,13 @@
           "Coast"
         ],
         "weight": 1.0,
-        "trigger": "biome"
+        "trigger": "biome",
+        "nearPlaces": [
+          "Ghul"
+        ],
+        "requireRoads": [
+          "Ghul-Ghorath"
+        ]
       },
       "choices": [
         {
@@ -4971,7 +5000,10 @@
           "Coast"
         ],
         "weight": 1.0,
-        "trigger": "biome"
+        "trigger": "biome",
+        "requireRoads": [
+          "Ghul-Ghorath"
+        ]
       },
       "choices": [
         {
@@ -5057,13 +5089,16 @@
       "visual": "none",
       "draw": {
         "biomes": [
-          "any"
+          "Salt Flats"
         ],
         "weather": [
           "heat"
         ],
         "weight": 1.0,
-        "trigger": "weather"
+        "trigger": "weather",
+        "requireRoads": [
+          "Southmark-Sorel"
+        ]
       },
       "choices": [
         {
@@ -5144,10 +5179,15 @@
       "visual": "none",
       "draw": {
         "biomes": [
-          "Highlands"
+          "Highlands",
+          "Badlands"
         ],
         "weight": 1.0,
-        "trigger": "biome"
+        "trigger": "biome",
+        "requireRoads": [
+          "Ridgewatch-Ashar",
+          "Torvern-Ridgewatch"
+        ]
       },
       "choices": [
         {
@@ -5234,7 +5274,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "The Wall",
-      "scene": "The storm stands up off the dunes like a wall, brown to the sky. It comes on faster than your {mount} can walk. The light goes orange. Then it goes.",
+      "scene": "The storm rises off the ground like a wall, brown to the sky. It comes on faster than your {mount} can walk. The light goes orange. Then it goes.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -5328,10 +5368,10 @@
       "skillTag": "",
       "traitTag": "",
       "title": "The Sand Takes Over",
-      "scene": "The scrub thins to single clumps. Sand drifts between them, and the ground under your {mount} stops being earth. Behind you, the brush still rattles in the wind. Ahead, there's only the hiss of sand.",
+      "scene": "The last clumps of scrub and the first sand meet along the road here. Under your {mount}, hard earth and soft sand alternate in patches. Every clump is tilted toward the same point, though there's no telling which.",
       "visual": "none",
       "see": "coming",
-      "tell": "The scrub thins out, and sand drifts between the last clumps.",
+      "tell": "Scrub and sand meet along the road.",
       "tellVisual": "biome-fade (TravelRoad Changing Biomes card)",
       "draw": {
         "biomes": [],
@@ -5431,10 +5471,10 @@
       "skillTag": "",
       "traitTag": "",
       "title": "The Wet Line",
-      "scene": "The sand turns dark and hard underfoot. The air gets wet and salty, and a line of seaweed and husks shows where the dunes end. Your {mount} lifts its head toward water it can't drink.",
+      "scene": "Dark, hard sand meets dry dunes here, and a line of seaweed and husks runs between them. The seaweed threads are tied into knots, each one facing the water. Your {mount} lifts its head toward water it can't drink.",
       "visual": "none",
       "see": "coming",
-      "tell": "The sand turns dark and hard, and the air gets wet and salty.",
+      "tell": "Dark, hard sand meets dry dunes at a line of seaweed and husks.",
       "tellVisual": "biome-fade (TravelRoad Changing Biomes card)",
       "draw": {
         "biomes": [],
@@ -5529,10 +5569,10 @@
       "skillTag": "",
       "traitTag": "",
       "title": "The White Edge",
-      "scene": "The dunes flatten out into white crust. The glare off it makes your eyes water, and your {mount}'s first step sounds hollow, but holds. Far off, a rake glints at the first of the Sorel salt pans.",
+      "scene": "Dunes and white crust meet along a straight line. Your {mount} steps across it; each step on the crust sounds hollow, but holds. The road markers on both sides are crusted white halfway up.",
       "visual": "none",
       "see": "coming",
-      "tell": "The dunes flatten out, and a white crust begins, bright enough to sting.",
+      "tell": "Dunes and white crust meet along a straight line.",
       "tellVisual": "biome-fade (TravelRoad Changing Biomes card)",
       "draw": {
         "biomes": [],
@@ -5561,7 +5601,7 @@
               "key": "b1",
               "weight": 60,
               "tone": "good",
-              "result": "The crust holds. The glare hurts, so you ride with your eyes half shut."
+              "result": "The crust holds. It squeals under your {mount} with every step."
             },
             {
               "key": "b2",
@@ -5637,10 +5677,6 @@
           {
             "from": "Badlands",
             "to": "Highlands"
-          },
-          {
-            "from": "Highlands",
-            "to": "Badlands"
           }
         ],
         "oncePerCrossing": true,
@@ -5716,7 +5752,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Stone Under Sand",
-      "scene": "The sand thins out over broken stone, and your {mount}'s feet start to clack. The track finds a dry riverbed and follows it. Behind you, the ground still shifts. Here, it stays put.",
+      "scene": "Loose ground and broken stone meet along the road, and your {mount}'s feet clack on the stone. The track crosses a dry riverbed. The stones on either side are stacked in pairs, as though something had counted them.",
       "visual": "none",
       "see": "coming",
       "tell": "The sand thins out over broken stone, and the track finds a dry riverbed.",
@@ -6133,7 +6169,7 @@
           ]
         },
         {
-          "label": "Sort them as you ride and dry the damp ones in the sun",
+          "label": "Sort them as you ride and hang the damp ones out",
           "hint": "You lose only a few rations.",
           "skillMode": "none",
           "apCost": 2,
@@ -6142,7 +6178,7 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You sort the bundles as you ride and lay the damp ones out on the packs to dry in the sun. You throw out only a few, and the rest dry out.",
+              "result": "You sort the bundles as you ride and hang the damp ones on the outside of the packs. You throw out only a few, and the rest dry out.",
               "effects": {
                 "rationDays": -0.15
               }
@@ -6347,7 +6383,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Salt Spray",
-      "scene": "Waves break on the rocks beside the shore road, and the wind carries the spray over your packs. Salt water drips off the frame, and the damp goods inside are starting to spot.",
+      "scene": "Waves break on the rocks beside the shore road, and spray reaches your packs. Salt water drips off the frame, and the damp goods inside are starting to spot.",
       "visual": "none",
       "draw": {
         "biomes": [
@@ -6382,7 +6418,7 @@
               "key": "a2",
               "weight": 40,
               "tone": "good",
-              "result": "The wind turns, and the spray blows out to sea. Your packs stay mostly dry."
+              "result": "The waves fall back, and the spray stops short of the road. Your packs stay mostly dry."
             }
           ]
         },
@@ -6834,7 +6870,7 @@
               "key": "a2",
               "weight": 50,
               "tone": "neutral",
-              "result": "The juice dries in the sun, and the smell fades before you reach {dest}."
+              "result": "The juice dries on the wrapping, and the smell fades before you reach {dest}."
             }
           ]
         },
@@ -7205,6 +7241,9 @@
         "cooldownLegs": 2,
         "requiresCargoTypes": [
           "Contraband:CrimsonEyedMelonJuice"
+        ],
+        "nearPlaces": [
+          "Brineford"
         ]
       },
       "choices": [
@@ -7280,6 +7319,264 @@
       "scope": "launch",
       "see": "coming",
       "tell": "Drok says the gate in {dest} is looking for Crimson Eyed Melon Juice.",
+      "tellVisual": "TBD",
+      "ffDefault": 0
+    },
+    {
+      "id": "TE-FG-01",
+      "source": "new",
+      "status": "live",
+      "kind": "weather",
+      "agent": "survivalist",
+      "severity": 1,
+      "skillTag": "",
+      "traitTag": "",
+      "title": "Footsteps Overhead",
+      "scene": "Fog lies on the road, still and cold. Your {mount}'s footsteps come back to you from above, a moment late. Your {mount} stops and looks up.",
+      "visual": "none",
+      "draw": {
+        "biomes": [
+          "Salt Flats",
+          "Highlands",
+          "Coast"
+        ],
+        "weather": [
+          "fog"
+        ],
+        "weight": 1,
+        "trigger": "weather"
+      },
+      "choices": [
+        {
+          "label": "Keep to the middle of the road",
+          "hint": "You may lose your way.",
+          "skillMode": "none",
+          "apCost": 0,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 50,
+              "tone": "bad",
+              "result": "The footsteps above you turn aside, and you follow them without noticing. You spend water finding the road again.",
+              "effects": {
+                "waterDays": -0.5
+              }
+            },
+            {
+              "key": "a2",
+              "weight": 50,
+              "tone": "good",
+              "result": "The fog thins. The footsteps overhead stop when yours do, and you're still on the road."
+            }
+          ]
+        },
+        {
+          "label": "Wait until the fog shows the next marker",
+          "hint": "You pass safely. Costs a day's rations.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "The fog thins enough to show the next marker. Nothing is above you. This costs you a day's rations.",
+              "effects": {
+                "rationDays": -1
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk ahead and lead your {mount} by the roadside markers",
+          "hint": "You pass safely.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You walk ahead and lead your {mount} from one roadside marker to the next. The footsteps overhead stop when the fog ends."
+            }
+          ]
+        }
+      ],
+      "notes": "Fog draft. Current DrawFog draws only Damp-tagged cards, so this requires Damp cargo until a dedicated fog filter exists. See placement_report.md.",
+      "scope": "launch",
+      "see": "coming",
+      "tell": "Footsteps come back to you from above the fog.",
+      "tellVisual": "TBD",
+      "ffDefault": 0
+    },
+    {
+      "id": "TE-FG-02",
+      "source": "new",
+      "status": "live",
+      "kind": "people",
+      "agent": "haggler",
+      "severity": 1,
+      "skillTag": "",
+      "traitTag": "",
+      "title": "Water in the Fog",
+      "scene": "A trader stands beside the highland road with a row of clay cups. Water runs up the inside of each cup and gathers on the rim. \"Water for sale,\" says the trader. \"I can't see well enough to count.\"",
+      "visual": "none",
+      "draw": {
+        "biomes": [
+          "Highlands"
+        ],
+        "weather": [
+          "fog"
+        ],
+        "weight": 1,
+        "trigger": "weather"
+      },
+      "choices": [
+        {
+          "label": "Ride past the trader",
+          "hint": "Nothing changes.",
+          "skillMode": "none",
+          "apCost": 0,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "The trader calls the same offer after you twice more. Then there's only the fog."
+            }
+          ]
+        },
+        {
+          "label": "Wait for the fog to thin, then bargain",
+          "hint": "You pay two coin for water. Costs a day's rations.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "When the fog thins, you bargain the trader down to two coin for a skin of water. The water stays where it's poured. This costs you a day's rations.",
+              "effects": {
+                "coin": -2,
+                "waterDays": 1,
+                "rationDays": -1
+              }
+            }
+          ]
+        },
+        {
+          "label": "Buy a skin at the first price",
+          "hint": "You pay five coin for water.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You pay five coin. The trader pours the cups into your skin, and the water flows downward once it's inside.",
+              "effects": {
+                "coin": -5,
+                "waterDays": 1
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Fog draft. Current DrawFog draws only Damp-tagged cards, so this requires Damp cargo until a dedicated fog filter exists. See placement_report.md.",
+      "scope": "launch",
+      "see": "coming",
+      "tell": "A trader offers water from inside the fog.",
+      "tellVisual": "TBD",
+      "ffDefault": 0
+    },
+    {
+      "id": "TE-FG-03",
+      "source": "new",
+      "status": "live",
+      "kind": "people",
+      "agent": "smuggler",
+      "severity": 1,
+      "skillTag": "",
+      "traitTag": "",
+      "title": "Quiet Track",
+      "scene": "A man in a wet hide coat waits where the fog hides the road. He points to a side track marked with stones that all face the same way. \"Nobody checks loads down there,\" he says.",
+      "visual": "none",
+      "draw": {
+        "biomes": [
+          "Salt Flats",
+          "Coast"
+        ],
+        "weather": [
+          "fog"
+        ],
+        "weight": 1,
+        "trigger": "weather"
+      },
+      "choices": [
+        {
+          "label": "Stay on the main road",
+          "hint": "Nothing changes.",
+          "skillMode": "none",
+          "apCost": 0,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You stay on the main road. When you look back, the man and the side track are both hidden."
+            }
+          ]
+        },
+        {
+          "label": "Wait until the fog lifts before choosing",
+          "hint": "You pass safely. Costs a day's rations.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "The fog lifts. The man is gone, and the stones now face the main road. You follow them. This costs you a day's rations.",
+              "effects": {
+                "rationDays": -1
+              }
+            }
+          ]
+        },
+        {
+          "label": "Follow the side track and keep your load close",
+          "hint": "You may find water, or waste some.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 70,
+              "tone": "good",
+              "result": "The side track comes out at a quiet seep on the main road. You fill a skin and go on.",
+              "effects": {
+                "waterDays": 0.5
+              }
+            },
+            {
+              "key": "a2",
+              "weight": 30,
+              "tone": "bad",
+              "result": "The side track brings you back to the same stones. You've used some water going round.",
+              "effects": {
+                "waterDays": -0.5
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Fog draft. Current DrawFog draws only Damp-tagged cards, so this requires Damp cargo until a dedicated fog filter exists. See placement_report.md.",
+      "scope": "launch",
+      "see": "coming",
+      "tell": "A man waits in the fog beside a side track.",
       "tellVisual": "TBD",
       "ffDefault": 0
     }

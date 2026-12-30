@@ -25,7 +25,7 @@
   "returnLabel": "Return later",
   "returnResult": "Not yet. The oasis will keep. You turn back for Westmark.",
   "finalCards": [
-    { "id": "SR-02", "title": "Open sand", "line": "The hours pass with nothing in them.", "fraction": 0.25 },
+    { "id": "SR-02", "title": "Open sand", "line": "The day passes with nothing in it.", "fraction": 0.25 },
     { "id": "SR-03", "title": "The same sand", "line": "The line on the map doesn't change.", "fraction": 0.55 },
     { "id": "SR-04", "title": "Still moving", "line": "Nothing happens on this stretch of the line.", "fraction": 0.85 }
   ]

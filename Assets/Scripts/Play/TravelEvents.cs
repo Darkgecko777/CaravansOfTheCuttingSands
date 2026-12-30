@@ -257,7 +257,7 @@ namespace Caravans.Play
         public static EncounterCard DrawFog(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random)
         {
             EnsureLoaded();
-            return DrawDampTied(from, to, biome, nearPlaces, hasFlag, cargoOk, drawn, random);
+            return DrawFogWeather(from, to, biome, nearPlaces, hasFlag, cargoOk, drawn, random);
         }
 
         public static int SegmentCount(PlaceId from, PlaceId to)
@@ -312,7 +312,7 @@ namespace Caravans.Play
             return order.Length - 1;
         }
 
-        static EncounterCard DrawDampTied(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random)
+        static EncounterCard DrawFogWeather(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random)
         {
             var ready = new List<EncounterCard>();
             var weights = new List<float>();
@@ -323,7 +323,11 @@ namespace Caravans.Play
                 if (!string.Equals(card.status, "live", StringComparison.OrdinalIgnoreCase))
                     continue;
                 TravelDraw draw = card.draw;
-                if (draw == null || !Listed(draw.requiresCargoTypes, "Damp"))
+                if (draw == null || string.IsNullOrEmpty(draw.trigger))
+                    continue;
+                if (!string.Equals(draw.trigger, "weather", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (!Listed(draw.weather, "fog"))
                     continue;
                 if (drawn != null && drawn.Contains(card.id))
                     continue;

@@ -217,7 +217,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(0, "b1");
-            Assert.AreEqual("You can hear her voice a long way down the road, saying the same thing over and over until the wind carries it off.", session.EncounterResult);
+            Assert.AreEqual("You can hear her voice a long way down the road, saying the same thing over and over.", session.EncounterResult);
             Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
             Assert.IsTrue(session.HasRunFlag("prophet_ignored"));
             Assert.AreEqual(water, session.WaterLitres, 0.001f);
@@ -253,7 +253,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(0, "b1");
-            Assert.AreEqual("You can hear her voice a long way down the road, saying the same thing over and over until the wind carries it off.", session.EncounterResult);
+            Assert.AreEqual("You can hear her voice a long way down the road, saying the same thing over and over.", session.EncounterResult);
             Assert.IsTrue(session.HasRunFlag("prophet_ignored"));
             Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
             Assert.AreEqual(0, session.RoadNoteCount);
@@ -274,7 +274,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(0, "b1");
-            Assert.AreEqual("You can hear her voice a long way down the road, saying the same thing over and over until the wind carries it off.", session.EncounterResult);
+            Assert.AreEqual("You can hear her voice a long way down the road, saying the same thing over and over.", session.EncounterResult);
             Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
             session.ShotOwnPieces(5, true);
             session.ShotDockAt(PlaceId.Westmark);
@@ -287,7 +287,7 @@ namespace Caravans.Play.Tests
             session.ChooseRoadPace(RoadPace.Rush);
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(0, "b1");
-            Assert.AreEqual("You can hear her voice a long way down the road, saying the same thing over and over until the wind carries it off.", session.EncounterResult);
+            Assert.AreEqual("You can hear her voice a long way down the road, saying the same thing over and over.", session.EncounterResult);
             Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
             Assert.AreEqual(0, session.RoadNoteCount);
         }
@@ -400,7 +400,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(coin, empty.Coin);
             Assert.AreEqual(water, empty.WaterLitres, 0.001f);
             Assert.AreEqual(food, empty.RationKg, 0.001f);
-            Assert.AreEqual("You can hear her voice a long way down the road, saying the same thing over and over until the wind carries it off.", empty.EncounterResult);
+            Assert.AreEqual("You can hear her voice a long way down the road, saying the same thing over and over.", empty.EncounterResult);
             Assert.AreEqual(0, empty.RoadNoteCount);
 
             var missed = Ride(RoadPace.Rush, GoodId.MorRoot, GoodId.MorRoot);

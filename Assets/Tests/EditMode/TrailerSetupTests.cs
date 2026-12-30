@@ -179,7 +179,7 @@ namespace Caravans.Play.Tests
             guard.ForceRushCargoLossChance(0f);
             int held = guard.CargoCount;
             string saved = guard.TrailerResolveTone(0, false);
-            Assert.AreEqual("The long way really is long. You spend a long time hauling in the sun, and the skins go slack.", saved);
+            Assert.AreEqual("The long way really is long. You spend a long time hauling your thrask, and the skins go slack.", saved);
             Assert.IsFalse(saved.Contains("rush cost"));
             Assert.AreEqual(held, guard.CargoCount);
         }
