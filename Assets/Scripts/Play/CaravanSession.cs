@@ -94,6 +94,8 @@ namespace Caravans.Play
             public int Id;
         }
         bool tavernEntrySeen;
+        bool sarnHookShown;
+        public const string SarnHookLine = "You hear a trader at the next table say, \"Sarn walked the shore and left old writing with families in the cities. Nobody knows what it's for.\"";
         readonly List<NpcCaravan> npcs = new List<NpcCaravan>();
 
         PlaceId travelFrom;
@@ -3297,14 +3299,33 @@ namespace Caravans.Play
             get { return PlaceName(Dock) + " Tavern"; }
         }
 
+        public bool SarnHookShown
+        {
+            get { return sarnHookShown; }
+        }
+
         public string TavernEntryBody
         {
-            get { return GameConfig.TavernEntry(Dock, WorldClock.TavernTime(Hour)); }
+            get
+            {
+                string body = GameConfig.TavernEntry(Dock, WorldClock.TavernTime(Hour));
+                if (sarnHookShown)
+                    return body;
+                if (string.IsNullOrEmpty(body))
+                    return SarnHookLine;
+                return body + "\n\n" + SarnHookLine;
+            }
         }
 
         public void NoteTavernEntry()
         {
             GeshSawTavern = true;
+            if (!sarnHookShown)
+            {
+                sarnHookShown = true;
+                MarkSaveDue();
+            }
+
             if (tavernEntrySeen)
                 return;
             tavernEntrySeen = true;
@@ -3373,6 +3394,7 @@ namespace Caravans.Play
             ClearVisitBuys();
             ClearLore();
             ClearTavernEntry();
+            sarnHookShown = false;
 
             ApplyDefaultCaravan();
             Coin = TravelScale.StartingCoin;

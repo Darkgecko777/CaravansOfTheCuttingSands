@@ -115,6 +115,7 @@ namespace Caravans.Play
             save.boughtHere = (int[])boughtHere.Clone();
             save.loreGoods = (bool[])loreGoods.Clone();
             save.tavernVisits = (int[])tavernVisits.Clone();
+            save.sarnHookShown = sarnHookShown;
             for (int place = 0; place < places; place++)
             {
                 for (int good = 0; good < goods; good++)
@@ -264,6 +265,8 @@ namespace Caravans.Play
                 for (int i = 0; i < tavernVisits.Length && i < save.tavernVisits.Length; i++)
                     tavernVisits[i] = save.tavernVisits[i] < 0 ? 0 : save.tavernVisits[i];
             }
+
+            sarnHookShown = save.sarnHookShown;
             CopyPrices(loggedBuy, save.loggedBuy);
             CopyPrices(loggedSale, save.loggedSale);
             CopyTownPrices(save.townPrices);

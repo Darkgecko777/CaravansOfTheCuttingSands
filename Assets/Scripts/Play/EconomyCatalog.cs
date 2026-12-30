@@ -429,13 +429,21 @@ namespace Caravans.Play
             return LocalRoleKind.None;
         }
 
+        public static string GoodsLore(GoodId good)
+        {
+            return GameConfig.GoodsTooltip(good);
+        }
+
         public static string GoodsTip(PlaceId place, GoodId good)
         {
             string tip = DecayTip(good);
             string role = RoleLine(LocalRole(place, good));
-            if (role.Length == 0)
-                return tip;
-            return tip + "\n" + role;
+            if (role.Length > 0)
+                tip += "\n" + role;
+            string lore = GoodsLore(good);
+            if (!string.IsNullOrEmpty(lore))
+                tip += "\n" + lore;
+            return tip;
         }
 
         public static string RoleLine(LocalRoleKind role)

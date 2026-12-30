@@ -1,0 +1,635 @@
+{
+  "schemaVersion": 1,
+  "lines": [
+    {
+      "id": "AMB-DS-CLEAR-1",
+      "biome": "Dune Sea",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "Under a clear sky, you can follow the track across the dunes to the next ridge."
+    },
+    {
+      "id": "AMB-DS-CLEAR-2",
+      "biome": "Dune Sea",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "An empty mollusk husk from Moraq lies by the track, its brew seal broken. Someone drank it on the road."
+    },
+    {
+      "id": "AMB-DS-CLEAR-3",
+      "biome": "Dune Sea",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "Dust moths rise from the sand between two dunes, and you can watch them against the clear sky."
+    },
+    {
+      "id": "AMB-DS-HEAT-1",
+      "biome": "Dune Sea",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "The sand on the dunes is hot enough that you can feel the heat through your boots."
+    },
+    {
+      "id": "AMB-DS-HEAT-2",
+      "biome": "Dune Sea",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "Your mount's feet sink into the hot sand, and you lead it along the shaded side of a dune."
+    },
+    {
+      "id": "AMB-DS-HEAT-3",
+      "biome": "Dune Sea",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "Heat rises off the dunes, and the tops of the distant dunes look unsteady."
+    },
+    {
+      "id": "AMB-DS-WIND-1",
+      "biome": "Dune Sea",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "The wind blows sand off the tops of the dunes and across the track ahead of you."
+    },
+    {
+      "id": "AMB-DS-WIND-2",
+      "biome": "Dune Sea",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "Dust moths scatter when the wind blows across the dunes, then settle on the sheltered side."
+    },
+    {
+      "id": "AMB-DS-WIND-3",
+      "biome": "Dune Sea",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "Fine sand from the dunes blows onto your mount's packs whenever the wind picks up."
+    },
+    {
+      "id": "AMB-DS-SANDSTORM-1",
+      "biome": "Dune Sea",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "Blowing sand hides the next dune, so you keep to the lowest part of the track."
+    },
+    {
+      "id": "AMB-DS-SANDSTORM-2",
+      "biome": "Dune Sea",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "The sandstorm is stripping the top off the dune beside you and leaving bare gravel behind."
+    },
+    {
+      "id": "AMB-DS-SANDSTORM-3",
+      "biome": "Dune Sea",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "Sand hits your face during the storm, and the tracks you left across the dune are already gone."
+    },
+    {
+      "id": "AMB-DS-FOG-1",
+      "biome": "Dune Sea",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "The fog hides the foot of the dune ahead, and only its top shows above it."
+    },
+    {
+      "id": "AMB-DS-FOG-2",
+      "biome": "Dune Sea",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "A cracked Moraq husk lies half buried in the sand a few steps to your left, just visible in the fog."
+    },
+    {
+      "id": "AMB-DS-FOG-3",
+      "biome": "Dune Sea",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "The fog is thick between the dunes, and the track disappears after a few steps."
+    },
+    {
+      "id": "AMB-SF-CLEAR-1",
+      "biome": "Salt Flats",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "Under the clear sky, you can see all the way across the salt flats to the horizon."
+    },
+    {
+      "id": "AMB-SF-CLEAR-2",
+      "biome": "Salt Flats",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "The cracked salt crust spreads out flat on both sides of the road under a clear sky."
+    },
+    {
+      "id": "AMB-SF-CLEAR-3",
+      "biome": "Salt Flats",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "In the clear weather, you can see layers of salt in the edges of the cracks beside the road."
+    },
+    {
+      "id": "AMB-SF-HEAT-1",
+      "biome": "Salt Flats",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "The heat glare off the salt crust makes you squint, even when you look down at the road."
+    },
+    {
+      "id": "AMB-SF-HEAT-2",
+      "biome": "Salt Flats",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "Dry cracks split the clay between patches of salt, and the ground gives off heat."
+    },
+    {
+      "id": "AMB-SF-HEAT-3",
+      "biome": "Salt Flats",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "The heat over the salt flats makes your sweat dry quickly and leaves white salt on your skin."
+    },
+    {
+      "id": "AMB-SF-WIND-1",
+      "biome": "Salt Flats",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "The wind skims loose salt crystals across the flats, and they pile up along the edge of the road."
+    },
+    {
+      "id": "AMB-SF-WIND-2",
+      "biome": "Salt Flats",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "A steady wind blows across the open salt flats, where there's nothing to block it."
+    },
+    {
+      "id": "AMB-SF-WIND-3",
+      "biome": "Salt Flats",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "The wind carries grains of salt across the flats, and some of them land on your lips."
+    },
+    {
+      "id": "AMB-SF-SANDSTORM-1",
+      "biome": "Salt Flats",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "The sandstorm mixes salt dust with the blowing sand, and both settle on your mount."
+    },
+    {
+      "id": "AMB-SF-SANDSTORM-2",
+      "biome": "Salt Flats",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "You can't see the edge of the salt crust through the sandstorm, so you stay on the road."
+    },
+    {
+      "id": "AMB-SF-SANDSTORM-3",
+      "biome": "Salt Flats",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "Sand from the storm collects in the cracks of the salt flats and covers the white crust in places."
+    },
+    {
+      "id": "AMB-SF-FOG-1",
+      "biome": "Salt Flats",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "The fog lies low over the salt flats and hides the boundary between the road and the crust."
+    },
+    {
+      "id": "AMB-SF-FOG-2",
+      "biome": "Salt Flats",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "Moisture from the fog has softened the top layer of salt beside the road."
+    },
+    {
+      "id": "AMB-SF-FOG-3",
+      "biome": "Salt Flats",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "Drops from the fog collect on your packs as you cross the flat salt crust."
+    },
+    {
+      "id": "AMB-BL-CLEAR-1",
+      "biome": "Badlands",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "The clear sky lets you see the broken ledges stacked on either side of the road."
+    },
+    {
+      "id": "AMB-BL-CLEAR-2",
+      "biome": "Badlands",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "Under the clear sky, you can see the separate bands of red and grey in the cut rock walls."
+    },
+    {
+      "id": "AMB-BL-CLEAR-3",
+      "biome": "Badlands",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "You can see the whole length of a dry riverbed running between the rock walls under the clear sky."
+    },
+    {
+      "id": "AMB-BL-HEAT-1",
+      "biome": "Badlands",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "The red rock ledges are giving off heat, and the cuts between them are hotter than the open road."
+    },
+    {
+      "id": "AMB-BL-HEAT-2",
+      "biome": "Badlands",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "Your mount stops under a rock overhang, where a small patch of shade gives some relief from the heat."
+    },
+    {
+      "id": "AMB-BL-HEAT-3",
+      "biome": "Badlands",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "The stones in the dry riverbed are hot, and you step over them where the road crosses."
+    },
+    {
+      "id": "AMB-BL-WIND-1",
+      "biome": "Badlands",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "The wind whistles through the narrow cuts between the broken ledges."
+    },
+    {
+      "id": "AMB-BL-WIND-2",
+      "biome": "Badlands",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "Loose grit blows off the ledges in the wind and falls onto the road."
+    },
+    {
+      "id": "AMB-BL-WIND-3",
+      "biome": "Badlands",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "The wind pushes pebbles off the scree slopes, and they bounce down onto the road."
+    },
+    {
+      "id": "AMB-BL-SANDSTORM-1",
+      "biome": "Badlands",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "The sandstorm drives grit against the rock walls, and it makes a steady rattling sound."
+    },
+    {
+      "id": "AMB-BL-SANDSTORM-2",
+      "biome": "Badlands",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "Sand blows down the dry riverbed beside the road and piles up against the ledges."
+    },
+    {
+      "id": "AMB-BL-SANDSTORM-3",
+      "biome": "Badlands",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "The storm fills the space between the rock walls with sand, so you follow the wall on your left."
+    },
+    {
+      "id": "AMB-BL-FOG-1",
+      "biome": "Badlands",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "Fog fills the cuts between the ledges, and you only see the next bend when you reach it."
+    },
+    {
+      "id": "AMB-BL-FOG-2",
+      "biome": "Badlands",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "The tops of the rock walls disappear into the fog above the road."
+    },
+    {
+      "id": "AMB-BL-FOG-3",
+      "biome": "Badlands",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "You hear a few stones slip down the scree beside you, but the fog hides the slope."
+    },
+    {
+      "id": "AMB-SC-CLEAR-1",
+      "biome": "Dry Scrub",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "You can see dry brush spread across the ground as far as the horizon under a clear sky."
+    },
+    {
+      "id": "AMB-SC-CLEAR-2",
+      "biome": "Dry Scrub",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "Under the clear sky, you can see patches of bare ground between the dry bushes along the road."
+    },
+    {
+      "id": "AMB-SC-CLEAR-3",
+      "biome": "Dry Scrub",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "Under the clear sky, you can see the pale, clear thorns on the splinterthorn well ahead of you."
+    },
+    {
+      "id": "AMB-SC-HEAT-1",
+      "biome": "Dry Scrub",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "The dry brush stands still in the heat, and the air smells of dust."
+    },
+    {
+      "id": "AMB-SC-HEAT-2",
+      "biome": "Dry Scrub",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "Between the dry bushes, the ground has cracked open in the heat."
+    },
+    {
+      "id": "AMB-SC-HEAT-3",
+      "biome": "Dry Scrub",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "Heat rises from the bare ground between the dry bushes, and a few branches crack as your mount passes."
+    },
+    {
+      "id": "AMB-SC-WIND-1",
+      "biome": "Dry Scrub",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "The wind rattles the dry brush and blows broken twigs across the road."
+    },
+    {
+      "id": "AMB-SC-WIND-2",
+      "biome": "Dry Scrub",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "Splinterthorn branches bend in the wind, and a few of their thorns snap off."
+    },
+    {
+      "id": "AMB-SC-WIND-3",
+      "biome": "Dry Scrub",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "The wind pushes the dry bushes all in the same direction along the road."
+    },
+    {
+      "id": "AMB-SC-SANDSTORM-1",
+      "biome": "Dry Scrub",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "Sand piles up against the dry brush as the storm blows across the scrub."
+    },
+    {
+      "id": "AMB-SC-SANDSTORM-2",
+      "biome": "Dry Scrub",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "The sandstorm rattles through the splinterthorn and hides the brush a few steps away."
+    },
+    {
+      "id": "AMB-SC-SANDSTORM-3",
+      "biome": "Dry Scrub",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "Only the tops of the nearest bushes show through the blowing sand."
+    },
+    {
+      "id": "AMB-SC-FOG-1",
+      "biome": "Dry Scrub",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "Small drops of water from the fog hang on the thorns of the dry brush."
+    },
+    {
+      "id": "AMB-SC-FOG-2",
+      "biome": "Dry Scrub",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "The fog hides most of the scrub, and the nearest bushes look like dark shapes."
+    },
+    {
+      "id": "AMB-SC-FOG-3",
+      "biome": "Dry Scrub",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "Your mount brushes against a dry bush that appears out of the fog beside the road."
+    },
+    {
+      "id": "AMB-HL-CLEAR-1",
+      "biome": "Highlands",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "The clear sky lets you see the next switchback climbing the slope above you."
+    },
+    {
+      "id": "AMB-HL-CLEAR-2",
+      "biome": "Highlands",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "Under the clear sky, you can see bare mountain peaks on both sides of the road."
+    },
+    {
+      "id": "AMB-HL-CLEAR-3",
+      "biome": "Highlands",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "In the clear air, you can see across the gorge to the far side of the range."
+    },
+    {
+      "id": "AMB-HL-HEAT-1",
+      "biome": "Highlands",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "Even up here, the heat has warmed the stones on the climbing road."
+    },
+    {
+      "id": "AMB-HL-HEAT-2",
+      "biome": "Highlands",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "The heat makes the climb harder, and your mount walks more slowly up the mountain road."
+    },
+    {
+      "id": "AMB-HL-HEAT-3",
+      "biome": "Highlands",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "The heat sits on the open mountain slope, where there's no shade beside the road."
+    },
+    {
+      "id": "AMB-HL-WIND-1",
+      "biome": "Highlands",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "A cold wind comes up out of the gorge and tugs at your mount's packs."
+    },
+    {
+      "id": "AMB-HL-WIND-2",
+      "biome": "Highlands",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "The wind drives loose pebbles down the mountain slope and across the switchback."
+    },
+    {
+      "id": "AMB-HL-WIND-3",
+      "biome": "Highlands",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "The wind blows across the mountain pass and makes your mount lean into it."
+    },
+    {
+      "id": "AMB-HL-SANDSTORM-1",
+      "biome": "Highlands",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "Sand blows up the mountain road and collects in the corners of the switchbacks."
+    },
+    {
+      "id": "AMB-HL-SANDSTORM-2",
+      "biome": "Highlands",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "The sandstorm hides the far side of the gorge and most of the road ahead."
+    },
+    {
+      "id": "AMB-HL-SANDSTORM-3",
+      "biome": "Highlands",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "Blowing sand scrapes against the bare rock beside the climbing road."
+    },
+    {
+      "id": "AMB-HL-FOG-1",
+      "biome": "Highlands",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "Fog fills the gorge below the road, so you keep close to the mountain wall."
+    },
+    {
+      "id": "AMB-HL-FOG-2",
+      "biome": "Highlands",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "You hear a stone fall into the gorge, but fog hides everything a few steps from the road."
+    },
+    {
+      "id": "AMB-HL-FOG-3",
+      "biome": "Highlands",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "The fog gets thicker as the road climbs, and the next switchback is hidden."
+    },
+    {
+      "id": "AMB-CO-CLEAR-1",
+      "biome": "Coast",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "You can see boats far out on the sea under the clear sky."
+    },
+    {
+      "id": "AMB-CO-CLEAR-2",
+      "biome": "Coast",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "In the clear air, you can follow the shore along the line of seaweed the tide left behind."
+    },
+    {
+      "id": "AMB-CO-CLEAR-3",
+      "biome": "Coast",
+      "weather": "Clear",
+      "seasons": [],
+      "text": "Under the clear sky, you can see wet rocks sticking out of the sea beyond the shore."
+    },
+    {
+      "id": "AMB-CO-HEAT-1",
+      "biome": "Coast",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "The heat draws a strong smell of salt and rotting seaweed from the shore."
+    },
+    {
+      "id": "AMB-CO-HEAT-2",
+      "biome": "Coast",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "Your mount's feet leave deep prints in the warm sand beside the sea."
+    },
+    {
+      "id": "AMB-CO-HEAT-3",
+      "biome": "Coast",
+      "weather": "Heat",
+      "seasons": [],
+      "text": "The sea barely moves in the heat, and small waves wash up beside the shore track."
+    },
+    {
+      "id": "AMB-CO-WIND-1",
+      "biome": "Coast",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "The wind off the sea blows salt spray across your mount's packs."
+    },
+    {
+      "id": "AMB-CO-WIND-2",
+      "biome": "Coast",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "White tops break on the waves as the wind pushes the sea toward the shore."
+    },
+    {
+      "id": "AMB-CO-WIND-3",
+      "biome": "Coast",
+      "weather": "Wind",
+      "seasons": [],
+      "text": "The wind drives dried seaweed along the shore track ahead of you."
+    },
+    {
+      "id": "AMB-CO-SANDSTORM-1",
+      "biome": "Coast",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "The sandstorm blows sand from the shore across the track and into the shallow water."
+    },
+    {
+      "id": "AMB-CO-SANDSTORM-2",
+      "biome": "Coast",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "You can hear the waves, but the blowing sand hides the sea beside you."
+    },
+    {
+      "id": "AMB-CO-SANDSTORM-3",
+      "biome": "Coast",
+      "weather": "Sandstorm",
+      "seasons": [],
+      "text": "Sand from the storm sticks to the wet rocks along the tide line."
+    },
+    {
+      "id": "AMB-CO-FOG-1",
+      "biome": "Coast",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "The fog covers the sea, but you can still hear the waves breaking on the shore."
+    },
+    {
+      "id": "AMB-CO-FOG-2",
+      "biome": "Coast",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "Wet seaweed lies across the shore track, and fog hides the sea a few steps to your side."
+    },
+    {
+      "id": "AMB-CO-FOG-3",
+      "biome": "Coast",
+      "weather": "Fog",
+      "seasons": [],
+      "text": "Water drips from your mount's packs as you walk through the sea fog along the shore."
+    }
+  ]
+}

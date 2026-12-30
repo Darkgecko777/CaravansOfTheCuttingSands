@@ -59,6 +59,19 @@ namespace Caravans.Play
             return 1f + (factor - 1f) * SeverityScale(heavy);
         }
 
+        public static string SeasonName(int day)
+        {
+            ClimateFile file = GameConfig.Climate;
+            int month = MonthIndex(day);
+            int hot = file != null ? file.hotMonths : 3;
+            int windy = file != null ? file.windyMonths : 3;
+            if (month < hot)
+                return "Hot";
+            if (month < hot + windy)
+                return "Windy";
+            return "Cool";
+        }
+
         public static string Name(WeatherKind kind)
         {
             switch (kind)

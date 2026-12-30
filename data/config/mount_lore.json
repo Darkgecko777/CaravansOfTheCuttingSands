@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "source": "data/config/mounts.json",
+  "types": [
+    {
+      "type": "thrask",
+      "tier": 1,
+      "text": "A thrask is a two-legged, featherless bird that can't fly, with a flat head like a toad's. Traders buy them at the city stables because they're cheap, they're sure on their feet, and they don't drink much.",
+      "origin": "Sold at the stables of all five cities. Breeding region not stated in canon.",
+      "originInferred": false
+    },
+    {
+      "type": "duzhu",
+      "tier": 2,
+      "text": "A duzhu is a reptile with three legs on each side and tall spikes along its back. Traders buy them at the city stables when they want a faster mount that carries more, and each one needs more water than a thrask.",
+      "origin": "Sold at the stables of all five cities. Breeding region not stated in canon.",
+      "originInferred": false
+    },
+    {
+      "type": "pincer",
+      "tier": 3,
+      "text": "A pincer beast is a huge, shaggy, crab-like animal from the Torvern region, with rust-brown fur and big claws. Traders use them for heavy loads such as lumber and bone, and they need more water than any other mount.",
+      "origin": "Torvern region.",
+      "originInferred": false
+    }
+  ],
+  "variants": [
+    {
+      "id": "thrask_1",
+      "name": "lean thrask",
+      "type": "thrask",
+      "sold": false,
+      "phrase": "The lean thrask House Kharûn lends you at the start"
+    },
+    {
+      "id": "thrask_2",
+      "name": "plain thrask",
+      "type": "thrask",
+      "sold": true,
+      "phrase": "An ordinary thrask for a light load"
+    },
+    {
+      "id": "thrask_3",
+      "name": "sturdy thrask",
+      "type": "thrask",
+      "sold": true,
+      "phrase": "A sturdier thrask that takes a little more cargo"
+    },
+    {
+      "id": "thrask_4",
+      "name": "broad thrask",
+      "type": "thrask",
+      "sold": true,
+      "phrase": "A broad thrask for a slightly heavier load"
+    },
+    {
+      "id": "thrask_5",
+      "name": "strong thrask",
+      "type": "thrask",
+      "sold": true,
+      "phrase": "A strong thrask with room for six units of cargo"
+    },
+    {
+      "id": "thrask_6",
+      "name": "heavy thrask",
+      "type": "thrask",
+      "sold": true,
+      "phrase": "The thrask that carries the most of its kind"
+    },
+    {
+      "id": "duzhu_1",
+      "name": "young duzhu",
+      "type": "duzhu",
+      "sold": true,
+      "phrase": "A young duzhu and the cheapest of its kind"
+    },
+    {
+      "id": "duzhu_2",
+      "name": "lean duzhu",
+      "type": "duzhu",
+      "sold": true,
+      "phrase": "A lean duzhu with a slightly heavier load limit"
+    },
+    {
+      "id": "duzhu_3",
+      "name": "duzhu",
+      "type": "duzhu",
+      "sold": true,
+      "phrase": "An ordinary duzhu for a mid-sized load"
+    },
+    {
+      "id": "duzhu_4",
+      "name": "sturdy duzhu",
+      "type": "duzhu",
+      "sold": true,
+      "phrase": "A sturdy duzhu for heavier cargo"
+    },
+    {
+      "id": "duzhu_5",
+      "name": "broad duzhu",
+      "type": "duzhu",
+      "sold": true,
+      "phrase": "A broad duzhu that carries more cargo and supplies"
+    },
+    {
+      "id": "duzhu_6",
+      "name": "heavy duzhu",
+      "type": "duzhu",
+      "sold": true,
+      "phrase": "The duzhu that carries the most of its kind"
+    },
+    {
+      "id": "pincer_1",
+      "name": "young pincer beast",
+      "type": "pincer",
+      "sold": true,
+      "phrase": "A young pincer beast and the cheapest of its kind"
+    },
+    {
+      "id": "pincer_2",
+      "name": "lean pincer beast",
+      "type": "pincer",
+      "sold": true,
+      "phrase": "A lean pincer beast that still carries a large load"
+    },
+    {
+      "id": "pincer_3",
+      "name": "pincer beast",
+      "type": "pincer",
+      "sold": true,
+      "phrase": "An ordinary pincer beast for lumber or bone"
+    },
+    {
+      "id": "pincer_4",
+      "name": "broad pincer beast",
+      "type": "pincer",
+      "sold": true,
+      "phrase": "A broad pincer beast with more room for cargo"
+    },
+    {
+      "id": "pincer_5",
+      "name": "heavy pincer beast",
+      "type": "pincer",
+      "sold": true,
+      "phrase": "A heavy pincer beast built for very large loads"
+    },
+    {
+      "id": "pincer_6",
+      "name": "great pincer beast",
+      "type": "pincer",
+      "sold": true,
+      "phrase": "The largest pincer beast the stables sell"
+    }
+  ]
+}

@@ -666,6 +666,7 @@ namespace Caravans.Play.Tests
             for (int i = 0; i < a.makeAcc.Length; i++)
                 Near(a.makeAcc[i], b.makeAcc[i]);
             CollectionAssert.AreEqual(a.boughtHere, b.boughtHere);
+            Assert.AreEqual(a.sarnHookShown, b.sarnHookShown);
             SamePrices(a.loggedBuy, b.loggedBuy);
             SamePrices(a.loggedSale, b.loggedSale);
             Assert.AreEqual(a.npcs.Length, b.npcs.Length);

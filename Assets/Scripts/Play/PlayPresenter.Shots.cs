@@ -10,6 +10,7 @@ namespace Caravans.Play
         bool rivalPassHeld;
         bool eventCardShot;
         bool eventCardPushed;
+        bool shotKeepsTavernEntry;
 
         public void ShotCloseOpeningCards()
         {
@@ -29,7 +30,7 @@ namespace Caravans.Play
             {
                 if (introOpen || hintOpen || swiftOpen || departureOpen)
                     return false;
-                if (WantTavernEntry())
+                if (WantTavernEntry() && !shotKeepsTavernEntry)
                     return false;
                 if (travelDemo != null && session != null && session.Traveling && WantSideScroller())
                     return travelDemo.PictureShown;
@@ -60,10 +61,17 @@ namespace Caravans.Play
         {
             shotHidesHover = true;
             shotStore = id != null && id.StartsWith("store-");
+            shotKeepsTavernEntry = false;
             HoverTooltip.SuppressPointer = true;
             HideHover();
             switch (id)
             {
+                case "lore-market-tip":
+                    return ShotLoreMarketTip();
+                case "lore-stables-tip":
+                    return ShotLoreStablesTip();
+                case "lore-tavern-sarn":
+                    return ShotLoreTavernSarn();
                 case "market":
                     return ShotCleanMarket();
                 case "market-top":
@@ -197,6 +205,56 @@ namespace Caravans.Play
             ClearJuice();
             HideStandingToast();
             HideAgentToast();
+        }
+
+        bool ShotLoreMarketTip()
+        {
+            if (!ShotCleanMarket())
+                return false;
+            SelectShop(GoodId.ShimmersteelJars);
+            FinishShot();
+            if (shopLeft == null)
+                return false;
+            Transform row = shopLeft.Find(GoodId.ShimmersteelJars.ToString());
+            if (row == null)
+                return false;
+            HoverTooltip tip = row.GetComponent<HoverTooltip>();
+            if (tip == null)
+                return false;
+            tip.ShowPinned(true);
+            return page == Page.Market && !session.Traveling && session.Dock == PlaceId.Kharun;
+        }
+
+        bool ShotLoreStablesTip()
+        {
+            if (!ShotCleanStables())
+                return false;
+            if (stablesRows == null || stablesRows.childCount < 2)
+                return false;
+            HoverTooltip tip = stablesRows.GetChild(1).GetComponent<HoverTooltip>();
+            if (tip == null)
+                return false;
+            tip.ShowPinned(true);
+            return plazaSpot == PlazaSpot.Stables && !session.Traveling && session.Dock == PlaceId.Kharun;
+        }
+
+        bool ShotLoreTavernSarn()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Tavern;
+            shotKeepsTavernEntry = true;
+            FinishShot();
+            return plazaSpot == PlazaSpot.Tavern
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && WantTavernEntry()
+                && session.TavernEntryBody != null
+                && session.TavernEntryBody.IndexOf(CaravanSession.SarnHookLine, System.StringComparison.Ordinal) >= 0
+                && tavernEntryRoot != null
+                && tavernEntryRoot.gameObject.activeSelf;
         }
 
         bool ShotCleanMarket()

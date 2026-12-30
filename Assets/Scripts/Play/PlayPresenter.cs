@@ -4780,7 +4780,11 @@ namespace Caravans.Play
                 TextMeshProUGUI goodName = ChartFlex(goodCol, CaravanSession.GoodName(good));
                 goodName.raycastTarget = true;
                 var goodTip = goodName.gameObject.AddComponent<HoverTooltip>();
-                goodTip.SetText(EconomyCatalog.DecayTip(good));
+                string goodHover = EconomyCatalog.DecayTip(good);
+                string goodLore = EconomyCatalog.GoodsLore(good);
+                if (!string.IsNullOrEmpty(goodLore))
+                    goodHover += "\n" + goodLore;
+                goodTip.SetText(goodHover);
                 ChartFlex(row, LoggedBuyText(good)).color = Ink;
                 ChartFlex(row, LoggedSaleText(good)).color = Ink;
             }

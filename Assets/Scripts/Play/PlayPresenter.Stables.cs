@@ -255,6 +255,7 @@ namespace Caravans.Play
             }
 
             AddFacts(stablesOwned, row, true, !picked);
+            PinMountTip(stablesOwned, row.id);
             if (picked)
             {
                 TextMeshProUGUI trade = Body(stablesOwned, UiType.Small, TextAlignmentOptions.MidlineLeft);
@@ -304,6 +305,26 @@ namespace Caravans.Play
             buy.interactable = session.CanPayForMount(id);
             PaintTrade(buy);
             stablesBuys.Add(buy);
+            if (GameConfig.MountSold(id))
+                PinMountTip(host, id);
+        }
+
+        static void PinMountTip(RectTransform host, string id)
+        {
+            if (host == null)
+                return;
+            var hit = host.GetComponent<Image>();
+            if (hit == null)
+            {
+                hit = host.gameObject.AddComponent<Image>();
+                hit.color = new Color(1f, 1f, 1f, 0.01f);
+            }
+
+            hit.raycastTarget = true;
+            var tip = host.GetComponent<HoverTooltip>();
+            if (tip == null)
+                tip = host.gameObject.AddComponent<HoverTooltip>();
+            tip.SetText(GameConfig.MountTip(id));
         }
 
         void SelectMount(string id)

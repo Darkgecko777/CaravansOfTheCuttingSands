@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "goods": [
+    {
+      "good": "ShimmersteelJars",
+      "title": "Shimmersteel Jars",
+      "tooltip": "Kharûn makes these thick, plain storage jars from the lowest grade of shimmersteel, and they're built to survive the road."
+    },
+    {
+      "good": "FingerFungus",
+      "title": "Finger Fungus",
+      "tooltip": "These edible, hand-shaped fungus clusters grow in the caves around Draven, and the Ishka come to Highmark to buy them."
+    },
+    {
+      "good": "Water",
+      "title": "Water",
+      "tooltip": "Every settlement sells fresh drinking water for the road, and it's cheapest where there's plenty of it."
+    },
+    {
+      "good": "Rations",
+      "title": "Rations",
+      "tooltip": "You fill your ration bag at the Gates with local travel food, such as hard bread, dried stew or pressed cake."
+    },
+    {
+      "good": "Shimmersteel",
+      "title": "Shimmersteel",
+      "tooltip": "Thalor is the only place that mines shimmersteel, and its raw bars leave the mine still covered in grit."
+    },
+    {
+      "good": "ShimmersteelCookware",
+      "title": "Shimmersteel Cookware",
+      "tooltip": "Thalor makes these cooking pots for the road from middle-grade shimmersteel and Titan's Heart-rock."
+    },
+    {
+      "good": "ShimmersteelFineware",
+      "title": "Shimmersteel Fineware",
+      "tooltip": "Veythar makes these valuable cups, bowls and dishes from the highest grade of shimmersteel, and they're light for metal."
+    },
+    {
+      "good": "FrostIron",
+      "title": "Frost Iron",
+      "tooltip": "This heavy ore from Draven's caves spreads frost around it and is always cold to the touch."
+    },
+    {
+      "good": "TitansHeartRock",
+      "title": "Titan's Heart-rock",
+      "tooltip": "Veythar supplies this dense forge rock for very high heat, and Thalor uses it to make shimmersteel cookware."
+    },
+    {
+      "good": "PalestoneBricks",
+      "title": "Palestone Bricks",
+      "tooltip": "Ashar builds with these pale, sharp-edged bricks, which look like ordinary stone but are as light as wood."
+    },
+    {
+      "good": "LivingLumber",
+      "title": "Living Lumber",
+      "tooltip": "Zamath's speakers settle each of these building beams with a sentient tree before it's cut, and the knots weep sap."
+    },
+    {
+      "good": "HulvBone",
+      "title": "Hulv Bone",
+      "tooltip": "Ghûl cuts these heavy building beams from the bones of hulv, the shore grazers that its hunters bring down with Numbspindle."
+    },
+    {
+      "good": "WaterWitchingRods",
+      "title": "Water Witching Rods",
+      "tooltip": "Zamath cuts each of these rods for finding water from a single piece of Living Lumber, and Draven often buys them."
+    },
+    {
+      "good": "KhorCraftedTools",
+      "title": "Khor Crafted Tools",
+      "tooltip": "The Khor toolwrights in Kharûn make these everyday tools from shimmersteel offcuts and Living Lumber."
+    },
+    {
+      "good": "VekKilnedPottery",
+      "title": "Vek-kilned Pottery",
+      "tooltip": "The Vek potters of Veythar make these finely worked ceramic dishes and fire them in kilns that burn Titan's Heart-rock."
+    },
+    {
+      "good": "ZarKunSinew",
+      "title": "Zar'Kun Sinew",
+      "tooltip": "Ghûl makes this soft, pale binding rope from the tentacles of young Zar'Kun, and it still has suckers along it."
+    },
+    {
+      "good": "ScrubcastResin",
+      "title": "Scrubcast Resin",
+      "tooltip": "This sticky resin is left over from digging scrubstone at Kharûn, and it's used to plug vials of Reth's Blood."
+    },
+    {
+      "good": "BrineScrub",
+      "title": "Brine Scrub",
+      "tooltip": "Zamath sells the salt it takes out of sea water as a heavy industrial salt, separate from Sorel's edible salts."
+    },
+    {
+      "good": "MorRoot",
+      "title": "Mor Root",
+      "tooltip": "People burn this light plant fibre from Ghorath as kindling and shave it down to make lamp wicks."
+    },
+    {
+      "good": "GiantDuzhuHide",
+      "title": "Giant Duzhu Hide",
+      "tooltip": "The Ishka sell these bulky hides through Thalor, and they come from wild Giant Duzhu that nobody has ever tamed."
+    },
+    {
+      "good": "PincerBeastFur",
+      "title": "Pincer Beast Fur",
+      "tooltip": "Torvern cuts this rust-brown fur only from dead pincer beasts, which are huge, shaggy and shaped like crabs."
+    },
+    {
+      "good": "ClackFiendMoltSkin",
+      "title": "Clack Fiend Molt-skin",
+      "tooltip": "Kethra works the thin, see-through shells that clack fiends shed into sheets, and every ordinary sack is made from them."
+    },
+    {
+      "good": "LurkthornFlesh",
+      "title": "Lurkthorn Flesh",
+      "tooltip": "This dark red, meaty pulp comes from the Lurkthorn, a meat-eating plant in the Kharûn scrub that walks on its roots."
+    },
+    {
+      "good": "KelEelFlesh",
+      "title": "Kel Eel Flesh",
+      "tooltip": "Rukh sells this salted meat from kel eels, which cures easily and can be turned into rations if you need food."
+    },
+    {
+      "good": "ClackFiendLarvae",
+      "title": "Clack Fiend Larvae",
+      "tooltip": "The people of Kethra pack these large, edible clack fiend eggs into crates for sale."
+    },
+    {
+      "good": "MoonSoakedZethiBulb",
+      "title": "Moon Soaked Zethi-Bulb",
+      "tooltip": "Veythar farmers pull these tubers at night and soak them in cold springs until moonset, because those pulled by day go bitter."
+    },
+    {
+      "good": "FireSalt",
+      "title": "Fire Salt",
+      "tooltip": "This spicy salt comes from the salt pans at Sorel, and the cutters there stamp each cake with their pan's mark."
+    },
+    {
+      "good": "Sweetrock",
+      "title": "Sweetrock",
+      "tooltip": "This sweet salt comes from the salt pans at Sorel, and it weighs the same as Fire Salt but looks different."
+    },
+    {
+      "good": "SweetBliss",
+      "title": "Sweet Bliss Pomegranates",
+      "tooltip": "These sweet, euphoric fruits are legal in Zamath, banned in Kharûn, Thalor, Veythar and Ghorath, and toxic once they spoil."
+    },
+    {
+      "good": "SunburntBrew",
+      "title": "Sunburnt Brew",
+      "tooltip": "Moraq makes this liquor from the fermented guts of dune mollusks and seals it inside the mollusk's own husk."
+    },
+    {
+      "good": "CrimsonEyedMelonJuice",
+      "title": "Crimson Eyed Melon Juice",
+      "tooltip": "People smoke this juice from Ghorath in hookahs to see visions, and it's banned in Veythar and Thalor."
+    },
+    {
+      "good": "DreamLotusNectar",
+      "title": "Dream Lotus Nectar",
+      "tooltip": "This mind-altering nectar comes from glowing lotus in Ghorath, where it's legal, and it's banned in every other town."
+    },
+    {
+      "good": "SarnsBaneLiver",
+      "title": "Sarn's Bane Liver",
+      "tooltip": "Rukh renders this oil from the Sarn's Bane, and the Kharûn mint burns it because its flame leaves no soot."
+    },
+    {
+      "good": "Numbspindle",
+      "title": "Numbspindle",
+      "tooltip": "Ghorath uses this strong painkiller as medicine, and Ghûl uses it to hunt hulv."
+    },
+    {
+      "good": "DuneMolluskPearls",
+      "title": "Dune Mollusk Pearls",
+      "tooltip": "These light, valuable pearls come from dune mollusks, desert shellfish that live in the dunes around Moraq."
+    },
+    {
+      "good": "EyesOfArkhul",
+      "title": "Eyes of Arkhul",
+      "tooltip": "Neth sells these gems from the gizzard of the creature it worships, and they're banned in Kharûn."
+    },
+    {
+      "good": "TerrorshriekTalons",
+      "title": "Terrorshriek Talons",
+      "tooltip": "Ashar sells these dangerous talons from terrorshrieks, the huge birds of prey that hunt around the village."
+    },
+    {
+      "good": "KelkrisFeathers",
+      "title": "Kelkris Feathers",
+      "tooltip": "Torvern sells these bright underfeathers from kelkris, feathered rodents that spread them when they're startled."
+    },
+    {
+      "good": "RethsBlood",
+      "title": "Reth's Blood",
+      "tooltip": "Neth makes this luxury ink from a creature's gland, and writing done with it never fades."
+    },
+    {
+      "good": "IshkaMusicMakers",
+      "title": "Ishka Crafted Music Makers",
+      "tooltip": "The Ishka make these bundles of a drum, a wooden instrument and a pipe in the northern dunes and sell them through Thalor."
+    },
+    {
+      "good": "SeaWater",
+      "title": "Sea Water",
+      "tooltip": "Seven places along the shore draw this sea water as cargo, and you can't take the salt out of it yourself."
+    }
+  ]
+}

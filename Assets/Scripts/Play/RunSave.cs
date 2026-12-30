@@ -55,6 +55,7 @@ namespace Caravans.Play
         public int[] boughtHere;
         public bool[] loreGoods;
         public int[] tavernVisits;
+        public bool sarnHookShown;
 
         public PriceRow[] loggedBuy;
         public PriceRow[] loggedSale;

@@ -1787,5 +1787,57 @@ namespace Caravans.Play.Tests
             return added;
         }
 
+        [Test]
+        public void GoodsTipEndsWithTheLoreSentence()
+        {
+            string lore = GameConfig.GoodsTooltip(GoodId.ShimmersteelJars);
+            Assert.IsFalse(string.IsNullOrEmpty(lore));
+            string tip = EconomyCatalog.GoodsTip(PlaceId.Kharun, GoodId.ShimmersteelJars);
+            Assert.IsTrue(tip.EndsWith(lore));
+            Assert.IsTrue(tip.StartsWith(EconomyCatalog.DecayTip(GoodId.ShimmersteelJars)));
+            string book = EconomyCatalog.DecayTip(GoodId.ShimmersteelJars);
+            Assert.IsFalse(book.Contains(lore));
+        }
+
+        [Test]
+        public void MountTipNamesTheTypeAndTheVariant()
+        {
+            string tip = GameConfig.MountTip(MountCatalog.StarterId);
+            Assert.IsTrue(tip.StartsWith("Lean Thrask"));
+            Assert.IsTrue(tip.Contains("A thrask is a two-legged"));
+            Assert.IsTrue(tip.Contains("The lean thrask House Kharûn lends you at the start"));
+            Assert.IsFalse(GameConfig.MountSold(MountCatalog.StarterId));
+            Assert.IsTrue(GameConfig.MountSold("thrask_2"));
+        }
+
+        [Test]
+        public void AmbientLineDoesNotRepeatTheLastLine()
+        {
+            string first = GameConfig.AmbientLine("Dune Sea", "Fog", "Hot", null, 0);
+            Assert.IsFalse(string.IsNullOrEmpty(first));
+            string second = GameConfig.AmbientLine("Dune Sea", "Fog", "Hot", first, 0);
+            Assert.IsFalse(string.IsNullOrEmpty(second));
+            Assert.AreNotEqual(first, second);
+            string clear = GameConfig.AmbientLine("Dune Sea", "Clear", "Cool", null, 1);
+            Assert.IsFalse(string.IsNullOrEmpty(clear));
+        }
+
+        [Test]
+        public void FirstTavernBodyAddsTheSarnHookOnce()
+        {
+            var session = new CaravanSession(1);
+            Assert.IsFalse(session.SarnHookShown);
+            Assert.IsTrue(session.TavernEntryBody.Contains(CaravanSession.SarnHookLine));
+            session.NoteTavernEntry();
+            Assert.IsTrue(session.SarnHookShown);
+            Assert.IsFalse(session.TavernEntryBody.Contains(CaravanSession.SarnHookLine));
+            RunSave save = session.CaptureSave();
+            Assert.IsTrue(save.sarnHookShown);
+            CaravanSession loaded;
+            Assert.IsTrue(CaravanSession.TryRestore(save, out loaded));
+            Assert.IsTrue(loaded.SarnHookShown);
+            Assert.IsFalse(loaded.TavernEntryBody.Contains(CaravanSession.SarnHookLine));
+        }
+
     }
 }

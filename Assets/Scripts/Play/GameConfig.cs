@@ -33,6 +33,9 @@ namespace Caravans.Play
         static ActionsFile actions;
         static MountCatalog mounts;
         static CharacterLinesFile characterLines;
+        static GoodsTooltipsFile goodsTooltips;
+        static MountLoreFile mountLore;
+        static AmbientRoadLinesFile ambientRoadLines;
 
         public static ConsumptionFile Consumption
         {
@@ -283,6 +286,9 @@ namespace Caravans.Play
             actions = null;
             mounts = null;
             characterLines = null;
+            goodsTooltips = null;
+            mountLore = null;
+            ambientRoadLines = null;
             global::Caravans.Play.WeatherLook.Forget();
             EconomyCatalog.ForgetLoaded();
             EncounterCards.ForgetLoaded();
@@ -377,10 +383,259 @@ namespace Caravans.Play
             global::Caravans.Play.WeatherLook.Validate(weatherLook);
             mapTokens = TryRead<MapTokenFile>("map_tokens.json", "schemaVersion", "pixelSize");
             characterLines = Read<CharacterLinesFile>("character_lines.json", "schemaVersion", "characters", "pools", "venues");
+            goodsTooltips = Read<GoodsTooltipsFile>("goods_tooltips.json",
+                "schemaVersion", "goods", "good", "title", "tooltip");
+            CheckGoodsTooltips(goodsTooltips);
+            mountLore = Read<MountLoreFile>("mount_lore.json",
+                "schemaVersion", "types", "type", "text", "variants", "id", "name", "sold", "phrase");
+            CheckMountLore(mountLore);
+            ambientRoadLines = Read<AmbientRoadLinesFile>("ambient_road_lines.json",
+                "schemaVersion", "lines", "id", "biome", "weather", "seasons", "text");
+            CheckAmbientRoadLines(ambientRoadLines);
             EncounterCards.EnsureLoaded();
             TravelEvents.EnsureLoaded();
             loaded = true;
             EconomyCatalog.BindDecay();
+        }
+
+        public static string GoodsTooltip(GoodId good)
+        {
+            EnsureLoaded();
+            if (goodsTooltips == null || goodsTooltips.goods == null)
+                return string.Empty;
+            string key = good.ToString();
+            for (int i = 0; i < goodsTooltips.goods.Length; i++)
+            {
+                GoodsTooltipsFile.Good row = goodsTooltips.goods[i];
+                if (row != null && row.good == key)
+                    return row.tooltip ?? string.Empty;
+            }
+
+            return string.Empty;
+        }
+
+        public static bool MountSold(string id)
+        {
+            MountLoreFile.Variant row = FindMountVariant(id);
+            return row == null || row.sold;
+        }
+
+        public static string MountTip(string id)
+        {
+            EnsureLoaded();
+            MountCatalog.Row mount = MountCatalog.Find(id);
+            MountLoreFile.Variant variant = FindMountVariant(id);
+            string name = mount != null ? DisplayMountName(mount.name) : (variant != null ? DisplayMountName(variant.name) : "");
+            string typeText = "";
+            if (variant != null)
+                typeText = MountTypeText(variant.type);
+            string phrase = variant != null ? variant.phrase ?? "" : "";
+            if (string.IsNullOrEmpty(name))
+                return string.Empty;
+            if (string.IsNullOrEmpty(typeText) && string.IsNullOrEmpty(phrase))
+                return name;
+            if (string.IsNullOrEmpty(phrase))
+                return name + "\n" + typeText;
+            if (string.IsNullOrEmpty(typeText))
+                return name + "\n" + phrase;
+            return name + "\n" + typeText + "\n" + phrase;
+        }
+
+        public static string AmbientLine(string biome, string weather, string season, string last, int pick)
+        {
+            EnsureLoaded();
+            if (ambientRoadLines == null || ambientRoadLines.lines == null)
+                return string.Empty;
+            int count = 0;
+            for (int i = 0; i < ambientRoadLines.lines.Length; i++)
+            {
+                if (AmbientFits(ambientRoadLines.lines[i], biome, weather, season))
+                    count++;
+            }
+
+            if (count == 0)
+                return string.Empty;
+            var texts = new string[count];
+            int n = 0;
+            for (int i = 0; i < ambientRoadLines.lines.Length; i++)
+            {
+                AmbientRoadLinesFile.Line row = ambientRoadLines.lines[i];
+                if (!AmbientFits(row, biome, weather, season))
+                    continue;
+                texts[n++] = row.text ?? string.Empty;
+            }
+
+            int usable = count;
+            int skip = -1;
+            if (!string.IsNullOrEmpty(last) && count > 1)
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    if (texts[i] == last)
+                    {
+                        skip = i;
+                        usable--;
+                        break;
+                    }
+                }
+            }
+
+            if (usable <= 0)
+                return texts[0];
+            if (pick < 0)
+                pick = 0;
+            int want = pick % usable;
+            for (int i = 0; i < count; i++)
+            {
+                if (i == skip)
+                    continue;
+                if (want == 0)
+                    return texts[i];
+                want--;
+            }
+
+            return texts[0];
+        }
+
+        static bool AmbientFits(AmbientRoadLinesFile.Line row, string biome, string weather, string season)
+        {
+            if (row == null || string.IsNullOrEmpty(row.text))
+                return false;
+            if (!string.Equals(row.biome, biome, StringComparison.Ordinal))
+                return false;
+            if (!string.Equals(row.weather, weather, StringComparison.Ordinal))
+                return false;
+            if (row.seasons == null || row.seasons.Length == 0)
+                return true;
+            if (string.IsNullOrEmpty(season))
+                return false;
+            for (int i = 0; i < row.seasons.Length; i++)
+            {
+                if (string.Equals(row.seasons[i], season, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
+
+        static MountLoreFile.Variant FindMountVariant(string id)
+        {
+            EnsureLoaded();
+            if (mountLore == null || mountLore.variants == null || string.IsNullOrEmpty(id))
+                return null;
+            for (int i = 0; i < mountLore.variants.Length; i++)
+            {
+                MountLoreFile.Variant row = mountLore.variants[i];
+                if (row != null && row.id == id)
+                    return row;
+            }
+
+            return null;
+        }
+
+        static string MountTypeText(string type)
+        {
+            if (mountLore == null || mountLore.types == null || string.IsNullOrEmpty(type))
+                return string.Empty;
+            for (int i = 0; i < mountLore.types.Length; i++)
+            {
+                MountLoreFile.Type row = mountLore.types[i];
+                if (row != null && row.type == type)
+                    return row.text ?? string.Empty;
+            }
+
+            return string.Empty;
+        }
+
+        static string DisplayMountName(string name)
+        {
+            if (string.IsNullOrEmpty(name))
+                return "";
+            string[] parts = name.Split(' ');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (parts[i].Length == 0)
+                    continue;
+                parts[i] = char.ToUpperInvariant(parts[i][0]) + parts[i].Substring(1);
+            }
+
+            return string.Join(" ", parts);
+        }
+
+        static void CheckGoodsTooltips(GoodsTooltipsFile file)
+        {
+            if (file == null || file.goods == null || file.goods.Length != WorldIds.GoodCount)
+                throw new InvalidOperationException("goods_tooltips.json needs one row for every good.");
+            var seen = new bool[WorldIds.GoodCount];
+            for (int i = 0; i < file.goods.Length; i++)
+            {
+                GoodsTooltipsFile.Good row = file.goods[i];
+                if (row == null || !Enum.TryParse(row.good, false, out GoodId good))
+                    throw new InvalidOperationException("goods_tooltips.json has an unknown good.");
+                if (string.IsNullOrEmpty(row.tooltip))
+                    throw new InvalidOperationException("goods_tooltips.json has an empty tooltip.");
+                if (seen[(int)good])
+                    throw new InvalidOperationException("goods_tooltips.json repeats " + row.good + ".");
+                seen[(int)good] = true;
+            }
+        }
+
+        static void CheckMountLore(MountLoreFile file)
+        {
+            if (file == null || file.types == null || file.types.Length == 0)
+                throw new InvalidOperationException("mount_lore.json needs the mount types.");
+            if (file.variants == null || mounts == null || mounts.rows == null || file.variants.Length != mounts.rows.Length)
+                throw new InvalidOperationException("mount_lore.json needs one row for every mount.");
+            var seen = new bool[mounts.rows.Length];
+            for (int i = 0; i < file.variants.Length; i++)
+            {
+                MountLoreFile.Variant row = file.variants[i];
+                if (row == null || string.IsNullOrEmpty(row.id))
+                    throw new InvalidOperationException("mount_lore.json has an empty mount id.");
+                int index = -1;
+                for (int m = 0; m < mounts.rows.Length; m++)
+                {
+                    if (mounts.rows[m] != null && mounts.rows[m].id == row.id)
+                    {
+                        index = m;
+                        break;
+                    }
+                }
+
+                if (index < 0)
+                    throw new InvalidOperationException("mount_lore.json has an unknown mount.");
+                if (seen[index])
+                    throw new InvalidOperationException("mount_lore.json repeats " + row.id + ".");
+                seen[index] = true;
+                if (string.IsNullOrEmpty(row.phrase))
+                    throw new InvalidOperationException("mount_lore.json has an empty phrase.");
+                if (string.IsNullOrEmpty(MountTypeText(row.type)))
+                    throw new InvalidOperationException("mount_lore.json has an unknown mount type.");
+            }
+        }
+
+        static void CheckAmbientRoadLines(AmbientRoadLinesFile file)
+        {
+            if (file == null || file.lines == null || file.lines.Length == 0)
+                throw new InvalidOperationException("ambient_road_lines.json has no lines.");
+            string[] biomes = { "Dune Sea", "Salt Flats", "Badlands", "Dry Scrub", "Highlands", "Coast" };
+            string[] weathers = { "Clear", "Heat", "Wind", "Sandstorm", "Fog" };
+            for (int b = 0; b < biomes.Length; b++)
+            {
+                for (int w = 0; w < weathers.Length; w++)
+                {
+                    int count = 0;
+                    for (int i = 0; i < file.lines.Length; i++)
+                    {
+                        AmbientRoadLinesFile.Line row = file.lines[i];
+                        if (row != null && row.biome == biomes[b] && row.weather == weathers[w] && !string.IsNullOrEmpty(row.text))
+                            count++;
+                    }
+
+                    if (count == 0)
+                        throw new InvalidOperationException("ambient_road_lines.json needs a line for " + biomes[b] + " and " + weathers[w] + ".");
+                }
+            }
         }
 
         static void CheckLore(LoreBookFile file)
