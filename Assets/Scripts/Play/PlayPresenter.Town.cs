@@ -9,21 +9,9 @@ namespace Caravans.Play
     public sealed partial class PlayPresenter
     {
         const float TownBottom = 24f;
-        const float ArrivalHold = 1.5f;
-        const float ArrivalFade = 0.4f;
 
         RectTransform marketPanel;
         RectTransform caravanPanel;
-        RectTransform arrivalRoot;
-        RawImage arrivalImage;
-        TextMeshProUGUI arrivalName;
-        CanvasGroup arrivalGroup;
-        bool arrivalOpen;
-        bool arrivalWaiting;
-        bool arrivalFading;
-        float arrivalLeft;
-        PlaceId arrivalPlace;
-
         RectTransform rumourRoot;
         TextMeshProUGUI rumourBody;
         bool rumourOpen;
@@ -191,113 +179,6 @@ namespace Caravans.Play
 
             if (speakerPortrait != null && speakerPortrait.sprite != null)
                 FitPortrait(speakerPortrait.sprite);
-        }
-
-        void BuildArrival(RectTransform root)
-        {
-            arrivalRoot = Child(root, "Arrival");
-            Stretch(arrivalRoot);
-            RaiseCanvas(arrivalRoot.gameObject, 54);
-            arrivalGroup = arrivalRoot.gameObject.AddComponent<CanvasGroup>();
-            arrivalImage = arrivalRoot.gameObject.AddComponent<RawImage>();
-            arrivalImage.raycastTarget = true;
-            var plate = Child(arrivalRoot, "NamePlate");
-            plate.anchorMin = new Vector2(0.5f, 0f);
-            plate.anchorMax = new Vector2(0.5f, 0f);
-            plate.pivot = new Vector2(0.5f, 0f);
-            plate.anchoredPosition = new Vector2(0f, 72f);
-            plate.sizeDelta = new Vector2(720f, 88f);
-            var plateImage = plate.gameObject.AddComponent<Image>();
-            plateImage.sprite = quad;
-            plateImage.color = new Color(0.08f, 0.05f, 0.03f, 0.88f);
-            plateImage.raycastTarget = false;
-            arrivalName = Body(plate, UiType.Header, TextAlignmentOptions.Center);
-            arrivalName.font = FrontArt.Display();
-            arrivalName.color = Ink;
-            Stretch(arrivalName.rectTransform, 8f);
-            arrivalRoot.gameObject.SetActive(false);
-        }
-
-        void BeginArrivalCard()
-        {
-            if (session == null)
-                return;
-            Texture2D city = CityGround(session.Dock);
-            if (city == null)
-                return;
-            if (introOpen)
-            {
-                arrivalWaiting = true;
-                arrivalPlace = session.Dock;
-                return;
-            }
-
-            ShowArrivalCard(session.Dock, city);
-        }
-
-        void ShowArrivalCard(PlaceId place, Texture2D city)
-        {
-            if (arrivalRoot == null || city == null)
-                return;
-            arrivalPlace = place;
-            arrivalWaiting = false;
-            arrivalOpen = true;
-            arrivalFading = false;
-            arrivalLeft = ArrivalHold;
-            arrivalImage.texture = city;
-            arrivalImage.color = Color.white;
-            arrivalName.text = CaravanSession.PlaceName(place);
-            arrivalGroup.alpha = 1f;
-            arrivalRoot.gameObject.SetActive(true);
-            arrivalRoot.SetAsLastSibling();
-        }
-
-        bool TickArrival()
-        {
-            if (arrivalWaiting && !introOpen && session != null)
-            {
-                Texture2D city = CityGround(arrivalPlace);
-                if (city != null)
-                    ShowArrivalCard(arrivalPlace, city);
-                else
-                    arrivalWaiting = false;
-            }
-
-            if (!arrivalOpen || arrivalRoot == null)
-                return false;
-
-            if (!arrivalFading && ArrivalSkipped())
-                arrivalFading = true;
-
-            float step = Time.unscaledDeltaTime;
-            if (!arrivalFading)
-            {
-                arrivalLeft -= step;
-                if (arrivalLeft <= 0f)
-                    arrivalFading = true;
-            }
-            else
-            {
-                arrivalGroup.alpha = Mathf.MoveTowards(arrivalGroup.alpha, 0f, step / ArrivalFade);
-                if (arrivalGroup.alpha <= 0.01f)
-                {
-                    arrivalOpen = false;
-                    arrivalFading = false;
-                    arrivalRoot.gameObject.SetActive(false);
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        bool ArrivalSkipped()
-        {
-            Mouse mouse = Mouse.current;
-            if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame))
-                return true;
-            Keyboard keyboard = Keyboard.current;
-            return keyboard != null && keyboard.anyKey.wasPressedThisFrame;
         }
 
         void BuildRumourPopup(RectTransform root)

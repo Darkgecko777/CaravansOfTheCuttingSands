@@ -35,4 +35,4 @@ All sprites: no baked text; text is Unity/TextMeshPro. Import as Sprite (2D and 
 | `bg_settlement_generic.png` | Generic full-screen settlement backdrop (blurred), behind Khârûn, the villages, the posts, and Sarn's Rest. Image stretched to fill the canvas (Preserve Aspect, envelope). | 1920×1080 | n/a | Mudbrick and adobe, hide awnings, desert | Market mockup backdrop |
 | `bg_settlement_generic_sharp.png` | Unblurred source for the above, kept for re-blurring or other uses. | 1920×1080 | n/a | Same | — |
 
-Zamath, Thalor, Veythar, and Ghorath do not use this folder. Their grounds live in `Assets/Resources/Ui/Locations/`: `bg_city_zamath.png`, `bg_city_thalor.png`, `bg_city_veythar.png`, and `bg_city_ghorath.png`. Each is 2400×1350 and fills the same 16:9 area.
+Town screens use the repeating grain. The generic settlement picture stays in this folder.

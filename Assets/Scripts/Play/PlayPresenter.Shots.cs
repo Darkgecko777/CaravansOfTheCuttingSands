@@ -180,11 +180,6 @@ namespace Caravans.Play
             rumourOpen = false;
             if (rumourRoot != null)
                 rumourRoot.gameObject.SetActive(false);
-            arrivalOpen = false;
-            arrivalWaiting = false;
-            arrivalFading = false;
-            if (arrivalRoot != null)
-                arrivalRoot.gameObject.SetActive(false);
             ClearJuice();
             HideStandingToast();
             HideAgentToast();
@@ -215,20 +210,6 @@ namespace Caravans.Play
             choosingRoad = false;
             FinishShot();
             return roadLit && pendingDest == PlaceId.Draven && !session.Traveling && ShotMapReady;
-        }
-
-        public bool ShotTownArrival()
-        {
-            ShotCloseCards();
-            if (session.Traveling || session.Dock != PlaceId.Zamath)
-                session.ShotDockAt(PlaceId.Zamath);
-            page = Page.Plaza;
-            plazaSpot = PlazaSpot.Gates;
-            Texture2D city = CityGround(PlaceId.Zamath);
-            ShowArrivalCard(PlaceId.Zamath, city);
-            FinishShot();
-            ShowArrivalCard(PlaceId.Zamath, city);
-            return arrivalOpen && session.Dock == PlaceId.Zamath && city != null;
         }
 
         bool ShotCleanStables()

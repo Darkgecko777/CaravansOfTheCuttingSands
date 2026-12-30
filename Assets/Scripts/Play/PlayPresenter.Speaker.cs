@@ -158,7 +158,7 @@ namespace Caravans.Play
                 speakerShown = false;
             }
 
-            if (string.IsNullOrEmpty(key) || SpeakerCovered() || arrivalOpen)
+            if (string.IsNullOrEmpty(key) || SpeakerCovered())
             {
                 speakerRoot.gameObject.SetActive(false);
                 return;

@@ -17,7 +17,7 @@ namespace Caravans.Play
         const float TopBarHeight = UiType.Bar;
         const float DockSealRow = 120f;
         const float GroundOverscan = 8f;
-        // Scene art overlaps the hide bar's lower edge so the town grain or city picture shows past the trim.
+        // Scene art overlaps the hide bar's lower edge so the town grain shows past the trim.
         const float SceneTuck = 8f;
         // The dock grows so the seals stay 120 tall inside the hide-bar frame.
         static float DockHeight
@@ -193,11 +193,6 @@ namespace Caravans.Play
         int tradeForId = -1;
         bool tradeFromShop;
         RawImage groundImage;
-        bool cityGroundsLoaded;
-        Texture2D zamathGround;
-        Texture2D thalorGround;
-        Texture2D veytharGround;
-        Texture2D ghorathGround;
         RectTransform gatesColumn;
         RectTransform tavernKit;
         GameObject gatesSpot;
@@ -359,7 +354,7 @@ namespace Caravans.Play
             bool tavernEntryOpen = WantTavernEntry();
             bool leafShowing = ShowMapLeaf();
             bool gateNotice = GateNoticeUp();
-            bool blockPause = introOpen || hintOpen || swiftOpen || rumourOpen || arrivalOpen || gateNotice || departureOpen || tavernEntryOpen || leafShowing || session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending;
+            bool blockPause = introOpen || hintOpen || swiftOpen || rumourOpen || gateNotice || departureOpen || tavernEntryOpen || leafShowing || session.EndScreenUp || session.RestPending || session.DeathPending || session.CriticalPending;
             bool readIntro;
             bool readPause;
             bool closedFrame = introClosedThisFrame || hintClosedThisFrame || swiftClosedThisFrame || inspectionClosedThisFrame;
@@ -404,10 +399,8 @@ namespace Caravans.Play
             {
                 page = Page.Plaza;
                 plazaSpot = PlazaSpot.Gates;
-                BeginArrivalCard();
             }
 
-            TickArrival();
             rumourClosedThisFrame = false;
             if (rumourOpen)
                 ReadRumourKeys();
@@ -576,7 +569,6 @@ namespace Caravans.Play
             BuildEndScreen(root);
             BuildMapLeaf(root);
             BuildSpeaker(root);
-            BuildArrival(root);
             BuildRumourPopup(root);
             BuildJumpFade(root);
         }
@@ -2185,10 +2177,6 @@ namespace Caravans.Play
                 LockButtons();
                 if (rumourRoot != null)
                     EnableUnder(rumourRoot);
-            }
-            else if (arrivalOpen)
-            {
-                LockButtons();
             }
             else if (tavernEntryOpen)
             {
@@ -3829,25 +3817,8 @@ namespace Caravans.Play
         {
             if (!roadLit && !sarnRoadLit)
                 return string.Empty;
-            float dayHours;
-            float nightHours;
-            string place;
-            if (sarnRoadLit)
-            {
-                session.SplitLandmarkHours(session.GateSteadyHours, RoadPace.Steady, out dayHours, out nightHours);
-                place = "Sarn's Rest";
-            }
-            else
-            {
-                session.SplitUntilStop(pendingDest, RoadPace.Steady, out dayHours, out nightHours);
-                place = CaravanSession.PlaceName(pendingDest);
-            }
-
-            if (dayHours + nightHours <= 0.001f)
-                return "Travel to " + place;
-            return "Travel to " + place + "\n<color=" + DayHex + ">"
-                + Amount(dayHours) + " h day</color>  <color=" + NightHex + ">"
-                + Amount(nightHours) + " h night</color>";
+            string place = sarnRoadLit ? "Sarn's Rest" : CaravanSession.PlaceName(pendingDest);
+            return "Travel to " + place;
         }
 
         void ApplyFreeButtons()
@@ -5569,39 +5540,6 @@ namespace Caravans.Play
             fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fit.aspectRatio = texture != null ? texture.width / (float)Mathf.Max(texture.height, 1) : 1f;
             return raw;
-        }
-
-        Texture2D BackdropFor(PlaceId place)
-        {
-            Texture2D city = CityGround(place);
-            if (city != null)
-                return city;
-            ApprovedArt art = ApprovedArt.Load();
-            Texture2D shared = art != null ? art.settlementGeneric : null;
-            if (shared != null)
-                return shared;
-            return FrontArt.SettlementDesert();
-        }
-
-        Texture2D CityGround(PlaceId place)
-        {
-            if (!cityGroundsLoaded)
-            {
-                cityGroundsLoaded = true;
-                zamathGround = Resources.Load<Texture2D>("Ui/Locations/bg_city_zamath");
-                thalorGround = Resources.Load<Texture2D>("Ui/Locations/bg_city_thalor");
-                veytharGround = Resources.Load<Texture2D>("Ui/Locations/bg_city_veythar");
-                ghorathGround = Resources.Load<Texture2D>("Ui/Locations/bg_city_ghorath");
-            }
-
-            switch (place)
-            {
-                case PlaceId.Zamath: return zamathGround;
-                case PlaceId.Thalor: return thalorGround;
-                case PlaceId.Veythar: return veytharGround;
-                case PlaceId.Ghorath: return ghorathGround;
-                default: return null;
-            }
         }
 
         void ApplyGround(PlaceId place)
