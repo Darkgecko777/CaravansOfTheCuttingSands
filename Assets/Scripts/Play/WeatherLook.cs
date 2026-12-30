@@ -56,6 +56,10 @@ namespace Caravans.Play
             public float RoadWindGrainFade;
             public float RoadFogHazeAlpha;
             public float RoadFogBankAlpha;
+            public float RoadFogFigureTint;
+            public float RoadFogFarTint;
+            public float RoadStormFigureTint;
+            public float RoadStormFarTint;
             public float FogPulseSeconds;
             public float FogPulseMin;
             public float FogPulseMax;
@@ -95,6 +99,10 @@ namespace Caravans.Play
             Range(file.roadWindGrainFade, 0f, 1f, "roadWindGrainFade");
             Range(file.roadFogHazeAlpha, 0f, 0.6f, "roadFogHazeAlpha");
             Range(file.roadFogBankAlpha, 0f, 0.7f, "roadFogBankAlpha");
+            Range(file.roadFogFigureTint, 0.35f, 0.45f, "roadFogFigureTint");
+            Range(file.roadFogFarTint, file.roadFogFigureTint, 0.55f, "roadFogFarTint");
+            Range(file.roadStormFigureTint, 0.12f, 0.30f, "roadStormFigureTint");
+            Range(file.roadStormFarTint, file.roadStormFigureTint, 0.36f, "roadStormFarTint");
             Range(file.fogPulseSeconds, 20f, 120f, "fogPulseSeconds");
             Range(file.fogPulseMin, 0.2f, 1f, "fogPulseMin");
             Range(file.fogPulseMax, file.fogPulseMin, 1f, "fogPulseMax");
@@ -276,6 +284,18 @@ namespace Caravans.Play
             return palette.RoadFogBankAlpha;
         }
 
+        public static float RoadFogFigureTint(float nearness)
+        {
+            EnsurePalette();
+            return Mathf.Lerp(palette.RoadFogFarTint, palette.RoadFogFigureTint, Mathf.Clamp01(nearness));
+        }
+
+        public static float RoadStormFigureTint(float nearness)
+        {
+            EnsurePalette();
+            return Mathf.Lerp(palette.RoadStormFarTint, palette.RoadStormFigureTint, Mathf.Clamp01(nearness));
+        }
+
         public static float FogPulse(float time)
         {
             EnsurePalette();
@@ -357,12 +377,15 @@ namespace Caravans.Play
             for (int y = 0; y < height; y++)
             {
                 float v = (y + 0.5f) / height;
-                float ground = 1f - Mathf.SmoothStep(0.08f, 0.92f, v);
+                float ground = 1f - Edge(0.18f, 0.88f, v);
                 for (int x = 0; x < width; x++)
                 {
-                    float n = Noise((x + 0.5f) / width, (y + 0.5f) / height, seed + 3);
-                    float patch = Mathf.SmoothStep(0.42f, 0.72f, n);
-                    float alpha = ground * Mathf.Lerp(0.02f, 1f, patch);
+                    float u = (x + 0.5f) / width;
+                    float n = SmoothNoise.Sample(u * 3.4f, v * 1.5f, seed + 3);
+                    float n2 = SmoothNoise.Sample(u * 6.8f, v * 2.6f, seed + 9);
+                    float mix = n * 0.68f + n2 * 0.32f;
+                    float patch = Edge(-0.22f, 0.18f, mix);
+                    float alpha = ground * patch;
                     pixels[y * width + x] = White(alpha);
                 }
             }
@@ -448,6 +471,10 @@ namespace Caravans.Play
                 RoadWindGrainFade = file.roadWindGrainFade,
                 RoadFogHazeAlpha = file.roadFogHazeAlpha,
                 RoadFogBankAlpha = file.roadFogBankAlpha,
+                RoadFogFigureTint = file.roadFogFigureTint,
+                RoadFogFarTint = file.roadFogFarTint,
+                RoadStormFigureTint = file.roadStormFigureTint,
+                RoadStormFarTint = file.roadStormFarTint,
                 FogPulseSeconds = file.fogPulseSeconds,
                 FogPulseMin = file.fogPulseMin,
                 FogPulseMax = file.fogPulseMax
@@ -485,6 +512,12 @@ namespace Caravans.Play
             texture.filterMode = FilterMode.Bilinear;
             texture.hideFlags = HideFlags.HideAndDontSave;
             return texture;
+        }
+
+        static float Edge(float from, float to, float value)
+        {
+            float t = Mathf.Clamp01((value - from) / Mathf.Max(0.0001f, to - from));
+            return t * t * (3f - 2f * t);
         }
 
         static Color32 White(float alpha)

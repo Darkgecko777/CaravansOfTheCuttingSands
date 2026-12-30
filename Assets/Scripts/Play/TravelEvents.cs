@@ -236,28 +236,28 @@ namespace Caravans.Play
             return false;
         }
 
-        public static EncounterCard DrawBiome(PlaceId from, PlaceId to, string biome, string fromTerrain, string toTerrain, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random)
+        public static EncounterCard DrawBiome(PlaceId from, PlaceId to, string biome, string fromTerrain, string toTerrain, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, int mountTier = 0)
         {
             EnsureLoaded();
-            return Draw("biome", from, to, biome, fromTerrain, toTerrain, null, nearPlaces, hasFlag, cargoOk, drawn, random, true);
+            return Draw("biome", from, to, biome, fromTerrain, toTerrain, null, nearPlaces, hasFlag, cargoOk, drawn, random, true, mountTier);
         }
 
-        public static EncounterCard DrawMidpoint(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random)
+        public static EncounterCard DrawMidpoint(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, int mountTier = 0)
         {
             EnsureLoaded();
-            return Draw("biome", from, to, biome, null, null, null, nearPlaces, hasFlag, cargoOk, drawn, random, false);
+            return Draw("biome", from, to, biome, null, null, null, nearPlaces, hasFlag, cargoOk, drawn, random, false, mountTier);
         }
 
-        public static EncounterCard DrawWeather(PlaceId from, PlaceId to, WeatherKind weather, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random)
+        public static EncounterCard DrawWeather(PlaceId from, PlaceId to, WeatherKind weather, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, int mountTier = 0)
         {
             EnsureLoaded();
-            return Draw("weather", from, to, "", null, null, weather.ToString().ToLowerInvariant(), nearPlaces, hasFlag, cargoOk, drawn, random, false);
+            return Draw("weather", from, to, "", null, null, weather.ToString().ToLowerInvariant(), nearPlaces, hasFlag, cargoOk, drawn, random, false, mountTier);
         }
 
-        public static EncounterCard DrawFog(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random)
+        public static EncounterCard DrawFog(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, int mountTier = 0)
         {
             EnsureLoaded();
-            return DrawFogWeather(from, to, biome, nearPlaces, hasFlag, cargoOk, drawn, random);
+            return DrawFogWeather(from, to, biome, nearPlaces, hasFlag, cargoOk, drawn, random, mountTier);
         }
 
         public static int SegmentCount(PlaceId from, PlaceId to)
@@ -312,7 +312,7 @@ namespace Caravans.Play
             return order.Length - 1;
         }
 
-        static EncounterCard DrawFogWeather(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random)
+        static EncounterCard DrawFogWeather(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, int mountTier)
         {
             var ready = new List<EncounterCard>();
             var weights = new List<float>();
@@ -343,6 +343,8 @@ namespace Caravans.Play
                     continue;
                 if (!CargoOk(draw.requiresCargoTypes, cargoOk))
                     continue;
+                if (!EncounterCards.MountFits(card.mountTier, mountTier))
+                    continue;
                 float weight = draw.weight > 0f ? draw.weight : 1f;
                 ready.Add(card);
                 weights.Add(weight);
@@ -365,7 +367,7 @@ namespace Caravans.Play
             return ready[ready.Count - 1];
         }
 
-        static EncounterCard Draw(string trigger, PlaceId from, PlaceId to, string biome, string fromTerrain, string toTerrain, string weatherName, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, bool crossing)
+        static EncounterCard Draw(string trigger, PlaceId from, PlaceId to, string biome, string fromTerrain, string toTerrain, string weatherName, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, bool crossing, int mountTier)
         {
             var ready = new List<EncounterCard>();
             var weights = new List<float>();
@@ -416,6 +418,8 @@ namespace Caravans.Play
                     continue;
                 if (!CargoOk(draw.requiresCargoTypes, cargoOk))
                     continue;
+                if (!EncounterCards.MountFits(card.mountTier, mountTier))
+                    continue;
 
                 float weight = draw.weight > 0f ? draw.weight : 1f;
                 ready.Add(card);
@@ -447,6 +451,8 @@ namespace Caravans.Play
                 && !string.Equals(agent, "survivalist", StringComparison.Ordinal)
                 && !string.Equals(agent, "none", StringComparison.Ordinal))
                 throw new InvalidOperationException(card.id + " agent must be smuggler, haggler, survivalist, or none.");
+            if (card.mountTier < 0 || card.mountTier > 3)
+                throw new InvalidOperationException(card.id + " mountTier must be empty or 1, 2, or 3.");
             if (card.choices == null || card.choices.Length != 3)
                 throw new InvalidOperationException(card.id + " needs three choices.");
             for (int c = 0; c < 3; c++)

@@ -147,23 +147,25 @@ namespace Caravans.Play
         {
             if (cardPanel == null || cardBody == null || continueButton == null)
                 return;
-            const float width = 764f;
-            string copy = cardBody.text ?? "";
-            float textH = cardBody.GetPreferredValues(copy, width, 0f).y;
-            float line = UiType.Body * 1.25f;
-            float guess = Mathf.Max(line, Mathf.Ceil(Mathf.Max(copy.Length, 1) / 42f) * line);
-            if (textH < guess * 0.6f)
-                textH = guess;
-            textH = Mathf.Max(96f, textH + 8f);
-            var bodyRt = cardBody.rectTransform;
-            bodyRt.sizeDelta = new Vector2(-96f, textH);
-            bodyRt.anchoredPosition = new Vector2(0f, -112f);
+            float textH = MeasureCardBody();
             float buttonBlock = twoButtons ? 148f : 72f;
-            float panelH = 112f + textH + 28f + buttonBlock + 48f;
+            float head = CardInset + 56f;
+            float panelH = head + textH + 24f + buttonBlock + CardInset;
+            float maxH = CardBandMax();
+            bool scroll = false;
+            if (panelH > maxH)
+            {
+                float overflow = panelH - maxH;
+                textH = Mathf.Max(96f, textH - overflow);
+                panelH = maxH;
+                scroll = true;
+            }
+
             if (panelH < 520f)
                 panelH = 520f;
-            cardPanel.sizeDelta = new Vector2(860f, panelH);
-            float top = -112f - textH - 24f;
+            FitCardBody(textH, scroll);
+            PlaceRoadCard(panelH);
+            float top = -(head + textH + 20f);
             if (!twoButtons)
             {
                 PlaceSupplyButton(continueButton, top, 320f);

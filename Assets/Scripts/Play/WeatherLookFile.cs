@@ -50,6 +50,10 @@ namespace Caravans.Play
         public float roadWindGrainFade;
         public float roadFogHazeAlpha;
         public float roadFogBankAlpha;
+        public float roadFogFigureTint;
+        public float roadFogFarTint;
+        public float roadStormFigureTint;
+        public float roadStormFarTint;
         public float fogPulseSeconds;
         public float fogPulseMin;
         public float fogPulseMax;

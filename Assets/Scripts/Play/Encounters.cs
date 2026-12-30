@@ -487,14 +487,14 @@ namespace Caravans.Play
             return card != null && card.pool == "road";
         }
 
-        public static bool Fits(EncounterCard card, PlaceId a, PlaceId b, float hour, Func<string, bool> hasFlag)
+        public static bool Fits(EncounterCard card, PlaceId a, PlaceId b, float hour, Func<string, bool> hasFlag, int mountTier = 0)
         {
             if (card == null || card.pool != "road")
                 return false;
-            return Filters(card, a, b, hour, hasFlag, true);
+            return Filters(card, a, b, hour, hasFlag, true, mountTier);
         }
 
-        public static string Pick(IReadOnlyList<EncounterCategory> eligible, PlaceId a, PlaceId b, float hour, Func<string, bool> hasFlag, System.Random random)
+        public static string Pick(IReadOnlyList<EncounterCategory> eligible, PlaceId a, PlaceId b, float hour, Func<string, bool> hasFlag, System.Random random, int mountTier = 0)
         {
             EnsureLoaded();
             if (random == null)
@@ -504,7 +504,7 @@ namespace Caravans.Play
             {
                 for (int i = 0; i < eligible.Count; i++)
                 {
-                    if (Matching(eligible[i], a, b, hour, hasFlag).Count > 0)
+                    if (Matching(eligible[i], a, b, hour, hasFlag, mountTier).Count > 0)
                         ready.Add(eligible[i]);
                 }
             }
@@ -514,10 +514,10 @@ namespace Caravans.Play
             EncounterCategory category = TravelScale.IsDayHour(hour)
                 ? ready[random.Next(ready.Count)]
                 : NightCategory(ready, random);
-            List<EncounterCard> found = Matching(category, a, b, hour, hasFlag);
+            List<EncounterCard> found = Matching(category, a, b, hour, hasFlag, mountTier);
             if (found.Count == 0)
             {
-                found = MatchingAny(a, b, hour, hasFlag, category);
+                found = MatchingAny(a, b, hour, hasFlag, category, mountTier);
                 if (found.Count == 0)
                     return null;
             }
@@ -727,7 +727,7 @@ namespace Caravans.Play
             };
         }
 
-        static List<EncounterCard> Matching(EncounterCategory category, PlaceId a, PlaceId b, float hour, Func<string, bool> hasFlag)
+        static List<EncounterCard> Matching(EncounterCategory category, PlaceId a, PlaceId b, float hour, Func<string, bool> hasFlag, int mountTier)
         {
             var found = new List<EncounterCard>();
             for (int i = 0; i < cards.Count; i++)
@@ -737,7 +737,7 @@ namespace Caravans.Play
                     continue;
                 if (CategoryOf(card) != category)
                     continue;
-                if (!Filters(card, a, b, hour, hasFlag, true))
+                if (!Filters(card, a, b, hour, hasFlag, true, mountTier))
                     continue;
                 found.Add(card);
             }
@@ -745,7 +745,7 @@ namespace Caravans.Play
             return found;
         }
 
-        static List<EncounterCard> MatchingAny(PlaceId a, PlaceId b, float hour, Func<string, bool> hasFlag, EncounterCategory skip)
+        static List<EncounterCard> MatchingAny(PlaceId a, PlaceId b, float hour, Func<string, bool> hasFlag, EncounterCategory skip, int mountTier)
         {
             var found = new List<EncounterCard>();
             for (int i = 0; i < cards.Count; i++)
@@ -753,15 +753,17 @@ namespace Caravans.Play
                 EncounterCard card = cards[i];
                 if (card.pool != "road" || CategoryOf(card) == skip)
                     continue;
-                if (Filters(card, a, b, hour, hasFlag, true))
+                if (Filters(card, a, b, hour, hasFlag, true, mountTier))
                     found.Add(card);
             }
 
             return found;
         }
 
-        static bool Filters(EncounterCard card, PlaceId a, PlaceId b, float hour, Func<string, bool> hasFlag, bool emptyRoadMeansAll)
+        static bool Filters(EncounterCard card, PlaceId a, PlaceId b, float hour, Func<string, bool> hasFlag, bool emptyRoadMeansAll, int mountTier)
         {
+            if (!MountFits(card.mountTier, mountTier))
+                return false;
             if (!WhenMatches(card.when, hour))
                 return false;
             if (!RoadListed(card.requireRoads, a, b, emptyRoadMeansAll))
@@ -777,6 +779,13 @@ namespace Caravans.Play
             if (!string.IsNullOrEmpty(card.blockFlag) && hasFlag != null && hasFlag(card.blockFlag))
                 return false;
             return true;
+        }
+
+        public static bool MountFits(int need, int have)
+        {
+            if (need <= 0 || have <= 0)
+                return true;
+            return need == have;
         }
 
         static bool WhenMatches(string when, float hour)
@@ -1048,6 +1057,7 @@ namespace Caravans.Play
         public string tell;
         public string legacyCategory;
         public TravelDraw draw;
+        public int mountTier;
     }
 
     [Serializable]

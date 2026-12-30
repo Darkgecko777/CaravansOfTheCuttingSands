@@ -65,11 +65,11 @@ namespace Caravans.FrontDoor
             {
                 layers = new[]
                 {
-                    Layer.Make(36, 0.55f, 0.35f, 1.55f, 0.70f, 0.65f, 6.50f, new Color(1f, 0.92f, 0.35f, 1f), 0.18f, 0.75f, 80f, false, 820f, 1180f, seed + 11),
-                    Layer.Make(34, 0.72f, 0.55f, 1.30f, 0.95f, 0.80f, 5.75f, new Color(1f, 0.93f, 0.38f, 1f), 0.14f, 0.55f, 40f, false, 620f, 1000f, seed + 19),
-                    Layer.Make(44, 1.00f, 0.70f, 1.05f, 1.25f, 1.00f, 4.75f, new Color(1f, 0.94f, 0.40f, 1f), 0.11f, 0.40f, 0f, true, 400f, 860f, seed + 29),
-                    Layer.Make(36, 1.10f, 0.90f, 0.90f, 1.55f, 1.05f, 4.25f, new Color(1f, 0.95f, 0.42f, 1f), 0.09f, 0.30f, -30f, false, 260f, 700f, seed + 37),
-                    Layer.Make(38, 1.20f, 1.10f, 0.70f, 2.10f, 1.10f, 4.00f, new Color(1f, 0.96f, 0.45f, 1f), 0.07f, 0.18f, -50f, false, 100f, 580f, seed + 47),
+                    Layer.Make(78, 0.55f, 0.35f, 1.55f, 0.70f, 0.65f, 6.50f, new Color(1f, 0.92f, 0.35f, 1f), 0.18f, 0.75f, 80f, false, 820f, 1180f, seed + 11),
+                    Layer.Make(74, 0.72f, 0.55f, 1.30f, 0.95f, 0.80f, 5.75f, new Color(1f, 0.93f, 0.38f, 1f), 0.14f, 0.55f, 40f, false, 620f, 1000f, seed + 19),
+                    Layer.Make(92, 1.00f, 0.70f, 1.05f, 1.25f, 1.00f, 4.75f, new Color(1f, 0.94f, 0.40f, 1f), 0.11f, 0.40f, 0f, true, 400f, 860f, seed + 29),
+                    Layer.Make(78, 1.10f, 0.90f, 0.90f, 1.55f, 1.05f, 4.25f, new Color(1f, 0.95f, 0.42f, 1f), 0.09f, 0.30f, -30f, false, 260f, 700f, seed + 37),
+                    Layer.Make(82, 1.20f, 1.10f, 0.70f, 2.10f, 1.10f, 4.00f, new Color(1f, 0.96f, 0.45f, 1f), 0.07f, 0.18f, -50f, false, 100f, 580f, seed + 47),
                 };
             }
             else

@@ -917,7 +917,8 @@ namespace Caravans.Play
                 PlaceId.Westmark,
                 Hour,
                 HasRunFlag,
-                encounterRandom);
+                encounterRandom,
+                MerchantMountTier);
             if (string.IsNullOrEmpty(id))
                 return false;
             OpenEncounter(id);

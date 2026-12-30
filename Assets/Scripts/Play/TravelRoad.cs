@@ -240,18 +240,6 @@ namespace Caravans.Play
             if (!scene.IsValid() || !scene.isLoaded)
                 return;
             HoldSceneCameras(scene);
-            GameObject[] roots = scene.GetRootGameObjects();
-            for (int i = 0; i < roots.Length; i++)
-            {
-                if (roots[i] == null)
-                    continue;
-                AudioListener[] ears = roots[i].GetComponentsInChildren<AudioListener>(true);
-                for (int j = 0; j < ears.Length; j++)
-                {
-                    if (ears[j] != null)
-                        ears[j].enabled = false;
-                }
-            }
         }
 
         public void SetMountTier(int tier)
@@ -628,14 +616,6 @@ namespace Caravans.Play
             cam.depth = 20f;
             // The picture runs under the panel, out to the bottom and side edges.
             FrameTravelCamera();
-            AudioListener[] listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Exclude);
-            for (int i = 0; i < listeners.Length; i++)
-            {
-                AudioListener listener = listeners[i];
-                if (listener != null && listener.gameObject.scene == scene)
-                    listener.enabled = false;
-            }
-
             EventSystem[] systems = FindObjectsByType<EventSystem>(FindObjectsInactive.Exclude);
             for (int i = 0; i < systems.Length; i++)
             {

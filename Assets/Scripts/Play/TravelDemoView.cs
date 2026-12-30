@@ -429,7 +429,7 @@ namespace Caravans.Play
 
         const int StormOrder = 320;
         const int StormStreakCount = 7;
-        const int FogBankCount = 3;
+        const int FogBankCount = 4;
         Transform stormRoot;
         SpriteRenderer stormHaze;
         SpriteRenderer stormSky;
@@ -454,6 +454,7 @@ namespace Caravans.Play
         SpriteRenderer[] fogBanks;
         float[] fogBankShift;
         float roadFog;
+        float roadStorm;
         int fogWashFrame = -1;
         Color mountFogBase = Color.white;
         Color escortGuardFogBase = Color.white;
@@ -473,6 +474,7 @@ namespace Caravans.Play
             float wind = Mathf.Clamp01(weights.Wind);
             float fog = Mathf.Clamp01(weights.Fog);
             roadFog = fog;
+            roadStorm = storm;
             if (storm <= 0.001f && heat <= 0.001f && wind <= 0.001f && fog <= 0.001f)
             {
                 if (stormRoot != null)
@@ -552,6 +554,11 @@ namespace Caravans.Play
                 {
                     Color fogHaze = WeatherLook.FogWashColour();
                     haze = new Color(fogHaze.r, fogHaze.g, fogHaze.b, WeatherLook.RoadFogHazeAlpha() * fog * fogPulse);
+                    stormHaze.transform.localScale = new Vector3(
+                        width * 1.04f / Mathf.Max(0.01f, hazeSize.x),
+                        height * 0.78f / Mathf.Max(0.01f, hazeSize.y),
+                        1f);
+                    stormHaze.transform.position = new Vector3(cx, cy - height * 0.12f, 0f);
                 }
 
                 stormHaze.color = haze;
@@ -582,14 +589,7 @@ namespace Caravans.Play
             weatherTint.color = new Color(tint.r, tint.g, tint.b, tintAlpha);
             weatherTint.enabled = tintAlpha >= 0.002f;
 
-            if (stormStreaks != null)
-            {
-                for (int i = 0; i < stormStreaks.Length; i++)
-                {
-                    if (stormStreaks[i] != null)
-                        stormStreaks[i].enabled = false;
-                }
-            }
+            PaintWindStreaks(wind, storm, dt, width, height, cx, cy);
 
             if (storm > 0.001f)
                 DrawRoadGrains(stormSim, stormGrainMesh, stormGrains, stormGrainVerts, stormGrainColors, storm * stormGust, width, height, cx, cy);
@@ -772,9 +772,9 @@ namespace Caravans.Play
             Color bank = WeatherLook.FogWashColour();
             float bankAlpha = WeatherLook.RoadFogBankAlpha();
             float bottom = cy - height * 0.5f;
-            float[] bandY = { 0.14f, 0.26f, 0.40f };
-            float[] bandH = { 0.42f, 0.34f, 0.28f };
-            float[] bandA = { 1f, 0.72f, 0.46f };
+            float[] bandY = { 0.12f, 0.24f, 0.38f, 0.54f };
+            float[] bandH = { 0.46f, 0.34f, 0.26f, 0.22f };
+            float[] bandA = { 1f, 0.82f, 0.48f, 0.30f };
             float step = Mathf.Max(0f, dt);
             float cover = width * 1.12f;
             for (int i = 0; i < FogBankCount; i++)
@@ -833,6 +833,41 @@ namespace Caravans.Play
             }
         }
 
+        void PaintWindStreaks(float wind, float storm, float dt, float width, float height, float cx, float cy)
+        {
+            if (stormStreaks == null)
+                return;
+            bool show = wind > 0.001f && storm <= 0.001f;
+            if (!show)
+            {
+                for (int i = 0; i < stormStreaks.Length; i++)
+                {
+                    if (stormStreaks[i] != null)
+                        stormStreaks[i].enabled = false;
+                }
+
+                return;
+            }
+
+            stormShift += Mathf.Max(0f, dt) * (1.6f + wind);
+            Color sand = WeatherLook.RoadGrainColour();
+            float left = cx - width * 0.5f;
+            for (int i = 0; i < stormStreaks.Length; i++)
+            {
+                SpriteRenderer streak = stormStreaks[i];
+                if (streak == null)
+                    continue;
+                float lane = (i + 0.5f) / stormStreaks.Length;
+                float x = left + Mathf.Repeat(lane * width + stormShift * (0.8f + (i % 3) * 0.25f), width);
+                float crest = CrestOrSand(x);
+                float lift = 0.08f + 0.10f * Mathf.Abs(Mathf.Sin(stormShift * 1.7f + i));
+                streak.enabled = true;
+                streak.color = new Color(sand.r, sand.g, sand.b, 0.28f + 0.18f * wind);
+                streak.transform.position = new Vector3(x, crest + lift, 0f);
+                streak.transform.localRotation = Quaternion.Euler(0f, 0f, 18f + (i % 3) * 6f);
+            }
+        }
+
         void ApplyFogFigures()
         {
             WashFigure(mountRenderer, mountFogBase, 1f);
@@ -846,17 +881,29 @@ namespace Caravans.Play
         {
             if (figure == null || !figure.gameObject.activeSelf)
                 return;
-            if (roadFog <= 0.001f)
+            Color solid = baseColour;
+            solid.a = 1f;
+            if (roadFog <= 0.001f && roadStorm <= 0.001f)
             {
-                figure.color = baseColour;
+                figure.color = solid;
                 return;
             }
 
-            Color fog = WeatherLook.FogWashColour();
-            float visible = Mathf.Lerp(0.55f, 0.64f, Mathf.Clamp01(nearness));
-            visible = Mathf.Lerp(1f, visible, roadFog);
-            Color washed = Color.Lerp(baseColour, new Color(fog.r, fog.g, fog.b, baseColour.a), 0.32f * roadFog);
-            washed.a = baseColour.a * visible;
+            Color weather;
+            float amount;
+            if (roadFog >= roadStorm)
+            {
+                weather = WeatherLook.FogWashColour();
+                amount = WeatherLook.RoadFogFigureTint(nearness) * roadFog;
+            }
+            else
+            {
+                weather = WeatherLook.RoadStormHazeColour();
+                amount = WeatherLook.RoadStormFigureTint(nearness) * roadStorm;
+            }
+
+            Color washed = Color.Lerp(solid, new Color(weather.r, weather.g, weather.b, 1f), amount);
+            washed.a = 1f;
             figure.color = washed;
         }
 
@@ -1108,12 +1155,11 @@ namespace Caravans.Play
             // Avatar art faces right. From ahead it flips to face left; from behind it stays unflipped.
             float face = passerFromAhead ? -1f : 1f;
             passer.transform.localScale = new Vector3(face * scale, scale, 1f);
-            float fade = PasserFade(x, rivalWidth);
-            passerFogBase = new Color(1f, 1f, 1f, fade);
+            passerFogBase = Color.white;
             passer.color = passerFogBase;
             passer.sortingOrder = RoadOrder(PasserOrder);
             passer.gameObject.SetActive(true);
-            PlaceContactShadow(passerShadow, x, rivalWidth, PasserOrder, fade);
+            PlaceContactShadow(passerShadow, x, rivalWidth, PasserOrder, 1f);
         }
 
         float ClearHoldX(float holdX, float rivalWidth)
@@ -1250,6 +1296,15 @@ namespace Caravans.Play
         {
             if (unlit != null)
                 return unlit;
+            Material loaded = Resources.Load<Material>("Art/Travel/RoadSprite");
+            if (loaded != null)
+            {
+                unlit = new Material(loaded);
+                unlit.name = "TravelDemoSprite";
+                unlit.hideFlags = HideFlags.HideAndDontSave;
+                return unlit;
+            }
+
             Shader shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
             if (shader == null)
                 shader = Shader.Find("Sprites/Default");
@@ -3355,22 +3410,13 @@ namespace Caravans.Play
         {
             if (figure == null || !figure.gameObject.activeSelf || figure.sprite == null)
                 return;
-            float fade = 1f;
-            if (PasserShown && passer != null && passer.sprite != null)
-            {
-                float escortWidth = Mathf.Abs(figure.sprite.bounds.size.x * figure.transform.localScale.x);
-                float rivalWidth = Mathf.Abs(passer.sprite.bounds.size.x * passer.transform.localScale.x);
-                fade = BodyFade(figure.transform.position.x, escortWidth, passer.transform.position.x, rivalWidth);
-            }
-
-            Color fadeColour = new Color(1f, 1f, 1f, fade);
-            figure.color = fadeColour;
+            figure.color = Color.white;
             if (figure == escortGuard)
-                escortGuardFogBase = fadeColour;
+                escortGuardFogBase = Color.white;
             else if (figure == escortHaggler)
-                escortHagglerFogBase = fadeColour;
+                escortHagglerFogBase = Color.white;
             float width = Mathf.Abs(figure.sprite.bounds.size.x * figure.transform.localScale.x);
-            PlaceContactShadow(shadow, figure.transform.position.x, width, MountOrder, fade);
+            PlaceContactShadow(shadow, figure.transform.position.x, width, MountOrder, 1f);
         }
 
         float BodyFade(float bodyX, float bodyWidth, float rivalX, float rivalWidth)

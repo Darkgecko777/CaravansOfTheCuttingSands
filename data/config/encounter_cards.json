@@ -449,7 +449,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Heat in the Sand",
-      "scene": "Dusk is long gone, but the sand is still giving off heat into the dark. You can feel it through the soles of your boots. Your {mount} pants with its tongue grey, and the skins slosh lighter than they should.",
+      "scene": "Dusk is long gone, but the sand is still giving off heat into the dark. You can feel it through the soles of your boots. Your {mount} is breathing hard, and the skins slosh lighter than they should.",
       "choices": [
         {
           "label": "Drink and push on",
@@ -656,6 +656,7 @@
       "skillTag": "",
       "traitTag": "",
       "title": "The Bond Goes Quiet",
+      "mountTier": 2,
       "scene": "Your {mount} stops dead in the middle of the road. You can feel its mood through your bond with it, and right now it's flat and stubborn. It won't take another step, and you can't tell why.",
       "choices": [
         {

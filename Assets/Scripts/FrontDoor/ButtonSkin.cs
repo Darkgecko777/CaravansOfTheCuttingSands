@@ -21,8 +21,10 @@ namespace Caravans.FrontDoor
         public static readonly Color ScrubstoneRoadInk = new Color32(0x3A, 0x14, 0x06, 0xFF);
 
         const string PlatePath = "Ui/Locked/ui_button_plate_";
+        const string WidePath = "Ui/Buttons/wide_";
         const string ScrubstonePath = "Ui/Buttons/ui_button_scrubstone";
         const float NativeHeight = 112f;
+        const float WideNative = 128f;
         const float ScrubstoneNative = 166f;
 
         static Sprite normal;
@@ -30,11 +32,21 @@ namespace Caravans.FrontDoor
         static Sprite pressed;
         static Sprite disabled;
         static Sprite selected;
+        static Sprite wideNormal;
+        static Sprite wideHover;
+        static Sprite widePressed;
+        static Sprite wideDisabled;
+        static Sprite wideSelected;
         static Sprite scrubstone;
 
         public static void ApplyWide(Button button)
         {
             Apply(button);
+        }
+
+        public static void ApplyWidePlates(Button button)
+        {
+            ApplyWideFace(button);
         }
 
         public static void ApplyCompact(Button button)
@@ -49,7 +61,13 @@ namespace Caravans.FrontDoor
             Image image = button.GetComponent<Image>();
             if (image == null)
                 return;
-            float native = image.sprite == Scrubstone() ? ScrubstoneNative : NativeHeight;
+            float native = NativeHeight;
+            if (image.sprite == Scrubstone())
+                native = ScrubstoneNative;
+            else if (image.sprite == WidePlate("normal") || image.sprite == WidePlate("hover")
+                || image.sprite == WidePlate("pressed") || image.sprite == WidePlate("disabled")
+                || image.sprite == WidePlate("selected"))
+                native = WideNative;
             image.pixelsPerUnitMultiplier = native / HeightOf(button);
         }
 
@@ -145,25 +163,35 @@ namespace Caravans.FrontDoor
 
         static void Apply(Button button)
         {
+            ApplyFace(button, false);
+        }
+
+        static void ApplyWideFace(Button button)
+        {
+            ApplyFace(button, true);
+        }
+
+        static void ApplyFace(Button button, bool wide)
+        {
             if (button == null)
                 return;
             Image image = button.GetComponent<Image>();
             if (image == null)
                 image = button.gameObject.AddComponent<Image>();
-            Sprite face = Plate("normal");
+            Sprite face = wide ? WidePlate("normal") : Plate("normal");
             image.sprite = face;
             image.type = Image.Type.Sliced;
             image.preserveAspect = false;
             image.color = Color.white;
-            image.pixelsPerUnitMultiplier = NativeHeight / HeightOf(button);
+            image.pixelsPerUnitMultiplier = (wide ? WideNative : NativeHeight) / HeightOf(button);
             button.targetGraphic = image;
             button.transition = Selectable.Transition.SpriteSwap;
             button.spriteState = new SpriteState
             {
-                highlightedSprite = Plate("hover"),
-                pressedSprite = Plate("pressed"),
-                disabledSprite = Plate("disabled"),
-                selectedSprite = Plate("selected"),
+                highlightedSprite = wide ? WidePlate("hover") : Plate("hover"),
+                pressedSprite = wide ? WidePlate("pressed") : Plate("pressed"),
+                disabledSprite = wide ? WidePlate("disabled") : Plate("disabled"),
+                selectedSprite = wide ? WidePlate("selected") : Plate("selected"),
             };
             Navigation nav = button.navigation;
             nav.mode = Navigation.Mode.None;
@@ -171,7 +199,7 @@ namespace Caravans.FrontDoor
             ButtonPlate plate = button.GetComponent<ButtonPlate>();
             if (plate == null)
                 plate = button.gameObject.AddComponent<ButtonPlate>();
-            plate.Bind(button, image, face, Plate("selected"));
+            plate.Bind(button, image, face, wide ? WidePlate("selected") : Plate("selected"));
             UiClicks.Hook(button);
         }
 
@@ -184,6 +212,19 @@ namespace Caravans.FrontDoor
             if (rect != null && Mathf.Abs(rect.sizeDelta.y) > 1f)
                 return Mathf.Abs(rect.sizeDelta.y);
             return NativeHeight;
+        }
+
+        static Sprite WidePlate(string face)
+        {
+            if (face == "hover")
+                return wideHover = wideHover != null ? wideHover : Load(WidePath + "hover");
+            if (face == "pressed")
+                return widePressed = widePressed != null ? widePressed : Load(WidePath + "pressed");
+            if (face == "disabled")
+                return wideDisabled = wideDisabled != null ? wideDisabled : Load(WidePath + "disabled");
+            if (face == "selected")
+                return wideSelected = wideSelected != null ? wideSelected : Load(WidePath + "selected");
+            return wideNormal = wideNormal != null ? wideNormal : Load(WidePath + "normal");
         }
 
         static Sprite Plate(string face)

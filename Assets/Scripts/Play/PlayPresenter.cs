@@ -124,6 +124,12 @@ namespace Caravans.Play
         RectTransform cardPanel;
         TextMeshProUGUI cardTitle;
         TextMeshProUGUI cardBody;
+        RectTransform cardBodyScroll;
+        RectTransform cardBodyView;
+        RectTransform cardBodyContent;
+        ScrollRect cardBodyRect;
+        const float CardWidth = 920f;
+        const float CardInset = 98f;
         Button steadyButton;
         Button carefulButton;
         Button confirmPaceButton;
@@ -1507,8 +1513,8 @@ namespace Caravans.Play
             ImageOn(cardRoot, UiType.Backdrop, true);
             var panel = Child(cardRoot, "Panel");
             cardPanel = panel;
-            Center(panel, new Vector2(860f, 520f));
-            FrameSheet(panel, true);
+            Center(panel, new Vector2(CardWidth, 520f));
+            FrontUi.WoodSheet(panel);
             cardTitle = Body(panel, UiType.Header, TextAlignmentOptions.Center);
             cardTitle.color = FrontUi.Gold;
             cardTitle.text = "The road";
@@ -1516,16 +1522,9 @@ namespace Caravans.Play
             titleRt.anchorMin = new Vector2(0f, 1f);
             titleRt.anchorMax = Vector2.one;
             titleRt.pivot = new Vector2(0.5f, 1f);
-            titleRt.sizeDelta = new Vector2(-96f, 56f);
-            titleRt.anchoredPosition = new Vector2(0f, -48f);
-            cardBody = Body(panel, UiType.Body, TextAlignmentOptions.Center);
-            cardBody.color = Ink;
-            var bodyRt = cardBody.rectTransform;
-            bodyRt.anchorMin = new Vector2(0f, 1f);
-            bodyRt.anchorMax = Vector2.one;
-            bodyRt.pivot = new Vector2(0.5f, 1f);
-            bodyRt.sizeDelta = new Vector2(-96f, 72f);
-            bodyRt.anchoredPosition = new Vector2(0f, -112f);
+            titleRt.sizeDelta = new Vector2(-CardInset * 2f, 52f);
+            titleRt.anchoredPosition = new Vector2(0f, -CardInset);
+            BuildCardBodyScroll(panel);
             scoutPaceText = Body(panel, UiType.Small, TextAlignmentOptions.Center);
             scoutPaceText.color = Ink;
             scoutPaceText.raycastTarget = false;
@@ -1533,7 +1532,7 @@ namespace Caravans.Play
             scoutPaceRt.anchorMin = new Vector2(0f, 1f);
             scoutPaceRt.anchorMax = Vector2.one;
             scoutPaceRt.pivot = new Vector2(0.5f, 1f);
-            scoutPaceRt.sizeDelta = new Vector2(-96f, 34f);
+            scoutPaceRt.sizeDelta = new Vector2(-CardInset * 2f, 34f);
             scoutPaceRt.anchoredPosition = new Vector2(0f, -186f);
             scoutPaceText.gameObject.SetActive(false);
             paceHoursText = Body(panel, UiType.Small, TextAlignmentOptions.Center);
@@ -1585,6 +1584,43 @@ namespace Caravans.Play
             labelRt.anchorMax = Vector2.one;
             labelRt.offsetMin = new Vector2(16f, 4f);
             labelRt.offsetMax = new Vector2(-16f, -4f);
+            PlaceRoadCard(520f);
+        }
+
+        void BuildCardBodyScroll(RectTransform panel)
+        {
+            cardBodyScroll = Child(panel, "BodyScroll");
+            cardBodyScroll.anchorMin = new Vector2(0f, 1f);
+            cardBodyScroll.anchorMax = Vector2.one;
+            cardBodyScroll.pivot = new Vector2(0.5f, 1f);
+            cardBodyScroll.sizeDelta = new Vector2(-CardInset * 2f, 72f);
+            cardBodyScroll.anchoredPosition = new Vector2(0f, -(CardInset + 56f));
+            cardBodyRect = cardBodyScroll.gameObject.AddComponent<ScrollRect>();
+            cardBodyRect.horizontal = false;
+            cardBodyRect.vertical = false;
+            cardBodyRect.movementType = ScrollRect.MovementType.Clamped;
+            cardBodyRect.scrollSensitivity = 24f;
+            cardBodyView = Child(cardBodyScroll, "Viewport");
+            Stretch(cardBodyView);
+            var viewImage = cardBodyView.gameObject.AddComponent<Image>();
+            viewImage.color = new Color(1f, 1f, 1f, 0.01f);
+            viewImage.raycastTarget = true;
+            cardBodyView.gameObject.AddComponent<RectMask2D>();
+            cardBodyContent = Child(cardBodyView, "Content");
+            cardBodyContent.anchorMin = new Vector2(0f, 1f);
+            cardBodyContent.anchorMax = Vector2.one;
+            cardBodyContent.pivot = new Vector2(0.5f, 1f);
+            cardBodyContent.sizeDelta = new Vector2(0f, 72f);
+            cardBodyContent.anchoredPosition = Vector2.zero;
+            cardBody = Body(cardBodyContent, UiType.Body, TextAlignmentOptions.Center);
+            cardBody.color = Ink;
+            var bodyRt = cardBody.rectTransform;
+            bodyRt.anchorMin = Vector2.zero;
+            bodyRt.anchorMax = Vector2.one;
+            bodyRt.offsetMin = Vector2.zero;
+            bodyRt.offsetMax = Vector2.zero;
+            cardBodyRect.viewport = cardBodyView;
+            cardBodyRect.content = cardBodyContent;
         }
 
         void CloseRoadChoice()
@@ -2329,14 +2365,12 @@ namespace Caravans.Play
         {
             if (cardPanel == null || cardBody == null || continueButton == null)
                 return;
-            var bodyRt = cardBody.rectTransform;
             var continueRt = continueButton.GetComponent<RectTransform>();
             bool written = encounter && (session.EncounterWritten || session.RestPending);
             if (!written)
             {
-                cardPanel.sizeDelta = new Vector2(860f, 520f);
-                bodyRt.sizeDelta = new Vector2(-96f, 72f);
-                bodyRt.anchoredPosition = new Vector2(0f, -112f);
+                FitCardBody(72f, false);
+                PlaceRoadCard(520f);
                 continueRt.anchorMin = continueRt.anchorMax = new Vector2(0.5f, 0.5f);
                 continueRt.pivot = new Vector2(0.5f, 0.5f);
                 continueRt.sizeDelta = new Vector2(280f, 56f);
@@ -2344,45 +2378,104 @@ namespace Caravans.Play
                 return;
             }
 
-            const float width = 764f;
+            float textH = MeasureCardBody();
+            bool third = encounterChoiceC != null && encounterChoiceC.gameObject.activeSelf;
+            float rowA = choices ? ChoicePlateHeight(encounterChoiceA) : 0f;
+            float rowB = choices ? ChoicePlateHeight(encounterChoiceB) : 0f;
+            float rowC = third ? ChoicePlateHeight(encounterChoiceC) : 0f;
+            float buttonBlock = choices ? rowA + 12f + rowB + (third ? 12f + rowC : 0f) : 64f;
+            float head = CardInset + 56f;
+            float panelH = head + textH + 24f + buttonBlock + CardInset;
+            float maxH = CardBandMax();
+            bool scroll = false;
+            if (panelH > maxH)
+            {
+                float overflow = panelH - maxH;
+                textH = Mathf.Max(96f, textH - overflow);
+                panelH = maxH;
+                scroll = true;
+            }
+
+            if (panelH < 520f)
+                panelH = 520f;
+            FitCardBody(textH, scroll);
+            PlaceRoadCard(panelH);
+            float top = -(head + textH + 20f);
+            if (choices)
+            {
+                PlaceEncounterChoice(encounterChoiceA, top, rowA);
+                PlaceEncounterChoice(encounterChoiceB, top - rowA - 12f, rowB);
+                if (third)
+                    PlaceEncounterChoice(encounterChoiceC, top - rowA - rowB - 24f, rowC);
+                ResizePlate(encounterChoiceA, 680f, rowA);
+                ResizePlate(encounterChoiceB, 680f, rowB);
+                if (third)
+                    ResizePlate(encounterChoiceC, 680f, rowC);
+            }
+
+            continueRt.anchorMin = continueRt.anchorMax = new Vector2(0.5f, 1f);
+            continueRt.pivot = new Vector2(0.5f, 1f);
+            continueRt.sizeDelta = new Vector2(320f, 56f);
+            continueRt.anchoredPosition = new Vector2(0f, top);
+            ResizePlate(continueButton, 320f, 56f);
+        }
+
+        float MeasureCardBody()
+        {
+            float width = CardWidth - CardInset * 2f;
             string copy = cardBody.text ?? "";
             float textH = cardBody.GetPreferredValues(copy, width, 0f).y;
             float line = UiType.Body * 1.25f;
             float guess = Mathf.Max(line, Mathf.Ceil(Mathf.Max(copy.Length, 1) / 42f) * line);
             if (textH < guess * 0.6f)
                 textH = guess;
-            textH = Mathf.Max(96f, textH + 8f);
-            bodyRt.sizeDelta = new Vector2(-96f, textH);
-            bodyRt.anchoredPosition = new Vector2(0f, -112f);
-            bool third = encounterChoiceC != null && encounterChoiceC.gameObject.activeSelf;
-            int rows = third ? 3 : 2;
-            bool hinted = false;
-            if (choices && session != null)
-            {
-                int count = session.EncounterChoiceCount;
-                for (int i = 0; i < count; i++)
-                {
-                    if (!string.IsNullOrEmpty(session.EncounterChoiceHint(i)))
-                        hinted = true;
-                }
-            }
+            return Mathf.Max(96f, textH + 8f);
+        }
 
-            float rowH = hinted ? 96f : 64f;
-            float step = hinted ? 108f : 76f;
-            float buttonBlock = choices ? rowH + step * (rows - 1) : 64f;
-            float panelH = 112f + textH + 28f + buttonBlock + 56f;
-            if (panelH < 520f)
-                panelH = 520f;
-            cardPanel.sizeDelta = new Vector2(860f, panelH);
-            float top = -112f - textH - 24f;
-            PlaceEncounterChoice(encounterChoiceA, top, rowH);
-            PlaceEncounterChoice(encounterChoiceB, top - step, rowH);
-            if (third)
-                PlaceEncounterChoice(encounterChoiceC, top - step * 2f, rowH);
-            continueRt.anchorMin = continueRt.anchorMax = new Vector2(0.5f, 1f);
-            continueRt.pivot = new Vector2(0.5f, 1f);
-            continueRt.sizeDelta = new Vector2(320f, 56f);
-            continueRt.anchoredPosition = new Vector2(0f, top);
+        void FitCardBody(float textH, bool scroll)
+        {
+            if (cardBodyScroll == null || cardBodyContent == null)
+                return;
+            cardBodyScroll.sizeDelta = new Vector2(-CardInset * 2f, textH);
+            cardBodyScroll.anchoredPosition = new Vector2(0f, -(CardInset + 56f));
+            float contentH = scroll ? Mathf.Max(textH, MeasureCardBody()) : textH;
+            cardBodyContent.sizeDelta = new Vector2(0f, contentH);
+            cardBodyContent.anchoredPosition = Vector2.zero;
+            if (cardBodyRect != null)
+            {
+                cardBodyRect.vertical = scroll;
+                cardBodyRect.verticalNormalizedPosition = 1f;
+            }
+        }
+
+        float CardBandMax()
+        {
+            return 1080f - TopBarHeight - DockHeight - 40f;
+        }
+
+        void PlaceRoadCard(float height)
+        {
+            if (cardPanel == null)
+                return;
+            float maxH = CardBandMax();
+            if (height > maxH)
+                height = maxH;
+            cardPanel.sizeDelta = new Vector2(CardWidth, height);
+            cardPanel.anchorMin = cardPanel.anchorMax = new Vector2(0.5f, 0.5f);
+            cardPanel.pivot = new Vector2(0.5f, 0.5f);
+            cardPanel.anchoredPosition = new Vector2(0f, (DockHeight - TopBarHeight) * 0.5f);
+        }
+
+        float ChoicePlateHeight(Button button)
+        {
+            if (button == null)
+                return 64f;
+            var text = button.GetComponentInChildren<TextMeshProUGUI>();
+            if (text == null)
+                return 64f;
+            float width = 640f - 32f;
+            float need = text.GetPreferredValues(text.text ?? "", width, 0f).y + 18f;
+            return Mathf.Max(64f, need);
         }
 
         static void PlaceEncounterChoice(Button button, float top, float height)
@@ -2392,7 +2485,7 @@ namespace Caravans.Play
             var rect = button.GetComponent<RectTransform>();
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.sizeDelta = new Vector2(640f, height);
+            rect.sizeDelta = new Vector2(680f, height);
             rect.anchoredPosition = new Vector2(0f, top);
         }
 
@@ -2410,17 +2503,22 @@ namespace Caravans.Play
             text.font = FrontArt.Regular();
             text.fontSize = UiType.Body;
             text.overflowMode = TextOverflowModes.Overflow;
-            text.alignment = TextAlignmentOptions.MidlineLeft;
+            text.alignment = TextAlignmentOptions.Center;
+            text.enableAutoSizing = false;
+            text.textWrappingMode = TextWrappingModes.Normal;
+            var textRt = text.rectTransform;
+            textRt.anchorMin = Vector2.zero;
+            textRt.anchorMax = Vector2.one;
+            textRt.offsetMin = new Vector2(16f, 6f);
+            textRt.offsetMax = new Vector2(-16f, -6f);
             if (string.IsNullOrEmpty(hint))
             {
                 text.richText = false;
-                text.textWrappingMode = TextWrappingModes.NoWrap;
                 text.text = label;
                 return;
             }
 
             text.richText = true;
-            text.textWrappingMode = TextWrappingModes.Normal;
             text.text = label + "\n<size=70%>" + hint + "</size>";
         }
 
@@ -2435,10 +2533,9 @@ namespace Caravans.Play
             {
                 text.color = on ? ButtonSkin.LabelNormal : ButtonSkin.LabelDisabled;
                 text.textWrappingMode = TextWrappingModes.Normal;
-                text.overflowMode = TextOverflowModes.Truncate;
-                text.enableAutoSizing = true;
-                text.fontSizeMin = 12f;
-                text.fontSizeMax = UiType.Body;
+                text.overflowMode = TextOverflowModes.Overflow;
+                text.enableAutoSizing = false;
+                text.fontSize = UiType.Body;
             }
         }
 
@@ -5660,6 +5757,7 @@ namespace Caravans.Play
         Button CardButton(RectTransform parent, string label, Vector2 position, UnityEngine.Events.UnityAction action)
         {
             var button = Tab(parent, label, action);
+            ButtonSkin.ApplyWidePlates(button);
             var rect = button.GetComponent<RectTransform>();
             rect.anchorMin = new Vector2(0.5f, 0.5f);
             rect.anchorMax = new Vector2(0.5f, 0.5f);

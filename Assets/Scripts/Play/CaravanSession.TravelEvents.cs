@@ -839,7 +839,8 @@ namespace Caravans.Play
                 HasRunFlag,
                 CargoTypeOk,
                 BeatSkip(),
-                encounterRandom);
+                encounterRandom,
+                MerchantMountTier);
             TakeDrawn(card);
         }
 
@@ -857,7 +858,8 @@ namespace Caravans.Play
                 HasRunFlag,
                 CargoTypeOk,
                 BeatSkip(),
-                encounterRandom);
+                encounterRandom,
+                MerchantMountTier);
             TakeDrawn(card);
         }
 
@@ -876,7 +878,8 @@ namespace Caravans.Play
                     HasRunFlag,
                     CargoTypeOk,
                     BeatSkip(),
-                    encounterRandom)
+                    encounterRandom,
+                    MerchantMountTier)
                 : TravelEvents.DrawWeather(
                     travelFrom,
                     travelTo,
@@ -885,7 +888,8 @@ namespace Caravans.Play
                     HasRunFlag,
                     CargoTypeOk,
                     BeatSkip(),
-                    encounterRandom);
+                    encounterRandom,
+                    MerchantMountTier);
             TakeDrawn(card);
         }
 

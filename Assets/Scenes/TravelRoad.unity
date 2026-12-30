@@ -148,6 +148,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38c5957cb3cbe704aacdcda8f5ab75bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Caravans.Play::Caravans.Play.TravelRoad
+  fullBarDays: 4
+  fullWaterLitres: 60
+  fullRationKg: 20
+  cargoSpace: 12
+  fadeOutSeconds: 0.5
+  cardHoldSeconds: 1
+  fadeInSeconds: 0.5
+  pickerCooldownSeconds: 3
 --- !u!4 &1602750198
 Transform:
   m_ObjectHideFlags: 0
@@ -173,7 +181,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1603420909}
   - component: {fileID: 1603420908}
-  - component: {fileID: 1603420907}
   - component: {fileID: 1603420906}
   m_Layer: 0
   m_Name: Main Camera
@@ -226,14 +233,6 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!81 &1603420907
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1603420905}
-  m_Enabled: 1
 --- !u!20 &1603420908
 Camera:
   m_ObjectHideFlags: 0
