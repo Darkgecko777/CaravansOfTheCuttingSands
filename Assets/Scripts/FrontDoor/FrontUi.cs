@@ -213,6 +213,16 @@ namespace Caravans.FrontDoor
             bottom += 8f;
         }
 
+        // Fill runs up to the bone caps and the studded trim. The frame leather stays hidden, so the tiled hide is one grain.
+        static void HideBarFillInset(float height, out float left, out float right, out float top, out float bottom)
+        {
+            float scale = height > 1f ? height / 187f : 1f;
+            left = 52f * scale;
+            right = 52f * scale;
+            top = 40f * scale;
+            bottom = 37f * scale;
+        }
+
         static void HideBarFill(RectTransform frame, float height)
         {
             Transform existing = frame.Find("Fill");
@@ -238,7 +248,7 @@ namespace Caravans.FrontDoor
             fillRt.SetAsFirstSibling();
             fillRt.anchorMin = Vector2.zero;
             fillRt.anchorMax = Vector2.one;
-            HideBarInner(height, out float left, out float right, out float top, out float bottom);
+            HideBarFillInset(height, out float left, out float right, out float top, out float bottom);
             fillRt.offsetMin = new Vector2(left, bottom);
             fillRt.offsetMax = new Vector2(-right, -top);
             Sprite hide = FrontArt.HideFill();

@@ -55,12 +55,21 @@ namespace Caravans.Play
             rect.offsetMax = new Vector2(x1 - 1920f, -y0);
         }
 
+        bool townLayoutRetry;
+        bool townLayoutArmed;
+
         void LayoutTown()
         {
             if (session == null || session.Traveling)
                 return;
+            Canvas.ForceUpdateCanvases();
             LayoutLocationBar();
             float bodyW = townBody != null && townBody.rect.width > 8f ? townBody.rect.width : 1920f - LocationGap * 2f;
+            if (!townLayoutArmed)
+            {
+                townLayoutArmed = true;
+                townLayoutRetry = true;
+            }
             float travelH = 1080f - TopBarHeight;
             float midH = travelH - DockHeight - LocationGap * 2f;
             float mapW = Mathf.Max(8f, midH) * RoadPath.Aspect;
@@ -74,6 +83,11 @@ namespace Caravans.Play
             PlaceTavernKit(session.Dock == PlaceId.Kharun);
             PlaceStables();
             PlaceSpeaker();
+            if (gatesColumn != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(gatesColumn);
+            if (locationBar != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(locationBar);
+            LayoutLocationBar();
         }
 
         void LayoutLocationBar()
@@ -111,7 +125,8 @@ namespace Caravans.Play
                 speakerRoot.offsetMax = new Vector2(-8f, 0f);
             }
 
-            float portrait = 132f;
+            float inner = speakerRoot.rect.height;
+            float portrait = inner > 24f ? Mathf.Min(170f, inner - 16f) : 170f;
             PlaceSpeakerParts(portrait, 8f, 8f, portrait, portrait, portrait + 20f, 4f, 360f, 88f, portrait + 20f, 92f, 0f, 0f);
         }
 

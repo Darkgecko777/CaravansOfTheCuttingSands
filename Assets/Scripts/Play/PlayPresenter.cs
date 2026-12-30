@@ -37,8 +37,6 @@ namespace Caravans.Play
         // Off hides the stables. The tavern, with the kit actions, is on at every dock. Options stays on the top bar.
         public static bool ShowUnfinishedFeatures;
         const int LedgerRows = 20;
-        const int CaravanRows = 18;
-
         static readonly Color Ink = UiType.Cream;
         static readonly Color Quiet = new Color(0.78f, 0.7f, 0.58f, 1f);
         static readonly Color Panel = new Color(0.2f, 0.15f, 0.11f, 0.94f);
@@ -433,6 +431,11 @@ namespace Caravans.Play
         void LateUpdate()
         {
             TickJuice();
+            if (townLayoutRetry && session != null && !session.Traveling)
+            {
+                townLayoutRetry = false;
+                LayoutTown();
+            }
         }
 
         void FlushAutosave()
@@ -839,10 +842,11 @@ namespace Caravans.Play
             var wagonHostFit = wagonHost.gameObject.AddComponent<LayoutElement>();
             wagonHostFit.minWidth = 0f;
             wagonHostFit.preferredWidth = 0f;
-            wagonHostFit.preferredHeight = CaravanRows * 24f;
-            wagonHostFit.minHeight = CaravanRows * 24f;
-            wagonHostFit.flexibleHeight = 0f;
+            wagonHostFit.preferredHeight = 0f;
+            wagonHostFit.minHeight = 0f;
+            wagonHostFit.flexibleHeight = 1f;
             wagonHostFit.flexibleWidth = 1f;
+            wagonHost.gameObject.AddComponent<RectMask2D>();
             var wagonRows = wagonHost.gameObject.AddComponent<VerticalLayoutGroup>();
             wagonRows.spacing = 0f;
             wagonRows.childAlignment = TextAnchor.UpperLeft;
@@ -853,8 +857,6 @@ namespace Caravans.Play
 
             BuildCargoTotals(wagon);
             BuildTradeStrip(wagon);
-            var manifestSpacer = Child(wagon, "Spacer");
-            manifestSpacer.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1f;
 
             sortMenu = Child(shopHead, "SortMenu");
             sortMenu.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -2581,9 +2583,9 @@ namespace Caravans.Play
             var hostFit = wagonHost != null ? wagonHost.GetComponent<LayoutElement>() : null;
             if (hostFit != null)
             {
-                float room = Mathf.Max(CaravanRows, groups) * 24f;
-                hostFit.preferredHeight = room;
-                hostFit.minHeight = room;
+                hostFit.preferredHeight = groups * 24f;
+                hostFit.minHeight = 0f;
+                hostFit.flexibleHeight = 1f;
             }
 
             PaintTradeStrip();
@@ -5389,10 +5391,17 @@ namespace Caravans.Play
             var element = slot.gameObject.AddComponent<LayoutElement>();
             element.preferredWidth = 48f;
             element.preferredHeight = 44f;
-            CellFace(slot, false);
             Texture2D texture = Resources.Load<Texture2D>("Goods/" + good);
-            if (texture != null)
-                GoodsPicture(slot, texture);
+            if (texture == null)
+                return;
+            var picture = Child(slot, "Picture");
+            Stretch(picture);
+            var raw = picture.gameObject.AddComponent<RawImage>();
+            raw.texture = texture;
+            raw.raycastTarget = false;
+            var aspect = picture.gameObject.AddComponent<AspectRatioFitter>();
+            aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            aspect.aspectRatio = texture.width / (float)Mathf.Max(texture.height, 1);
         }
 
         Image DocumentOn(RectTransform rect, bool raycast)
