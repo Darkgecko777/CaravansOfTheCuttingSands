@@ -76,6 +76,7 @@ namespace Caravans.Play
         RectTransform canvas;
         RectTransform panel;
         RectTransform speedRoot;
+        bool coveredByBook;
         Image foodFill;
         Image waterFill;
         TextMeshProUGUI foodValue;
@@ -375,12 +376,18 @@ namespace Caravans.Play
             ApplyBareChrome();
         }
 
+        public void SetCoveredByBook(bool covered)
+        {
+            coveredByBook = covered;
+            ApplyBareChrome();
+        }
+
         void ApplyBareChrome()
         {
             if (panel != null)
                 panel.gameObject.SetActive(!BarePicture);
             if (speedRoot != null)
-                speedRoot.gameObject.SetActive(!BarePicture);
+                speedRoot.gameObject.SetActive(!BarePicture && !coveredByBook);
         }
 
         void RefreshHud()

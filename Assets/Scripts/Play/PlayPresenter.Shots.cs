@@ -109,6 +109,12 @@ namespace Caravans.Play
                     return ShotStoreTavernRumours();
                 case "price-logbook":
                     return ShotPriceLogbook();
+                case "book-road-logbook":
+                    return ShotBookRoad(false);
+                case "book-road-lore":
+                    return ShotBookRoad(true);
+                case "book-market-logbook":
+                    return ShotBookMarketLogbook();
                 case "price-swift":
                     return ShotPriceSwift();
                 case "price-rumour":
@@ -176,8 +182,7 @@ namespace Caravans.Play
             DismissHintForShot();
             DismissSwiftForShot();
             DismissInspectionForShot();
-            logbookOpen = false;
-            loreOpen = false;
+            CloseBooks();
             choosingRoad = false;
             lookingAtMap = false;
             departureOpen = false;
@@ -530,8 +535,7 @@ namespace Caravans.Play
             DismissHintForShot();
             DismissSwiftForShot();
             DismissInspectionForShot();
-            logbookOpen = false;
-            loreOpen = false;
+            CloseBooks();
             choosingRoad = false;
             lookingAtMap = false;
             roadLit = false;
@@ -739,10 +743,53 @@ namespace Caravans.Play
             session.ShotPlantPriceInfo();
             page = Page.Plaza;
             plazaSpot = PlazaSpot.Gates;
-            logbookOpen = true;
+            OpenLogbook();
             FinishShot();
             RebuildLogbook();
             return logbookOpen
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && logbookRoot != null
+                && logbookRoot.gameObject.activeSelf;
+        }
+
+        bool ShotBookRoad(bool lore)
+        {
+            if (!ShotCleanRoad(13.5f, false, false))
+                return false;
+            if (lore)
+            {
+                session.ShotDressLore();
+                logbookOpen = false;
+                loreOpen = true;
+                lorePlaces = false;
+                lorePick = (int)GoodId.ShimmersteelJars;
+                loreRowsFor = -1;
+                HoldBookPause();
+            }
+            else
+                OpenLogbook();
+            FinishShot();
+            if (lore)
+                RebuildLore();
+            else
+                RebuildLogbook();
+            return session.Traveling
+                && session.Pace == 0
+                && (lore ? loreOpen && loreRoot != null && loreRoot.gameObject.activeSelf
+                    : logbookOpen && logbookRoot != null && logbookRoot.gameObject.activeSelf);
+        }
+
+        bool ShotBookMarketLogbook()
+        {
+            if (!ShotCleanMarket())
+                return false;
+            session.RecordMarket(PlaceId.Kharun);
+            OpenLogbook();
+            FinishShot();
+            RebuildLogbook();
+            return logbookOpen
+                && page == Page.Market
                 && !session.Traveling
                 && session.Dock == PlaceId.Kharun
                 && logbookRoot != null

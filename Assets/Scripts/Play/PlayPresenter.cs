@@ -31,8 +31,10 @@ namespace Caravans.Play
         const float FrameGap = UiType.Gap;
         const float RoadPanelWidth = 540f;
         const float GatesPanelRight = UiType.Gap + RoadPanelWidth;
-        const float LogGoodW = 480f;
-        const float LogPriceW = 420f;
+        const float LogGoodW = 640f;
+        const float LogPriceW = 520f;
+        const float BookClose = 44f;
+        const float BookPad = 36f;
 
         // Off hides the stables. The tavern, with the kit actions, is on at every dock. Options stays on the top bar.
         public static bool ShowUnfinishedFeatures;
@@ -89,6 +91,8 @@ namespace Caravans.Play
         RectTransform introRoot;
         bool lookingAtMap;
         bool logbookOpen;
+        bool bookPauseHeld;
+        int bookPace;
         bool choosingRoad;
         bool roadLit;
         PlaceId pendingDest;
@@ -380,11 +384,13 @@ namespace Caravans.Play
                 ReadInspectionKeys();
             if (readPause && !introClosedThisFrame && !hintClosedThisFrame && !swiftClosedThisFrame && !inspectionClosedThisFrame)
                 ReadEscape();
+            if (!introOpen && !closedFrame)
+                ReadBookKeys();
             introClosedThisFrame = false;
             hintClosedThisFrame = false;
             swiftClosedThisFrame = false;
             inspectionClosedThisFrame = false;
-            if (!introOpen && !hintOpen && !swiftOpen && !departureOpen && session.Traveling && !session.HoldTravel && !optionsOpen && !lookingAtMap)
+            if (!introOpen && !hintOpen && !swiftOpen && !departureOpen && session.Traveling && !session.HoldTravel && !optionsOpen && !lookingAtMap && !logbookOpen && !loreOpen)
             {
                 float step = Time.unscaledDeltaTime;
 #if UNITY_EDITOR
@@ -1303,9 +1309,13 @@ namespace Caravans.Play
             logbookButton = BarSeal(cluster, "Logbook", ToggleLogbook, UiType.Small);
             ResizePlate(logbookButton, 120f, 40f);
             PadHit(logbookButton);
+            var logbookTip = logbookButton.gameObject.AddComponent<HoverTooltip>();
+            logbookTip.SetText("Logbook (L)");
             loreButton = BarSeal(cluster, "Lore Book", ToggleLore, UiType.Small);
             ResizePlate(loreButton, 147f, 40f);
             PadHit(loreButton);
+            var loreTip = loreButton.gameObject.AddComponent<HoverTooltip>();
+            loreTip.SetText("Lore Book (B)");
             var optionsGap = Child(cluster, "OptionsGap");
             var gapFit = optionsGap.gameObject.AddComponent<LayoutElement>();
             gapFit.preferredWidth = 4f;
@@ -1440,16 +1450,14 @@ namespace Caravans.Play
         void BuildLogbook(RectTransform root)
         {
             logbookRoot = Child(root, "Logbook");
-            logbookRoot.anchorMin = Vector2.zero;
-            logbookRoot.anchorMax = Vector2.one;
-            logbookRoot.offsetMin = new Vector2(UiType.Gap, UiType.Gap);
-            logbookRoot.offsetMax = new Vector2(-UiType.Gap, -(TopBarHeight + UiType.Gap));
-            DocumentOn(logbookRoot, true);
+            PlaceBook(logbookRoot);
+            FrameSheet(logbookRoot, true);
             RaiseCanvas(logbookRoot.gameObject, 18);
+            BookCloseButton(logbookRoot, CloseBooks);
 
             var dateBand = Child(logbookRoot, "Date");
             logbookDate = Body(dateBand, UiType.Body, TextAlignmentOptions.Center);
-            logbookDate.color = FrontUi.LogHeader;
+            logbookDate.color = FrontUi.Gold;
             Stretch(logbookDate.rectTransform, 4f);
 
             logbookNotes = Child(logbookRoot, "Notes");
@@ -1481,9 +1489,9 @@ namespace Caravans.Play
             headerRow.childForceExpandHeight = true;
             var iconGap = Child(header, "IconGap");
             iconGap.gameObject.AddComponent<LayoutElement>().preferredWidth = 48f;
-            ChartLabel(header, "Good", LogGoodW).color = FrontUi.LogHeader;
-            ChartLabel(header, "Cheapest buy", LogPriceW).color = FrontUi.LogHeader;
-            ChartLabel(header, "Best sale", LogPriceW).color = FrontUi.LogHeader;
+            ChartLabel(header, "Good", LogGoodW).color = FrontUi.Gold;
+            ChartLabel(header, "Cheapest buy", LogPriceW).color = FrontUi.Gold;
+            ChartLabel(header, "Best sale", LogPriceW).color = FrontUi.Gold;
 
             var scrollRt = Child(logbookRoot, "Scroll");
             logbookScroll = scrollRt;
@@ -1522,6 +1530,9 @@ namespace Caravans.Play
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.content = logbookRows;
+            Transform close = logbookRoot.Find("Close");
+            if (close != null)
+                close.SetAsLastSibling();
             logbookRoot.gameObject.SetActive(false);
         }
 
@@ -1945,10 +1956,9 @@ namespace Caravans.Play
             var keyboard = Keyboard.current;
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
                 return;
-            if (!optionsOpen && loreOpen)
+            if (!optionsOpen && (logbookOpen || loreOpen))
             {
-                loreOpen = false;
-                Redraw();
+                CloseBooks();
                 return;
             }
 
@@ -2156,6 +2166,8 @@ namespace Caravans.Play
             logbookRoot.gameObject.SetActive(logbookOpen && !introOpen && !hintOpen && !swiftOpen && !gateNotice);
             if (loreRoot != null)
                 loreRoot.gameObject.SetActive(loreOpen && !introOpen && !hintOpen && !swiftOpen && !gateNotice);
+            if (travelDemo != null)
+                travelDemo.SetCoveredByBook(logbookOpen || loreOpen);
             if (introRoot != null)
                 introRoot.gameObject.SetActive(introOpen);
             bool tavernEntryOpen = WantTavernEntry();
@@ -4610,10 +4622,128 @@ namespace Caravans.Play
 
         void ToggleLogbook()
         {
-            logbookOpen = !logbookOpen;
             if (logbookOpen)
-                loreOpen = false;
+            {
+                CloseBooks();
+                return;
+            }
+
+            OpenLogbook();
+        }
+
+        void OpenLogbook()
+        {
+            logbookOpen = true;
+            loreOpen = false;
+            HoldBookPause();
             Redraw();
+        }
+
+        void CloseBooks()
+        {
+            if (!logbookOpen && !loreOpen)
+                return;
+            logbookOpen = false;
+            loreOpen = false;
+            ReleaseBookPause();
+            Redraw();
+        }
+
+        void HoldBookPause()
+        {
+            if (session == null || bookPauseHeld)
+                return;
+            bookPace = session.Pace;
+            bookPauseHeld = true;
+            if (session.Pace != 0)
+                session.SetPaused(true);
+        }
+
+        void ReleaseBookPause()
+        {
+            if (!bookPauseHeld)
+                return;
+            bookPauseHeld = false;
+            if (session == null)
+                return;
+            if (bookPace == 1 || bookPace == 2 || bookPace == 4)
+                session.ChoosePace(bookPace);
+        }
+
+        bool BookHotkeysBlocked()
+        {
+            if (session == null || introOpen || hintOpen || swiftOpen || rumourOpen || optionsOpen)
+                return true;
+            if (departureOpen || session.EndScreenUp || session.EncounterPending || GateNoticeUp())
+                return true;
+            if (WantTavernEntry() || ShowMapLeaf())
+                return true;
+            if (session.RestPending || session.DeathPending || session.CriticalPending)
+                return true;
+            var events = EventSystem.current;
+            if (events == null || events.currentSelectedGameObject == null)
+                return false;
+            GameObject selected = events.currentSelectedGameObject;
+            return selected.GetComponent<TMP_InputField>() != null
+                || selected.GetComponent<InputField>() != null;
+        }
+
+        void ReadBookKeys()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null || BookHotkeysBlocked())
+                return;
+            if (keyboard.lKey.wasPressedThisFrame)
+                ToggleLogbook();
+            else if (keyboard.bKey.wasPressedThisFrame)
+                ToggleLore();
+        }
+
+        void PlaceBook(RectTransform book)
+        {
+            if (book == null)
+                return;
+            book.anchorMin = Vector2.zero;
+            book.anchorMax = Vector2.one;
+            book.offsetMin = Vector2.zero;
+            book.offsetMax = new Vector2(0f, -TopBarHeight);
+        }
+
+        Button BookCloseButton(RectTransform book, UnityEngine.Events.UnityAction close)
+        {
+            var go = new GameObject("Close", typeof(RectTransform));
+            go.transform.SetParent(book, false);
+            var rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(1f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = new Vector2(-18f, -16f);
+            rect.sizeDelta = new Vector2(BookClose, BookClose);
+            go.AddComponent<Image>();
+            var button = go.AddComponent<Button>();
+            button.onClick.AddListener(close);
+            ButtonSkin.ApplyWide(button);
+            ButtonSkin.Fit(button);
+            BookCloseBar(rect, 45f);
+            BookCloseBar(rect, -45f);
+            buttons.Add(button);
+            go.transform.SetAsLastSibling();
+            return button;
+        }
+
+        void BookCloseBar(RectTransform parent, float angle)
+        {
+            var bar = Child(parent, angle > 0f ? "SlashA" : "SlashB");
+            bar.anchorMin = new Vector2(0.5f, 0.5f);
+            bar.anchorMax = new Vector2(0.5f, 0.5f);
+            bar.pivot = new Vector2(0.5f, 0.5f);
+            bar.sizeDelta = new Vector2(22f, 3.5f);
+            bar.anchoredPosition = Vector2.zero;
+            bar.localEulerAngles = new Vector3(0f, 0f, angle);
+            var image = bar.gameObject.AddComponent<Image>();
+            image.sprite = quad;
+            image.color = new Color(0.82f, 0.18f, 0.16f, 1f);
+            image.raycastTarget = false;
         }
 
         bool MarketInFront()
@@ -4658,8 +4788,8 @@ namespace Caravans.Play
                 goodName.raycastTarget = true;
                 var goodTip = goodName.gameObject.AddComponent<HoverTooltip>();
                 goodTip.SetText(EconomyCatalog.DecayTip(good));
-                ChartLabel(row, LoggedBuyText(good), LogPriceW).color = FrontUi.LogBody;
-                ChartLabel(row, LoggedSaleText(good), LogPriceW).color = FrontUi.LogBody;
+                ChartLabel(row, LoggedBuyText(good), LogPriceW).color = Ink;
+                ChartLabel(row, LoggedSaleText(good), LogPriceW).color = Ink;
             }
         }
 
@@ -4670,7 +4800,7 @@ namespace Caravans.Play
             var row = Child(parent, name);
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
             TextMeshProUGUI text = Body(row, UiType.LogRow, TextAlignmentOptions.TopLeft);
-            text.color = FrontUi.LogBody;
+            text.color = Ink;
             text.text = block;
             Stretch(text.rectTransform);
             text.textWrappingMode = TextWrappingModes.Normal;
@@ -4681,7 +4811,7 @@ namespace Caravans.Play
         {
             if (string.IsNullOrEmpty(block))
                 return 1;
-            const int perLine = 120;
+            const int perLine = 160;
             int lines = 1;
             int column = 0;
             for (int i = 0; i < block.Length; i++)
@@ -4706,7 +4836,7 @@ namespace Caravans.Play
 
         void PlaceLogbookTable(float notesHeight)
         {
-            const float pagePad = 48f;
+            const float pagePad = BookPad;
             const float dateH = 40f;
             const float headerH = 52f;
             if (notesHeight < 36f)
@@ -4720,7 +4850,7 @@ namespace Caravans.Play
                     dateBand.anchorMax = Vector2.one;
                     dateBand.pivot = new Vector2(0.5f, 1f);
                     dateBand.anchoredPosition = new Vector2(0f, -pagePad);
-                    dateBand.sizeDelta = new Vector2(-pagePad * 2f, dateH);
+                    dateBand.sizeDelta = new Vector2(-(pagePad * 2f + BookClose), dateH);
                 }
             }
 
@@ -4773,7 +4903,7 @@ namespace Caravans.Play
         TextMeshProUGUI ChartLabel(RectTransform parent, string label, float width)
         {
             var text = Body(parent, UiType.LogRow, TextAlignmentOptions.MidlineLeft);
-            text.color = FrontUi.LogBody;
+            text.color = Ink;
             text.text = label;
             text.textWrappingMode = TextWrappingModes.Normal;
             text.overflowMode = TextOverflowModes.Overflow;
@@ -5353,11 +5483,10 @@ namespace Caravans.Play
                 barContent.offsetMin = new Vector2(contentLeft, contentBottom);
                 barContent.offsetMax = new Vector2(-contentRight, -contentTop);
             }
-            float below = -(height + UiType.Gap);
             if (logbookRoot != null)
-                logbookRoot.offsetMax = new Vector2(-UiType.Gap, below);
+                PlaceBook(logbookRoot);
             if (loreRoot != null)
-                loreRoot.offsetMax = new Vector2(-UiType.Gap, below);
+                PlaceBook(loreRoot);
             if (dock != null)
                 dock.offsetMax = new Vector2(dock.offsetMax.x, -height);
             if (travel != null)
