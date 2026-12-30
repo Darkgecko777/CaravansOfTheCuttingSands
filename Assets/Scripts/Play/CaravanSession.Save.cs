@@ -109,7 +109,6 @@ namespace Caravans.Play
 
             int places = WorldIds.PlaceCount;
             int goods = WorldIds.GoodCount;
-            int houses = WorldIds.HouseCount;
             save.shelfStock = new int[places * goods];
             save.eatAcc = new float[places * goods];
             save.makeAcc = new float[places * goods];
@@ -131,16 +130,6 @@ namespace Caravans.Play
             save.loggedSale = Prices(loggedSale);
             save.townPrices = TownPrices();
             save.trades = TradeRows();
-            save.influence = new float[places * houses];
-            save.patron = new int[places];
-            save.kharunFlipSeen = (bool[])kharunFlipSeen.Clone();
-            for (int place = 0; place < places; place++)
-            {
-                HouseId? holder = patron[place];
-                save.patron[place] = holder.HasValue ? (int)holder.Value : -1;
-                for (int house = 0; house < houses; house++)
-                    save.influence[place * houses + house] = influence[place, house];
-            }
 
             save.npcs = new RunSave.NpcRow[npcs.Count];
             for (int i = 0; i < npcs.Count; i++)
@@ -245,11 +234,8 @@ namespace Caravans.Play
 
             int places = WorldIds.PlaceCount;
             int goods = WorldIds.GoodCount;
-            int houses = WorldIds.HouseCount;
             for (int place = 0; place < places; place++)
             {
-                patron[place] = save.patron[place] < 0 ? (HouseId?)null : (HouseId)save.patron[place];
-                kharunFlipSeen[place] = save.kharunFlipSeen[place];
                 for (int good = 0; good < goods; good++)
                 {
                     int index = place * goods + good;
@@ -259,9 +245,6 @@ namespace Caravans.Play
                     eatAcc[place, good] = save.eatAcc[index];
                     makeAcc[place, good] = save.makeAcc[index];
                 }
-
-                for (int house = 0; house < houses; house++)
-                    influence[place, house] = save.influence[place * houses + house];
             }
 
             for (int i = 0; i < boughtHere.Length && i < save.boughtHere.Length; i++)

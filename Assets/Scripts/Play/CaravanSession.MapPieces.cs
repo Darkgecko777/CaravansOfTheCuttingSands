@@ -381,11 +381,6 @@ namespace Caravans.Play
             return achievements.UnlockCount(id);
         }
 
-        public string PlacesWonLine()
-        {
-            return PlacesWonCount() + " of 15";
-        }
-
         public string EndStat(string key)
         {
             switch (key)
@@ -416,8 +411,6 @@ namespace Caravans.Play
                     return MapDayList();
                 case "rescues":
                     return RescueCount.ToString();
-                case "placesWon":
-                    return PlacesWonLine();
                 default:
                     return string.Empty;
             }
@@ -1035,20 +1028,6 @@ namespace Caravans.Play
             if (file == null || file.pieces == null || index < 0 || index >= file.pieces.Length)
                 return null;
             return file.pieces[index];
-        }
-
-        int PlacesWonCount()
-        {
-            int count = 0;
-            for (int i = 0; i < WorldIds.PlaceCount; i++)
-            {
-                if (EconomyCatalog.IsCity((PlaceId)i))
-                    continue;
-                if (kharunFlipSeen[i])
-                    count++;
-            }
-
-            return count;
         }
 
         string MapDayList()

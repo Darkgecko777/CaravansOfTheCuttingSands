@@ -27,7 +27,7 @@ Kharûn Tavern has two speakers (Tamsa at the leaf rack, Tolm at the hire board)
 | personal | 22 | One plain repeat for each canon local |
 | state | 37 | Character-level lines gated on a hook (month, rank, map pieces, and so on) |
 | pool | 81 | Plain repeats by role and place type |
-| poolState | 75 | Pooled lines gated on weather, day part, kit, patron, rank, trades, mount, agents, coin, month |
+| poolState | 75 | Pooled lines gated on weather, day part, kit, rank, trades, mount, agents, coin, month |
 | venue | 1 | Gesh's dusk line at the Kharûn tavern corner bench (not a chart character) |
 | **Total** | **283** | |
 
@@ -89,7 +89,6 @@ Existing hooks, with file and symbol. Where a line depends on a new hook, its co
 | `month` | new | `WorldClock.MonthName(int day)` | `Assets/Scripts/Play/WorldClock.cs` | The Months array is private and only Date(day) returns text. Add a public MonthName(day) using the same dayOfYear / 30 maths, fed by CaravanSession.Day. |
 | `rankMin` | exists | `CaravanSession.GetKharunRank()` | `Assets/Scripts/Play/CaravanSession.cs` | 0 to 10 (data/config/prices.json standingCap 10, 100 points a rank). |
 | `rankMax` | exists | `CaravanSession.GetKharunRank()` | `Assets/Scripts/Play/CaravanSession.cs` |  |
-| `patron` | exists | `CaravanSession.PatronOf(Dock) compared with CaravanSession.House` | `Assets/Scripts/Play/CaravanSession.cs` | none: PatronOf is null. own: it equals House. other: any other house (the 12% cut applies, see TariffPercent). |
 | `tradesMin` | exists | `CaravanSession.RecentTradeCount()` | `Assets/Scripts/Play/CaravanSession.cs` | Counts the last trades kept, capped at 3, across all towns. |
 | `tradesMax` | exists | `CaravanSession.RecentTradeCount()` | `Assets/Scripts/Play/CaravanSession.cs` |  |
 | `waterLow` | exists | `CaravanSession.WaterSupplyHours < CaravanSession.LowHours` | `Assets/Scripts/Play/CaravanSession.Supplies.cs` |  |
@@ -111,7 +110,6 @@ Tokens:
 |---|---|---|---|
 | `{rank}` | exists | `CaravanSession.GetKharunRank()` |  |
 | `{owned}` | exists | `CaravanSession.OwnedMapPieces` |  |
-| `{house}` | exists | `CaravanSession.HouseName(PatronOf(Dock).Value)` | Only valid in lines whose condition has patron own or other. |
 | `{mount}` | exists, needs a helper | `the thrask / duzhu / pincer beast expression inline at CaravanSession.TravelEvents.cs line 49` | Pull it into one public method, for example MountName(), and call it from both places. |
 
 ## Questions (all resolved)
@@ -125,7 +123,7 @@ Caravans Bot took all six recommendations on Dec 9.
 5. **Rank gossip: resolved.** Rank gossip only at rank 2 and up. Checked: every line away from Kharûn that mentions the player's House rank starts at `rankMin` 3 or higher, so nothing needed changing.
 6. **Weights: resolved.** 3 to 1 (state lines 3, plain pool lines 1).
 
-One note, not a question: lines that quote game numbers (heat "about a quarter more" water, the 12% patron cut, the Compact terms) match the current data. If the heat water figure is retuned, two lines need a pass.
+One note, not a question: lines that quote game numbers (heat "about a quarter more" water, the Compact terms) match the current data. If the heat water figure is retuned, two lines need a pass.
 
 ## Lines by location
 
@@ -685,7 +683,7 @@ Each character shows intro, personal repeat, state lines with their conditions, 
 `ridgewatch.tavern.mard` · Keeper of the post (tavern local) · post · screen tavern
 
 - **Intro:** Mard. I keep Ridgewatch. Rest here, or wait out the hour. There's a pole outside with talons nailed to it, one for every thrask the watch has seen taken. I pay four coin a talon at the pole.
-- **Personal:** Four coin a talon, paid at the pole out of the patron's cut. Bring the talon and I'll count it.
+- **Personal:** I pay four coin a talon, at the pole. Bring me the talon and I'll count it.
 - **State** (`dayPart=morning,midday,afternoon`): Fourteen talons on the pole this year. I'll nail another if you bring one.
 - **Pools:** `tavern.post`, `tavern.state`
 
@@ -759,10 +757,10 @@ market · any · state · used by 20 characters
 - Midday's the quiet hour. The shelf is whatever it was this morning. (`dayPart=midday`)
 - Closing soon. If you want today's prices, now's the time. (`dayPart=dusk`)
 - Late for trading, but I'll take your goods. Prices are the same as in the day. (`dayPart=night`)
-- {house} is patron here. They keep twelve in every hundred on what's traded at this board. That's the Compact. (`patron=other`)
-- This board's kept by {house}, and the cut comes off your trades, same as anyone not of that house. (`patron=other`)
-- It's a {house} board, and you're {house}. No cut on your trades here. (`patron=own`)
-- No patron on this board yet. Whichever house keeps the shelves full gets it. (`patron=none`)
+- Pack light if you're leaving for a town where you expect to buy a lot.
+- You'll get less for damaged goods.
+- Compare the price here with what you paid for your goods before you sell.
+- Ask around town if you want to hear which goods are fetching good prices elsewhere.
 - You've been trading a lot lately. Prices shift with every trade, so go easy on one shelf. (`tradesMin=3`)
 - Haven't traded yet? Start with whatever's thin on the shelf. (`tradesMax=0`)
 - Rank {rank} with House Kharûn, I hear. That's worth something with the clerks. (`rankMin=3; rankMax=6`)
@@ -866,7 +864,7 @@ gates · village · plain · used by 7 characters
 gates · post · plain · used by 6 characters
 
 - Posts are a tower, a hide canopy and a gate. We're here for water and rations, nothing fancier.
-- The patron house pays the clerk, but the water's sold at the gate to anyone who walks up.
+- Anyone who walks up to this gate can buy water.
 - There's nothing else for hours on the road out. Fill the skins and the bag before you go.
 - Check your ration bag. People forget it more often than the skins.
 - Quiet today. Not many through.

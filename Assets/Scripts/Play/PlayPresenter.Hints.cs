@@ -27,7 +27,6 @@ namespace Caravans.Play
         bool geshNight;
         bool geshWeather;
         bool geshStables;
-        bool geshTariff;
         bool geshTavern;
         bool geshContraband;
         bool geshHaggle;
@@ -397,8 +396,6 @@ namespace Caravans.Play
 
             if (page == Page.Plaza && plazaSpot == PlazaSpot.Stables && GeshPresent())
                 geshStables = true;
-            if (session.GeshSawTariff)
-                geshTariff = true;
             if (session.GeshSawTavern)
                 geshTavern = true;
             if (!session.Traveling && page == Page.Plaza && plazaSpot == PlazaSpot.Tavern)
@@ -442,8 +439,6 @@ namespace Caravans.Play
                 return FactorHintCopy.Weather;
             if (GeshSlipReady(FactorHintCopy.Stables, geshStables))
                 return FactorHintCopy.Stables;
-            if (GeshSlipReady(FactorHintCopy.Tariff, geshTariff))
-                return FactorHintCopy.Tariff;
             if (GeshSlipReady(FactorHintCopy.Tavern, geshTavern))
                 return FactorHintCopy.Tavern;
             if (GeshSlipReady(FactorHintCopy.Contraband, geshContraband))

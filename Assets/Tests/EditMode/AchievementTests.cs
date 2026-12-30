@@ -65,26 +65,6 @@ namespace Caravans.Play.Tests
         }
 
         [Test]
-        public void TheFirstFlipUnlocksOnce()
-        {
-            var session = new CaravanSession();
-            Assert.IsFalse(session.AchievementUnlocked("ACH_FIRST_FLIP"));
-            FlipAt(session, PlaceId.Draven);
-            Assert.IsTrue(session.KharunFlipSeen(PlaceId.Draven));
-            Assert.IsFalse(session.AchievementUnlocked("ACH_FIRST_FLIP"));
-            Assert.AreEqual(0, session.AchievementUnlocks("ACH_FIRST_FLIP"));
-            FlipAt(session, PlaceId.Westmark);
-            Assert.IsTrue(session.KharunFlipSeen(PlaceId.Westmark));
-            Assert.AreEqual(0, session.AchievementUnlocks("ACH_FIRST_FLIP"));
-
-            var npc = new CaravanSession();
-            npc.AddPresence(PlaceId.Draven, HouseId.Kharun, 40);
-            Assert.AreEqual(HouseId.Kharun, npc.PatronOf(PlaceId.Draven));
-            Assert.IsFalse(npc.KharunFlipSeen(PlaceId.Draven));
-            Assert.IsFalse(npc.AchievementUnlocked("ACH_FIRST_FLIP"));
-        }
-
-        [Test]
         public void TheFirstPieceStillUnlocksOnceAndEmbarkStaysLocked()
         {
             var session = new CaravanSession();
@@ -115,37 +95,31 @@ namespace Caravans.Play.Tests
         {
             var session = new CaravanSession();
             session.SetKharunPoints(540f);
-            FlipAt(session, PlaceId.Draven);
             session.ShotDockAt(PlaceId.Kharun);
             session.SetCoin(40000);
             Assert.IsTrue(session.TryBuyMapPiece(1));
             Assert.AreEqual(0, session.AchievementUnlocks("ACH_RANK_5"));
-            Assert.AreEqual(0, session.AchievementUnlocks("ACH_FIRST_FLIP"));
             Assert.AreEqual(1, session.AchievementUnlocks("ACH_FIRST_HEIRLOOM"));
 
             Assert.IsTrue(RunSaveStore.TryWrite(session));
             CaravanSession loaded;
             Assert.IsTrue(RunSaveStore.TryLoad(out loaded));
             Assert.IsFalse(loaded.AchievementUnlocked("ACH_RANK_5"));
-            Assert.IsFalse(loaded.AchievementUnlocked("ACH_FIRST_FLIP"));
             Assert.IsTrue(loaded.AchievementUnlocked("ACH_FIRST_HEIRLOOM"));
             Assert.AreEqual(0, loaded.AchievementUnlocks("ACH_RANK_5"));
-            Assert.AreEqual(0, loaded.AchievementUnlocks("ACH_FIRST_FLIP"));
             Assert.AreEqual(1, loaded.AchievementUnlocks("ACH_FIRST_HEIRLOOM"));
 
             var fresh = new CaravanSession();
             Assert.IsFalse(fresh.AchievementUnlocked("ACH_FIRST_HEIRLOOM"));
             Assert.IsFalse(fresh.AchievementUnlocked("ACH_SARNS_REST"));
             Assert.IsFalse(fresh.AchievementUnlocked("ACH_RANK_5"));
-            Assert.IsFalse(fresh.AchievementUnlocked("ACH_FIRST_FLIP"));
         }
 
         [Test]
-        public void ASavedRankOrFlipUnlocksOnceWhenTheFlagWasMissing()
+        public void ASavedRankUnlocksOnceWhenTheFlagWasMissing()
         {
             var session = new CaravanSession();
             session.SetKharunPoints(540f);
-            FlipAt(session, PlaceId.Westmark);
             RunSave save = session.CaptureSave();
             save.achievementIds = new string[0];
             save.achievementFires = new int[0];
@@ -154,13 +128,10 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(CaravanSession.TryRestore(save, out restored));
             Assert.IsFalse(restored.AchievementUnlocked("ACH_RANK_5"));
             Assert.AreEqual(0, restored.AchievementUnlocks("ACH_RANK_5"));
-            Assert.IsFalse(restored.AchievementUnlocked("ACH_FIRST_FLIP"));
-            Assert.AreEqual(0, restored.AchievementUnlocks("ACH_FIRST_FLIP"));
 
             CaravanSession second;
             Assert.IsTrue(CaravanSession.TryRestore(restored.CaptureSave(), out second));
             Assert.AreEqual(0, second.AchievementUnlocks("ACH_RANK_5"));
-            Assert.AreEqual(0, second.AchievementUnlocks("ACH_FIRST_FLIP"));
         }
 
         [Test]
@@ -183,17 +154,6 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(1, session.AchievementUnlocks("ACH_FIRST_HEIRLOOM"));
             Assert.IsFalse(session.AchievementUnlocked("ACH_RANK_5"));
             Assert.AreEqual(0, session.AchievementUnlocks("ACH_RANK_5"));
-        }
-
-        static void FlipAt(CaravanSession session, PlaceId place)
-        {
-            session.SetCoin(8000);
-            session.ShotDockAt(PlaceId.Kharun);
-            session.SetShelf(PlaceId.Kharun, GoodId.ShimmersteelFineware, 30);
-            Assert.IsTrue(session.TryBuy(GoodId.ShimmersteelFineware));
-            session.ShotDockAt(place);
-            session.SetShelf(place, GoodId.ShimmersteelFineware, 0);
-            Assert.IsTrue(session.TrySell(GoodId.ShimmersteelFineware));
         }
     }
 }

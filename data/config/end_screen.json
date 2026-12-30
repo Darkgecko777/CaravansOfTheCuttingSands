@@ -80,12 +80,6 @@
       "label": "Times rescued",
       "format": "int",
       "source": "soft resets"
-    },
-    {
-      "key": "placesWon",
-      "label": "Villages and posts won for Kharûn",
-      "format": "int of 15",
-      "source": "count of places with kharunFlipSeen (first player-caused flip)"
     }
   ],
   "buttons": [

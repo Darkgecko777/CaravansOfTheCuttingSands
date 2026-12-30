@@ -157,8 +157,6 @@ namespace Caravans.Play
         RectTransform gatesInfo;
         TextMeshProUGUI legText;
         TextMeshProUGUI standingText;
-        TextMeshProUGUI patronText;
-        HoverTooltip patronTip;
         TextMeshProUGUI standingToast;
         float standingToastLeft;
         bool standingToastHold;
@@ -696,15 +694,6 @@ namespace Caravans.Play
             var standingFit = standingText.gameObject.AddComponent<LayoutElement>();
             standingFit.flexibleWidth = 1f;
             standingFit.minWidth = 0f;
-            patronText = Body(standingBand, UiType.Small, TextAlignmentOptions.MidlineRight);
-            patronText.color = Ink;
-            patronText.textWrappingMode = TextWrappingModes.NoWrap;
-            patronText.overflowMode = TextOverflowModes.Overflow;
-            patronText.raycastTarget = true;
-            var patronFit = patronText.gameObject.AddComponent<LayoutElement>();
-            patronFit.flexibleWidth = 1f;
-            patronFit.minWidth = 0f;
-            patronTip = patronText.gameObject.AddComponent<HoverTooltip>();
 
             var toastBar = Child(panel.rectTransform, "RankToast");
             toastBar.anchorMin = new Vector2(0.5f, 1f);
@@ -6194,13 +6183,6 @@ namespace Caravans.Play
                 return;
             if (standingText != null)
                 standingText.text = "House " + CaravanSession.HouseName(HouseId.Kharun);
-            if (patronText != null)
-                patronText.text = session.PatronCaption();
-            if (patronTip != null)
-            {
-                patronTip.SetText(session.PatronTip());
-                patronTip.ShowPinned(false);
-            }
 
             PaintHaggleNote();
         }

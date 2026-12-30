@@ -70,8 +70,6 @@ namespace Caravans.Play.Tests
             session.SetShelf(PlaceId.Draven, GoodId.ShimmersteelFineware, 0);
             session.NoteShownSale(0);
             Assert.IsTrue(session.TrySell(GoodId.ShimmersteelFineware));
-            Assert.IsTrue(session.KharunFlipSeen(PlaceId.Draven));
-            Assert.AreEqual(HouseId.Kharun, session.PatronOf(PlaceId.Draven));
             session.GiveCargo(GoodId.Water, 1f);
             session.GiveCargo(GoodId.Water, 1f);
             session.ChooseRoadPace(RoadPace.Steady);
@@ -118,7 +116,6 @@ namespace Caravans.Play.Tests
             if (afterWait >= 24f)
                 afterWait -= 24f;
             Assert.AreEqual(afterWait, session.Hour, 0.05f);
-            session.AddPresence(PlaceId.Draven, HouseId.Kharun, 500);
             session.SetShelf(PlaceId.Kharun, GoodId.FrostIron, 7);
             session.SetShelf(PlaceId.Draven, GoodId.MorRoot, 3);
             session.SetShelf(PlaceId.Westmark, GoodId.BrineScrub, 9);
@@ -573,8 +570,6 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(save.loggedBuy[(int)GoodId.ShimmersteelFineware].seen);
             Assert.IsTrue(save.loggedSale[(int)GoodId.ShimmersteelFineware].seen);
             Assert.GreaterOrEqual(save.boughtHere[(int)GoodId.MorRoot], 1);
-            Assert.Greater(session.InfluenceOf(PlaceId.Draven, HouseId.Kharun), 100f);
-            Assert.AreEqual((int)HouseId.Kharun, save.patron[(int)PlaceId.Draven]);
             Assert.Greater(save.npcs.Length, 0);
             Assert.AreEqual(session.NpcCount, save.npcs.Length);
             Assert.IsNotNull(save.weather);
@@ -582,8 +577,6 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(240f, session.KharunPoints, 0.0001f);
             Assert.AreEqual(240f, save.kharunPoints, 0.0001f);
             Assert.AreEqual(2, session.GetKharunRank());
-            Assert.IsTrue(session.KharunFlipSeen(PlaceId.Draven));
-            Assert.IsTrue(save.kharunFlipSeen[(int)PlaceId.Draven]);
             Assert.IsTrue(session.MapPieceOwned(1));
             Assert.IsTrue(session.MapPieceOwned(2));
             Assert.IsTrue(save.held[0].owned);
@@ -675,10 +668,6 @@ namespace Caravans.Play.Tests
             CollectionAssert.AreEqual(a.boughtHere, b.boughtHere);
             SamePrices(a.loggedBuy, b.loggedBuy);
             SamePrices(a.loggedSale, b.loggedSale);
-            Assert.AreEqual(a.influence.Length, b.influence.Length);
-            for (int i = 0; i < a.influence.Length; i++)
-                Near(a.influence[i], b.influence[i]);
-            CollectionAssert.AreEqual(a.patron, b.patron);
             Assert.AreEqual(a.npcs.Length, b.npcs.Length);
             for (int i = 0; i < a.npcs.Length; i++)
                 SameNpc(a.npcs[i], b.npcs[i]);
@@ -686,7 +675,6 @@ namespace Caravans.Play.Tests
             for (int i = 0; i < a.weather.Length; i++)
                 SameWeather(a.weather[i], b.weather[i]);
             Near(a.kharunPoints, b.kharunPoints);
-            CollectionAssert.AreEqual(a.kharunFlipSeen, b.kharunFlipSeen);
             CollectionAssert.AreEqual(a.runFlags, b.runFlags);
             Assert.AreEqual(a.friendOfBandits, b.friendOfBandits);
             Assert.AreEqual(a.rescueCount, b.rescueCount);

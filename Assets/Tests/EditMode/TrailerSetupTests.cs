@@ -45,7 +45,6 @@ namespace Caravans.Play.Tests
                 "08_road_dusk",
                 "14_sandstorm_in",
                 "15_rush_cargo_loss",
-                "17_village_flip",
                 "18_rank_up"
             };
             for (int i = 0; i < shots.Length; i++)
@@ -71,7 +70,7 @@ namespace Caravans.Play.Tests
             string[] shots =
             {
                 "04_road_day", "08_road_dusk", "14_sandstorm_in", "15_rush_cargo_loss",
-                "17_village_flip", "18_rank_up", "13_guard_save", "03_depart_draven"
+                "18_rank_up", "13_guard_save", "03_depart_draven"
             };
             for (int i = 0; i < shots.Length; i++)
             {
@@ -149,21 +148,6 @@ namespace Caravans.Play.Tests
         }
 
         [Test]
-        public void OneSaleFlipsDraven()
-        {
-            CaravanSession session = Pinned();
-            Assert.IsTrue(session.TrailerApply("17_village_flip"));
-            HouseId? rival = session.PatronOf(PlaceId.Draven);
-            Assert.IsTrue(rival.HasValue);
-            Assert.AreNotEqual(HouseId.Kharun, rival.Value);
-            float before = session.KharunPoints;
-            Assert.IsTrue(session.TrySellStack(0));
-            Assert.AreEqual(HouseId.Kharun, session.PatronOf(PlaceId.Draven));
-            Assert.IsTrue(session.KharunFlipSeen(PlaceId.Draven));
-            Assert.GreaterOrEqual(session.KharunPoints, before + EconomyRates.StandingFlipBonus);
-        }
-
-        [Test]
         public void OneSaleReachesRankFive()
         {
             CaravanSession session = Pinned();
@@ -213,7 +197,7 @@ namespace Caravans.Play.Tests
                 "02_kharun_market", "03_depart_draven", "04_road_day", "05_market_buy",
                 "06_market_sell", "07_inn_fill", "08_road_dusk", "09_tavern_hire",
                 "10_gates_scout_rush", "11_encounter_good", "12_skins_low", "13_guard_save",
-                "14_sandstorm_in", "15_rush_cargo_loss", "16_logbook_road_note", "17_village_flip",
+                "14_sandstorm_in", "15_rush_cargo_loss", "16_logbook_road_note",
                 "18_rank_up", "19_tavern_map_piece", "20_westmark_gate", "21_sarn_road",
                 "22_embarked", "23_camp_card", "24_departure_short", "25_rescue_dry",
                 "26_sarns_rest", "27_ridgewatch_market", "28_road_night_4x"

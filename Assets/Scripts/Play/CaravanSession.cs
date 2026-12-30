@@ -78,9 +78,6 @@ namespace Caravans.Play
         readonly Shelf[,] shelves = new Shelf[WorldIds.PlaceCount, WorldIds.GoodCount];
         readonly float[,] eatAcc = new float[WorldIds.PlaceCount, WorldIds.GoodCount];
         readonly float[,] makeAcc = new float[WorldIds.PlaceCount, WorldIds.GoodCount];
-        readonly float[,] influence = new float[WorldIds.PlaceCount, WorldIds.HouseCount];
-        readonly bool[] kharunFlipSeen = new bool[WorldIds.PlaceCount];
-        readonly HouseId?[] patron = new HouseId?[WorldIds.PlaceCount];
         float kharunPoints;
         readonly List<CargoUnit> stacks = new List<CargoUnit>();
         readonly LoggedPrice[] loggedBuy = new LoggedPrice[WorldIds.GoodCount];
@@ -259,7 +256,7 @@ namespace Caravans.Play
         public int SellValueAt(int index)
         {
             CargoUnit unit = stacks[index];
-            return Net(Dock, unit.Good, unit.Integrity, TariffPercent(Dock));
+            return Net(Dock, unit.Good, unit.Integrity);
         }
 
         public float IntegrityOf(GoodId good)
@@ -296,12 +293,12 @@ namespace Caravans.Play
 
         public int BuyCost(PlaceId place, GoodId good)
         {
-            return BuyPaid(place, good, TariffPercent(place));
+            return BuyPaid(place, good);
         }
 
         public int SellValue(PlaceId place, GoodId good)
         {
-            return Net(place, good, IntegrityOf(good), TariffPercent(place));
+            return Net(place, good, IntegrityOf(good));
         }
 
         public bool HasLoggedBuy(GoodId good)
@@ -682,7 +679,7 @@ namespace Caravans.Play
             if (index >= 0)
                 return DealSell(index);
             float spread = HaggleLive() ? DealSpread() : MerchantSpread();
-            return NetFromStock(Dock, good, StockOf(Dock, ShelfGood(good)), 1f, TariffPercent(Dock), spread);
+            return NetFromStock(Dock, good, StockOf(Dock, ShelfGood(good)), 1f, spread);
         }
 
         public int CopyElsewhere(GoodId good, ElsewherePrice[] into)
@@ -773,8 +770,6 @@ namespace Caravans.Play
             });
             while (trades.Count > TradeKeep)
                 trades.RemoveAt(0);
-            if (TariffPercent(Dock) > 0)
-                GeshSawTariff = true;
         }
 
         void ClearTrades()
@@ -850,45 +845,7 @@ namespace Caravans.Play
         {
             if (!EconomyCatalog.Buys(place, good))
                 return -1;
-            return Net(place, good, 1f, TariffPercent(place));
-        }
-
-        public int TariffPercent(PlaceId place)
-        {
-            if (House == null)
-                return 0;
-            HouseId? holder = PatronOf(place);
-            if (holder == null || holder.Value == House.Value)
-                return 0;
-            return EconomyRates.TariffBase;
-        }
-
-        public HouseId? PatronOf(PlaceId place)
-        {
-            return patron[(int)place];
-        }
-
-        public float InfluenceOf(PlaceId place, HouseId house)
-        {
-            return influence[(int)place, (int)house];
-        }
-
-        public string PatronCaption()
-        {
-            HouseId? holder = PatronOf(Dock);
-            if (holder == null)
-                return "Patron: none";
-            return "Patron: House " + HouseName(holder.Value);
-        }
-
-        public string PatronTip()
-        {
-            if (EconomyCatalog.IsCity(Dock))
-                return "This is a house seat. The city belongs to its own house and can't change hands.";
-            return "A rival patron takes " + EconomyRates.TariffBase
-                + "% of your trades here. Sell goods from other towns here to raise House "
-                + HouseName(HouseId.Kharun)
-                + "'s influence. The house with the most influence holds the place. Influence falls by a quarter every morning.";
+            return Net(place, good, 1f);
         }
 
         public string BoundLabel()
@@ -1099,19 +1056,17 @@ namespace Caravans.Play
             int basis = unit.Basis;
             bool deal = HaggleLive();
             float spread = deal ? DealSpread() : MerchantSpread();
-            int gross = GrossAt(Dock, good, integrity, spread);
-            int net = NetAt(Dock, good, integrity, TariffPercent(Dock), spread);
+            int net = NetAt(Dock, good, integrity, spread);
             LastSoldNet = net;
             LastSoldBasis = basis;
             int saved = 0;
             if (deal)
             {
-                int ordinary = NetAt(Dock, good, integrity, TariffPercent(Dock), MerchantSpread());
+                int ordinary = NetAt(Dock, good, integrity, MerchantSpread());
                 saved = net - ordinary;
                 if (saved < 0)
                     saved = 0;
             }
-            HouseId? patronBefore = PatronOf(Dock);
             int rankBefore = GetKharunRank();
             stacks.RemoveAt(index);
             GoodId shelf = ShelfGood(good);
@@ -1121,13 +1076,6 @@ namespace Caravans.Play
             NoteBuyLow(basis, net);
             NoteTrade(good, false, net, saved);
             bool sameVisit = TakeVisitBuy(good);
-            bool refreshed = false;
-            if (!sameVisit && House != null && !EconomyCatalog.IsCity(Dock))
-            {
-                influence[(int)Dock, (int)House.Value] += gross;
-                RefreshPatron(Dock);
-                refreshed = true;
-            }
 
             if (basis >= 0 && !sameVisit && good != GoodId.Rations)
             {
@@ -1138,16 +1086,6 @@ namespace Caravans.Play
                         + EconomyRates.StandingCoinPerPointStep * (float)rankBefore;
                     if (divisor > 0f)
                         AddPoints(profit / divisor, false);
-                }
-            }
-
-            if (refreshed && patronBefore != HouseId.Kharun && !kharunFlipSeen[(int)Dock])
-            {
-                HouseId? patronAfter = PatronOf(Dock);
-                if (patronAfter == HouseId.Kharun)
-                {
-                    kharunFlipSeen[(int)Dock] = true;
-                    AddPoints(EconomyRates.StandingFlipBonus, false);
                 }
             }
 
@@ -1899,11 +1837,6 @@ namespace Caravans.Play
             return stacks[index].Basis;
         }
 
-        internal bool KharunFlipSeen(PlaceId place)
-        {
-            return kharunFlipSeen[(int)place];
-        }
-
         void AddPoints(float delta, bool toast)
         {
             if (delta <= 0f)
@@ -1912,15 +1845,6 @@ namespace Caravans.Play
             kharunPoints += delta;
             if (toast && GetKharunRank() > before)
                 RankUpNotice = "Your standing with House Kharûn has risen to rank " + GetKharunRank() + ".";
-        }
-
-        public void AddPresence(PlaceId place, HouseId house, int coin)
-        {
-            if (coin <= 0 || EconomyCatalog.IsCity(place))
-                return;
-            influence[(int)place, (int)house] += coin;
-            RefreshPatron(place);
-            Touch();
         }
 
         public static string PlaceName(PlaceId place)
@@ -2558,20 +2482,6 @@ namespace Caravans.Play
                 }
             }
 
-            for (int place = 0; place < WorldIds.PlaceCount; place++)
-            {
-                if (EconomyCatalog.IsCity((PlaceId)place))
-                    continue;
-                for (int house = 0; house < WorldIds.HouseCount; house++)
-                {
-                    influence[place, house] *= EconomyRates.InfluenceKeep;
-                    if (influence[place, house] < 0.001f)
-                        influence[place, house] = 0f;
-                }
-
-                RefreshPatron((PlaceId)place);
-            }
-
             ReplanDocked();
             if (!Traveling)
                 RememberTown(Dock);
@@ -2767,39 +2677,6 @@ namespace Caravans.Play
             return Day - 1;
         }
 
-        void RefreshPatron(PlaceId place)
-        {
-            if (EconomyCatalog.IsCity(place))
-            {
-                patron[(int)place] = EconomyCatalog.CityHouse(place);
-                return;
-            }
-
-            int index = (int)place;
-            HouseId? current = patron[index];
-            HouseId? best = null;
-            float bestValue = 0f;
-            if (current.HasValue && influence[index, (int)current.Value] > 0.001f)
-            {
-                best = current;
-                bestValue = influence[index, (int)current.Value];
-            }
-
-            for (int house = 0; house < WorldIds.HouseCount; house++)
-            {
-                float value = influence[index, house];
-                if (value <= 0.001f)
-                    continue;
-                if (best == null || value > bestValue + 0.001f)
-                {
-                    best = (HouseId)house;
-                    bestValue = value;
-                }
-            }
-
-            patron[index] = best;
-        }
-
         void SpawnNpcs()
         {
             npcs.Clear();
@@ -2878,7 +2755,7 @@ namespace Caravans.Play
                 var load = new int[WorldIds.GoodCount];
                 int space = UsedSpace(npc);
                 int weight = UsedWeight(npc);
-                int profit = FillLoad(origin, dest, npc.House, load, ref space, ref weight);
+                int profit = FillLoad(origin, dest, load, ref space, ref weight);
                 if (profit <= 0)
                     continue;
                 float score = profit / Mathf.Max(TripHours(path), EconomyRates.SeaHourFloor);
@@ -2904,7 +2781,7 @@ namespace Caravans.Play
             StartPath(npc, RoadGraph.Path(origin, bestDest, EconomyRates.NpcHopLimit));
         }
 
-        int FillLoad(PlaceId origin, PlaceId dest, HouseId house, int[] load, ref int space, ref int weight)
+        int FillLoad(PlaceId origin, PlaceId dest, int[] load, ref int space, ref int weight)
         {
             int profit = 0;
             int guard = 0;
@@ -2926,7 +2803,7 @@ namespace Caravans.Play
                         continue;
                     if (weight + unitWeight > EconomyRates.WagonWeight)
                         continue;
-                    int unit = UnitProfit(origin, dest, house, id);
+                    int unit = UnitProfit(origin, dest, id);
                     if (unit > bestUnit)
                     {
                         bestUnit = unit;
@@ -2945,10 +2822,10 @@ namespace Caravans.Play
             return profit;
         }
 
-        int UnitProfit(PlaceId origin, PlaceId dest, HouseId house, GoodId good)
+        int UnitProfit(PlaceId origin, PlaceId dest, GoodId good)
         {
-            int paid = BuyPaid(origin, good, NpcPercent(origin, house));
-            int received = Net(dest, good, 1f, NpcPercent(dest, house));
+            int paid = BuyPaid(origin, good);
+            int received = Net(dest, good, 1f);
             return received - paid;
         }
 
@@ -2989,7 +2866,6 @@ namespace Caravans.Play
 
         void SellCargo(NpcCaravan npc)
         {
-            bool touched = false;
             for (int good = 0; good < npc.Cargo.Length; good++)
             {
                 int count = npc.Cargo[good];
@@ -2999,23 +2875,11 @@ namespace Caravans.Play
                 if (!EconomyCatalog.Buys(npc.Dock, id))
                     continue;
                 GoodId shelf = ShelfGood(id);
-                int added = 0;
                 for (int n = 0; n < count; n++)
-                {
-                    added += Gross(npc.Dock, id, 1f);
                     PutStock(npc.Dock, shelf, StockOf(npc.Dock, shelf) + 1);
-                }
 
                 npc.Cargo[good] = 0;
-                if (!EconomyCatalog.IsCity(npc.Dock))
-                {
-                    influence[(int)npc.Dock, (int)npc.House] += added;
-                    touched = true;
-                }
             }
-
-            if (touched)
-                RefreshPatron(npc.Dock);
         }
 
         void StartPath(NpcCaravan npc, List<PlaceId> path)
@@ -3110,14 +2974,6 @@ namespace Caravans.Play
             Plan(npc);
         }
 
-        int NpcPercent(PlaceId place, HouseId house)
-        {
-            HouseId? holder = PatronOf(place);
-            if (holder == null || holder.Value == house)
-                return 0;
-            return EconomyRates.TariffBase;
-        }
-
         static int UsedSpace(NpcCaravan npc)
         {
             int used = 0;
@@ -3203,21 +3059,20 @@ namespace Caravans.Play
             return ask;
         }
 
-        int BuyPaid(PlaceId place, GoodId good, int percent)
+        int BuyPaid(PlaceId place, GoodId good)
         {
-            return BuyPaidAt(place, good, percent, MerchantSpread());
+            return BuyPaidAt(place, good, MerchantSpread());
         }
 
-        int BuyPaidAt(PlaceId place, GoodId good, int percent, float spread)
+        int BuyPaidAt(PlaceId place, GoodId good, float spread)
         {
             GoodId shelf = ShelfGood(good);
-            return BuyPaidFromStock(place, good, shelves[(int)place, (int)shelf].Stock, percent, spread);
+            return BuyPaidFromStock(place, good, shelves[(int)place, (int)shelf].Stock, spread);
         }
 
-        int BuyPaidFromStock(PlaceId place, GoodId good, int stock, int percent, float spread)
+        int BuyPaidFromStock(PlaceId place, GoodId good, int stock, float spread)
         {
-            int ask = AskFromStock(place, good, stock, spread);
-            return ask + CutCoin(ask, percent);
+            return AskFromStock(place, good, stock, spread);
         }
 
         // Coin for up to `units` one-at-a-time buys. The pending haggle prices the first unit only.
@@ -3235,12 +3090,11 @@ namespace Caravans.Play
             int spaceOne = EconomyCatalog.Space(good);
             int weightOne = EconomyCatalog.Weight(good);
             bool deal = HaggleLive();
-            int percent = TariffPercent(Dock);
             int total = 0;
             while (taken < units && left > 0)
             {
                 float spread = deal ? DealSpread() : MerchantSpread();
-                int price = BuyPaidFromStock(Dock, good, priceStock, percent, spread);
+                int price = BuyPaidFromStock(Dock, good, priceStock, spread);
                 if (coin < price)
                     break;
                 if (space + spaceOne > CargoSpaceCap)
@@ -3288,7 +3142,6 @@ namespace Caravans.Play
             var used = new bool[n];
             int stock = StockOf(Dock, ShelfGood(good));
             bool deal = HaggleLive();
-            int percent = TariffPercent(Dock);
             int total = 0;
             int limit = units < n ? units : n;
             while (taken < limit)
@@ -3307,18 +3160,13 @@ namespace Caravans.Play
                     break;
                 used[worst] = true;
                 float spread = deal ? DealSpread() : MerchantSpread();
-                total += NetFromStock(Dock, good, stock, integrity[worst], percent, spread);
+                total += NetFromStock(Dock, good, stock, integrity[worst], spread);
                 stock++;
                 taken++;
                 deal = false;
             }
 
             return total;
-        }
-
-        int Gross(PlaceId place, GoodId good, float integrity)
-        {
-            return GrossAt(place, good, integrity, MerchantSpread());
         }
 
         int GrossAt(PlaceId place, GoodId good, float integrity, float spread)
@@ -3335,21 +3183,19 @@ namespace Caravans.Play
             return Mathf.Max(0, Mathf.RoundToInt(ShelfQuote(place, shelf, after) * factor));
         }
 
-        int NetFromStock(PlaceId place, GoodId good, int stock, float integrity, int percent, float spread)
+        int NetFromStock(PlaceId place, GoodId good, int stock, float integrity, float spread)
         {
-            int gross = GrossFromStock(place, good, stock, integrity, spread);
-            return Mathf.Max(0, gross - CutCoin(gross, percent));
+            return GrossFromStock(place, good, stock, integrity, spread);
         }
 
-        int Net(PlaceId place, GoodId good, float integrity, int percent)
+        int Net(PlaceId place, GoodId good, float integrity)
         {
-            return NetAt(place, good, integrity, percent, MerchantSpread());
+            return NetAt(place, good, integrity, MerchantSpread());
         }
 
-        int NetAt(PlaceId place, GoodId good, float integrity, int percent, float spread)
+        int NetAt(PlaceId place, GoodId good, float integrity, float spread)
         {
-            int gross = GrossAt(place, good, integrity, spread);
-            return Mathf.Max(0, gross - CutCoin(gross, percent));
+            return GrossAt(place, good, integrity, spread);
         }
 
         void NoteVisitBuy(GoodId good)
@@ -3481,21 +3327,11 @@ namespace Caravans.Play
             tavernEntrySeen = false;
         }
 
-        static int CutCoin(int price, int percent)
-        {
-            if (price <= 0 || percent <= 0)
-                return 0;
-            return (price * percent + 50) / 100;
-        }
-
         void OpenShelves()
         {
             for (int place = 0; place < WorldIds.PlaceCount; place++)
             {
                 var id = (PlaceId)place;
-                patron[place] = EconomyCatalog.IsCity(id) ? EconomyCatalog.CityHouse(id) : (HouseId?)null;
-                for (int house = 0; house < WorldIds.HouseCount; house++)
-                    influence[place, house] = 0f;
                 for (int good = 0; good < WorldIds.GoodCount; good++)
                 {
                     var item = (GoodId)good;
@@ -3534,8 +3370,6 @@ namespace Caravans.Play
             kharunPoints = 0f;
             ClearTownQuotes();
             RankUpNotice = null;
-            for (int i = 0; i < kharunFlipSeen.Length; i++)
-                kharunFlipSeen[i] = false;
             ClearVisitBuys();
             ClearLore();
             ClearTavernEntry();

@@ -229,8 +229,6 @@ namespace Caravans.Play
                 return false;
             if (!Tier(line.mountTier, session.MerchantMountTier))
                 return false;
-            if (!string.IsNullOrEmpty(line.patron) && !Same(line.patron, PatronNow(session)))
-                return false;
             if (!Range(session.GetKharunRank(), line.rankMin, line.rankMax))
                 return false;
             if (!Range(session.RecentTradeCount(), line.tradesMin, line.tradesMax))
@@ -252,27 +250,12 @@ namespace Caravans.Play
             return true;
         }
 
-        static string PatronNow(CaravanSession session)
-        {
-            HouseId? holder = session.PatronOf(session.Dock);
-            if (holder == null)
-                return "none";
-            if (session.House != null && holder.Value == session.House.Value)
-                return "own";
-            return "other";
-        }
-
         static string Fill(CaravanSession session, string text)
         {
             if (string.IsNullOrEmpty(text) || text.IndexOf('{') < 0)
                 return text ?? "";
-            string house = "";
-            HouseId? patron = session.PatronOf(session.Dock);
-            if (patron != null)
-                house = CaravanSession.HouseName(patron.Value);
             return text.Replace("{rank}", session.GetKharunRank().ToString())
                 .Replace("{owned}", session.OwnedMapPieces.ToString())
-                .Replace("{house}", house)
                 .Replace("{mount}", session.MountName());
         }
 

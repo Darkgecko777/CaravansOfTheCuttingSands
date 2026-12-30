@@ -10,7 +10,6 @@ namespace Caravans.Play
         public bool HasPurchased { get; private set; }
         public bool SpentActionPoint { get; private set; }
         public bool GeshSawTownGoods { get; private set; }
-        public bool GeshSawTariff { get; private set; }
         public bool GeshSawTavern { get; private set; }
         bool rumourActive;
         int rumourGood;
@@ -194,13 +193,13 @@ namespace Caravans.Play
             if (!HaggleLive())
                 return SellValueAt(index);
             CargoUnit unit = stacks[index];
-            return NetAt(Dock, unit.Good, unit.Integrity, TariffPercent(Dock), DealSpread());
+            return NetAt(Dock, unit.Good, unit.Integrity, DealSpread());
         }
 
         internal int PricedBuy(PlaceId place, GoodId good)
         {
             if (HaggleLive() && place == Dock)
-                return BuyPaidAt(place, good, TariffPercent(place), DealSpread());
+                return BuyPaidAt(place, good, DealSpread());
             return BuyCost(place, good);
         }
 

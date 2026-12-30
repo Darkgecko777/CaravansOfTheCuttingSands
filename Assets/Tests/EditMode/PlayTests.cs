@@ -101,47 +101,11 @@ namespace Caravans.Play.Tests
         }
 
         [Test]
-        public void ARivalCutStaysAtTwelve()
-        {
-            var session = new CaravanSession();
-            session.AddPresence(PlaceId.Draven, HouseId.Zamath, 80);
-            session.AddPresence(PlaceId.Draven, HouseId.Thalor, 80);
-            Assert.AreEqual(HouseId.Zamath, session.PatronOf(PlaceId.Draven));
-            Assert.AreEqual(EconomyCatalog.CityHouse(PlaceId.Kharun), session.PatronOf(PlaceId.Kharun));
-
-            int dravenAsk = SpreadAsk(session, PlaceId.Draven, GoodId.ShimmersteelJars);
-            Assert.AreEqual(0, session.GetKharunRank());
-            Assert.AreEqual(12, session.TariffPercent(PlaceId.Draven));
-            Assert.AreEqual(dravenAsk + Cut(dravenAsk, 12), session.BuyCost(PlaceId.Draven, GoodId.ShimmersteelJars));
-            session.SetKharunPoints(1000f);
-            Assert.AreEqual(10, session.GetKharunRank());
-            Assert.AreEqual(12, session.TariffPercent(PlaceId.Draven));
-            Assert.AreEqual(dravenAsk + Cut(dravenAsk, 12), session.BuyCost(PlaceId.Draven, GoodId.ShimmersteelJars));
-            Assert.AreEqual(0, session.TariffPercent(PlaceId.Kharun));
-            int kharunAsk = SpreadAsk(session, PlaceId.Kharun, GoodId.ShimmersteelJars);
-            Assert.AreEqual(kharunAsk, session.BuyCost(PlaceId.Kharun, GoodId.ShimmersteelJars));
-            session.AddPresence(PlaceId.Westmark, HouseId.Kharun, 40);
-            Assert.AreEqual(HouseId.Kharun, session.PatronOf(PlaceId.Westmark));
-            Assert.AreEqual(0, session.TariffPercent(PlaceId.Westmark));
-            Assert.IsFalse(session.KharunFlipSeen(PlaceId.Westmark));
-            Assert.AreEqual(0, session.TariffPercent(PlaceId.Ashar));
-
-            float before = session.InfluenceOf(PlaceId.Draven, HouseId.Zamath);
-            float points = session.KharunPoints;
-            session.TickMorning();
-            Assert.AreEqual(before * 0.75f, session.InfluenceOf(PlaceId.Draven, HouseId.Zamath), 0.01f);
-            Assert.AreEqual(points, session.KharunPoints, 0.001f);
-            Assert.IsFalse(session.KharunFlipSeen(PlaceId.Draven));
-            Assert.IsTrue(string.IsNullOrEmpty(session.RankUpNotice));
-        }
-
-        [Test]
         public void ARoundTripInOneMarketDoesNotMakeCoin()
         {
             var probe = new CaravanSession();
             Assert.AreEqual(0.15f, EconomyRates.MerchantSpread, 0.0001f);
             Assert.AreEqual(EconomyRates.MerchantSpread, probe.MerchantSpread(), 0.0001f);
-            Assert.AreEqual(0, probe.TariffPercent(PlaceId.Kharun));
 
             GoodId[] goods =
             {
@@ -159,29 +123,6 @@ namespace Caravans.Play.Tests
                 RoundTrip(goods[i], CoverStock(PlaceId.Kharun, goods[i], EconomyRates.OrdinaryCoverDays), 10);
                 RoundTrip(goods[i], CoverStock(PlaceId.Kharun, goods[i], EconomyRates.FullCoverDays), 10);
             }
-        }
-
-        [Test]
-        public void ASameVisitResaleAddsNoInfluence()
-        {
-            var session = new CaravanSession();
-            session.ShotDockAt(PlaceId.Draven);
-            session.SetShelf(PlaceId.Draven, GoodId.ShimmersteelJars, 4);
-            int coin = session.Coin;
-            Assert.AreEqual(0f, session.InfluenceOf(PlaceId.Draven, HouseId.Kharun), 0.001f);
-            Assert.IsTrue(session.TryBuy(GoodId.ShimmersteelJars));
-            Assert.IsTrue(session.TrySell(GoodId.ShimmersteelJars));
-            Assert.LessOrEqual(session.Coin, coin);
-            Assert.AreEqual(0f, session.InfluenceOf(PlaceId.Draven, HouseId.Kharun), 0.001f);
-            Assert.AreEqual(4, session.StockOf(PlaceId.Draven, GoodId.ShimmersteelJars));
-
-            var carried = new CaravanSession();
-            carried.SetShelf(PlaceId.Kharun, GoodId.ShimmersteelJars, 4);
-            Assert.IsTrue(carried.TryBuy(GoodId.ShimmersteelJars));
-            Leave(carried, PlaceId.Draven);
-            float before = carried.InfluenceOf(PlaceId.Draven, HouseId.Kharun);
-            Assert.IsTrue(carried.TrySell(GoodId.ShimmersteelJars));
-            Assert.Greater(carried.InfluenceOf(PlaceId.Draven, HouseId.Kharun), before);
         }
 
         static int CoverStock(PlaceId place, GoodId good, int days)
@@ -227,22 +168,6 @@ namespace Caravans.Play.Tests
             Assert.LessOrEqual(session.Coin, purse);
             Assert.AreEqual(stock, session.StockOf(PlaceId.Kharun, good));
             Assert.AreEqual(0, session.CargoOf(good));
-        }
-
-        static int SpreadAsk(CaravanSession session, PlaceId place, GoodId good)
-        {
-            GoodId shelf = good == GoodId.SeaWater ? GoodId.Water : good;
-            int stock = session.StockOf(place, shelf) - 1;
-            if (stock < 0)
-                stock = 0;
-            int mid = EconomyCatalog.ShelfPrice(
-                EconomyCatalog.BasePrice(shelf),
-                stock,
-                EconomyCatalog.DayUnit(place, shelf));
-            int ask = Mathf.RoundToInt(mid * (1f + EconomyRates.MerchantSpread));
-            if (ask < 1)
-                ask = 1;
-            return ask;
         }
 
         [Test]
@@ -719,11 +644,6 @@ namespace Caravans.Play.Tests
             Assert.IsFalse(session.DeathPending);
             Assert.IsFalse(session.Traveling);
             Assert.IsFalse(session.CampPending);
-        }
-
-        static int Cut(int price, int percent)
-        {
-            return (price * percent + 50) / 100;
         }
 
         [Test]
@@ -1450,9 +1370,6 @@ namespace Caravans.Play.Tests
             int logged = session.LoggedBuy(GoodId.FrostIron);
             Assert.IsTrue(session.HasLoggedBuy(GoodId.FrostIron));
             session.SetRunFlag("prophet_ignored");
-            session.AddPresence(PlaceId.Draven, HouseId.Zamath, 100);
-            Assert.AreEqual(EconomyRates.TariffBase, session.TariffPercent(PlaceId.Draven));
-            Assert.AreEqual(HouseId.Zamath, session.PatronOf(PlaceId.Draven));
             session.GiveCargo(GoodId.MorRoot, 1f);
             session.SetKit(0.05f, 0.05f);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
@@ -1484,8 +1401,6 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(3, session.StockOf(PlaceId.Kharun, GoodId.FrostIron));
             Assert.AreEqual(logged, session.LoggedBuy(GoodId.FrostIron));
             Assert.IsTrue(session.HasRunFlag("prophet_ignored"));
-            Assert.AreEqual(EconomyRates.TariffBase, session.TariffPercent(PlaceId.Draven));
-            Assert.AreEqual(HouseId.Zamath, session.PatronOf(PlaceId.Draven));
             Assert.AreEqual(1, session.RescueCount);
 
             session.SetKit(0f, 0f);
@@ -1708,7 +1623,6 @@ namespace Caravans.Play.Tests
             session.SpendRoadHours(1f);
             Assert.AreEqual(1, session.CargoOf(GoodId.Water));
             Assert.AreEqual(points, session.KharunPoints, 0.001f);
-            Assert.IsFalse(session.KharunFlipSeen(PlaceId.Draven));
 
             var food = new CaravanSession();
             food.GiveCargo(GoodId.Rations, 1f);
@@ -1726,31 +1640,16 @@ namespace Caravans.Play.Tests
             float city = SellDear(kharun, PlaceId.Kharun, PlaceId.Zamath);
             Assert.Greater(city, 0f);
             Assert.AreEqual(city, kharun.KharunPoints, 0.001f);
-            Assert.IsFalse(kharun.KharunFlipSeen(PlaceId.Zamath));
-            Assert.IsFalse(kharun.KharunFlipSeen(PlaceId.Kharun));
 
             var rival = new CaravanSession();
             float away = SellDear(rival, PlaceId.Draven, PlaceId.Zamath);
             Assert.Greater(away, 0f);
             Assert.AreEqual(away, rival.KharunPoints, 0.001f);
-            Assert.AreEqual(12, rival.TariffPercent(PlaceId.Zamath));
 
-            var held = new CaravanSession();
-            held.AddPresence(PlaceId.Draven, HouseId.Kharun, 80);
-            Assert.AreEqual(HouseId.Kharun, held.PatronOf(PlaceId.Draven));
-            Assert.IsFalse(held.KharunFlipSeen(PlaceId.Draven));
-            float home = SellDear(held, PlaceId.Kharun, PlaceId.Draven);
+            var village = new CaravanSession();
+            float home = SellDear(village, PlaceId.Kharun, PlaceId.Draven);
             Assert.Greater(home, 0f);
-            Assert.AreEqual(home, held.KharunPoints, 0.001f);
-            Assert.IsFalse(held.KharunFlipSeen(PlaceId.Draven));
-            Assert.AreEqual(0, held.TariffPercent(PlaceId.Draven));
-
-            var open = new CaravanSession();
-            Assert.IsNull(open.PatronOf(PlaceId.Draven));
-            float flipped = SellDear(open, PlaceId.Kharun, PlaceId.Draven);
-            Assert.AreEqual(flipped + EconomyRates.StandingFlipBonus, open.KharunPoints, 0.001f);
-            Assert.IsTrue(open.KharunFlipSeen(PlaceId.Draven));
-            Assert.AreEqual(HouseId.Kharun, open.PatronOf(PlaceId.Draven));
+            Assert.AreEqual(home, village.KharunPoints, 0.001f);
         }
 
         [Test]
@@ -1768,13 +1667,11 @@ namespace Caravans.Play.Tests
                 profitCoin += added * (EconomyRates.StandingCoinPerPointBase + EconomyRates.StandingCoinPerPointStep * rankBefore);
                 points += added;
                 Assert.AreEqual(points, session.KharunPoints, 0.02f);
-                Assert.IsFalse(session.KharunFlipSeen(PlaceId.Kharun));
             }
 
             Assert.GreaterOrEqual(profitCoin, 1800f);
             Assert.GreaterOrEqual(session.KharunPoints, 100f);
             Assert.AreEqual(1, session.GetKharunRank());
-            Assert.IsFalse(session.KharunFlipSeen(PlaceId.Draven));
         }
 
         [Test]
@@ -1800,8 +1697,6 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(resale.TryBuy(GoodId.ShimmersteelJars));
             Assert.IsTrue(resale.TrySell(GoodId.ShimmersteelJars));
             Assert.AreEqual(0f, resale.KharunPoints, 0.001f);
-            Assert.IsFalse(resale.KharunFlipSeen(PlaceId.Draven));
-            Assert.IsNull(resale.PatronOf(PlaceId.Draven));
 
             var found = new CaravanSession();
             found.GiveCargo(GoodId.ShimmersteelJars, 1f);
@@ -1812,40 +1707,6 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(found.TrySellStack(0));
             Assert.AreEqual(purse + sold, found.Coin);
             Assert.AreEqual(0f, found.KharunPoints, 0.001f);
-            Assert.IsFalse(found.KharunFlipSeen(PlaceId.Kharun));
-        }
-
-        [Test]
-        public void TheFirstPlayerFlipPaysOnce()
-        {
-            var village = new CaravanSession();
-            float sale = SellDear(village, PlaceId.Kharun, PlaceId.Draven);
-            Assert.AreEqual(sale + EconomyRates.StandingFlipBonus, village.KharunPoints, 0.001f);
-            Assert.IsTrue(village.KharunFlipSeen(PlaceId.Draven));
-            float hold = village.InfluenceOf(PlaceId.Draven, HouseId.Kharun);
-            village.AddPresence(PlaceId.Draven, HouseId.Zamath, Mathf.CeilToInt(hold) + 1);
-            Assert.AreEqual(HouseId.Zamath, village.PatronOf(PlaceId.Draven));
-            float again = SellDear(village, PlaceId.Kharun, PlaceId.Draven);
-            Assert.AreEqual(sale + EconomyRates.StandingFlipBonus + again, village.KharunPoints, 0.02f);
-            Assert.IsTrue(village.KharunFlipSeen(PlaceId.Draven));
-            Assert.AreEqual(HouseId.Kharun, village.PatronOf(PlaceId.Draven));
-
-            var post = new CaravanSession();
-            float west = SellDear(post, PlaceId.Kharun, PlaceId.Westmark);
-            Assert.AreEqual(west + EconomyRates.StandingFlipBonus, post.KharunPoints, 0.001f);
-            Assert.IsTrue(post.KharunFlipSeen(PlaceId.Westmark));
-            Assert.AreEqual(HouseId.Kharun, post.PatronOf(PlaceId.Westmark));
-
-            var npc = new CaravanSession();
-            npc.AddPresence(PlaceId.Draven, HouseId.Kharun, 40);
-            Assert.AreEqual(HouseId.Kharun, npc.PatronOf(PlaceId.Draven));
-            Assert.AreEqual(0f, npc.KharunPoints, 0.001f);
-            Assert.IsFalse(npc.KharunFlipSeen(PlaceId.Draven));
-            npc.AddPresence(PlaceId.Draven, HouseId.Zamath, 200);
-            Assert.AreEqual(HouseId.Zamath, npc.PatronOf(PlaceId.Draven));
-            float later = SellDear(npc, PlaceId.Kharun, PlaceId.Draven);
-            Assert.AreEqual(later + EconomyRates.StandingFlipBonus, npc.KharunPoints, 0.001f);
-            Assert.IsTrue(npc.KharunFlipSeen(PlaceId.Draven));
         }
 
         [Test]
@@ -1886,7 +1747,6 @@ namespace Caravans.Play.Tests
         {
             var session = new CaravanSession();
             SellDear(session, PlaceId.Kharun, PlaceId.Draven);
-            Assert.IsTrue(session.KharunFlipSeen(PlaceId.Draven));
             session.ShotDockAt(PlaceId.Kharun);
             session.SetKharunPoints(250f);
             session.ClearRankUpNotice();
@@ -1901,7 +1761,6 @@ namespace Caravans.Play.Tests
             session.ContinueDeath();
             Assert.AreEqual(250f, session.KharunPoints, 0.001f);
             Assert.AreEqual(2, session.GetKharunRank());
-            Assert.IsTrue(session.KharunFlipSeen(PlaceId.Draven));
             Assert.AreEqual(0, session.CargoCount);
             Assert.IsTrue(string.IsNullOrEmpty(session.RankUpNotice));
         }
@@ -1921,15 +1780,10 @@ namespace Caravans.Play.Tests
             int profit = net - basis;
             Assert.Greater(profit, 0, buyAt + " to " + sellAt);
             float before = session.KharunPoints;
-            bool seen = session.KharunFlipSeen(sellAt);
-            HouseId? patronBefore = session.PatronOf(sellAt);
             Assert.IsTrue(session.TrySellStack(index));
             float divisor = EconomyRates.StandingCoinPerPointBase + EconomyRates.StandingCoinPerPointStep * rankBefore;
             float added = profit / divisor;
-            float flip = !seen && patronBefore != HouseId.Kharun && session.KharunFlipSeen(sellAt)
-                ? EconomyRates.StandingFlipBonus
-                : 0f;
-            Assert.AreEqual(before + added + flip, session.KharunPoints, 0.02f);
+            Assert.AreEqual(before + added, session.KharunPoints, 0.02f);
             return added;
         }
 

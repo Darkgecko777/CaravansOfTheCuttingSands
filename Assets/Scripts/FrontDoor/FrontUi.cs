@@ -665,7 +665,6 @@ namespace Caravans.FrontDoor
         public const string Night = "gesh-night";
         public const string Weather = "gesh-weather";
         public const string Stables = "gesh-stables";
-        public const string Tariff = "gesh-tariff";
         public const string Tavern = "gesh-tavern";
         public const string Contraband = "gesh-contraband";
         public const string Haggle = "gesh-haggle";
@@ -678,7 +677,7 @@ namespace Caravans.FrontDoor
         public static readonly string[] Ids =
         {
             Intro, BuyGates, BuyMarket, Route, Depart, Pace, Supplies, Camp, Encounter, Arrive,
-            Decay, TownGoods, Night, Weather, Stables, Tariff, Tavern, Contraband, Haggle, Actions,
+            Decay, TownGoods, Night, Weather, Stables, Tavern, Contraband, Haggle, Actions,
             Swift, Hire, SarnFirst, SarnAll
         };
 
@@ -712,8 +711,6 @@ namespace Caravans.FrontDoor
         public const string WeatherLetter = "Weather affects your cargo and your water. Heat makes you go through your skins faster, and wind and sandstorms damage some goods.\nGesh";
         public const string StablesBody = "A bigger mount carries more, but it also drinks and eats more every day, so fill your skins and ration bag to match.";
         public const string StablesLetter = "A bigger mount carries more, but it also drinks and eats more every day, so fill your skins and ration bag to match.\nGesh";
-        public const string TariffBody = "Where a rival house is patron, it takes a cut of your trades. In a House Kharûn market, or one with no patron, there's no cut.";
-        public const string TariffLetter = "Where a rival house is patron, it takes a cut of your trades. In a House Kharûn market, or one with no patron, there's no cut.\nGesh";
         public const string TavernBody = "Spend time in a town's tavern and you'll learn more about the place. What you learn goes into your Lore Book.";
         public const string TavernLetter = "Spend time in a town's tavern and you'll learn more about the place. What you learn goes into your Lore Book.\nGesh";
         public const string ContrabandBody = "This tavern sells banned goods quietly for more. If gate guards find them in your packs, they may take them or fine you.";
@@ -826,11 +823,6 @@ namespace Caravans.FrontDoor
             {
                 spoken = StablesBody;
                 written = StablesLetter;
-            }
-            else if (id == Tariff)
-            {
-                spoken = TariffBody;
-                written = TariffLetter;
             }
             else if (id == Tavern)
             {

@@ -126,11 +126,6 @@ namespace Caravans.Play
             get { return GameConfig.Consumption.rationsKgPerUnit; }
         }
 
-        public static int TariffBase
-        {
-            get { return GameConfig.Prices.tariffBase; }
-        }
-
         public static int StandingCap
         {
             get { return GameConfig.Prices.standingCap; }
@@ -149,16 +144,6 @@ namespace Caravans.Play
         public static int StandingCoinPerPointStep
         {
             get { return GameConfig.Prices.standingCoinPerPointStep; }
-        }
-
-        public static int StandingFlipBonus
-        {
-            get { return GameConfig.Prices.standingFlipBonus; }
-        }
-
-        public static float InfluenceKeep
-        {
-            get { return GameConfig.Prices.influenceKeep; }
         }
 
         public static int NpcHopLimit

@@ -134,18 +134,6 @@ namespace Caravans.Play
             Touch();
         }
 
-        internal void TrailerSetFlipEdge(PlaceId village, HouseId rival, int lead)
-        {
-            int place = (int)village;
-            for (int house = 0; house < WorldIds.HouseCount; house++)
-                influence[place, house] = 0f;
-            if (lead < 1)
-                lead = 1;
-            influence[place, (int)rival] = lead;
-            RefreshPatron(village);
-            Touch();
-        }
-
         internal string TrailerResolveTone(int choice, bool good)
         {
             string want = good ? "good" : "bad";
@@ -199,8 +187,6 @@ namespace Caravans.Play
 
             line.Append('|').Append(kharunPoints.ToString("0.00", culture));
             line.Append('|').Append(GetKharunRank());
-            HouseId? holder = PatronOf(PlaceId.Draven);
-            line.Append('|').Append(holder.HasValue ? holder.Value.ToString() : "none");
             line.Append('|').Append(OwnedMapPieces);
             line.Append('|').Append(EncounterId ?? string.Empty);
             line.Append('|').Append(EncounterResult ?? string.Empty);
@@ -301,8 +287,6 @@ namespace Caravans.Play
                         return false;
                     ShotDockAt(PlaceId.Draven);
                     return !Traveling && RoadNoteCount >= 1;
-                case "17_village_flip":
-                    return TrailerArmFlip();
                 case "18_rank_up":
                     return TrailerArmRank();
                 case "19_tavern_map_piece":
@@ -754,20 +738,6 @@ namespace Caravans.Play
             }
 
             return !Traveling && Dock == PlaceId.Draven && given >= 4;
-        }
-
-        bool TrailerArmFlip()
-        {
-            ShotDockAt(PlaceId.Draven);
-            SetKharunPoints(0f);
-            HouseId rival = HouseId.Zamath;
-            HouseId? current = PatronOf(PlaceId.Draven);
-            if (current.HasValue && current.Value != HouseId.Kharun)
-                rival = current.Value;
-            if (!TrailerGiveBought(PlaceId.Draven, 1, 8))
-                return false;
-            TrailerSetFlipEdge(PlaceId.Draven, rival, 1);
-            return PatronOf(PlaceId.Draven) == rival && CargoCount == 1 && GetKharunRank() == 0 && SellValueAt(0) > 1;
         }
 
         bool TrailerArmRank()

@@ -61,14 +61,10 @@ namespace Caravans.Play
         public TownPriceRow[] townPrices;
         public TradeRow[] trades;
 
-        public float[] influence;
-        public int[] patron;
-
         public NpcRow[] npcs;
         public WeatherRow[] weather;
 
         public float kharunPoints;
-        public bool[] kharunFlipSeen;
 
         public string[] runFlags;
         public bool friendOfBandits;

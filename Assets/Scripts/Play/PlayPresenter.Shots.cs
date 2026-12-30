@@ -609,8 +609,6 @@ namespace Caravans.Play
                 detailTip.ShowPinned(false);
             if (haggleTip != null)
                 haggleTip.ShowPinned(false);
-            if (patronTip != null)
-                patronTip.ShowPinned(false);
             if (scoutTip != null)
                 scoutTip.ShowPinned(false);
             HideHover();

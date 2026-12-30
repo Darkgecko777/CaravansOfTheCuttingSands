@@ -150,7 +150,6 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.AchievementUnlocked("ACH_SARNS_REST"));
             Assert.AreEqual(1, session.AchievementUnlocks("ACH_SARNS_REST"));
             Assert.IsFalse(session.EndLedger().Contains("Standing with House Kharûn"));
-            Assert.AreEqual("0 of 15", session.EndStat("placesWon"));
             Assert.AreEqual("20100 coin", session.EndStat("mapCoin"));
             Assert.IsTrue(session.EndStat("mapDays").Contains("1 Vekmar, Year 112"));
             Assert.IsTrue(session.EndStat("mapDays").Contains(WorldClock.Date(session.MapPieceDay(5))));

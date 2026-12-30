@@ -190,7 +190,6 @@ namespace Caravans.Play
                 case "05_market_buy":
                 case "06_market_sell":
                 case "16_logbook_road_note":
-                case "17_village_flip":
                 case "18_rank_up":
                 case "22_embarked":
                 case "27_ridgewatch_market":
@@ -361,12 +360,6 @@ namespace Caravans.Play
                 case "16_logbook_road_note":
                     if (frame == TrailerAt(0.4d))
                         TrailerOpenLogbook();
-                    break;
-                case "17_village_flip":
-                    if (frame == TrailerAt(1.0d))
-                        TrailerSelectUnit();
-                    else if (frame == TrailerAt(1.8d))
-                        TrailerSell("flip");
                     break;
                 case "18_rank_up":
                     if (frame == TrailerAt(0.6d))
@@ -666,12 +659,6 @@ namespace Caravans.Play
             if (session.CargoCount >= before)
             {
                 FailTrailer("Sell did not leave the pack.");
-                return;
-            }
-
-            if (eventName == "flip" && session.PatronOf(PlaceId.Draven) != HouseId.Kharun)
-            {
-                FailTrailer("The sale did not make House Kharûn patron at Draven.");
                 return;
             }
 
@@ -1070,7 +1057,6 @@ namespace Caravans.Play
                 case "04_road_day":
                 case "08_road_dusk":
                 case "11_encounter_good":
-                case "17_village_flip":
                 case "19_tavern_map_piece":
                     return 390;
                 case "05_market_buy":

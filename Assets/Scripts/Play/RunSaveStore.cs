@@ -85,18 +85,6 @@ namespace Caravans.Play
                 return false;
             if (!Prices(save.loggedBuy, goods) || !Prices(save.loggedSale, goods))
                 return false;
-            if (!Grid(save.influence, places * houses) || !Finite(save.influence))
-                return false;
-            if (save.patron == null || save.patron.Length != places)
-                return false;
-            for (int i = 0; i < save.patron.Length; i++)
-            {
-                if (save.patron[i] < -1 || save.patron[i] >= houses)
-                    return false;
-            }
-
-            if (save.kharunFlipSeen == null || save.kharunFlipSeen.Length != places)
-                return false;
             if (!Place(save.dock) || !Place(save.travelFrom) || !Place(save.travelTo))
                 return false;
             if (save.chosenPace < 0 || save.chosenPace > (int)RoadPace.Rush)
