@@ -7,9 +7,9 @@
   "pieces": [
     { "id": "MP-1", "sellerPlace": "Kharun", "seller": "Tamsa, Kharûn tavern keeper", "price": 600, "name": "Sarn Heirloom", "documentId": "DOC-SARN-01", "text": "Old writing by Sarn, kept by a family in Kharûn. He wrote about the Draven caves and counted 206 cutters." },
     { "id": "MP-2", "sellerPlace": "Zamath", "seller": "Lothe, Zamath tavern keeper", "price": 1900, "name": "Sarn Heirloom", "documentId": "DOC-SARN-02", "text": "Old writing by Sarn, kept by a family in Zamath. He wrote about the boats to Neth and drew an eye beside his account." },
-    { "id": "MP-3", "sellerPlace": "Thalor", "seller": "Thalor tavern keeper", "price": 3800, "name": "Sarn Heirloom", "documentId": "DOC-SARN-03", "text": "Old writing by Sarn, kept by a family in Thalor. He wrote about the climbers of Ashar and drums he heard there until dawn." },
-    { "id": "MP-4", "sellerPlace": "Veythar", "seller": "Veythar tavern keeper", "price": 5800, "name": "Sarn Heirloom", "documentId": "DOC-SARN-04", "text": "Old writing by Sarn, kept by a family in Veythar. He described a debt in Ghorath and drew a knot." },
-    { "id": "MP-5", "sellerPlace": "Ghorath", "seller": "Nashak, Ghorath tavern keeper", "price": 8000, "name": "Sarn Heirloom", "documentId": "DOC-SARN-05", "text": "Old writing by Sarn, kept by a family in Ghorath. He wrote about building salt cones on the flats near Sorel." }
+    { "id": "MP-3", "sellerPlace": "Thalor", "seller": "Thalor tavern keeper", "price": 2500, "name": "Sarn Heirloom", "documentId": "DOC-SARN-03", "text": "Old writing by Sarn, kept by a family in Thalor. He wrote about the climbers of Ashar and drums he heard there until dawn." },
+    { "id": "MP-4", "sellerPlace": "Veythar", "seller": "Veythar tavern keeper", "price": 3500, "name": "Sarn Heirloom", "documentId": "DOC-SARN-04", "text": "Old writing by Sarn, kept by a family in Veythar. He described a debt in Ghorath and drew a knot." },
+    { "id": "MP-5", "sellerPlace": "Ghorath", "seller": "Nashak, Ghorath tavern keeper", "price": 4500, "name": "Sarn Heirloom", "documentId": "DOC-SARN-05", "text": "Old writing by Sarn, kept by a family in Ghorath. He wrote about building salt cones on the flats near Sorel." }
   ],
   "gatePlace": "Westmark",
   "destinationLandmark": "SarnsRest",
