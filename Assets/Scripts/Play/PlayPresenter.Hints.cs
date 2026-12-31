@@ -77,7 +77,7 @@ namespace Caravans.Play
             hintPanel = Child(sheetHost, "Panel");
             hintPanel.anchorMin = hintPanel.anchorMax = new Vector2(0.5f, 0.5f);
             hintPanel.pivot = new Vector2(0.5f, 0.5f);
-            hintPanel.anchoredPosition = new Vector2(0f, 160f);
+            hintPanel.anchoredPosition = new Vector2(0f, OverlayBandLift());
             hintPanel.sizeDelta = new Vector2(820f, 280f);
             FrameSheet(hintPanel, true);
             var layout = hintPanel.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -103,7 +103,8 @@ namespace Caravans.Play
             hintFace.color = Color.white;
 
             hintHeaderLabel = IntroLine(hintPanel, FactorHintCopy.HeaderSpoken, UiType.Header, FrontArt.Display(), FontStyles.Normal, HintLineWidth);
-            hintBodyLabel = IntroLine(hintPanel, FactorHintCopy.BuyGatesBody, UiType.Body, FrontArt.Regular(), FontStyles.Normal, HintLineWidth);
+            hintScroll = BuildCardScroll(hintPanel, out hintScrollRect, out hintScrollContent, out hintScrollFit);
+            hintBodyLabel = IntroLine(hintScrollContent, FactorHintCopy.BuyGatesBody, UiType.Body, FrontArt.Regular(), FontStyles.Normal, HintLineWidth);
             FrontUi.MenuItem(hintPanel, FactorHintCopy.Continue, true, ContinueHint, HintLineWidth, 52f);
             hintSkip = FrontUi.MenuItem(hintPanel, FactorHintCopy.Skip, true, SkipHintsPressed, HintLineWidth, 52f);
             FitHintPanel();
@@ -272,27 +273,7 @@ namespace Caravans.Play
         // Size the sheet from the rows, which already carry their own heights.
         void FitHintPanel()
         {
-            if (hintPanel == null)
-                return;
-            float height = 72f;
-            int shown = 0;
-            for (int i = 0; i < hintPanel.childCount; i++)
-            {
-                var child = hintPanel.GetChild(i) as RectTransform;
-                if (child == null || !child.gameObject.activeSelf)
-                    continue;
-                var element = child.GetComponent<LayoutElement>();
-                if (element == null || element.ignoreLayout || element.preferredHeight < 0f)
-                    continue;
-                height += element.preferredHeight;
-                shown++;
-            }
-
-            if (shown > 1)
-                height += 16f * (shown - 1);
-            hintPanel.sizeDelta = new Vector2(820f, height);
-            float lift = height > 560f ? 40f : 160f;
-            hintPanel.anchoredPosition = new Vector2(0f, lift);
+            FitHintCard();
         }
 
         void NoteArrivalForHints(bool arrived)

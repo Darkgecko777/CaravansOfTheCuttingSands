@@ -1770,6 +1770,7 @@ namespace Caravans.Play
             panel.pivot = new Vector2(0.5f, 0.5f);
             panel.anchoredPosition = Vector2.zero;
             panel.sizeDelta = new Vector2(860f, 480f);
+            introPanel = panel;
             FrontUi.WoodSheet(panel);
             var layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             int wood = (int)UiType.WoodEdge;
@@ -1780,16 +1781,17 @@ namespace Caravans.Play
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
-            var fitter = panel.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             const float lineW = 700f;
             IntroLine(panel, IntroCardCopy.Header, UiType.Header, FrontArt.Display(), FontStyles.Normal, lineW);
-            IntroLine(panel, IntroCardCopy.Body, UiType.Body, FrontArt.Regular(), FontStyles.Normal, lineW);
-            IntroLine(panel, IntroCardCopy.Tagline, UiType.Small, FrontArt.Regular(), FontStyles.Italic, lineW);
+            introScroll = BuildCardScroll(panel, out introScrollRect, out introScrollContent, out introScrollFit);
+            var introBodyLayout = introScrollContent.GetComponent<VerticalLayoutGroup>();
+            if (introBodyLayout != null)
+                introBodyLayout.spacing = 20f;
+            IntroLine(introScrollContent, IntroCardCopy.Body, UiType.Body, FrontArt.Regular(), FontStyles.Normal, lineW);
+            IntroLine(introScrollContent, IntroCardCopy.Tagline, UiType.Small, FrontArt.Regular(), FontStyles.Italic, lineW);
             IntroBegin(panel, lineW);
-            LayoutRebuilder.ForceRebuildLayoutImmediate(panel);
+            FitIntroCard();
             introRoot.gameObject.SetActive(false);
         }
 
@@ -1876,14 +1878,12 @@ namespace Caravans.Play
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
-            var fitter = tavernEntryPanel.gameObject.AddComponent<ContentSizeFitter>();
-            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             const float lineW = 820f;
             EntryLine(tavernEntryPanel, out tavernEntryTitle, out tavernEntryTitleShade, out tavernEntryTitleFit, "Tavern", UiType.Header, FrontArt.Display(), lineW);
-            EntryLine(tavernEntryPanel, out tavernEntryLine, out tavernEntryLineShade, out tavernEntryLineFit, " ", UiType.Body, FrontArt.Regular(), lineW);
-            EntryLine(tavernEntryPanel, out tavernEntryBody, out tavernEntryBodyShade, out tavernEntryBodyFit, " ", UiType.Body, FrontArt.Regular(), lineW);
+            tavernEntryScroll = BuildCardScroll(tavernEntryPanel, out tavernEntryScrollRect, out tavernEntryScrollContent, out tavernEntryScrollFit);
+            EntryLine(tavernEntryScrollContent, out tavernEntryLine, out tavernEntryLineShade, out tavernEntryLineFit, " ", UiType.Body, FrontArt.Regular(), lineW);
+            EntryLine(tavernEntryScrollContent, out tavernEntryBody, out tavernEntryBodyShade, out tavernEntryBodyFit, " ", UiType.Body, FrontArt.Regular(), lineW);
             FrontUi.MenuItem(tavernEntryPanel, "Continue", true, CloseTavernEntry, lineW, 52f);
             tavernEntryRoot.gameObject.SetActive(false);
         }
@@ -1932,8 +1932,7 @@ namespace Caravans.Play
             if (hasLine)
                 SetEntryLine(tavernEntryLine, tavernEntryLineShade, tavernEntryLineFit, placeLine, UiType.Body, lineW);
             SetEntryLine(tavernEntryBody, tavernEntryBodyShade, tavernEntryBodyFit, session.TavernEntryBody, UiType.Body, lineW);
-            if (tavernEntryPanel != null)
-                LayoutRebuilder.ForceRebuildLayoutImmediate(tavernEntryPanel);
+            FitTavernEntry();
         }
 
         bool WantTavernEntry()
@@ -2203,7 +2202,11 @@ namespace Caravans.Play
             if (travelDemo != null)
                 travelDemo.SetCoveredByBook(logbookOpen || loreOpen);
             if (introRoot != null)
+            {
                 introRoot.gameObject.SetActive(introOpen);
+                if (introOpen)
+                    FitIntroCard();
+            }
             bool tavernEntryOpen = WantTavernEntry();
             if (tavernEntryRoot != null)
             {
@@ -2579,7 +2582,7 @@ namespace Caravans.Play
 
         float CardBandMax()
         {
-            return 1080f - TopBarHeight - DockHeight - 40f;
+            return OverlayBandMax();
         }
 
         void PlaceRoadCard(float height)
@@ -4257,6 +4260,7 @@ namespace Caravans.Play
 
             if (gatesColumn != null)
                 LayoutRebuilder.ForceRebuildLayoutImmediate(gatesColumn);
+            FitGatesColumn();
         }
 
         void FitGatesLine(TextMeshProUGUI line, LayoutElement fit)
@@ -4306,6 +4310,7 @@ namespace Caravans.Play
                     continue;
                 string roadReady = "Take the road to " + CaravanSession.PlaceName(neighborDests[i]);
                 PaintLock(neighborRoads[i], canRoad, roadReady, "Already on the road");
+                PinGatesRoadLabel(neighborRoads[i]);
                 bool chosen = roadLit && neighborDests[i] == pendingDest;
                 TintRoad(neighborRoads[i], chosen);
             }
@@ -4313,6 +4318,7 @@ namespace Caravans.Play
             if (sarnRoadButton != null)
             {
                 PaintLock(sarnRoadButton, canRoad, "Take the road to Sarn's Rest", "Already on the road");
+                PinGatesRoadLabel(sarnRoadButton);
                 TintRoad(sarnRoadButton, sarnRoadLit);
             }
             bool embarkOn = (roadLit || sarnRoadLit) && canRoad;
@@ -4374,11 +4380,23 @@ namespace Caravans.Play
                 bool scoutOn = roadLit && !sarnRoadLit && session.CanScoutMarket(pendingDest);
                 string scoutLock = ScoutLock();
                 PaintLock(scoutMarketButton, scoutOn, "Send a sand swift", scoutLock);
+                TextMeshProUGUI scoutLabel = scoutMarketButton.GetComponentInChildren<TextMeshProUGUI>();
+                if (scoutLabel != null)
+                {
+                    scoutLabel.enableAutoSizing = false;
+                    scoutLabel.fontSize = UiType.Body;
+                    scoutLabel.fontSizeMin = UiType.Body;
+                    scoutLabel.fontSizeMax = UiType.Body;
+                }
+
                 if (scoutTip != null)
                     scoutTip.SetText(scoutOn
                         ? "Send a sand swift for 2 action points. It brings back every price in this town, and they go in your logbook."
                         : scoutLock);
             }
+
+            PinGatesRoadLabels();
+            FitGatesColumn();
             PaintLock(waterButton, session.CanFillWater(), FillReady("Fill water", GoodId.Water, session.WaterLitres, session.KitWaterCapacity), FillLock("Fill water", GoodId.Water, session.WaterLitres, session.KitWaterCapacity));
             PaintLock(foodButton, session.CanFillFood(), FillReady("Fill food", GoodId.Rations, session.RationKg, session.KitRationCapacity), FillLock("Fill food", GoodId.Rations, session.RationKg, session.KitRationCapacity));
             string paceLock = !session.Traveling ? "Not on the road" : "The road is held";
@@ -5678,8 +5696,7 @@ namespace Caravans.Play
             element.preferredWidth = 0f;
             element.flexibleWidth = 1f;
             element.preferredHeight = 72f;
-            // A two-line outlook uses the spare. 56 still clears the one-line label.
-            element.minHeight = 56f;
+            element.minHeight = 72f;
             var text = button.GetComponentInChildren<TextMeshProUGUI>();
             if (text != null)
             {
@@ -5695,6 +5712,7 @@ namespace Caravans.Play
 
             ButtonSkin.ApplyScrubstone(button);
             ButtonSkin.Fit(button);
+            PinGatesRoadLabel(button);
             return button;
         }
 

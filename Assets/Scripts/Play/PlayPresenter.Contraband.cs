@@ -359,7 +359,7 @@ namespace Caravans.Play
             inspectionPanel = Child(sheetHost, "Panel");
             inspectionPanel.anchorMin = inspectionPanel.anchorMax = new Vector2(0.5f, 0.5f);
             inspectionPanel.pivot = new Vector2(0.5f, 0.5f);
-            inspectionPanel.anchoredPosition = new Vector2(0f, 160f);
+            inspectionPanel.anchoredPosition = new Vector2(0f, OverlayBandLift());
             inspectionPanel.sizeDelta = new Vector2(820f, 360f);
             FrameSheet(inspectionPanel, true);
             var layout = inspectionPanel.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -370,7 +370,8 @@ namespace Caravans.Play
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
-            inspectionBody = IntroLine(inspectionPanel, "The gate guards look through your packs.", UiType.Body, FrontArt.Regular(), FontStyles.Normal, InspectionLineWidth);
+            inspectionScroll = BuildCardScroll(inspectionPanel, out inspectionScrollRect, out inspectionScrollContent, out inspectionScrollFit);
+            inspectionBody = IntroLine(inspectionScrollContent, "The gate guards look through your packs.", UiType.Body, FrontArt.Regular(), FontStyles.Normal, InspectionLineWidth);
             FrontUi.MenuItem(inspectionPanel, "Continue", true, CloseInspection, InspectionLineWidth, 52f);
             FitInspectionPanel();
             inspectionRoot.gameObject.SetActive(false);
@@ -449,25 +450,7 @@ namespace Caravans.Play
 
         void FitInspectionPanel()
         {
-            if (inspectionPanel == null)
-                return;
-            float height = 72f;
-            int shown = 0;
-            for (int i = 0; i < inspectionPanel.childCount; i++)
-            {
-                var child = inspectionPanel.GetChild(i) as RectTransform;
-                if (child == null || !child.gameObject.activeSelf)
-                    continue;
-                var element = child.GetComponent<LayoutElement>();
-                if (element == null || element.ignoreLayout || element.preferredHeight < 0f)
-                    continue;
-                height += element.preferredHeight;
-                shown++;
-            }
-
-            if (shown > 1)
-                height += 16f * (shown - 1);
-            inspectionPanel.sizeDelta = new Vector2(820f, height);
+            FitInspectionCard();
         }
     }
 }
