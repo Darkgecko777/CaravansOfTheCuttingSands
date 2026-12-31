@@ -736,9 +736,18 @@ namespace Caravans.Play
         // Store capture, editor-only. The slip stays up while the token slides past.
         public void PlayRivalPass(string line, int index, bool fromAhead)
         {
+            PlayRivalPass(line, index, fromAhead, true);
+        }
+
+        // Trailer capture, editor-only. A silent pass keeps the rival and leaves the chatter slip off.
+        public void PlayRivalPass(string line, int index, bool fromAhead, bool slip)
+        {
             passIndex = index;
             passFromAhead = fromAhead;
-            ShowPassSlip(line, false);
+            if (slip)
+                ShowPassSlip(line, false);
+            else if (passSlip != null)
+                passSlip.gameObject.SetActive(false);
             if (view != null)
                 view.StartPasser(index, fromAhead);
         }
@@ -1929,12 +1938,72 @@ namespace Caravans.Play
 
         void LogBiome(string terrain)
         {
+            string previous = lastAmbient;
             string line = AmbientLine(terrain, CurrentWeather());
-            lastAmbient = line;
             shownWeather = CurrentWeather();
-            if (roadCount > 0 && roadLines[1] == line)
+            if (string.IsNullOrEmpty(line))
                 return;
+            if (roadCount > 0 && roadLines[1] == line)
+            {
+                lastAmbient = line;
+                DropStaleAmbient(line);
+                return;
+            }
+
+            // A weather or biome change replaces the ambient line already on the log.
+            if (!string.IsNullOrEmpty(previous) && previous != line)
+            {
+                if (roadCount > 0 && roadLines[1] == previous)
+                {
+                    roadLines[1] = line;
+                    lastAmbient = line;
+                    DropStaleAmbient(line);
+                    PaintRoadLog();
+                    return;
+                }
+
+                if (roadCount > 1 && roadLines[0] == previous)
+                {
+                    roadLines[0] = line;
+                    lastAmbient = line;
+                    DropStaleAmbient(line);
+                    PaintRoadLog();
+                    return;
+                }
+            }
+
+            lastAmbient = line;
             LogRoad(line);
+            DropStaleAmbient(line);
+        }
+
+        void DropStaleAmbient(string keep)
+        {
+            bool changed = false;
+            if (roadCount > 1 && roadLines[0] != keep && IsAmbientLine(roadLines[0]))
+            {
+                roadLines[0] = roadLines[1];
+                roadCount = 1;
+                changed = true;
+            }
+
+            if (roadCount > 0 && roadLines[1] != keep && IsAmbientLine(roadLines[1]))
+            {
+                roadCount = roadCount > 1 ? 1 : 0;
+                if (roadCount == 1)
+                    roadLines[1] = roadLines[0];
+                changed = true;
+            }
+
+            if (changed)
+                PaintRoadLog();
+        }
+
+        static bool IsAmbientLine(string line)
+        {
+            if (string.IsNullOrEmpty(line))
+                return false;
+            return GameConfig.IsAmbientLine(line);
         }
 
         internal void RefreshAmbient()

@@ -25,7 +25,14 @@ namespace Caravans.Play
         bool trailerSawNight;
         bool trailerSawVision;
         bool trailerSawHaze;
+        bool trailerWeatherOk;
+        string trailerWeatherNote = string.Empty;
+        float trailerWaterStart;
+        float trailerScaleStart;
+        bool trailerSawStorm;
+        bool trailerSawRival;
         int trailerBuys;
+        bool trailerTownOpened;
         readonly List<TrailerEvent> trailerEvents = new List<TrailerEvent>();
 
         public bool TrailerShotDone
@@ -46,6 +53,21 @@ namespace Caravans.Play
         public string TrailerFingerprint
         {
             get { return session == null ? string.Empty : session.TrailerFingerprint(); }
+        }
+
+        public bool TrailerWeatherOk
+        {
+            get { return trailerWeatherOk; }
+        }
+
+        public string TrailerWeatherNote
+        {
+            get { return trailerWeatherNote ?? string.Empty; }
+        }
+
+        bool TrailerTownArrival
+        {
+            get { return LaunchTownShot(trailerShot); }
         }
 
         public string TrailerEventsJson
@@ -88,7 +110,8 @@ namespace Caravans.Play
         public bool TrailerBegin(string shotId)
         {
             TravelRoad.BarePicture = false;
-            remakeQuietSpeaker = RemakeTrailerShot(shotId);
+            // Launch town takes keep the keeper. Older remake shots still hide the speaker band.
+            remakeQuietSpeaker = RemakeTrailerShot(shotId) && !LaunchTrailerShot(shotId);
             remakeTipOn = false;
             trailerLive = false;
             trailerFrame = 0;
@@ -98,7 +121,14 @@ namespace Caravans.Play
             trailerSawNight = false;
             trailerSawVision = false;
             trailerSawHaze = false;
+            trailerWeatherOk = true;
+            trailerWeatherNote = string.Empty;
+            trailerWaterStart = 0f;
+            trailerScaleStart = 1f;
+            trailerSawStorm = false;
+            trailerSawRival = false;
             trailerBuys = 0;
+            trailerTownOpened = false;
             trailerEvents.Clear();
             ShotClearOverlays();
             session.ShotPinRun();
@@ -124,6 +154,8 @@ namespace Caravans.Play
             }
 
             SnapWeatherLook();
+            if (trailerShot == "18_fog_night")
+                lookWeights = default;
             FinishShot();
             if (StoreTrailerShot(trailerShot) || LaunchTrailerShot(trailerShot))
                 QuietStoreTips();
@@ -147,12 +179,19 @@ namespace Caravans.Play
             session.TrailerReleaseHold();
             if (trailerShot == "01_dawn_crossing" || trailerShot == "03_road_day" || trailerShot == "04_road_dusk_to_night" || trailerShot == "06_rival_pass" || trailerShot == "10_sandstorm_in"
                 || trailerShot == "04_road_day_rival_pass" || trailerShot == "11_night_road" || trailerShot == "20_dusk_road"
-                || trailerShot == "01_sandstorm_open" || trailerShot == "04_road_to_draven" || trailerShot == "06_heat_water"
-                || trailerShot == "07_storm_days" || trailerShot == "17_fog_night")
+                || trailerShot == "01_sandstorm" || trailerShot == "04_road_rival" || trailerShot == "06_heat"
+                || trailerShot == "07_storm_stretch" || trailerShot == "13_duzhu_road" || trailerShot == "18_fog_night"
+                || LaunchTownShot(trailerShot))
                 session.TrailerKeepPicture();
             trailerSawNight = false;
             trailerSawVision = false;
             trailerSawHaze = false;
+            trailerWeatherOk = true;
+            trailerWeatherNote = string.Empty;
+            trailerWaterStart = session.WaterLitres;
+            trailerScaleStart = session.LegScale;
+            trailerSawStorm = false;
+            trailerSawRival = false;
             trailerBuys = 0;
             trailerEvents.Clear();
             trailerFault = string.Empty;
@@ -297,54 +336,36 @@ namespace Caravans.Play
                     session.ShotShowNpcTokens();
                     AskRoad(PlaceId.Draven);
                     return roadLit && pendingDest == PlaceId.Draven;
-                // Launch trailer, editor-only.
+                // Launch trailer, editor-only. Town takes stay on the road until docking.
                 case "03_buy_kharun":
                 case "05_sell_draven":
                 case "09_buy_contraband":
-                case "15_living_lumber":
-                    page = Page.Market;
-                    speakerVisit = "";
-                    if (shotId == "15_living_lumber")
-                        SelectShop(GoodId.LivingLumber);
-                    return page == Page.Market;
                 case "10_tavern_sale":
-                case "13_hire_agent":
-                case "18_sarn_tease":
+                case "11_gate_inspection":
+                case "12_stables":
+                case "14_hire_agent":
+                case "15_map_rivals":
+                case "16_living_lumber":
+                case "17_lore_book":
+                case "01_sandstorm":
+                case "04_road_rival":
+                case "06_heat":
+                case "07_storm_stretch":
+                case "08_event_choice":
+                case "13_duzhu_road":
+                case "18_fog_night":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Gates;
+                    speakerVisit = "";
+                    return true;
+                case "19_sarn_heirloom":
                     page = Page.Plaza;
                     plazaSpot = PlazaSpot.Tavern;
+                    speakerVisit = "";
                     session.NoteTavernEntry();
-                    speakerVisit = "";
-                    return plazaSpot == PlazaSpot.Tavern;
-                case "12_stables_upgrade":
-                    page = Page.Plaza;
-                    plazaSpot = PlazaSpot.Stables;
-                    speakerVisit = "";
-                    return EconomyCatalog.IsCity(session.Dock);
-                case "14_map_rivals":
-                    page = Page.Plaza;
-                    plazaSpot = PlazaSpot.Gates;
-                    session.ShotShowNpcTokens();
-                    AskRoad(PlaceId.Draven);
-                    speakerVisit = "";
-                    return roadLit && pendingDest == PlaceId.Draven;
-                case "16_lore_book":
+                    return true;
+                case "20_profit_sales":
                     page = Page.Market;
-                    logbookOpen = false;
-                    loreOpen = true;
-                    loreTab = 0;
-                    lorePick = (int)GoodId.LivingLumber;
-                    loreRowsFor = -1;
-                    speakerVisit = "";
-                    return loreOpen && session.LoreGoodOpen(GoodId.LivingLumber);
-                case "01_sandstorm_open":
-                case "04_road_to_draven":
-                case "06_heat_water":
-                case "07_storm_days":
-                case "08_event_choice":
-                case "11_gate_inspection":
-                case "17_fog_night":
-                    page = Page.Plaza;
-                    plazaSpot = PlazaSpot.Gates;
                     speakerVisit = "";
                     return true;
                 default:
@@ -356,6 +377,7 @@ namespace Caravans.Play
 
         void RunTrailerActions(int frame)
         {
+            TrailerOpenTownAction();
             switch (trailerShot)
             {
                 case "02_kharun_market":
@@ -532,57 +554,81 @@ namespace Caravans.Play
                     break;
                 // Launch trailer, editor-only.
                 case "03_buy_kharun":
-                    if (frame == TrailerAt(1.0d))
+                    if (session.Traveling)
+                        break;
+                    if (frame == TrailerAt(4.0d))
                         TrailerSelectCheap();
-                    else if (frame == TrailerAt(1.6d) || frame == TrailerAt(2.2d) || frame == TrailerAt(2.8d))
+                    else if (frame == TrailerAt(4.6d) || frame == TrailerAt(5.2d) || frame == TrailerAt(5.8d))
                         TrailerLaunchBuy();
                     break;
-                case "04_road_to_draven":
-                    if (frame == TrailerAt(1.0d))
+                case "04_road_rival":
+                    if (frame == TrailerAt(3.0d))
                     {
                         session.ClearPasses();
-                        TrailerStartRival();
+                        TrailerStartSilentRival();
                     }
                     break;
                 case "05_sell_draven":
-                    if (frame == TrailerAt(1.0d))
+                    if (session.Traveling)
+                        break;
+                    if (frame == TrailerAt(4.0d) || frame == TrailerAt(4.6d) || frame == TrailerAt(5.2d) || frame == TrailerAt(5.8d))
                     {
                         TrailerSelectUnit();
                         if (string.IsNullOrEmpty(trailerFault))
-                            NoteTrailer("select");
+                            TrailerSell("sell");
                     }
-                    else if (frame == TrailerAt(2.0d))
-                        TrailerSell("sell");
+                    break;
+                case "20_profit_sales":
+                    if (frame == TrailerAt(1.2d) || frame == TrailerAt(1.8d) || frame == TrailerAt(2.4d) || frame == TrailerAt(3.0d)
+                        || frame == TrailerAt(3.6d) || frame == TrailerAt(4.2d) || frame == TrailerAt(4.8d) || frame == TrailerAt(5.4d))
+                    {
+                        TrailerSelectUnit();
+                        if (string.IsNullOrEmpty(trailerFault))
+                            TrailerSell("sell");
+                    }
                     break;
                 case "08_event_choice":
-                    if (frame == TrailerAt(1.2d))
+                    if (frame == TrailerAt(3.2d))
                         TrailerLaunchResolve();
                     break;
                 case "09_buy_contraband":
-                    if (frame == TrailerAt(1.0d))
+                    if (session.Traveling)
+                        break;
+                    if (frame == TrailerAt(4.0d))
                         TrailerSelectNectar();
-                    else if (frame == TrailerAt(1.8d))
+                    else if (frame == TrailerAt(4.8d))
                         TrailerLaunchBuy();
                     break;
                 case "10_tavern_sale":
-                    if (frame == TrailerAt(1.4d))
+                    if (session.Traveling)
+                        break;
+                    if (frame == TrailerAt(4.5d))
                         TrailerTavernSell();
                     break;
-                case "12_stables_upgrade":
-                    if (frame == TrailerAt(1.2d))
+                case "12_stables":
+                    if (session.Traveling)
+                        break;
+                    if (frame == TrailerAt(4.2d))
                         TrailerLaunchBuyDuzhu();
-                    else if (frame == TrailerAt(2.4d))
-                        TrailerLaunchDepartKaleth();
                     break;
-                case "13_hire_agent":
-                    if (frame == TrailerAt(1.4d))
+                case "14_hire_agent":
+                    if (session.Traveling)
+                        break;
+                    if (frame == TrailerAt(4.4d))
                         TrailerHire("Haggler", "hire-haggler");
                     break;
-                case "14_map_rivals":
-                    session.TrailerMoveNpcs(1f / 60f);
+                case "15_map_rivals":
+                    if (!session.Traveling)
+                        session.TrailerMoveNpcs(1f / 60f);
                     break;
-                case "18_sarn_tease":
-                    if (frame == TrailerAt(1.6d))
+                case "17_lore_book":
+                    if (session.Traveling)
+                        break;
+                    if (frame == TrailerAt(6.0d))
+                        TrailerFlipLore();
+                    break;
+                case "19_sarn_heirloom":
+                    if (frame == TrailerAt(3.0d))
                         TrailerBuyPiece();
                     break;
             }
@@ -651,6 +697,38 @@ namespace Caravans.Play
             NoteTrailer("rival-pass");
         }
 
+        void TrailerStartSilentRival()
+        {
+            if (travelDemo == null)
+            {
+                FailTrailer("The road is not up.");
+                return;
+            }
+
+            travelDemo.PlayRivalPass(session.ShotRivalLine(), 0, true, false);
+            QuietStoreTips();
+            NoteTrailer("rival-pass");
+        }
+
+        void TrailerFlipLore()
+        {
+            if (!loreOpen)
+            {
+                FailTrailer("The Lore Book is not open.");
+                return;
+            }
+
+            PickLoreRow((int)GoodId.ShimmersteelJars);
+            FinishShot();
+            if (lorePick != (int)GoodId.ShimmersteelJars)
+            {
+                FailTrailer("The Lore Book did not flip.");
+                return;
+            }
+
+            NoteTrailer("lore-flip");
+        }
+
         void SampleTrailerFrame()
         {
             if (trailerShot == "08_road_dusk" && !trailerSawNight && session.Hour >= EconomyRates.NightHour)
@@ -658,6 +736,9 @@ namespace Caravans.Play
                 trailerSawNight = true;
                 NoteTrailer("night");
             }
+
+            SampleLaunchWeather();
+            SampleLaunchRival();
 
             if (trailerShot != "14_sandstorm_in" && trailerShot != "10_sandstorm_in")
                 return;
@@ -692,6 +773,64 @@ namespace Caravans.Play
         bool TrailerStormOverlapsVision()
         {
             return session != null && session.WeatherAt(session.CaravanPoint) == WeatherKind.Sandstorm;
+        }
+
+        void SampleLaunchWeather()
+        {
+            if (session == null)
+                return;
+            WeatherKind here = session.WeatherAt(session.CaravanPoint);
+            if (trailerShot == "01_sandstorm")
+            {
+                if (here != WeatherKind.Sandstorm || !session.LegHeavy)
+                    FailWeather("sandstorm was not heavy");
+                if (trailerFrame == 0 && SandstormLookWeight < 0.9f)
+                    FailWeather("sandstorm look was not full from frame one");
+            }
+            else if (trailerShot == "06_heat")
+            {
+                if (here != WeatherKind.Heat || !session.LegHeavy)
+                    FailWeather("heat was not heavy");
+                if (trailerFrame + 1 >= trailerLength && session.WaterLitres >= trailerWaterStart - 0.05f)
+                    FailWeather("water did not drop");
+            }
+            else if (trailerShot == "07_storm_stretch")
+            {
+                if (here != WeatherKind.Sandstorm || !session.LegHeavy)
+                    FailWeather("sandstorm was not heavy");
+                if (trailerFrame == 0 && SandstormLookWeight < 0.9f)
+                    FailWeather("sandstorm look was not full from frame one");
+                if (session.LegScale <= 1.05f)
+                    FailWeather("travel time did not stretch");
+            }
+            else if (trailerShot == "18_fog_night")
+            {
+                if (here != WeatherKind.Fog || !session.LegHeavy)
+                    FailWeather("fog was not heavy");
+            }
+        }
+
+        void SampleLaunchRival()
+        {
+            if (trailerShot != "04_road_rival" || travelDemo == null)
+                return;
+            if (travelDemo.RivalPassShown)
+                FailTrailer("The chatter slip showed on the rival pass.");
+            if (travelDemo.PasserFullyInView)
+            {
+                trailerSawRival = true;
+                NoteTrailer("rival-in");
+            }
+
+            if (trailerFrame + 1 >= trailerLength && !trailerSawRival)
+                FailTrailer("The rival never fully faded in.");
+        }
+
+        void FailWeather(string reason)
+        {
+            trailerWeatherOk = false;
+            if (string.IsNullOrEmpty(trailerWeatherNote))
+                trailerWeatherNote = trailerShot + ": " + reason;
         }
 
         void TrailerSelectStocked(bool note)
@@ -944,8 +1083,16 @@ namespace Caravans.Play
 
         void TrailerEmbarkSarn()
         {
+            if (!sarnRoadLit)
+                AskSarnRoad();
             EmbarkSarnRoad();
             FinishShot();
+            if (departureOpen)
+            {
+                CommitEmbark();
+                FinishShot();
+            }
+
             if (!session.RestPending || departureOpen)
             {
                 FailTrailer("The caravan did not leave on the Sarn road.");
@@ -1116,23 +1263,25 @@ namespace Caravans.Play
                 case "20_dusk_road":
                 case "21_map_route_dotted":
                     return true;
-                case "01_sandstorm_open":
+                case "01_sandstorm":
                 case "03_buy_kharun":
-                case "04_road_to_draven":
+                case "04_road_rival":
                 case "05_sell_draven":
-                case "06_heat_water":
-                case "07_storm_days":
+                case "06_heat":
+                case "07_storm_stretch":
                 case "08_event_choice":
                 case "09_buy_contraband":
                 case "10_tavern_sale":
                 case "11_gate_inspection":
-                case "12_stables_upgrade":
-                case "13_hire_agent":
-                case "14_map_rivals":
-                case "15_living_lumber":
-                case "16_lore_book":
-                case "17_fog_night":
-                case "18_sarn_tease":
+                case "12_stables":
+                case "13_duzhu_road":
+                case "14_hire_agent":
+                case "15_map_rivals":
+                case "16_living_lumber":
+                case "17_lore_book":
+                case "18_fog_night":
+                case "19_sarn_heirloom":
+                case "20_profit_sales":
                     return true;
                 default:
                     return false;
@@ -1142,12 +1291,109 @@ namespace Caravans.Play
         static bool LaunchTrailerShot(string shotId)
         {
             return RemakeTrailerShot(shotId) && shotId != null && shotId.Length > 3
-                && (shotId.StartsWith("01_sandstorm") || shotId.StartsWith("03_buy") || shotId.StartsWith("04_road_to")
-                    || shotId.StartsWith("05_sell_draven") || shotId.StartsWith("06_heat") || shotId.StartsWith("07_storm")
-                    || shotId.StartsWith("08_event") || shotId.StartsWith("09_buy") || shotId.StartsWith("10_tavern")
-                    || shotId.StartsWith("11_gate") || shotId.StartsWith("12_stables") || shotId.StartsWith("13_hire")
-                    || shotId.StartsWith("14_map") || shotId.StartsWith("15_living") || shotId.StartsWith("16_lore")
-                    || shotId.StartsWith("17_fog") || shotId.StartsWith("18_sarn_tease"));
+                && (shotId == "01_sandstorm" || shotId == "03_buy_kharun" || shotId == "04_road_rival"
+                    || shotId == "05_sell_draven" || shotId == "06_heat" || shotId == "07_storm_stretch"
+                    || shotId == "08_event_choice" || shotId == "09_buy_contraband" || shotId == "10_tavern_sale"
+                    || shotId == "11_gate_inspection" || shotId == "12_stables" || shotId == "13_duzhu_road"
+                    || shotId == "14_hire_agent" || shotId == "15_map_rivals" || shotId == "16_living_lumber"
+                    || shotId == "17_lore_book" || shotId == "18_fog_night" || shotId == "19_sarn_heirloom"
+                    || shotId == "20_profit_sales");
+        }
+
+        static bool LaunchTownShot(string shotId)
+        {
+            switch (shotId)
+            {
+                case "03_buy_kharun":
+                case "05_sell_draven":
+                case "09_buy_contraband":
+                case "10_tavern_sale":
+                case "11_gate_inspection":
+                case "12_stables":
+                case "14_hire_agent":
+                case "15_map_rivals":
+                case "16_living_lumber":
+                case "17_lore_book":
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        void TrailerOpenTownAfterArrival()
+        {
+            // Normal arrival opens the Gates. The action screen follows after that arrival is on screen.
+            NoteTrailer("arrive");
+            speakerVisit = "";
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Gates;
+            trailerTownOpened = false;
+            FinishShot();
+            QuietStoreTips();
+        }
+
+        void TrailerOpenTownAction()
+        {
+            if (trailerTownOpened || session == null || session.Traveling || !LaunchTownShot(trailerShot))
+                return;
+            if (trailerShot == "11_gate_inspection")
+            {
+                trailerTownOpened = true;
+                return;
+            }
+
+            if (trailerFrame < TrailerAt(3.2d))
+                return;
+            trailerTownOpened = true;
+            speakerVisit = "";
+            switch (trailerShot)
+            {
+                case "03_buy_kharun":
+                case "05_sell_draven":
+                case "09_buy_contraband":
+                    page = Page.Market;
+                    break;
+                case "16_living_lumber":
+                    page = Page.Market;
+                    SelectShop(GoodId.LivingLumber);
+                    break;
+                case "10_tavern_sale":
+                    DismissInspectionForShot();
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Tavern;
+                    session.NoteTavernEntry();
+                    break;
+                case "14_hire_agent":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Tavern;
+                    session.NoteTavernEntry();
+                    break;
+                case "12_stables":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Stables;
+                    break;
+                case "15_map_rivals":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Gates;
+                    session.ShotShowNpcTokens();
+                    AskRoad(PlaceId.Draven);
+                    break;
+                case "17_lore_book":
+                    page = Page.Market;
+                    logbookOpen = false;
+                    loreOpen = true;
+                    loreTab = 0;
+                    lorePick = (int)GoodId.LivingLumber;
+                    loreRowsFor = -1;
+                    break;
+                default:
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Gates;
+                    break;
+            }
+
+            FinishShot();
+            QuietStoreTips();
         }
 
         void TrailerSelectCheap()
@@ -1404,29 +1650,29 @@ namespace Caravans.Play
                 case "10_sandstorm_in":
                     return 420;
                 // Launch trailer, editor-only.
-                case "01_sandstorm_open":
                 case "02_title":
-                    return 180;
-                case "04_road_to_draven":
-                case "06_heat_water":
-                case "07_storm_days":
+                    return 540;
+                case "01_sandstorm":
+                case "03_buy_kharun":
+                case "04_road_rival":
+                case "05_sell_draven":
+                case "06_heat":
+                case "07_storm_stretch":
                 case "09_buy_contraband":
                 case "10_tavern_sale":
-                case "11_gate_inspection":
-                case "13_hire_agent":
-                case "14_map_rivals":
-                case "15_living_lumber":
-                case "16_lore_book":
-                case "17_fog_night":
-                case "18_sarn_tease":
-                case "19_end_card":
-                    return 240;
-                case "03_buy_kharun":
-                case "05_sell_draven":
-                case "12_stables_upgrade":
-                    return 300;
+                case "12_stables":
+                case "13_duzhu_road":
+                case "14_hire_agent":
+                case "15_map_rivals":
+                case "16_living_lumber":
+                case "17_lore_book":
+                case "18_fog_night":
+                    return 720;
                 case "08_event_choice":
-                    return 360;
+                case "11_gate_inspection":
+                case "19_sarn_heirloom":
+                case "20_profit_sales":
+                    return 600;
                 default:
                     return 0;
             }

@@ -141,8 +141,9 @@ namespace Caravans.Play
                 return;
 #if UNITY_EDITOR
             // Trailer remake, editor-only. A speaker band would cover the caravan or the ledger.
+            // Launch trailer tavern takes keep the keeper, even though capture quiets store tips.
             if (TravelRoad.BarePicture || remakeQuietSpeaker
-                || (shotStore && plazaSpot == PlazaSpot.Tavern))
+                || (shotStore && plazaSpot == PlazaSpot.Tavern && !LaunchTrailerShot(trailerShot)))
             {
                 speakerRoot.gameObject.SetActive(false);
                 return;

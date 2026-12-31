@@ -311,6 +311,7 @@ namespace Caravans.Play
             float x = origin.x + JuiceShift(pop);
             float y = origin.y + ease * rise;
             pop.Rect.anchoredPosition = new Vector2(x, y);
+            KeepBelowTopBar(pop.Rect);
             float fadeStart = JuiceLife * 0.6f;
             float alpha = 1f;
             if (pop.Age > fadeStart)
@@ -426,6 +427,7 @@ namespace Caravans.Play
             }
 
             profitRoot.localScale = new Vector3(scale, scale, 1f);
+            KeepBelowTopBar(profitRoot);
             float fadeStart = ProfitLife * 0.7f;
             float alpha = 1f;
             if (profitAge > fadeStart)
@@ -521,6 +523,23 @@ namespace Caravans.Play
             Vector3 world = corners[corner];
             Vector2 screen = RectTransformUtility.WorldToScreenPoint(null, world);
             return RectTransformUtility.ScreenPointToLocalPointInRectangle(host, screen, null, out local);
+        }
+
+        // The market sheets run up under the top bar, so a plate that starts on the caravan title would hide there.
+        void KeepBelowTopBar(RectTransform rect)
+        {
+            if (rect == null || topBar == null)
+                return;
+            Vector2 barBottom;
+            Vector2 plateTop;
+            if (!HostCorner(topBar, 0, out barBottom) || !HostCorner(rect, 1, out plateTop))
+                return;
+            float limit = barBottom.y - 4f;
+            if (plateTop.y <= limit)
+                return;
+            Vector2 pos = rect.anchoredPosition;
+            pos.y -= plateTop.y - limit;
+            rect.anchoredPosition = pos;
         }
 
         void NoteSaleProfit(ref int profit, ref bool known)

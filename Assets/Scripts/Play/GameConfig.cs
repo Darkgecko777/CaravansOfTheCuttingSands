@@ -464,6 +464,20 @@ namespace Caravans.Play
             return name + "\n" + typeText + "\n" + phrase;
         }
 
+        public static bool IsAmbientLine(string line)
+        {
+            EnsureLoaded();
+            if (string.IsNullOrEmpty(line) || ambientRoadLines == null || ambientRoadLines.lines == null)
+                return false;
+            for (int i = 0; i < ambientRoadLines.lines.Length; i++)
+            {
+                if (ambientRoadLines.lines[i] != null && ambientRoadLines.lines[i].text == line)
+                    return true;
+            }
+
+            return false;
+        }
+
         public static string AmbientLine(string biome, string weather, string season, string last, int pick)
         {
             EnsureLoaded();

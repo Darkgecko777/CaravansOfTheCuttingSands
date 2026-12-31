@@ -40,7 +40,7 @@ public static class TrailerCapture
     const int Height = 1080;
     const int StormSeed = 4765690;
     const double WaitSeconds = 40d;
-    const double FileSeconds = 10d;
+    const double FileSeconds = 30d;
     const double StallSeconds = 20d;
 
     enum Phase { Wait, Apply, Settle, Record, WaitFile }
@@ -134,30 +134,33 @@ public static class TrailerCapture
     // Launch trailer, editor-only. Store clips stay on their own menu.
     static readonly Shot[] RemakeShots =
     {
-        Launch("01", "sandstorm_open", false, 3f, "A heavy sandstorm already on the road, the caravan pushing through. First frame, no pre-roll calm.", null, null, new[] { "Cross the Cutting Sands." }),
-        Launch("02", "title", true, 3f, "The title wordmark on the title screen background, with no menu showing.", null, null, new[] { "Every road has a price." }),
-        Launch("03", "buy_kharun", false, 5f, "Kharûn market: select a cheap good, then Buy several times. Coin falls, and the cargo pips rise.", new[] { "1.0", "1.6", "2.2", "2.8" }, new[] { "SelectShop", "PressBuy()", "PressBuy()", "PressBuy()" }, new[] { "Buy where it's cheap." }),
-        Launch("04", "road_to_draven", false, 4f, "Clear day road toward Draven, with a rival passing fully faded in.", new[] { "1.0" }, new[] { "PlayRivalPass" }, new[] { "Sell where it's scarce." }),
-        Launch("05", "sell_draven", false, 5f, "Draven market: sell the same good at a profit, and coin rises.", new[] { "1.0", "2.0" }, new[] { "SelectWagon(0)", "PressSell()" }, new[] { "Prices shift with every crate you move." }),
-        Launch("06", "heat_water", false, 4f, "Heavy heat on the road, with the water counter visibly dropping.", null, null, new[] { "Heat drains your water." }),
-        Launch("07", "storm_days", false, 4f, "A sandstorm closing in, with the travel time stretching.", null, null, new[] { "Sandstorms cost you days." }),
-        Launch("08", "event_choice", false, 6f, "A travel event card: pick a choice, then show the result.", new[] { "1.2", "3.2" }, new[] { "ResolveOutcome", "result" }, new[] { "Every event is a choice, and every choice costs something." }),
-        Launch("09", "buy_contraband", false, 4f, "Ghorath market: buy Dream Lotus Nectar.", new[] { "1.0", "1.8" }, new[] { "SelectShop(DreamLotusNectar)", "PressBuy()" }, new[] { "Some goods are banned." }),
-        Launch("10", "tavern_sale", false, 4f, "A tavern in a town where Dream Lotus Nectar is banned: sell it, and coin jumps.", new[] { "1.4" }, new[] { "TryTavernSell(DreamLotusNectar)" }, new[] { "Taverns pay well for them." }),
-        Launch("11", "gate_inspection", false, 4f, "Force an inspection at a gate, and show its notice.", null, null, new[] { "Gate guards check your cargo." }),
-        Launch("12", "stables_upgrade", false, 5f, "Kharûn Stables: buy a duzhu, then a short cut to it on the road.", new[] { "1.2", "2.4" }, new[] { "TryBuyMount(duzhu)", "Depart(Kaleth)" }, new[] { "Upgrade from thrask to duzhu to pincer." }),
-        Launch("13", "hire_agent", false, 4f, "A tavern hire board: hire an agent.", new[] { "1.4" }, new[] { "HireShownAgent" }, new[] { "Hire agents." }),
-        Launch("14", "map_rivals", false, 4f, "The Gates map with a dotted route lit and rival tokens moving.", null, null, new[] { "Rival caravans chase the same profits." }),
-        Launch("15", "living_lumber", false, 4f, "Zamath market with Living Lumber selected and its eyes visible.", null, null, new[] { "A world of molt-skin, stone coin and living wood." }),
-        Launch("16", "lore_book", false, 4f, "The Lore Book open on a goods entry.", null, null, new[] { "Every good has a story in the Lore Book." }),
-        Launch("17", "fog_night", false, 4f, "Fog rolling in on a night road.", null, null, null),
-        Launch("18", "sarn_tease", false, 4f, "A tavern selling a Sarn Heirloom.", new[] { "1.6" }, new[] { "BuyShownPiece(1)" }, new[] { "Find the Sarn Heirlooms." }),
-        Launch("19", "end_card", true, 4f, "The title background with the logo, then the unaltered UM logo.", null, null, new[] { "Available now on Steam." })
+        Launch("01", "sandstorm", false, 12f, "Heavy sandstorm at full strength from frame one, the caravan pushing through.", null, null, null),
+        Launch("02", "title", true, 9f, "The title wordmark on the title screen background, with no menu showing.", null, null, null),
+        Launch("03", "buy_kharun", false, 12f, "Arrive at Kharûn, then the market. Select a cheap good and Buy several times.", new[] { "4.0", "4.6", "5.2", "5.8" }, new[] { "SelectShop", "PressBuy()", "PressBuy()", "PressBuy()" }, null),
+        Launch("04", "road_rival", false, 12f, "Clear day road with a rival passing fully faded in. No chatter slip.", new[] { "3.0" }, new[] { "PlayRivalPass" }, null),
+        Launch("05", "sell_draven", false, 12f, "Arrive at Draven, then the market. Sell the bought goods one at a time, with the profit line rising.", new[] { "4.0", "4.6", "5.2", "5.8" }, new[] { "PressSell()", "PressSell()", "PressSell()", "PressSell()" }, null),
+        Launch("06", "heat", false, 12f, "Heavy heat on the road, with the water counter dropping.", null, null, null),
+        Launch("07", "storm_stretch", false, 12f, "Heavy sandstorm at full strength from frame one, with the travel time stretching.", null, null, null),
+        Launch("08", "event_choice", false, 10f, "A travel event card: pick a choice, then show the result.", new[] { "3.2" }, new[] { "ResolveOutcome" }, null),
+        Launch("09", "buy_contraband", false, 12f, "Arrive at Ghorath, then the market. Buy Dream Lotus Nectar.", new[] { "4.0", "4.8" }, new[] { "SelectShop(DreamLotusNectar)", "PressBuy()" }, null),
+        Launch("10", "tavern_sale", false, 12f, "Arrive at a town where Dream Lotus Nectar is banned, then the tavern. Quiet trade shows the nectar, then sell it.", new[] { "4.5" }, new[] { "TryTavernSell(DreamLotusNectar)" }, null),
+        Launch("11", "gate_inspection", false, 10f, "Arrive with banned cargo. A forced inspection at the Gates shows its notice.", null, null, null),
+        Launch("12", "stables", false, 12f, "Arrive at Kharûn, then the stables. Buy a duzhu.", new[] { "4.2" }, new[] { "TryBuyMount(duzhu)" }, null),
+        Launch("13", "duzhu_road", false, 12f, "Day road with the new duzhu.", null, null, null),
+        Launch("14", "hire_agent", false, 12f, "Arrive at Kharûn, then a tavern hire board: hire an agent.", new[] { "4.4" }, new[] { "HireShownAgent" }, null),
+        Launch("15", "map_rivals", false, 12f, "Arrive at Kharûn, then the Gates map with a dotted route lit and rival tokens moving.", null, null, null),
+        Launch("16", "living_lumber", false, 12f, "Arrive at Zamath, then the market with Living Lumber selected and its eyes visible.", null, null, null),
+        Launch("17", "lore_book", false, 12f, "Arrive at Kharûn, then the Lore Book on a goods entry, then flip to a second one.", new[] { "6.0" }, new[] { "PickLoreRow" }, null),
+        Launch("18", "fog_night", false, 12f, "Fog rolling in on a night road.", null, null, null),
+        Launch("19", "sarn_heirloom", false, 10f, "Kharûn tavern with the Sarn Heirloom offer, then Buy.", new[] { "3.0" }, new[] { "BuyShownPiece" }, null),
+        Launch("20", "profit_sales", false, 10f, "Zamath market. Sell a profitable load one unit at a time so the rising profit text stacks.", new[] { "1.2", "1.8", "2.4", "3.0", "3.6", "4.2", "4.8", "5.4" }, new[] { "PressSell()", "PressSell()", "PressSell()", "PressSell()", "PressSell()", "PressSell()", "PressSell()", "PressSell()" }, null)
     };
 
     static bool updateHooked;
     static bool modeHooked;
     static bool failed;
+    static bool weatherRetryUsed;
+    static string weatherFailNotes = string.Empty;
     static int step;
     static Phase phase;
     static double stepStart;
@@ -253,7 +256,7 @@ public static class TrailerCapture
         }
 
         SessionState.SetString(SetKey, "launch");
-        SessionState.SetString(FolderRelKey, "Recordings/Trailer_Dec30");
+        SessionState.SetString(FolderRelKey, "Recordings/TrailerRaw_Dec30");
         SessionState.SetString(OnlyKey, only ?? "");
         SessionState.SetBool(SkipPrepareKey, !string.IsNullOrEmpty(only));
         if (EditorApplication.isPlaying)
@@ -285,6 +288,8 @@ public static class TrailerCapture
         try
         {
             failed = false;
+            weatherRetryUsed = false;
+            weatherFailNotes = string.Empty;
             bool skipPrepare = SessionState.GetBool(SkipPrepareKey, false);
             if (!skipPrepare)
                 PrepareFolder();
@@ -659,16 +664,12 @@ public static class TrailerCapture
             TitleScreen title = UnityEngine.Object.FindAnyObjectByType<TitleScreen>();
             if (title != null && RemakeRun)
                 title.ShotTrailerLook(shot.Id);
-            if (RemakeRun)
-                TrailerCaption.Begin(shot.Id);
         }
         else
         {
             PlayPresenter play = FindPlay();
             play.TrailerStartFrames();
             fingerprintStart = play.TrailerFingerprint;
-            if (RemakeRun)
-                TrailerCaption.Begin(shot.Id);
         }
 
         phase = Phase.Record;
@@ -781,12 +782,61 @@ public static class TrailerCapture
 
         if (!FileSettled(pendingFile))
             return;
+        if (RetryWeatherTake())
+            return;
         Next();
+    }
+
+    static bool WeatherTake(Shot shot)
+    {
+        return shot.Id == "01_sandstorm" || shot.Id == "06_heat" || shot.Id == "07_storm_stretch" || shot.Id == "18_fog_night";
+    }
+
+    static bool RetryWeatherTake()
+    {
+        Shot shot = ActiveShots()[step];
+        if (!WeatherTake(shot))
+        {
+            weatherRetryUsed = false;
+            return false;
+        }
+
+        PlayPresenter play = FindPlay();
+        bool ok = play != null && play.TrailerWeatherOk;
+        if (ok)
+        {
+            weatherRetryUsed = false;
+            return false;
+        }
+
+        string note = play == null ? shot.Id + ": play closed" : play.TrailerWeatherNote;
+        if (!weatherRetryUsed)
+        {
+            weatherRetryUsed = true;
+            UnityEngine.Debug.Log("Trailer weather retry for " + shot.Id + ". " + note);
+            phase = Phase.Wait;
+            confirmed = false;
+            havePreviousPlay = false;
+            stepStart = EditorApplication.timeSinceStartup;
+            anchorFrame = -1;
+            return true;
+        }
+
+        if (!string.IsNullOrEmpty(note))
+        {
+            if (!string.IsNullOrEmpty(weatherFailNotes))
+                weatherFailNotes += "; ";
+            weatherFailNotes += note;
+        }
+
+        weatherRetryUsed = false;
+        return false;
     }
 
     static void Next()
     {
         step++;
+        weatherRetryUsed = false;
         phase = Phase.Wait;
         confirmed = false;
         havePreviousPlay = false;
@@ -802,8 +852,10 @@ public static class TrailerCapture
         WriteManifest();
         if (!RemakeRun)
             JoinStoreTrailer();
-        string written = RemakeRun ? "Recordings/Trailer_Dec30/." : "Recordings/Store_Dec10/.";
+        string written = RemakeRun ? "Recordings/TrailerRaw_Dec30/." : "Recordings/Store_Dec10/.";
         UnityEngine.Debug.Log("Trailer capture wrote " + ActiveShots().Length + " clips to " + written);
+        if (!string.IsNullOrEmpty(weatherFailNotes))
+            UnityEngine.Debug.LogWarning("Trailer weather still failed after one retry. " + weatherFailNotes);
         SessionState.SetString(RunKey, "done");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
         RestoreSize();

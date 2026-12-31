@@ -285,6 +285,16 @@ namespace Caravans.Play
                 return;
             trailerStormHour = -1f;
             ApplyLegWeather(WeatherKind.Sandstorm, trailerStormHeavy);
+            int n = legSegments;
+            if (n < 1)
+                n = 1;
+            if (n > MaxRoadSegments)
+                n = MaxRoadSegments;
+            for (int s = 0; s < n; s++)
+            {
+                legKinds[s] = WeatherKind.Sandstorm;
+                legHeavies[s] = trailerStormHeavy;
+            }
         }
 
         float HoursUntilLegWeather()

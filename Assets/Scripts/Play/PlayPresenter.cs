@@ -405,13 +405,17 @@ namespace Caravans.Play
             SyncTravelScene();
             bool arrived = wasTraveling && !session.Traveling;
 #if UNITY_EDITOR
-            if (Caravans.FrontDoor.TrailerClock.Active)
+            if (Caravans.FrontDoor.TrailerClock.Active && !TrailerTownArrival)
                 arrived = false;
 #endif
             if (arrived)
             {
                 page = Page.Plaza;
                 plazaSpot = PlazaSpot.Gates;
+#if UNITY_EDITOR
+                if (Caravans.FrontDoor.TrailerClock.Active)
+                    TrailerOpenTownAfterArrival();
+#endif
             }
 
             rumourClosedThisFrame = false;

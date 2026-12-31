@@ -116,7 +116,24 @@ namespace Caravans.Play
             if (!ShotPlaceWeather(kind, CaravanPoint, 0.12f))
                 return false;
             DebugSetWeather(kind, heavy);
+            TrailerPinLegWeather(kind, heavy);
             return WeatherAt(CaravanPoint) == kind && LegHeavy == (heavy && kind != WeatherKind.Clear);
+        }
+
+        // A 12 s road take can cross a weather segment. Pin the forced kind on every segment so CatchLegWeather keeps it.
+        void TrailerPinLegWeather(WeatherKind kind, bool heavy)
+        {
+            bool on = heavy && kind != WeatherKind.Clear;
+            int n = legSegments;
+            if (n < 1)
+                n = 1;
+            if (n > MaxRoadSegments)
+                n = MaxRoadSegments;
+            for (int s = 0; s < n; s++)
+            {
+                legKinds[s] = kind;
+                legHeavies[s] = on;
+            }
         }
 
         bool trailerStormHeavy;
@@ -495,7 +512,7 @@ namespace Caravans.Play
                     TrailerPinClock();
                     return true;
                 // Launch trailer, editor-only.
-                case "01_sandstorm_open":
+                case "01_sandstorm":
                     SuppressEncounters = true;
                     if (!TrailerHoldRoad(PlaceId.Draven, 1, 0.28f, 1, 11f, 1))
                         return false;
@@ -507,10 +524,10 @@ namespace Caravans.Play
                 case "03_buy_kharun":
                     stacks.Clear();
                     SetCoin(600);
-                    TrailerSetClock(1, EconomyRates.MorningHour);
-                    ShotDockAt(PlaceId.Kharun);
-                    return CargoCount == 0 && Coin == 600 && Dock == PlaceId.Kharun;
-                case "04_road_to_draven":
+                    if (!TrailerNearArrival(PlaceId.Draven, PlaceId.Kharun, 1, EconomyRates.MorningHour, 1))
+                        return false;
+                    return Traveling && LegDestination == PlaceId.Kharun && CargoCount == 0 && Coin == 600;
+                case "04_road_rival":
                     SuppressEncounters = true;
                     if (!TrailerHoldRoad(PlaceId.Draven, 1, 0.32f, 1, 13.5f, 1))
                         return false;
@@ -518,8 +535,10 @@ namespace Caravans.Play
                     TrailerKeepPicture();
                     return Traveling && LegDestination == PlaceId.Draven && WeatherAt(CaravanPoint) == WeatherKind.Clear;
                 case "05_sell_draven":
-                    return TrailerGiveBought(PlaceId.Draven, 3, 20);
-                case "06_heat_water":
+                    if (!TrailerNearArrival(PlaceId.Kharun, PlaceId.Draven, 1, EconomyRates.MorningHour, 1))
+                        return false;
+                    return TrailerGiveBoughtKeepRoad(4, 20);
+                case "06_heat":
                     SuppressEncounters = true;
                     if (!TrailerHoldRoad(PlaceId.Draven, 1, 0.30f, 1, 13.5f, 1))
                         return false;
@@ -529,71 +548,80 @@ namespace Caravans.Play
                     TrailerKeepPicture();
                     ClearPasses();
                     return Traveling && LegDestination == PlaceId.Draven && WeatherAt(CaravanPoint) == WeatherKind.Heat && LegHeavy && WaterLitres > 8f;
-                case "07_storm_days":
+                case "07_storm_stretch":
                     SuppressEncounters = true;
-                    if (!TrailerDuzhu() || !TrailerOpenLeg(PlaceId.Draven, 1, 0.22f, 2, 11f))
+                    if (!TrailerDuzhu() || !TrailerHoldRoad(PlaceId.Draven, 1, 0.22f, 2, 11f, 2))
                         return false;
-                    if (!TrailerPlaceIncomingSandstorm())
+                    if (!TrailerForceWeather(WeatherKind.Sandstorm, true))
                         return false;
-                    trailerStormHeavy = true;
-                    TrailerHoldDeparture(1);
                     TrailerKeepPicture();
-                    return Traveling && Pace == 0 && MerchantMountTier == 2 && WeatherAt(CaravanPoint) == WeatherKind.Clear;
+                    ClearPasses();
+                    return Traveling && Pace == 0 && MerchantMountTier == 2 && WeatherAt(CaravanPoint) == WeatherKind.Sandstorm && LegHeavy;
                 case "08_event_choice":
                     if (!TrailerPauseOnRoad(PlaceId.Draven, 0.45f, 11f))
                         return false;
                     ShotEncounter("TE-BL-02");
                     return EncounterPending && EncounterId == "TE-BL-02" && EncounterChoiceCount >= 1;
                 case "09_buy_contraband":
-                    ShotDockAt(PlaceId.Ghorath);
                     stacks.Clear();
                     SetCoin(800);
-                    TrailerSetClock(1, EconomyRates.MorningHour);
-                    return !Traveling && Dock == PlaceId.Ghorath && StockOf(PlaceId.Ghorath, GoodId.DreamLotusNectar) > 0 && Coin >= BuyCost(PlaceId.Ghorath, GoodId.DreamLotusNectar);
+                    if (!TrailerNearArrival(PlaceId.Moraq, PlaceId.Ghorath, 1, EconomyRates.MorningHour, 1))
+                        return false;
+                    return Traveling && LegDestination == PlaceId.Ghorath && StockOf(PlaceId.Ghorath, GoodId.DreamLotusNectar) > 0 && Coin >= BuyCost(PlaceId.Ghorath, GoodId.DreamLotusNectar);
                 case "10_tavern_sale":
-                    ShotDockAt(PlaceId.Kharun);
                     stacks.Clear();
                     GiveCargo(GoodId.DreamLotusNectar, 1f);
                     SetCoin(400);
-                    TrailerSetClock(1, EconomyRates.MorningHour);
-                    return !Traveling && Dock == PlaceId.Kharun && CargoOf(GoodId.DreamLotusNectar) > 0 && CanTavernSell(GoodId.DreamLotusNectar);
+                    ForceInspection(InspectionForce.Pass);
+                    if (!TrailerNearArrival(PlaceId.Draven, PlaceId.Kharun, 1, EconomyRates.MorningHour, 1))
+                        return false;
+                    return Traveling && LegDestination == PlaceId.Kharun && CargoOf(GoodId.DreamLotusNectar) > 0;
                 case "11_gate_inspection":
-                    ShotDockAt(PlaceId.Kharun);
                     stacks.Clear();
                     GiveCargo(GoodId.DreamLotusNectar, 1f);
                     SetCoin(800);
                     ForceInspection(InspectionForce.Fine);
-                    ShotArrive(PlaceId.Kharun);
-                    return !Traveling && Dock == PlaceId.Kharun && !string.IsNullOrEmpty(InspectionNotice);
-                case "12_stables_upgrade":
-                    ShotDockAt(PlaceId.Kharun);
+                    if (!TrailerNearArrival(PlaceId.Draven, PlaceId.Kharun, 1, EconomyRates.MorningHour, 1))
+                        return false;
+                    return Traveling && LegDestination == PlaceId.Kharun && CargoOf(GoodId.DreamLotusNectar) > 0;
+                case "12_stables":
                     TrailerThrask();
                     TrailerEnsureDuzhuOffer();
                     SetCoin(2000);
                     FillKit();
-                    TrailerSetClock(1, EconomyRates.MorningHour);
-                    return !Traveling && Dock == PlaceId.Kharun && Coin >= 800 && MerchantMountTier == 1;
-                case "13_hire_agent":
-                    ShotDockAt(PlaceId.Kharun);
+                    if (!TrailerNearArrival(PlaceId.Draven, PlaceId.Kharun, 1, EconomyRates.MorningHour, 1))
+                        return false;
+                    return Traveling && LegDestination == PlaceId.Kharun && Coin >= 800 && MerchantMountTier == 1;
+                case "13_duzhu_road":
+                    SuppressEncounters = true;
+                    if (!TrailerDuzhu() || !TrailerHoldRoad(PlaceId.Kaleth, 1, 0.40f, 1, 13.5f, 2))
+                        return false;
+                    ClearPasses();
+                    TrailerKeepPicture();
+                    return Traveling && LegDestination == PlaceId.Kaleth && MerchantMountTier == 2 && WeatherAt(CaravanPoint) == WeatherKind.Clear;
+                case "14_hire_agent":
                     ShotClearAgents();
                     ShotOfferAgent("Haggler");
                     SetCoin(Mathf.Max(800, AgentHireCost("Haggler") + 200));
-                    return !Traveling && Dock == PlaceId.Kharun && !AgentHired("Haggler") && Coin >= AgentHireCost("Haggler");
-                case "14_map_rivals":
-                    ShotDockAt(PlaceId.Kharun);
+                    if (!TrailerNearArrival(PlaceId.Draven, PlaceId.Kharun, 1, EconomyRates.MorningHour, 1))
+                        return false;
+                    return Traveling && LegDestination == PlaceId.Kharun && !AgentHired("Haggler") && Coin >= AgentHireCost("Haggler");
+                case "15_map_rivals":
                     FillKit();
                     ShotShowNpcTokens();
-                    TrailerSetClock(1, EconomyRates.MorningHour);
-                    return !Traveling && Dock == PlaceId.Kharun && CanTakeRoad();
-                case "15_living_lumber":
-                    ShotDockAt(PlaceId.Zamath);
-                    TrailerSetClock(1, EconomyRates.MorningHour);
-                    return !Traveling && Dock == PlaceId.Zamath;
-                case "16_lore_book":
-                    ShotDockAt(PlaceId.Kharun);
+                    if (!TrailerNearArrival(PlaceId.Draven, PlaceId.Kharun, 1, EconomyRates.MorningHour, 1))
+                        return false;
+                    return Traveling && LegDestination == PlaceId.Kharun;
+                case "16_living_lumber":
+                    if (!TrailerNearArrival(PlaceId.Kaleth, PlaceId.Zamath, 1, EconomyRates.MorningHour, 1))
+                        return false;
+                    return Traveling && LegDestination == PlaceId.Zamath;
+                case "17_lore_book":
                     ShotDressLore();
-                    return !Traveling && LoreGoodOpen(GoodId.LivingLumber);
-                case "17_fog_night":
+                    if (!TrailerNearArrival(PlaceId.Draven, PlaceId.Kharun, 1, EconomyRates.MorningHour, 1))
+                        return false;
+                    return Traveling && LegDestination == PlaceId.Kharun && LoreGoodOpen(GoodId.LivingLumber) && LoreGoodOpen(GoodId.ShimmersteelJars);
+                case "18_fog_night":
                     SuppressEncounters = true;
                     if (!TrailerHoldRoad(PlaceId.Draven, 1, 0.30f, 1, 22f, 1))
                         return false;
@@ -602,11 +630,21 @@ namespace Caravans.Play
                     TrailerPinClock();
                     TrailerKeepPicture();
                     ClearPasses();
-                    return Traveling && LegDestination == PlaceId.Draven && WeatherAt(CaravanPoint) == WeatherKind.Fog;
-                case "18_sarn_tease":
+                    return Traveling && LegDestination == PlaceId.Draven && WeatherAt(CaravanPoint) == WeatherKind.Fog && LegHeavy;
+                case "19_sarn_heirloom":
+                    SuppressEncounters = true;
                     ShotDockAt(PlaceId.Kharun);
                     SetCoin(2000);
-                    return MapPieceOnSale(1) && !MapPieceOwned(1);
+                    TrailerSetClock(1, EconomyRates.MorningHour);
+                    return !Traveling && Dock == PlaceId.Kharun && Coin >= 600 && MapPieceOnSale(1) && !MapPieceOwned(1);
+                case "20_profit_sales":
+                    SuppressEncounters = true;
+                    if (!TrailerDuzhu())
+                        return false;
+                    ShotDockAt(PlaceId.Zamath);
+                    TrailerSetClock(1, EconomyRates.MorningHour);
+                    FillKit();
+                    return !Traveling && Dock == PlaceId.Zamath && TrailerGiveBoughtHere(8, 20);
                 default:
                     return false;
             }
@@ -866,6 +904,118 @@ namespace Caravans.Play
                 return false;
             TrailerHoldDeparture(pace);
             return Traveling && Pace == 0 && LegDestination == dest && MerchantMountTier == tier;
+        }
+
+        bool TrailerNearArrival(PlaceId origin, PlaceId dest, int day, float hour, int tier)
+        {
+            SuppressEncounters = true;
+            ShotDockAt(origin);
+            if (tier >= 2)
+            {
+                if (!TrailerDuzhu())
+                    return false;
+            }
+            else if (!TrailerThrask())
+                return false;
+            FillKit();
+            TrailerSetClock(day, hour);
+            ChooseRoadPace(RoadPace.Steady);
+            if (!DepartTo(dest))
+                return false;
+            ChoosePace(1);
+            TrailerParkClear();
+            int guard = 0;
+            while (Traveling && TrailerRemainSeconds() > 2.05f && guard++ < 20000)
+            {
+                TrailerQuietRoad();
+                float before = TravelDistance;
+                Tick(1f / 60f);
+                if (TravelDistance <= before + 0.0000001f)
+                    break;
+                if (!Traveling || CampPending || EncounterPending)
+                    break;
+            }
+
+            if (!Traveling || CampPending || EncounterPending)
+                return false;
+            TrailerSetClock(day, hour);
+            TrailerParkClear();
+            TrailerHoldDeparture(1);
+            TrailerKeepPicture();
+            ClearPasses();
+            return Traveling && Pace == 0 && LegDestination == dest && MerchantMountTier == tier && TrailerRemainSeconds() <= 2.2f;
+        }
+
+        float TrailerRemainSeconds()
+        {
+            if (!Traveling || edgeLength <= 0.000001f)
+                return 0f;
+            float room = edgeLength - TravelDistance;
+            if (room < 0f)
+                room = 0f;
+            float hours = HoursForDistance(room);
+            float pace = Pace <= 0 ? 1f : Pace;
+            return hours / TravelScale.BaseLegHours * TravelScale.RealSeconds / pace;
+        }
+
+        bool TrailerGiveBoughtKeepRoad(int count, int profit)
+        {
+            stacks.Clear();
+            int given = 0;
+            PlaceId place = LegDestination;
+            for (int i = 0; i < WorldIds.GoodCount && given < count; i++)
+            {
+                GoodId good = (GoodId)i;
+                if (!Sells(place, good))
+                    continue;
+                TrailerGiveCargo(good, 1f, 0);
+                int index = CargoCount - 1;
+                int worth = SellValueAt(index);
+                if (worth <= profit)
+                {
+                    stacks.RemoveAt(index);
+                    continue;
+                }
+
+                CargoUnit unit = stacks[index];
+                unit.Basis = worth - profit;
+                stacks[index] = unit;
+                given++;
+            }
+
+            Touch();
+            return Traveling && given == count;
+        }
+
+        bool TrailerGiveBoughtHere(int count, int profit)
+        {
+            stacks.Clear();
+            int given = 0;
+            PlaceId place = Dock;
+            for (int i = 0; i < WorldIds.GoodCount && given < count; i++)
+            {
+                GoodId good = (GoodId)i;
+                if (!Sells(place, good))
+                    continue;
+                if (CargoSpace() + EconomyCatalog.Space(good) > CargoSpaceCap)
+                    continue;
+                TrailerGiveCargo(good, 1f, 0);
+                int index = CargoCount - 1;
+                int worth = SellValueAt(index);
+                if (worth <= profit)
+                {
+                    stacks.RemoveAt(index);
+                    continue;
+                }
+
+                CargoUnit unit = stacks[index];
+                unit.Basis = worth - profit;
+                stacks[index] = unit;
+                given++;
+            }
+
+            Touch();
+            return !Traveling && given == count;
         }
 
         bool TrailerPauseOnRoad(PlaceId dest, float fraction, float hour)
