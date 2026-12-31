@@ -47,7 +47,7 @@ public sealed class PlaytestReport
     public void WriteSummary(bool finished, int runsPerStyle, int maxDays, string note)
     {
         var text = new StringBuilder();
-        text.AppendLine("# Playtest bots v2, 30 December 2026");
+        text.AppendLine("# Playtest bots v3, 30 December 2026");
         text.AppendLine();
         text.AppendLine(finished ? "The batch finished." : "The batch is still writing. This summary covers the runs finished so far.");
         text.AppendLine();
@@ -614,24 +614,40 @@ public sealed class PlaytestReport
 
     void WriteCompare(StringBuilder text)
     {
-        text.AppendLine("## v1 and v2");
+        text.AppendLine("## v2 and v3");
         text.AppendLine();
-        text.AppendLine("| Style | v1 deaths | v2 deaths | v1 coin d10 | v2 coin d10 | v1 coin d25 | v2 coin d25 | v1 coin d50 | v2 coin d50 | v1 coin d100 | v2 coin d100 | v1 Sarn | v2 Sarn | v1 mounts | v2 mounts | v1 agents | v2 agents |");
-        text.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+        V2Snap v2 = ReadV2Snap();
+        List<int> gaps = AllGaps();
+        List<int> profits = AllProfits();
+        List<int> buyout = AllBuyoutDays();
+        List<int> flood = AllFloodDays();
+        gaps.Sort();
+        profits.Sort();
+        buyout.Sort();
+        flood.Sort();
+        text.AppendLine("| Measure | v2 | v3 |");
+        text.AppendLine("| --- | --- | --- |");
+        text.AppendLine("| neighbouring buy-price gap, median | " + v2.GapMedian + " | " + DayPct(gaps, 0.5f) + " |");
+        text.AppendLine("| neighbouring buy-price gap, 90th percentile | " + v2.GapP90 + " | " + DayPct(gaps, 0.9f) + " |");
+        text.AppendLine("| median profit per trade leg | " + v2.ProfitMedian + " | " + DayPct(profits, 0.5f) + " |");
+        text.AppendLine("| shelf recovery days after a buy, median | " + v2.BuyMedian + " | " + DayPct(buyout, 0.5f) + " |");
+        text.AppendLine("| shelf recovery days after a buy, 90th percentile | " + v2.BuyP90 + " | " + DayPct(buyout, 0.9f) + " |");
+        text.AppendLine("| shelf recovery days after a sale, median | " + v2.SaleMedian + " | " + DayPct(flood, 0.5f) + " |");
+        text.AppendLine("| shelf recovery days after a sale, 90th percentile | " + v2.SaleP90 + " | " + DayPct(flood, 0.9f) + " |");
+        text.AppendLine("| rival units moved per day | " + v2.RivalPerDay + " | " + RivalPerDayText() + " |");
+        text.AppendLine();
+        text.AppendLine("| Style | v2 deaths | v3 deaths | v2 broke | v3 broke | v2 coin d10 | v3 coin d10 | v2 coin d25 | v3 coin d25 |");
+        text.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- | --- |");
         string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
-        List<V1Row> v1 = ReadV1();
+        List<V1Row> prior = ReadPrior("Playtest_Dec30_v2");
         for (int s = 0; s < styles.Length; s++)
         {
             string style = styles[s];
             text.AppendLine("| " + style
-                + " | " + CountDeaths(v1, style) + " | " + CountDeathsV2(style)
-                + " | " + MedianV1(v1, style, 10) + " | " + MedianV2(style, 10)
-                + " | " + MedianV1(v1, style, 25) + " | " + MedianV2(style, 25)
-                + " | " + MedianV1(v1, style, 50) + " | " + MedianV2(style, 50)
-                + " | " + MedianV1(v1, style, 100) + " | " + MedianV2(style, 100)
-                + " | " + CountEnding(v1, style) + " | " + CountEndingV2(style)
-                + " | " + CountMounts(v1, style) + " | " + CountMountsV2(style)
-                + " | " + CountAgents(v1, style) + " | " + CountAgentsV2(style)
+                + " | " + CountDeaths(prior, style) + " | " + CountDeathsV2(style)
+                + " | " + CountBroke(prior, style) + " | " + CountBrokeV3(style)
+                + " | " + MedianV1(prior, style, 10) + " | " + MedianV2(style, 10)
+                + " | " + MedianV1(prior, style, 25) + " | " + MedianV2(style, 25)
                 + " |");
         }
 
@@ -724,6 +740,9 @@ public sealed class PlaytestReport
         int chances = 0;
         int buyNever = 0;
         int floodNever = 0;
+        int buyRefill = 0;
+        int buyRival = 0;
+        int buyPlayer = 0;
         var goods = new Dictionary<string, int>();
         var buyout = new List<int>();
         var flood = new List<int>();
@@ -739,6 +758,9 @@ public sealed class PlaytestReport
             chances += watch.CompeteChances;
             buyNever += watch.BuyoutNever;
             floodNever += watch.FloodNever;
+            buyRefill += watch.BuyoutRefill;
+            buyRival += watch.BuyoutRival;
+            buyPlayer += watch.BuyoutPlayer;
             foreach (KeyValuePair<string, int> pair in watch.RivalGoods)
             {
                 int have;
@@ -773,6 +795,11 @@ public sealed class PlaytestReport
         text.AppendLine("After a player buy, days until that shelf is back to its pre-buy stock: median "
             + DayPct(buyout, 0.5f) + ", 90th percentile " + DayPct(buyout, 0.9f)
             + ". Recovered waits: " + buyout.Count + ". Never recovered: " + buyNever + ".");
+        text.AppendLine("Of the stock that came back after a player buy, " + buyRefill
+            + " units came from the town's own refill and " + buyRival
+            + " units came from rival deliveries"
+            + (buyPlayer > 0 ? ", and " + buyPlayer + " units came from later player sales" : "")
+            + ".");
         text.AppendLine("After a player sale, days until that shelf is back to its pre-sale stock: median "
             + DayPct(flood, 0.5f) + ", 90th percentile " + DayPct(flood, 0.9f)
             + ". Recovered waits: " + flood.Count + ". Never recovered: " + floodNever + ".");
@@ -789,10 +816,12 @@ public sealed class PlaytestReport
         text.AppendLine("- count: " + count + " (`data/config/rivals.json` `masters`)");
         text.AppendLine("- hop limit: " + (GameConfig.Rivals != null ? GameConfig.Rivals.hopLimit : 0)
             + " (`data/config/rivals.json` `hopLimit`, read as `EconomyRates.NpcHopLimit`)");
+        text.AppendLine("- minimum margin: " + EconomyRates.NpcMinMargin.ToString("0.00", CultureInfo.InvariantCulture)
+            + " (`data/config/rivals.json` `minMarginPct`, read as `EconomyRates.NpcMinMargin`); a rival takes a unit only when profit is at least that share of the paid price, and at least 1 coin");
         text.AppendLine("- cargo: " + EconomyRates.WagonSpace + " slots and " + EconomyRates.WagonWeight
             + " weight (`data/config/travel.json` `wagonSpace` and `wagonWeight`, read as `EconomyRates.WagonSpace` and `EconomyRates.WagonWeight`)");
-        text.AppendLine("- decision rule: `CaravanSession.Plan` picks a destination within the hop limit with the best profit per trip hour; `FillLoad` buys profitable units until the rival cap; `SellCargo` sells on arrival; `UnitProfit` uses `BuyPaid` and `Net` with the merchant spread");
-        text.AppendLine("- speed: rivals use `RoadGraph.Hours` with no weather stretch (`CaravanSession.StepNpc`); a sea opening uses `seaHourFloor` in `data/config/travel.json`");
+        text.AppendLine("- decision rule: `CaravanSession.Plan` picks a destination within the hop limit with the best profit per trip hour; `FillLoad` buys units that clear the minimum margin until the rival cap, pricing each further unit of the same good after the units already loaded; `SellCargo` sells on arrival; `UnitProfit` uses the climbing buy price and `Net` with the merchant spread");
+        text.AppendLine("- speed: rivals stretch `RoadGraph.Hours` with the same weather stretch the player gets (`data/config/weather.json` via `Climate` and `TravelScale.TimeScale`), using the weather where the rival is (`CaravanSession.StepNpc`); a sea opening uses `seaHourFloor` in `data/config/travel.json`");
         text.AppendLine();
     }
 
@@ -801,6 +830,175 @@ public sealed class PlaytestReport
         if (sorted.Count == 0)
             return "none";
         return Percentile(sorted, p).ToString(CultureInfo.InvariantCulture);
+    }
+
+    List<int> AllGaps()
+    {
+        var gaps = new List<int>();
+        for (int i = 0; i < runs.Count; i++)
+        {
+            PlaytestWatch watch = runs[i].Watch;
+            if (watch == null)
+                continue;
+            for (int g = 0; g < watch.NeighborGaps.Count; g++)
+                gaps.Add(watch.NeighborGaps[g]);
+        }
+
+        return gaps;
+    }
+
+    List<int> AllProfits()
+    {
+        var profits = new List<int>();
+        for (int i = 0; i < runs.Count; i++)
+        {
+            PlaytestWatch watch = runs[i].Watch;
+            if (watch == null)
+                continue;
+            for (int p = 0; p < watch.TradeProfits.Count; p++)
+                profits.Add(watch.TradeProfits[p]);
+        }
+
+        return profits;
+    }
+
+    List<int> AllBuyoutDays()
+    {
+        var days = new List<int>();
+        for (int i = 0; i < runs.Count; i++)
+        {
+            PlaytestWatch watch = runs[i].Watch;
+            if (watch == null)
+                continue;
+            for (int d = 0; d < watch.BuyoutDays.Count; d++)
+                days.Add(watch.BuyoutDays[d]);
+        }
+
+        return days;
+    }
+
+    List<int> AllFloodDays()
+    {
+        var days = new List<int>();
+        for (int i = 0; i < runs.Count; i++)
+        {
+            PlaytestWatch watch = runs[i].Watch;
+            if (watch == null)
+                continue;
+            for (int d = 0; d < watch.FloodDays.Count; d++)
+                days.Add(watch.FloodDays[d]);
+        }
+
+        return days;
+    }
+
+    string RivalPerDayText()
+    {
+        int units = 0;
+        int days = 0;
+        for (int i = 0; i < runs.Count; i++)
+        {
+            PlaytestWatch watch = runs[i].Watch;
+            if (watch == null)
+                continue;
+            units += watch.RivalUnits;
+            days += Math.Max(1, watch.DaysSeen);
+        }
+
+        if (days == 0)
+            return "none";
+        return (units / (float)days).ToString("0.00", CultureInfo.InvariantCulture);
+    }
+
+    int CountBrokeV3(string style)
+    {
+        int n = 0;
+        for (int i = 0; i < runs.Count; i++)
+        {
+            if (runs[i].Style == style && runs[i].End == "broke")
+                n++;
+        }
+
+        return n;
+    }
+
+    static int CountBroke(List<V1Row> rows, string style)
+    {
+        int n = 0;
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].Style == style && rows[i].End == "broke")
+                n++;
+        }
+
+        return n;
+    }
+
+    sealed class V2Snap
+    {
+        public string GapMedian = "none";
+        public string GapP90 = "none";
+        public string ProfitMedian = "none";
+        public string BuyMedian = "none";
+        public string BuyP90 = "none";
+        public string SaleMedian = "none";
+        public string SaleP90 = "none";
+        public string RivalPerDay = "none";
+    }
+
+    static V2Snap ReadV2Snap()
+    {
+        var snap = new V2Snap();
+        string path = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "Reports", "Playtest_Dec30_v2", "summary.md"));
+        if (!File.Exists(path))
+            return snap;
+        string[] lines = File.ReadAllLines(path);
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string line = lines[i];
+            if (line.StartsWith("- Median profit per trade leg:", StringComparison.Ordinal))
+                snap.ProfitMedian = DigitsAfter(line, ": ");
+            else if (line.StartsWith("Units moved by rivals per day", StringComparison.Ordinal))
+                snap.RivalPerDay = DigitsAfter(line, ": ");
+            else if (line.StartsWith("After a player buy, days until", StringComparison.Ordinal))
+            {
+                snap.BuyMedian = DigitsAfter(line, "median ");
+                snap.BuyP90 = DigitsAfter(line, "90th percentile ");
+            }
+            else if (line.StartsWith("After a player sale, days until", StringComparison.Ordinal))
+            {
+                snap.SaleMedian = DigitsAfter(line, "median ");
+                snap.SaleP90 = DigitsAfter(line, "90th percentile ");
+            }
+            else if (line.StartsWith("Buy-price gap for the same good", StringComparison.Ordinal))
+            {
+                snap.GapMedian = DigitsAfter(line, "median ");
+                snap.GapP90 = DigitsAfter(line, "90th percentile ");
+            }
+        }
+
+        return snap;
+    }
+
+    static string DigitsAfter(string line, string mark)
+    {
+        int at = line.IndexOf(mark, StringComparison.Ordinal);
+        if (at < 0)
+            return "none";
+        at += mark.Length;
+        int end = at;
+        while (end < line.Length && char.IsDigit(line[end]))
+            end++;
+        if (end < line.Length && line[end] == '.' && end + 1 < line.Length && char.IsDigit(line[end + 1]))
+        {
+            end++;
+            while (end < line.Length && char.IsDigit(line[end]))
+                end++;
+        }
+
+        if (end == at)
+            return "none";
+        return line.Substring(at, end - at);
     }
 
     sealed class V1Row
@@ -817,8 +1015,13 @@ public sealed class PlaytestReport
 
     static List<V1Row> ReadV1()
     {
+        return ReadPrior("Playtest_Dec30");
+    }
+
+    static List<V1Row> ReadPrior(string reportName)
+    {
         var rows = new List<V1Row>();
-        string folder = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "Reports", "Playtest_Dec30"));
+        string folder = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "Reports", reportName));
         string runsFile = Path.Combine(folder, "runs.csv");
         string timeFile = Path.Combine(folder, "timeline.csv");
         if (!File.Exists(runsFile))

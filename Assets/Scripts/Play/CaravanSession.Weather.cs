@@ -671,5 +671,58 @@ namespace Caravans.Play
                     return lead + "clear.";
             }
         }
+
+        void RollNpcRoadWeather(NpcCaravan npc)
+        {
+            int segments = TravelEvents.SegmentCount(npc.From, npc.To);
+            if (segments < 1)
+                segments = 1;
+            if (segments > MaxRoadSegments)
+                segments = MaxRoadSegments;
+            npc.WeatherSegs = segments;
+            npc.WeatherSeg = 0;
+            npc.WeatherSet = true;
+            for (int s = 0; s < MaxRoadSegments; s++)
+            {
+                if (s >= segments || pinClearWeather || npcWeatherRandom == null)
+                {
+                    npc.WeatherKinds[s] = WeatherKind.Clear;
+                    npc.WeatherHeavies[s] = false;
+                    continue;
+                }
+
+                bool heavy;
+                string biome = TravelEvents.SegmentTerrain(npc.From, npc.To, s);
+                npc.WeatherKinds[s] = Climate.Roll(biome, Day, npcWeatherRandom, out heavy);
+                npc.WeatherHeavies[s] = heavy && npc.WeatherKinds[s] != WeatherKind.Clear;
+            }
+        }
+
+        void CatchNpcWeather(NpcCaravan npc)
+        {
+            if (!npc.WeatherSet)
+                RollNpcRoadWeather(npc);
+            float progress = npc.EdgeLength <= 0.000001f ? 0f : npc.Distance / npc.EdgeLength;
+            int now = TravelEvents.SegmentIndex(npc.From, npc.To, progress);
+            if (now < 0)
+                now = 0;
+            if (npc.WeatherSegs > 0 && now >= npc.WeatherSegs)
+                now = npc.WeatherSegs - 1;
+            if (now >= MaxRoadSegments)
+                now = MaxRoadSegments - 1;
+            npc.WeatherSeg = now;
+        }
+
+        float NpcLegScale(NpcCaravan npc)
+        {
+            if (pinClearWeather || !npc.WeatherSet)
+                return 1f;
+            int seg = npc.WeatherSeg;
+            if (seg < 0)
+                seg = 0;
+            if (seg >= MaxRoadSegments)
+                seg = MaxRoadSegments - 1;
+            return Mathf.Max(0.01f, TravelScale.TimeScale(npc.WeatherKinds[seg], npc.WeatherHeavies[seg]));
+        }
     }
 }

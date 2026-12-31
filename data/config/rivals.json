@@ -1,5 +1,6 @@
 {
   "hopLimit": 2,
+  "minMarginPct": 0.25,
   "masters": [
     { "name": "Sela", "house": "Kharun", "mount": "duzhu_4", "rider": "D", "lines": ["House Kharûn lent me my caravan in Year 101. I'm buying Bane liver for the Kharûn mint now.", "I'm from Kharûn. They say a price once there, and if they don't want your offer, they push your coin back."] },
     { "name": "Dovan", "house": "Zamath", "mount": "thrask_5", "rider": "A", "lines": ["What are you carrying? In Zamath we ask that before we ask your name.", "I'm hauling Water Witching Rods for House Zamath. The Draven cutters buy them for the deep caves."] },

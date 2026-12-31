@@ -136,6 +136,11 @@ namespace Caravans.Play
             get { return GameConfig.Rivals.hopLimit; }
         }
 
+        public static float NpcMinMargin
+        {
+            get { return GameConfig.Rivals.minMarginPct; }
+        }
+
         public static float SeaHourFloor
         {
             get { return GameConfig.Travel.seaHourFloor; }

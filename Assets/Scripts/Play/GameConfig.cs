@@ -340,7 +340,7 @@ namespace Caravans.Play
                 "townRestHours", "campHours",
                 "rushSpeed", "rushKit", "steadySpeed", "steadyKit", "carefulSpeed", "carefulKit",
                 "dayKit", "pushCost", "pushHours", "pushSpeed");
-            rivals = Read<RivalFile>("rivals.json", "hopLimit", "masters", "name", "house", "mount", "rider");
+            rivals = Read<RivalFile>("rivals.json", "hopLimit", "minMarginPct", "masters", "name", "house", "mount", "rider");
             encounters = Read<EncounterFile>("encounters.json",
                 "baseChance", "carefulOffset", "rushOffset", "floorChance",
                 "fireHourMin", "fireHourMax");
@@ -1033,6 +1033,7 @@ namespace Caravans.Play
     public class RivalFile
     {
         public int hopLimit;
+        public float minMarginPct;
         public RivalMaster[] masters;
     }
 

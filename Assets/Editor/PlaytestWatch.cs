@@ -11,6 +11,8 @@ public sealed class PlaytestWatch
 
     readonly int[,] openStock = new int[WorldIds.PlaceCount, WorldIds.GoodCount];
     readonly int[,] lastStock = new int[WorldIds.PlaceCount, WorldIds.GoodCount];
+    readonly int[,] rivalDelivered = new int[WorldIds.PlaceCount, WorldIds.GoodCount];
+    readonly int[,] playerSold = new int[WorldIds.PlaceCount, WorldIds.GoodCount];
     readonly int[] npcCargo = new int[16 * WorldIds.GoodCount];
     readonly bool[] npcTraveling = new bool[16];
     readonly PlaceId[] npcPlace = new PlaceId[16];
@@ -43,6 +45,9 @@ public sealed class PlaytestWatch
         public int Target;
         public int StartDay;
         public bool Flood;
+        public int Refill;
+        public int Rival;
+        public int Player;
     }
 
     struct RivalBuy
@@ -68,6 +73,9 @@ public sealed class PlaytestWatch
     public int DaysSeen { get { return daysSeen; } }
     public int BuyoutNever { get; private set; }
     public int FloodNever { get; private set; }
+    public int BuyoutRefill { get; private set; }
+    public int BuyoutRival { get; private set; }
+    public int BuyoutPlayer { get; private set; }
     public IList<int> BuyoutDays { get { return buyoutDays; } }
     public IList<int> FloodDays { get { return floodDays; } }
     public IList<int> NeighborGaps { get { return neighborGaps; } }
@@ -147,6 +155,9 @@ public sealed class PlaytestWatch
         int stockAfter = session.StockOf(session.Dock, good);
         if (stockAfter > stockBefore)
             StartWait(session.Dock, good, stockBefore, session.Day, true);
+        int sold = stockAfter - stockBefore;
+        if (sold > 0)
+            playerSold[(int)session.Dock, (int)good] += sold;
     }
 
     public void Finish(CaravanSession session)
@@ -212,7 +223,13 @@ public sealed class PlaytestWatch
             if (wait.Flood)
                 floodDays.Add(days);
             else
+            {
                 buyoutDays.Add(days);
+                BuyoutRefill += wait.Refill;
+                BuyoutRival += wait.Rival;
+                BuyoutPlayer += wait.Player;
+            }
+
             waits.RemoveAt(i);
         }
     }
@@ -236,7 +253,39 @@ public sealed class PlaytestWatch
         for (int p = 0; p < WorldIds.PlaceCount; p++)
         {
             for (int g = 0; g < WorldIds.GoodCount; g++)
-                lastStock[p, g] = session.StockOf((PlaceId)p, (GoodId)g);
+            {
+                int now = session.StockOf((PlaceId)p, (GoodId)g);
+                int rise = now - lastStock[p, g];
+                if (rise > 0)
+                    NoteBuyoutGain((PlaceId)p, (GoodId)g, rise);
+                lastStock[p, g] = now;
+                rivalDelivered[p, g] = 0;
+                playerSold[p, g] = 0;
+            }
+        }
+    }
+
+    void NoteBuyoutGain(PlaceId place, GoodId good, int rise)
+    {
+        int p = (int)place;
+        int g = (int)good;
+        int rival = rivalDelivered[p, g];
+        if (rival > rise)
+            rival = rise;
+        int left = rise - rival;
+        int player = playerSold[p, g];
+        if (player > left)
+            player = left;
+        int refill = left - player;
+        for (int i = 0; i < waits.Count; i++)
+        {
+            ShelfWait wait = waits[i];
+            if (wait.Flood || wait.Place != place || wait.Good != good)
+                continue;
+            wait.Refill += refill;
+            wait.Rival += rival;
+            wait.Player += player;
+            waits[i] = wait;
         }
     }
 
@@ -273,6 +322,8 @@ public sealed class PlaytestWatch
                     rivalGoods[name] = have + gained;
                     rivalBuys.Add(new RivalBuy { Day = session.Day, Place = place, Good = (GoodId)g });
                 }
+                else if (now < was)
+                    rivalDelivered[(int)place, g] += was - now;
 
                 npcCargo[i * WorldIds.GoodCount + g] = now;
             }

@@ -1,0 +1,501 @@
+style,seed,end,death,day,coin,cargo,location,heirlooms,endingDay,ranOutFood,ranOutWater,emptyNote,haggleUses,haggleSaved,fines,confiscations,fineCoin,marketBuy,marketSell,tavernSell,fill,heirloom,mount,agent,eventCoin,exception,impossible
+greedy,1001,death,starvation,21,167,47,Road to Kharûn,0,0,1,1,water on Draven / dock day 7; food on Kaleth-Kharûn / Sandstorm day 21,21,56,0,0,0,605,820,0,463,0,0,0,0,,
+greedy,1002,broke,broke,10,1,0,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Wind day 10,2,2,0,0,0,62,59,0,196,0,200,0,0,,
+greedy,1003,broke,broke,12,7,0,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Sandstorm day 12,3,6,0,0,0,62,136,0,267,0,200,0,0,,item held without being paid for
+greedy,1004,broke,broke,12,5,0,Road to Draven,0,0,1,0,food on Highmark-Draven / Clear day 12,5,13,0,0,0,102,144,0,237,0,200,0,0,,
+greedy,1005,broke,broke,17,4,0,Road to Kharûn,0,0,0,1,water on Kaleth / dock day 17; water on Kaleth-Kharûn / Wind day 17,6,19,0,0,0,136,234,0,294,0,200,0,0,,item held without being paid for
+greedy,1006,death,thirst,8,223,94,Road to Draven,0,0,0,1,water on Highmark-Draven / Heat day 8,4,13,0,0,0,243,225,0,159,0,0,0,0,,
+greedy,1007,death,starvation,15,141,31,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Wind day 15,12,27,0,0,0,370,440,0,329,0,0,0,0,,
+greedy,1008,broke,broke,10,2,0,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Heat day 10,3,4,0,0,0,61,63,0,200,0,200,0,0,,
+greedy,1009,broke,broke,9,2,0,Road to Ghûl,0,0,1,0,food on Southmark-Ghûl / Heat day 9,4,4,0,0,0,46,57,0,209,0,200,0,0,,
+greedy,1010,broke,broke,10,0,0,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Heat day 10,5,10,0,0,0,61,119,0,218,0,200,0,-40,,
+greedy,1011,broke,broke,13,8,0,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Clear day 13,6,4,0,0,0,120,187,0,259,0,200,0,0,,
+greedy,1012,broke,broke,30,8,0,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Sandstorm day 30,17,72,0,0,0,525,669,0,581,0,0,0,0,,
+greedy,1013,death,starvation,8,5,0,Road to Brineford,0,0,1,0,food on Kharûn-Brineford / Wind day 8,3,3,0,0,0,31,19,0,143,0,200,0,-40,,
+greedy,1014,broke,broke,13,7,0,Road to Kaleth,0,0,1,0,food on Kharûn / dock day 13; food on Kharûn-Kaleth / Heat day 13,8,17,0,0,0,132,182,0,243,0,200,0,0,,item held without being paid for
+greedy,1015,death,thirst,12,191,51,Road to Draven,0,0,0,1,water on Highmark-Draven / Heat day 12,11,39,0,0,0,311,359,0,252,0,0,0,-20,,
+greedy,1016,death,thirst,39,192,82,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Wind day 39,50,121,0,0,0,844,1558,0,962,0,0,0,-20,,item held without being paid for
+greedy,1017,broke,broke,25,11,0,Road to Kharûn,0,0,1,1,food on Kaleth / dock day 25; food on Kaleth-Kharûn / Sandstorm day 25; water+food on Kaleth-Kharûn / Sandstorm day 25,14,35,0,0,0,297,429,0,536,0,0,0,0,,item held without being paid for
+greedy,1018,broke,broke,11,6,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 11; food on Kaleth-Kharûn / Heat day 11,4,6,0,0,0,62,77,0,209,0,200,0,0,,item held without being paid for
+greedy,1019,broke,broke,13,4,0,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Sandstorm day 13,6,9,0,0,0,74,120,0,242,0,200,0,0,,
+greedy,1020,broke,broke,13,0,0,Road to Ridgewatch,0,0,1,0,food on Torvern / dock day 13; food on Torvern-Ridgewatch / Clear day 13,5,14,0,0,0,102,154,0,252,0,200,0,0,,
+greedy,1021,broke,broke,12,1,0,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Heat day 12,2,11,0,0,0,61,110,0,248,0,200,0,0,,
+greedy,1022,death,thirst,8,259,67,Road to Draven,0,0,0,1,water on Highmark-Draven / Wind day 8,3,5,0,0,0,246,264,0,159,0,0,0,0,,
+greedy,1023,death,starvation,15,364,48,Road to Draven,0,0,1,0,food on Highmark-Draven / Heat day 15,12,37,0,0,0,375,579,0,285,0,0,0,0,,item held without being paid for
+greedy,1024,broke,broke,14,0,0,Road to Southmark,0,0,1,0,food on Zamath / dock day 14; food on Zamath-Southmark / Heat day 14,4,11,0,0,0,61,159,0,298,0,200,0,0,,item held without being paid for
+greedy,1025,broke,broke,12,6,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Clear day 12,2,10,0,0,0,62,102,0,214,0,200,0,-20,,
+greedy,1026,broke,broke,13,1,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 13; food on Kaleth-Kharûn / Wind day 13,5,15,0,0,0,132,198,0,245,0,200,0,-20,,
+greedy,1027,death,thirst,8,215,99,Road to Draven,0,0,0,1,water on Highmark-Draven / Heat day 8,9,27,0,0,0,258,237,0,159,0,0,0,-20,,
+greedy,1028,death,thirst,7,261,41,Road to Draven,0,0,0,1,water on Kharûn-Draven / Wind day 7,4,8,0,0,0,126,127,0,125,0,0,0,-15,,item held without being paid for
+greedy,1029,broke,broke,20,0,0,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Heat day 20,5,5,0,0,0,228,236,0,408,0,0,0,-15,,
+greedy,1030,broke,broke,29,2,0,Road to Southmark,0,0,1,0,food on Zamath-Southmark / Heat day 29,22,28,0,0,0,517,724,0,635,0,0,0,15,,item held without being paid for
+greedy,1031,death,thirst,8,37,0,Road to Draven,0,0,0,1,water on Highmark-Draven / Clear day 8,4,6,0,0,0,61,44,0,146,0,200,0,0,,
+greedy,1032,broke,broke,26,2,0,Road to Moraq,0,0,0,1,water on Brineford-Moraq / Heat day 26,17,37,0,0,0,544,792,0,606,0,0,0,-40,,item held without being paid for
+greedy,1033,broke,broke,12,1,0,Road to Kaleth,0,0,1,1,water+food on Kharûn-Kaleth / Heat day 12,2,3,0,0,0,46,61,0,194,0,200,0,-20,,
+greedy,1034,broke,broke,9,2,0,Road to Ghûl,0,0,1,0,food on Southmark-Ghûl / Clear day 9,1,1,0,0,0,47,22,0,173,0,200,0,0,,
+greedy,1035,death,thirst,32,102,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 32,22,70,0,0,0,533,953,0,748,0,0,0,0,,item held without being paid for
+greedy,1036,broke,broke,10,5,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 10,4,8,0,0,0,61,66,0,200,0,200,0,0,,
+greedy,1037,broke,broke,10,7,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Clear day 10,2,3,0,0,0,47,54,0,200,0,200,0,0,,
+greedy,1038,death,thirst,7,69,0,Road to Draven,0,0,0,1,water on Kharûn-Draven / Wind day 7,4,3,0,0,0,46,45,0,125,0,200,0,-20,,
+greedy,1039,broke,broke,13,4,0,Road to Kaleth,0,0,1,1,water+food on Kharûn-Kaleth / Clear day 13,6,8,0,0,0,72,118,0,222,0,200,0,-20,,
+greedy,1040,broke,broke,9,0,0,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Clear day 9,2,2,0,0,0,62,58,0,166,0,200,0,-30,,
+greedy,1041,broke,broke,9,1,0,Road to Highmark,0,0,1,0,food on Draven-Highmark / Clear day 9,0,0,0,0,0,0,0,0,154,0,200,0,-45,,
+greedy,1042,broke,broke,32,5,0,Road to Kaleth,0,0,1,1,water+food on Kharûn-Kaleth / Clear day 32,27,68,0,0,0,625,927,0,712,0,0,0,0,,item held without being paid for
+greedy,1043,death,starvation,13,169,34,Road to Highmark,0,0,1,0,food on Draven-Highmark / Sandstorm day 13,4,20,0,0,0,378,385,0,238,0,0,0,0,,
+greedy,1044,broke,broke,10,4,0,Road to Southmark,0,0,1,1,water+food on Zamath-Southmark / Heat day 10,2,3,0,0,0,61,77,0,192,0,200,0,-20,,
+greedy,1045,death,thirst,23,342,14,Road to Westmark,0,0,0,1,water on Draven / dock day 10; water on Kharûn-Westmark / Clear day 23,10,82,0,0,0,624,1024,0,473,0,0,0,0,,
+greedy,1046,broke,broke,11,0,0,Road to Southmark,0,0,1,0,food on Zamath-Southmark / Sandstorm day 11,5,6,0,0,0,92,135,0,243,0,200,0,0,,
+greedy,1047,death,thirst,8,228,83,Road to Draven,0,0,0,1,water on Highmark / dock day 8; water on Highmark-Draven / Wind day 8,2,7,0,0,0,268,231,0,135,0,0,0,0,,item held without being paid for
+greedy,1048,broke,broke,9,1,0,Road to Ghûl,0,0,1,0,food on Southmark / dock day 9; food on Southmark-Ghûl / Clear day 9,3,4,0,0,0,46,42,0,160,0,200,0,-35,,
+greedy,1049,death,thirst,18,135,11,Road to Highmark,0,0,0,1,water on Kharûn / dock day 13; water on Draven / dock day 18; water on Draven-Highmark / Fog day 18,17,48,0,0,0,425,550,0,390,0,0,0,0,,item held without being paid for
+greedy,1050,death,thirst,7,238,41,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 7,1,6,0,0,0,125,99,0,121,0,0,0,-15,,
+greedy,1051,broke,broke,27,0,0,Road to Kharûn,0,0,0,1,water on Kaleth / dock day 27; water on Kaleth-Kharûn / Sandstorm day 27,16,49,0,0,0,397,604,0,607,0,0,0,0,,
+greedy,1052,death,thirst,8,267,64,Road to Draven,0,0,0,1,water on Highmark-Draven / Heat day 8,4,19,0,0,0,241,267,0,159,0,0,0,0,,
+greedy,1053,broke,broke,11,5,0,Road to Draven,0,0,1,0,food on Highmark-Draven / Heat day 11,3,4,0,0,0,61,64,0,198,0,200,0,0,,
+greedy,1054,death,starvation,25,128,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 25; food on Kaleth-Kharûn / Clear day 25,22,109,0,0,0,653,930,0,544,0,0,0,-20,,
+greedy,1055,broke,broke,13,2,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Sandstorm day 13,4,10,0,0,0,79,131,0,250,0,200,0,0,,item held without being paid for
+greedy,1056,broke,broke,21,2,0,Road to Southmark,0,0,1,0,food on Zamath-Southmark / Heat day 21,10,8,0,0,0,207,264,0,430,0,0,0,-25,,item held without being paid for
+greedy,1057,broke,broke,35,1,0,Road to Kaleth,0,0,0,1,water on Draven / dock day 7; water on Kharûn-Kaleth / Heat day 35,18,102,0,0,0,506,950,0,838,0,0,0,-20,,item held without being paid for
+greedy,1058,death,thirst,13,178,33,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 13,8,31,0,0,0,320,341,0,258,0,0,0,0,,
+greedy,1059,death,thirst,7,134,0,Road to Highmark,0,0,0,1,water on Draven-Highmark / Wind day 7,4,17,0,0,0,93,137,0,125,0,200,0,0,,
+greedy,1060,death,starvation,22,64,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 22; food on Kaleth-Kharûn / Clear day 22,14,48,0,0,0,301,441,0,486,0,0,0,-20,,item held without being paid for
+greedy,1061,broke,broke,11,4,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 11; food on Kaleth-Kharûn / Heat day 11,4,7,0,0,0,61,99,0,234,0,200,0,0,,
+greedy,1062,broke,broke,23,5,0,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Heat day 23,11,39,0,0,0,319,404,0,480,0,0,0,0,,
+greedy,1063,death,thirst,17,209,26,Road to Draven,0,0,0,1,water on Kharûn-Draven / Clear day 17,8,51,0,0,0,516,666,0,336,0,0,0,-20,,
+greedy,1064,broke,broke,13,1,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Clear day 13,2,7,0,0,0,74,100,0,240,0,200,0,0,,
+greedy,1065,death,starvation,11,206,63,Road to Highmark,0,0,1,0,food on Draven-Highmark / Wind day 11,7,35,0,0,0,309,403,0,248,0,0,0,-40,,item held without being paid for
+greedy,1066,broke,broke,12,9,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Clear day 12,3,7,0,0,0,106,117,0,217,0,200,0,0,,
+greedy,1067,broke,broke,13,1,0,Road to Kaleth,0,0,1,0,food on Kharûn / dock day 13; food on Kharûn-Kaleth / Wind day 13,3,8,0,0,0,74,99,0,239,0,200,0,0,,
+greedy,1068,broke,broke,11,4,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 11; food on Kaleth-Kharûn / Wind day 11,2,2,0,0,0,62,59,0,208,0,200,0,0,,
+greedy,1069,death,thirst,13,21,0,Road to Draven,0,0,0,1,water on Highmark / dock day 13; water on Highmark-Draven / Clear day 13,3,3,0,0,0,62,112,0,229,0,200,0,0,,item held without being paid for
+greedy,1070,broke,broke,11,1,0,Road to Kaleth,0,0,1,1,water+food on Kharûn-Kaleth / Sandstorm day 11,2,3,0,0,0,46,52,0,205,0,200,0,0,,
+greedy,1071,death,starvation,15,359,61,Road to Draven,0,0,1,0,food on Highmark-Draven / Heat day 15,17,78,0,0,0,438,674,0,277,0,0,0,0,,item held without being paid for
+greedy,1072,broke,broke,10,0,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 10,5,7,0,0,0,61,66,0,205,0,200,0,0,,
+greedy,1073,death,starvation,18,87,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Sandstorm day 18,14,23,0,0,0,323,399,0,404,0,0,0,0,,item held without being paid for
+greedy,1074,death,thirst,12,347,34,Road to Kharûn,0,0,0,1,water on Draven-Kharûn / Wind day 12,6,42,0,0,0,266,402,0,199,0,0,0,-5,,item held without being paid for
+greedy,1075,death,thirst,7,94,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 7,5,8,0,0,0,60,80,0,126,0,200,0,0,,
+greedy,1076,broke,broke,22,2,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Clear day 22,8,30,0,0,0,330,384,0,452,0,0,0,0,,
+greedy,1077,broke,broke,13,2,0,Road to Draven,0,0,0,1,water on Highmark / dock day 13; water on Highmark-Draven / Clear day 13,2,11,0,0,0,61,100,0,237,0,200,0,0,,
+greedy,1078,death,thirst,7,66,0,Road to Highmark,0,0,0,1,water on Draven / dock day 7; water on Draven-Highmark / Wind day 7,3,12,0,0,0,61,92,0,125,0,200,0,-40,,
+greedy,1079,broke,broke,12,0,0,Road to Kaleth,0,0,1,1,water+food on Kharûn-Kaleth / Wind day 12,3,16,0,0,0,61,139,0,238,0,200,0,-40,,
+greedy,1080,death,thirst,27,104,3,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 27,19,81,0,0,0,605,862,0,563,0,0,0,-5,,
+greedy,1081,broke,broke,32,2,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 32; food on Kaleth-Kharûn / Sandstorm day 32,26,97,0,0,0,604,986,0,755,0,0,0,-40,,item held without being paid for
+greedy,1082,death,thirst and starvation,9,5,0,Road to Ridgewatch,0,0,1,1,water+food on Torvern / dock day 9; water+food on Torvern-Ridgewatch / Wind day 9,2,2,0,0,0,28,22,0,149,0,200,0,-40,,
+greedy,1083,death,thirst,8,58,0,Road to Draven,0,0,0,1,water on Highmark-Draven / Heat day 8,4,8,0,0,0,61,78,0,159,0,200,0,0,,
+greedy,1084,broke,broke,13,2,0,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Heat day 13,2,4,0,0,0,61,107,0,244,0,200,0,0,,
+greedy,1085,death,thirst,10,92,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 10,3,5,0,0,0,79,160,0,189,0,200,0,0,,
+greedy,1086,death,thirst,13,231,97,Road to Draven,0,0,0,1,water on Highmark-Draven / Clear day 13,11,47,0,0,0,434,559,0,294,0,0,0,0,,
+greedy,1087,death,thirst,12,179,54,Road to Draven,0,0,0,1,water on Highmark-Draven / Wind day 12,8,28,0,0,0,320,395,0,246,0,0,0,-50,,
+greedy,1088,broke,broke,11,3,0,Road to Kharûn,0,0,0,1,water on Kaleth / dock day 11; water on Kaleth-Kharûn / Sandstorm day 11,6,9,0,0,0,79,117,0,235,0,200,0,0,,
+greedy,1089,broke,broke,27,10,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 27; food on Kaleth-Kharûn / Clear day 27,14,43,0,0,0,500,725,0,610,0,0,0,-5,,
+greedy,1090,broke,broke,12,6,0,Road to Draven,0,0,1,0,food on Highmark-Draven / Wind day 12,2,5,0,0,0,61,109,0,242,0,200,0,0,,
+greedy,1091,broke,broke,9,4,0,Road to Highmark,0,0,0,1,water on Draven / dock day 9; water on Draven-Highmark / Wind day 9,2,2,0,0,0,28,22,0,165,0,200,0,-25,,
+greedy,1092,broke,broke,10,2,0,Road to Kaleth,0,0,1,1,water+food on Kharûn-Kaleth / Clear day 10,1,1,0,0,0,47,22,0,173,0,200,0,0,,
+greedy,1093,death,thirst,13,107,68,Road to Highmark,0,0,0,1,water on Draven / dock day 13; water on Draven-Highmark / Wind day 13,16,49,0,0,0,427,453,0,279,0,0,0,-40,,item held without being paid for
+greedy,1094,broke,broke,19,3,0,Road to Southmark,0,0,1,0,food on Zamath-Southmark / Wind day 19,9,41,0,0,0,293,311,0,395,0,0,0,-20,,
+greedy,1095,death,thirst,8,173,32,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 8,3,14,0,0,0,190,179,0,196,0,0,0,-20,,item held without being paid for
+greedy,1096,death,thirst,12,110,25,Road to Draven,0,0,0,1,water on Highmark-Draven / Wind day 12,10,22,0,0,0,293,254,0,251,0,0,0,0,,
+greedy,1097,broke,broke,23,0,0,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Heat day 23,12,24,0,0,0,356,455,0,499,0,0,0,0,,
+greedy,1098,broke,broke,11,0,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 11; food on Kaleth-Kharûn / Heat day 11,3,4,0,0,0,61,64,0,203,0,200,0,0,,
+greedy,1099,death,thirst,13,141,43,Road to Highmark,0,0,0,1,water on Draven-Highmark / Heat day 13,5,16,0,0,0,299,339,0,314,0,0,0,0,,item held without being paid for
+greedy,1100,death,thirst and starvation,12,4,0,Road to Southmark,0,0,1,1,food on Zamath / dock day 12; food on Neth / dock day 12; food on Zamath-Southmark / Wind day 12; water+food on Zamath-Southmark / Wind day 12,5,8,0,0,0,61,111,0,221,0,200,0,-40,,item held without being paid for
+cautious,2001,death,starvation,15,100,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 15; food on Kaleth-Kharûn / Sandstorm day 15,6,32,0,0,0,296,359,0,363,0,0,0,0,,
+cautious,2002,death,starvation,19,318,81,Road to Highmark,0,0,1,0,food on Draven-Highmark / Clear day 19,12,90,0,0,0,584,893,0,406,0,0,0,0,,item held without being paid for
+cautious,2003,death,thirst,7,276,40,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Wind day 7,3,16,0,0,0,127,112,0,109,0,0,0,0,,
+cautious,2004,death,starvation,28,39,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 28; food on Kaleth-Kharûn / Sandstorm day 28,12,67,0,0,0,554,815,0,637,0,0,0,0,,
+cautious,2005,death,thirst,13,191,28,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 13,6,30,0,0,0,273,325,0,261,0,0,0,0,,
+cautious,2006,broke,broke,29,2,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 29; food on Kaleth-Kharûn / Heat day 29,20,89,0,0,0,551,880,0,692,0,0,0,-65,,item held without being paid for
+cautious,2007,broke,broke,28,0,0,Road to Moraq,0,0,1,0,food on Brineford-Moraq / Sandstorm day 28,14,75,0,0,0,514,746,0,607,0,0,0,-40,,item held without being paid for
+cautious,2008,broke,broke,20,0,0,Road to Kethra,0,0,0,1,water on Westmark-Kethra / Heat day 20,9,40,0,0,0,308,342,0,434,0,0,0,0,,item held without being paid for
+cautious,2009,death,thirst,15,160,36,Road to Kaleth,0,0,1,1,food on Kharûn / dock day 14; water on Kharûn-Kaleth / Heat day 15,5,20,0,0,0,286,359,0,343,0,0,0,0,,item held without being paid for
+cautious,2010,death,thirst,20,24,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 20,6,25,0,0,0,416,482,0,442,0,0,0,-15,,item held without being paid for
+cautious,2011,broke,broke,30,6,0,Road to Kaleth,0,0,1,0,food on Kharûn / dock day 30; food on Kharûn-Kaleth / Clear day 30,10,35,0,0,0,463,623,0,599,0,0,0,0,,item held without being paid for
+cautious,2012,broke,broke,24,3,0,Road to Moraq,0,0,0,1,water on Brineford-Moraq / Wind day 24,8,46,0,0,0,290,439,0,556,0,0,0,-20,,item held without being paid for
+cautious,2013,death,thirst,8,234,45,Road to Draven,0,0,0,1,water on Highmark-Draven / Fog day 8,3,9,0,0,0,209,199,0,156,0,0,0,0,,
+cautious,2014,death,starvation,15,29,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 15,3,24,0,0,0,260,277,0,388,0,0,0,0,,
+cautious,2015,death,starvation,22,25,0,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Clear day 22,10,31,0,0,0,491,650,0,534,0,0,0,0,,item held without being paid for
+cautious,2016,death,starvation,17,105,0,Road to Westmark,0,0,1,0,food on Kharûn-Westmark / Wind day 17,7,23,0,0,0,338,400,0,357,0,0,0,0,,item held without being paid for
+cautious,2017,death,starvation,11,226,33,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Heat day 11,4,29,0,0,0,296,352,0,230,0,0,0,0,,
+cautious,2018,death,thirst,18,279,58,Road to Highmark,0,0,0,1,water on Draven-Highmark / Heat day 18,15,60,0,0,0,603,857,0,365,0,0,0,-40,,
+cautious,2019,death,thirst,8,189,117,Road to Draven,0,0,0,1,water on Highmark / dock day 8; water on Highmark-Draven / Wind day 8,2,18,0,0,0,306,241,0,146,0,0,0,0,,item held without being paid for
+cautious,2020,death,starvation,15,130,93,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 15,4,30,0,0,0,453,519,0,336,0,0,0,0,,item held without being paid for
+cautious,2021,broke,broke,18,1,0,Road to Thalor,0,0,1,1,water+food on Torvern-Thalor / Wind day 18,4,29,0,0,0,240,258,0,417,0,0,0,0,,
+cautious,2022,death,thirst,7,209,48,Road to Draven,0,0,0,1,water on Kharûn-Draven / Clear day 7,2,12,0,0,0,133,96,0,139,0,0,0,-15,,
+cautious,2023,broke,broke,23,4,0,Road to Southmark,0,0,1,0,food on Zamath / dock day 23; food on Zamath-Southmark / Wind day 23,10,58,0,0,0,405,500,0,501,0,0,0,-20,,
+cautious,2024,death,thirst,18,262,51,Road to Highmark,0,0,0,1,water on Draven-Highmark / Wind day 18,14,106,0,0,0,464,667,0,341,0,0,0,0,,item held without being paid for
+cautious,2025,death,thirst,18,13,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 18,5,16,0,0,0,258,232,0,391,0,0,0,0,,
+cautious,2026,death,thirst,20,70,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 20,4,22,0,0,0,317,447,0,460,0,0,0,0,,item held without being paid for
+cautious,2027,broke,broke,30,10,0,Road to Kaleth,0,0,1,1,water+food on Kharûn-Kaleth / Heat day 30,14,80,0,0,0,695,956,0,666,0,0,0,0,,
+cautious,2028,broke,broke,24,1,0,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Wind day 24,7,37,0,0,0,401,534,0,507,0,0,0,-25,,item held without being paid for
+cautious,2029,death,starvation,15,138,69,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Wind day 15,12,56,0,0,0,506,581,0,352,0,0,0,0,,
+cautious,2030,death,starvation,22,18,0,Road to Ghûl,0,0,1,0,food on Southmark / dock day 22; food on Southmark-Ghûl / Sandstorm day 22,10,41,0,0,0,334,460,0,538,0,0,0,0,,item held without being paid for
+cautious,2031,death,thirst,6,233,40,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 6,2,11,0,0,0,117,75,0,125,0,0,0,0,,
+cautious,2032,broke,broke,28,2,0,Road to Westmark,0,0,1,1,food on Westmark / dock day 21; food on Rukh / dock day 21; water on Kethra / dock day 28; water on Kethra-Westmark / Heat day 28,7,51,0,0,0,474,698,0,627,0,0,0,-10,,
+cautious,2033,broke,broke,27,0,0,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Clear day 27,11,83,0,0,0,525,728,0,603,0,0,0,0,,
+cautious,2034,death,thirst,8,258,83,Road to Draven,0,0,0,1,water on Highmark / dock day 8; water on Highmark-Draven / Wind day 8,4,19,0,0,0,255,247,0,134,0,0,0,0,,
+cautious,2035,death,thirst,8,271,95,Road to Draven,0,0,0,1,water on Highmark-Draven / Heat day 8,5,23,0,0,0,243,241,0,142,0,0,0,0,,item held without being paid for
+cautious,2036,broke,broke,19,1,0,Road to Moraq,0,0,0,1,water on Brineford-Moraq / Clear day 19,4,16,0,0,0,247,247,0,399,0,0,0,0,,
+cautious,2037,death,starvation,15,151,71,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Wind day 15,9,53,0,0,0,524,634,0,359,0,0,0,0,,
+cautious,2038,death,starvation,14,110,46,Road to Highmark,0,0,1,0,food on Draven-Highmark / Sandstorm day 14,7,41,0,0,0,317,384,0,337,0,0,0,-20,,
+cautious,2039,death,starvation,9,159,46,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Sandstorm day 9,4,18,0,0,0,151,120,0,210,0,0,0,0,,
+cautious,2040,death,starvation,10,252,28,Road to Draven,0,0,1,0,food on Kharûn-Draven / Wind day 10,5,13,0,0,0,230,292,0,210,0,0,0,0,,
+cautious,2041,death,thirst,7,243,40,Road to Draven,0,0,0,1,water on Kharûn-Draven / Wind day 7,2,14,0,0,0,128,92,0,121,0,0,0,0,,
+cautious,2042,broke,broke,22,0,0,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Heat day 22,12,49,0,0,0,407,539,0,512,0,0,0,-20,,
+cautious,2043,death,starvation,15,345,107,Road to Draven,0,0,1,0,food on Highmark-Draven / Clear day 15,6,44,0,0,0,382,598,0,271,0,0,0,0,,
+cautious,2044,death,starvation,15,96,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Sandstorm day 15,9,49,0,0,0,466,571,0,379,0,0,0,-30,,item held without being paid for
+cautious,2045,broke,broke,25,3,0,Road to Moraq,0,0,1,1,water+food on Brineford-Moraq / Wind day 25,10,45,0,0,0,517,683,0,563,0,0,0,0,,
+cautious,2046,broke,broke,26,4,0,Road to Ghûl,0,0,1,0,food on Southmark-Ghûl / Wind day 26,7,51,0,0,0,352,497,0,536,0,0,0,-20,,
+cautious,2047,death,starvation,5,291,38,Road to Draven,0,0,1,0,food on Kharûn-Draven / Wind day 5,0,0,0,0,0,47,0,0,62,0,0,0,0,,
+cautious,2048,broke,broke,26,7,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 26,7,40,0,0,0,456,636,0,588,0,0,0,0,,
+cautious,2049,death,starvation,15,141,27,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Heat day 15,4,21,0,0,0,436,468,0,286,0,0,0,-5,,
+cautious,2050,broke,broke,21,0,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 21,5,25,0,0,0,288,399,0,486,0,0,0,-25,,
+cautious,2051,broke,broke,32,2,0,Road to Moraq,0,0,0,1,water on Brineford-Moraq / Heat day 32,3,11,0,0,0,309,592,0,696,0,0,0,0,,item held without being paid for
+cautious,2052,broke,broke,27,8,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 27,9,32,0,0,0,440,613,0,575,0,0,0,-35,,item held without being paid for
+cautious,2053,death,thirst,17,251,40,Road to Draven,0,0,0,1,water on Kharûn-Draven / Wind day 17,10,76,0,0,0,457,698,0,370,0,0,0,-20,,item held without being paid for
+cautious,2054,death,starvation,22,125,0,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Heat day 22,9,75,0,0,0,423,682,0,489,0,0,0,-45,,
+cautious,2055,death,thirst,7,259,40,Road to Draven,0,0,0,1,water on Kharûn-Draven / Fog day 7,2,8,0,0,0,126,100,0,130,0,0,0,0,,
+cautious,2056,death,thirst,16,200,31,Road to Brineford,0,0,0,1,water on Kharûn-Brineford / Sandstorm day 16,7,58,0,0,0,400,527,0,342,0,0,0,0,,
+cautious,2057,death,starvation,13,176,65,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Wind day 13,5,30,0,0,0,377,413,0,235,0,0,0,-25,,
+cautious,2058,death,thirst,28,199,131,Road to Draven,0,0,0,1,water on Highmark / dock day 28; water on Highmark-Draven / Wind day 28,22,86,0,0,0,822,1253,0,612,0,0,0,-20,,item held without being paid for
+cautious,2059,death,starvation,20,53,4,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Sandstorm day 20,9,54,0,0,0,272,400,0,475,0,0,0,0,,
+cautious,2060,death,thirst,26,118,22,Road to Draven,0,0,0,1,water on Kharûn-Draven / Wind day 26,21,89,0,0,0,586,894,0,620,0,0,0,0,,item held without being paid for
+cautious,2061,death,thirst,7,219,40,Road to Draven,0,0,0,1,water on Kharûn-Draven / Fog day 7,3,12,0,0,0,138,83,0,126,0,0,0,0,,
+cautious,2062,death,thirst,18,245,83,Road to Draven,0,0,0,1,water on Highmark-Draven / Wind day 18,15,74,0,0,0,494,710,0,371,0,0,0,0,,item held without being paid for
+cautious,2063,death,thirst,8,189,96,Road to Draven,0,0,0,1,water on Highmark / dock day 8; water on Highmark-Draven / Wind day 8,4,25,0,0,0,275,221,0,157,0,0,0,0,,
+cautious,2064,broke,broke,23,3,0,Road to Southmark,0,0,1,0,food on Zamath / dock day 23; food on Neth / dock day 23; food on Zamath-Southmark / Heat day 23,6,51,0,0,0,416,572,0,553,0,0,0,0,,
+cautious,2065,death,thirst,7,251,45,Road to Draven,0,0,0,1,water on Kharûn-Draven / Fog day 7,5,15,0,0,0,131,107,0,125,0,0,0,0,,
+cautious,2066,death,thirst,45,84,0,Road to Draven,0,0,0,1,water on Draven / dock day 33; water on Highmark / dock day 45; water on Highmark-Draven / Heat day 45,26,85,0,0,0,904,1503,0,960,0,0,0,0,,item held without being paid for
+cautious,2067,broke,broke,18,3,0,Road to Ghorath,0,0,1,0,food on Moraq-Ghorath / Wind day 18,5,10,0,0,0,244,220,0,388,0,0,0,0,,
+cautious,2068,death,thirst,7,256,41,Road to Draven,0,0,0,1,water on Kharûn-Draven / Wind day 7,5,13,0,0,0,126,112,0,130,0,0,0,0,,
+cautious,2069,death,starvation,25,198,27,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Sandstorm day 25,13,54,0,0,0,768,1089,0,523,0,0,0,0,,
+cautious,2070,death,starvation,13,206,61,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Wind day 13,5,39,0,0,0,342,374,0,226,0,0,0,0,,
+cautious,2071,broke,broke,22,8,0,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Wind day 22,6,23,0,0,0,316,407,0,463,0,0,0,-20,,
+cautious,2072,stuck,step cap,16,144,78,Westmark,0,0,0,0,,13,74,0,0,0,592,682,0,376,0,0,0,0,,
+cautious,2073,death,thirst,16,309,28,Road to Westmark,0,0,0,1,water on Kharûn-Westmark / Wind day 16,6,46,0,0,0,473,716,0,314,0,0,0,-20,,
+cautious,2074,death,thirst,15,117,67,Road to Draven,0,0,0,1,water on Highmark-Draven / Heat day 15,7,38,0,0,0,566,616,0,348,0,0,0,0,,
+cautious,2075,broke,broke,28,0,0,Road to Westmark,0,0,1,0,food on Kethra-Westmark / Wind day 28,5,36,0,0,0,347,537,0,590,0,0,0,0,,item held without being paid for
+cautious,2076,death,starvation,15,267,75,Road to Draven,0,0,1,0,food on Highmark / dock day 15; food on Highmark-Draven / Sandstorm day 15,7,65,0,0,0,318,435,0,250,0,0,0,0,,
+cautious,2077,death,thirst,26,116,20,Road to Highmark,0,0,0,1,water on Draven-Highmark / Heat day 26,12,42,0,0,0,656,893,0,521,0,0,0,0,,
+cautious,2078,death,thirst,7,249,40,Road to Draven,0,0,0,1,water on Kharûn-Draven / Fog day 7,1,2,0,0,0,126,81,0,121,0,0,0,0,,
+cautious,2079,death,thirst,7,244,42,Road to Draven,0,0,0,1,water on Kharûn-Draven / Wind day 7,2,12,0,0,0,131,105,0,130,0,0,0,0,,
+cautious,2080,broke,broke,34,2,0,Road to Kharûn,0,0,1,0,food on Kharûn / dock day 14; food on Kaleth / dock day 34; food on Kaleth-Kharûn / Clear day 34,7,72,0,0,0,637,973,0,734,0,0,0,-15,,
+cautious,2081,broke,broke,20,1,0,Road to Kharûn,0,0,1,1,water+food on Kaleth / dock day 20; water+food on Kaleth-Kharûn / Heat day 20,7,34,0,0,0,356,340,0,398,0,0,0,-15,,
+cautious,2082,broke,broke,23,7,0,Road to Kharûn,0,0,1,1,water on Kaleth / dock day 23; water on Kaleth-Kharûn / Heat day 23; water+food on Kaleth-Kharûn / Heat day 23,5,25,0,0,0,372,473,0,509,0,0,0,0,,
+cautious,2083,death,starvation,22,109,20,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Sandstorm day 22,11,37,0,0,0,537,728,0,497,0,0,0,0,,item held without being paid for
+cautious,2084,death,thirst,22,16,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Wind day 22,9,53,0,0,0,279,385,0,490,0,0,0,0,,
+cautious,2085,death,thirst,7,245,51,Road to Draven,0,0,0,1,water on Kharûn-Draven / Wind day 7,4,15,0,0,0,140,115,0,130,0,0,0,0,,
+cautious,2086,broke,broke,21,1,0,Road to Moraq,0,0,1,0,food on Brineford-Moraq / Sandstorm day 21,9,36,0,0,0,308,362,0,463,0,0,0,-5,,
+cautious,2087,death,starvation,15,237,77,Road to Draven,0,0,1,0,food on Highmark / dock day 15; food on Highmark-Draven / Fog day 15,9,72,0,0,0,402,552,0,308,0,0,0,-20,,item held without being paid for
+cautious,2088,death,thirst,24,106,31,Road to Kharûn,0,0,0,1,water on Draven-Kharûn / Heat day 24,14,54,0,0,0,528,765,0,511,0,0,0,-20,,item held without being paid for
+cautious,2089,death,thirst,8,271,66,Road to Draven,0,0,0,1,water on Highmark / dock day 8; water on Highmark-Draven / Wind day 8,4,25,0,0,0,198,185,0,146,0,0,0,0,,
+cautious,2090,broke,broke,25,10,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 25; food on Kaleth-Kharûn / Heat day 25,8,58,0,0,0,505,692,0,577,0,0,0,0,,item held without being paid for
+cautious,2091,death,thirst,22,16,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Sandstorm day 22,12,61,0,0,0,532,702,0,529,0,0,0,-25,,item held without being paid for
+cautious,2092,death,thirst,8,246,96,Road to Draven,0,0,0,1,water on Highmark / dock day 8; water on Highmark-Draven / Wind day 8,3,21,0,0,0,246,238,0,146,0,0,0,0,,
+cautious,2093,death,starvation,15,390,31,Road to Draven,0,0,1,0,food on Highmark / dock day 15; food on Highmark-Draven / Clear day 15,11,81,0,0,0,389,678,0,279,0,0,0,-20,,
+cautious,2094,broke,broke,23,7,0,Road to Kaleth,0,0,1,1,water+food on Kharûn-Kaleth / Heat day 23,10,36,0,0,0,374,491,0,510,0,0,0,0,,
+cautious,2095,death,starvation,23,1,13,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Sandstorm day 23,6,29,0,0,0,337,457,0,534,0,0,0,0,,item held without being paid for
+cautious,2096,death,starvation,11,121,78,Road to Highmark,0,0,1,0,food on Draven-Highmark / Clear day 11,7,28,0,0,0,324,277,0,247,0,0,0,0,,
+cautious,2097,death,thirst,14,104,3,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 14,4,10,0,0,0,287,297,0,286,0,0,0,-20,,
+cautious,2098,death,thirst,21,232,26,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 21,11,31,0,0,0,493,774,0,464,0,0,0,0,,item held without being paid for
+cautious,2099,death,starvation,26,79,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Sandstorm day 26,7,59,0,0,0,528,788,0,561,0,0,0,-20,,
+cautious,2100,broke,broke,43,2,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Clear day 43,33,140,0,0,0,1029,1598,0,982,0,0,0,0,,item held without being paid for
+reckless,3001,death,starvation,20,451,68,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 20; food on Kaleth-Kharûn / Clear day 20,0,0,0,0,0,643,976,0,277,0,0,0,-20,,
+reckless,3002,broke,broke,43,8,0,Road to Torvern,0,0,1,1,water on Highmark / dock day 25; water+food on Thalor-Torvern / Wind day 43,0,0,0,0,0,687,926,0,596,0,0,0,-35,,
+reckless,3003,broke,broke,66,6,0,Road to Ghorath,0,0,1,0,food on Moraq-Ghorath / Sandstorm day 66,0,0,0,0,0,1155,1884,0,1078,0,0,0,-120,,item held without being paid for
+reckless,3004,death,starvation,28,387,51,Road to Draven,0,0,1,0,food on Highmark-Draven / Wind day 28,0,0,0,0,0,681,1094,0,401,0,0,0,-40,,item held without being paid for
+reckless,3005,death,thirst,30,411,20,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 30,0,0,0,0,0,865,1378,0,437,0,0,0,-65,,item held without being paid for
+reckless,3006,death,starvation,27,341,55,Road to Highmark,0,0,1,0,food on Draven-Highmark / Fog day 27,0,0,0,0,0,728,1099,0,370,0,0,0,-60,,item held without being paid for
+reckless,3007,broke,broke,29,5,0,Road to Moraq,0,0,1,0,food on Brineford-Moraq / Heat day 29,0,0,0,0,0,326,353,0,397,0,0,0,-55,,item held without being paid for
+reckless,3008,death,starvation,22,259,41,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Wind day 22,0,0,0,0,0,672,878,0,327,0,0,0,-20,,
+reckless,3009,death,thirst,26,372,70,Road to Highmark,0,0,0,1,water on Draven-Highmark / Heat day 26,0,0,0,0,0,754,1061,0,335,0,0,0,0,,
+reckless,3010,death,thirst,21,387,52,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 21,0,0,0,0,0,605,857,0,265,0,0,0,0,,
+reckless,3011,death,starvation,28,115,26,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Wind day 28,0,0,0,0,0,744,924,0,445,0,0,0,-35,,
+reckless,3012,death,thirst,15,458,17,Road to Draven,0,0,0,1,water on Kharûn-Draven / Clear day 15,0,0,0,0,0,402,648,0,188,0,0,0,0,,
+reckless,3013,death,thirst,20,390,30,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Clear day 20,0,0,0,0,0,627,885,0,258,0,0,0,-25,,item held without being paid for
+reckless,3014,death,thirst,38,310,13,Road to Draven,0,0,0,1,water on Highmark-Draven / Fog day 38,0,0,0,0,0,1077,1595,0,603,0,0,0,-20,,
+reckless,3015,death,thirst and starvation,22,505,61,Road to Draven,0,0,1,1,water+food on Highmark-Draven / Wind day 22,0,0,0,0,0,729,1122,0,273,0,0,0,-15,,
+reckless,3016,death,thirst,28,333,52,Road to Draven,0,0,0,1,water on Highmark / dock day 28; water on Highmark-Draven / Clear day 28,0,0,0,0,0,881,1185,0,381,0,0,0,-20,,
+reckless,3017,death,starvation,19,302,24,Road to Kaleth,0,0,1,0,food on Kharûn / dock day 19; food on Kharûn-Kaleth / Heat day 19,0,0,0,0,0,507,659,0,250,0,0,0,0,,
+reckless,3018,broke,broke,42,4,0,Road to Torvern,0,0,1,0,food on Thalor-Torvern / Wind day 42,0,0,0,0,0,708,981,0,629,0,0,0,-40,,
+reckless,3019,death,thirst,42,330,43,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Clear day 42,0,0,0,0,0,1115,1700,0,650,0,0,0,-20,,item held without being paid for
+reckless,3020,death,starvation,32,382,16,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Heat day 32,0,0,0,0,0,752,1195,0,461,0,0,0,0,,item held without being paid for
+reckless,3021,death,starvation,21,319,88,Road to Highmark,0,0,1,0,food on Draven-Highmark / Sandstorm day 21,0,0,0,0,0,519,722,0,299,0,0,0,0,,item held without being paid for
+reckless,3022,death,thirst,51,30,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Wind day 51,0,0,0,0,0,927,1263,0,731,0,0,0,-20,,item held without being paid for
+reckless,3023,death,thirst,20,381,24,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 20,0,0,0,0,0,587,834,0,246,0,0,0,-20,,item held without being paid for
+reckless,3024,death,thirst,22,390,30,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Clear day 22,0,0,0,0,0,565,867,0,312,0,0,0,-15,,
+reckless,3025,death,thirst,18,429,31,Road to Highmark,0,0,0,1,water on Draven-Highmark / Sandstorm day 18,0,0,0,0,0,516,784,0,239,0,0,0,0,,
+reckless,3026,death,starvation,28,458,37,Road to Draven,0,0,1,0,food on Highmark-Draven / Sandstorm day 28,0,0,0,0,0,755,1176,0,388,0,0,0,-20,,
+reckless,3027,death,starvation,22,528,78,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 22; food on Kaleth-Kharûn / Heat day 22,0,0,0,0,0,743,1166,0,325,0,0,0,0,,item held without being paid for
+reckless,3028,death,starvation,31,105,24,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 31; food on Kaleth-Kharûn / Heat day 31,0,0,0,0,0,653,811,0,468,0,0,0,0,,
+reckless,3029,death,starvation,22,183,46,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Wind day 22,0,0,0,0,0,604,724,0,322,0,0,0,-15,,
+reckless,3030,death,starvation,28,397,117,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 28,0,0,0,0,0,982,1473,0,434,0,0,0,-60,,item held without being paid for
+reckless,3031,death,thirst,33,100,0,Road to Draven,0,0,0,1,water on Highmark / dock day 33; water on Highmark-Draven / Fog day 33,0,0,0,0,0,721,970,0,544,0,0,0,-20,,item held without being paid for
+reckless,3032,death,thirst,27,366,98,Road to Draven,0,0,0,1,water on Highmark / dock day 27; water on Highmark-Draven / Wind day 27,0,0,0,0,0,839,1189,0,374,0,0,0,-40,,
+reckless,3033,death,starvation,20,403,58,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Sandstorm day 20,0,0,0,0,0,586,899,0,285,0,0,0,-25,,
+reckless,3034,death,starvation,22,364,108,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Clear day 22,0,0,0,0,0,784,1028,0,295,0,0,0,0,,
+reckless,3035,death,starvation,7,290,44,Road to Draven,0,0,1,0,food on Kharûn-Draven / Heat day 7,0,0,0,0,0,125,77,0,62,0,0,0,0,,
+reckless,3036,broke,broke,45,5,0,Road to Moraq,0,0,1,0,food on Brineford / dock day 44; food on Brineford-Moraq / Sandstorm day 44; food on Brineford-Moraq / Sandstorm day 45,0,0,0,0,0,823,1147,0,684,0,0,0,-35,,item held without being paid for
+reckless,3037,death,thirst,23,312,31,Road to Draven,0,0,1,1,food on Kharûn / dock day 13; water on Kharûn-Draven / Clear day 23,0,0,0,0,0,485,690,0,323,0,0,0,0,,
+reckless,3038,death,thirst,15,429,10,Road to Draven,0,0,0,1,water on Kharûn-Draven / Clear day 15,0,0,0,0,0,381,587,0,172,0,0,0,-20,,
+reckless,3039,death,starvation,21,182,69,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 21; food on Kaleth-Kharûn / Heat day 21,0,0,0,0,0,592,695,0,301,0,0,0,-20,,
+reckless,3040,death,starvation,16,406,9,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Wind day 16,0,0,0,0,0,391,648,0,211,0,0,0,-40,,
+reckless,3041,death,thirst,17,407,23,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 17,0,0,0,0,0,452,726,0,247,0,0,0,-20,,
+reckless,3042,death,thirst,22,275,22,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 22,0,0,0,0,0,740,935,0,320,0,0,0,0,,
+reckless,3043,death,starvation,3,387,0,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Sandstorm day 3,0,0,0,0,0,0,0,0,13,0,0,0,0,,
+reckless,3044,death,starvation,28,516,54,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 28,0,0,0,0,0,825,1313,0,402,0,0,0,0,,
+reckless,3045,death,starvation,19,577,24,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Sandstorm day 19,0,0,0,0,0,613,982,0,252,0,0,0,0,,
+reckless,3046,death,starvation,31,464,46,Road to Highmark,0,0,1,0,food on Draven-Highmark / Wind day 31,0,0,0,0,0,984,1570,0,497,0,0,0,-40,,item held without being paid for
+reckless,3047,broke,broke,64,2,0,Road to Moraq,0,0,1,0,food on Brineford / dock day 64; food on Brineford-Moraq / Heat day 64,0,0,0,0,0,1355,1968,0,1051,0,0,0,-20,,item held without being paid for
+reckless,3048,death,starvation,6,332,10,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Heat day 6,0,0,0,0,0,62,47,0,53,0,0,0,0,,
+reckless,3049,death,thirst,28,232,86,Road to Draven,0,0,0,1,water on Highmark / dock day 27; water on Highmark-Draven / Heat day 27; water on Highmark-Draven / Heat day 28,0,0,0,0,0,646,844,0,366,0,0,0,0,,item held without being paid for
+reckless,3050,broke,broke,53,1,0,Road to Torvern,0,0,1,0,food on Thalor-Torvern / Wind day 53,0,0,0,0,0,935,1464,0,788,0,0,0,-155,,item held without being paid for
+reckless,3051,death,thirst,25,433,14,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 25,0,0,0,0,0,669,1012,0,325,0,0,0,0,,
+reckless,3052,death,thirst,22,319,86,Road to Draven,0,0,0,1,water on Highmark-Draven / Wind day 22,0,0,0,0,0,638,824,0,297,0,0,0,0,,
+reckless,3053,death,starvation,31,237,32,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Clear day 31,0,0,0,0,0,829,1170,0,484,0,0,0,-20,,item held without being paid for
+reckless,3054,death,starvation,10,350,22,Road to Draven,0,0,1,0,food on Kharûn-Draven / Fog day 10,0,0,0,0,0,221,286,0,95,0,0,0,-20,,
+reckless,3055,death,starvation,52,21,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 52,0,0,0,0,0,1078,1566,0,842,0,0,0,-40,,item held without being paid for
+reckless,3056,death,starvation,22,241,115,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Sandstorm day 22,0,0,0,0,0,561,753,0,306,0,0,0,-60,,item held without being paid for
+reckless,3057,death,thirst,19,328,23,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 19,0,0,0,0,0,549,704,0,227,0,0,0,0,,
+reckless,3058,death,thirst,23,259,33,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 23,0,0,0,0,0,519,712,0,334,0,0,0,0,,
+reckless,3059,death,thirst,18,268,19,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 18,0,0,0,0,0,489,607,0,230,0,0,0,-20,,
+reckless,3060,death,starvation,12,353,36,Road to Draven,0,0,1,0,food on Kharûn-Draven / Wind day 12,0,0,0,0,0,336,403,0,114,0,0,0,0,,
+reckless,3061,death,thirst,28,695,22,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 28,0,0,0,0,0,878,1566,0,403,0,0,0,-20,,item held without being paid for
+reckless,3062,death,starvation,22,328,88,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 22; food on Kaleth-Kharûn / Heat day 22,0,0,0,0,0,784,1042,0,330,0,0,0,0,,
+reckless,3063,death,starvation,38,215,36,Road to Kaleth,0,0,1,0,food on Kharûn / dock day 33; food on Kharûn-Kaleth / Sandstorm day 38,0,0,0,0,0,1279,1687,0,578,0,0,0,-15,,
+reckless,3064,death,starvation,28,303,119,Road to Draven,0,0,1,0,food on Highmark-Draven / Wind day 28,0,0,0,0,0,1025,1399,0,431,0,0,0,-40,,item held without being paid for
+reckless,3065,death,starvation,17,331,79,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 17,0,0,0,0,0,470,608,0,222,0,0,0,0,,
+reckless,3066,broke,broke,41,4,0,Road to Ridgewatch,0,0,1,0,food on Torvern-Ridgewatch / Heat day 41,0,0,0,0,0,916,1182,0,602,0,0,0,-60,,
+reckless,3067,death,starvation,28,284,74,Road to Draven,0,0,1,0,food on Highmark-Draven / Clear day 28,0,0,0,0,0,680,957,0,388,0,0,0,-20,,
+reckless,3068,death,starvation,22,256,69,Road to Draven,0,0,1,0,food on Highmark-Draven / Clear day 22,0,0,0,0,0,614,816,0,286,0,0,0,-75,,item held without being paid for
+reckless,3069,death,starvation,35,123,25,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Wind day 35,0,0,0,0,0,549,775,0,518,0,0,0,0,,item held without being paid for
+reckless,3070,death,starvation,25,252,31,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Sandstorm day 25,0,0,0,0,0,690,924,0,362,0,0,0,-20,,item held without being paid for
+reckless,3071,death,thirst,27,329,64,Road to Highmark,0,0,0,1,water on Draven / dock day 27; water on Draven-Highmark / Wind day 27,0,0,0,0,0,676,969,0,379,0,0,0,0,,
+reckless,3072,death,starvation,20,405,23,Road to Draven,0,0,1,0,food on Kharûn-Draven / Wind day 20,0,0,0,0,0,576,902,0,301,0,0,0,-20,,
+reckless,3073,death,thirst,56,374,25,Road to Kaleth,0,0,0,1,water on Draven / dock day 33; water on Kharûn-Kaleth / Heat day 56,0,0,0,0,0,1564,2440,0,907,0,0,0,-40,,
+reckless,3074,death,thirst,35,321,43,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Wind day 35,0,0,0,0,0,860,1340,0,539,0,0,0,-20,,
+reckless,3075,death,thirst,25,545,33,Road to Draven,0,0,0,1,water on Highmark-Draven / Wind day 25,0,0,0,0,0,794,1318,0,354,0,0,0,-55,,
+reckless,3076,death,starvation,11,324,33,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Fog day 11,0,0,0,0,0,282,367,0,141,0,0,0,-20,,
+reckless,3077,death,thirst,19,445,23,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 19,0,0,0,0,0,581,872,0,246,0,0,0,0,,
+reckless,3078,death,starvation,22,363,33,Road to Draven,0,0,1,0,food on Kharûn-Draven / Wind day 22,0,0,0,0,0,638,894,0,303,0,0,0,-20,,
+reckless,3079,death,thirst,28,225,58,Road to Draven,0,0,0,1,water on Highmark-Draven / Clear day 28,0,0,0,0,0,625,891,0,416,0,0,0,-40,,
+reckless,3080,death,starvation,28,413,57,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 28; food on Kaleth-Kharûn / Sandstorm day 28,0,0,0,0,0,905,1334,0,416,0,0,0,0,,
+reckless,3081,death,thirst,22,466,24,Road to Kaleth,0,0,0,1,water on Kharûn / dock day 19; water on Kharûn-Kaleth / Sandstorm day 22,0,0,0,0,0,662,1069,0,336,0,0,0,-20,,item held without being paid for
+reckless,3082,death,starvation,28,213,85,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 28; food on Kaleth-Kharûn / Sandstorm day 28,0,0,0,0,0,840,1096,0,423,0,0,0,-20,,
+reckless,3083,death,thirst,35,227,30,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Sandstorm day 35,0,0,0,0,0,806,1157,0,524,0,0,0,0,,item held without being paid for
+reckless,3084,death,starvation,31,390,44,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 31,0,0,0,0,0,941,1330,0,459,0,0,0,0,,
+reckless,3085,death,starvation,11,329,33,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Wind day 11,0,0,0,0,0,282,335,0,124,0,0,0,0,,
+reckless,3086,death,starvation,28,377,64,Road to Draven,0,0,1,0,food on Highmark-Draven / Wind day 28,0,0,0,0,0,605,949,0,357,0,0,0,-40,,
+reckless,3087,death,thirst,33,539,23,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 33,0,0,0,0,0,1023,1726,0,539,0,0,0,-40,,item held without being paid for
+reckless,3088,stuck,step cap,19,228,55,Westmark,0,0,0,0,,0,0,0,0,0,403,544,0,293,0,0,0,-35,,
+reckless,3089,death,starvation,22,449,33,Road to Draven,0,0,1,0,food on Highmark / dock day 22; food on Highmark-Draven / Clear day 22,0,0,0,0,0,501,823,0,263,0,0,0,-40,,item held without being paid for
+reckless,3090,death,thirst,13,147,72,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Heat day 13,0,0,0,0,0,285,223,0,151,0,0,0,-40,,
+reckless,3091,death,starvation,18,427,36,Road to Kaleth,0,0,1,0,food on Kharûn / dock day 18; food on Kharûn-Kaleth / Heat day 18,0,0,0,0,0,568,835,0,235,0,0,0,-20,,item held without being paid for
+reckless,3092,death,thirst,12,409,34,Road to Draven,0,0,0,1,water on Kharûn-Draven / Sandstorm day 12,0,0,0,0,0,321,503,0,133,0,0,0,-55,,item held without being paid for
+reckless,3093,death,thirst,30,171,82,Road to Draven,0,0,0,1,water on Highmark-Draven / Heat day 30,0,0,0,0,0,569,773,0,428,0,0,0,-20,,
+reckless,3094,death,starvation,28,341,17,Road to Draven,0,0,1,0,food on Highmark-Draven / Heat day 28,0,0,0,0,0,628,989,0,380,0,0,0,-40,,
+reckless,3095,death,starvation,14,391,17,Road to Kaleth,0,0,1,0,food on Kharûn / dock day 14; food on Kharûn-Kaleth / Heat day 14,0,0,0,0,0,337,510,0,192,0,0,0,-20,,item held without being paid for
+reckless,3096,death,starvation,10,390,15,Road to Draven,0,0,1,0,food on Kharûn-Draven / Wind day 10,0,0,0,0,0,210,307,0,107,0,0,0,0,,
+reckless,3097,death,starvation,11,318,13,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Wind day 11,0,0,0,0,0,196,237,0,123,0,0,0,0,,item held without being paid for
+reckless,3098,death,thirst,38,324,29,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Heat day 38,0,0,0,0,0,994,1510,0,567,0,0,0,-40,,item held without being paid for
+reckless,3099,death,starvation,18,302,43,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Sandstorm day 18,0,0,0,0,0,378,511,0,211,0,0,0,-20,,
+reckless,3100,death,thirst,13,332,71,Road to Highmark,0,0,0,1,water on Draven-Highmark / Wind day 13,0,0,0,0,0,410,531,0,174,0,0,0,-15,,item held without being paid for
+smuggler,4001,death,starvation,6,72,71,Road to Veythar,0,0,1,0,food on Ghorath-Veythar / Heat day 6,1,8,0,0,0,206,19,0,141,0,0,0,0,,
+smuggler,4002,broke,broke,22,2,0,Road to Moraq,0,0,1,0,food on Brineford / dock day 22; food on Brineford-Moraq / Heat day 22,15,70,0,0,0,941,552,1090,499,0,600,0,0,,
+smuggler,4003,death,starvation,14,333,230,Road to Ghorath,0,0,1,0,food on Moraq-Ghorath / Sandstorm day 14,10,99,1,0,112,1647,542,1500,365,0,0,0,0,,
+smuggler,4004,death,thirst,15,192,37,Road to Ghorath,0,0,0,1,water on Veythar-Ghorath / Sandstorm day 15,14,107,0,0,0,1452,749,1496,351,0,650,0,0,,
+smuggler,4005,death,starvation,22,506,59,Road to Ghorath,0,0,1,0,food on Moraq-Ghorath / Sandstorm day 22,15,126,1,0,126,2265,934,2374,511,0,300,0,0,,
+smuggler,4006,broke,broke,16,9,0,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Heat day 16,9,69,1,0,42,485,452,83,399,0,0,0,0,,
+smuggler,4007,broke,broke,9,5,0,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Clear day 9,2,11,0,1,0,267,37,0,165,0,0,0,0,,
+smuggler,4008,broke,broke,15,3,0,Road to Moraq,0,0,1,0,food on Ghorath-Moraq / Wind day 15,5,14,0,0,0,251,151,0,297,0,0,0,0,,
+smuggler,4009,death,starvation,12,221,186,Road to Veythar,0,0,1,0,food on Ghorath-Veythar / Clear day 12,8,46,0,0,0,1233,459,870,275,0,0,0,0,,
+smuggler,4010,death,starvation,12,107,180,Road to Veythar,0,0,1,0,food on Ghorath-Veythar / Sandstorm day 12,12,93,0,1,0,1186,435,718,260,0,0,0,0,,
+smuggler,4011,broke,broke,11,0,0,Road to Moraq,0,0,1,0,food on Brineford / dock day 11; food on Brineford-Moraq / Wind day 11,6,24,0,1,0,291,156,0,265,0,0,0,0,,
+smuggler,4012,death,starvation,18,117,66,Road to Moraq,0,0,1,0,food on Brineford-Moraq / Heat day 18,10,66,1,0,105,1675,967,1458,413,0,0,500,0,,
+smuggler,4013,death,starvation,21,444,56,Road to Brineford,0,0,1,0,food on Moraq / dock day 21; food on Moraq-Brineford / Sandstorm day 21,14,66,0,1,0,2279,928,1881,501,0,0,0,0,,
+smuggler,4014,broke,broke,27,1,0,Road to Moraq,0,0,1,0,food on Ghorath-Moraq / Clear day 27,15,79,0,0,0,1287,776,1297,600,0,600,0,0,,
+smuggler,4015,death,thirst,13,508,31,Road to Ghorath,0,0,0,1,water on Veythar-Ghorath / Heat day 13,5,63,1,0,186,1108,479,1227,319,0,0,0,0,,
+smuggler,4016,death,starvation,25,84,0,Road to Ghorath,0,0,1,0,food on Moraq-Ghorath / Clear day 25,18,91,0,0,0,1246,756,1346,572,0,600,0,0,,item held without being paid for
+smuggler,4017,death,starvation,12,393,120,Road to Brineford,0,0,1,0,food on Moraq / dock day 12; food on Moraq-Brineford / Wind day 12,9,38,1,0,62,1252,489,1083,265,0,0,0,0,,
+smuggler,4018,death,starvation,12,155,106,Road to Moraq,0,0,1,0,food on Ghorath-Moraq / Sandstorm day 12,10,64,0,0,0,1126,440,708,267,0,0,0,0,,
+smuggler,4019,death,starvation,13,348,86,Road to Ghorath,0,0,1,0,food on Veythar-Ghorath / Wind day 13,11,59,1,0,152,924,275,1042,293,0,0,0,0,,item held without being paid for
+smuggler,4020,death,starvation,22,401,131,Road to Ridgewatch,0,0,1,0,food on Torvern-Ridgewatch / Sandstorm day 22,14,148,0,0,0,1799,884,1851,535,0,400,0,0,,item held without being paid for
+smuggler,4021,death,starvation,7,138,78,Road to Ridgewatch,0,0,1,0,food on Torvern / dock day 7; food on Torvern-Ridgewatch / Heat day 7,2,20,0,0,0,231,123,0,154,0,0,0,0,,
+smuggler,4022,broke,broke,17,0,0,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Wind day 17,7,31,1,0,152,771,254,613,344,0,0,0,0,,
+smuggler,4023,broke,broke,12,1,0,Road to Ghorath,0,0,1,0,food on Moraq-Ghorath / Wind day 12,4,13,0,1,0,274,105,0,230,0,0,0,0,,
+smuggler,4024,death,starvation,12,176,24,Road to Moraq,0,0,1,0,food on Ghorath-Moraq / Clear day 12,4,37,0,0,0,413,304,97,212,0,0,0,0,,
+smuggler,4025,death,starvation,15,331,99,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Heat day 15,7,67,0,0,0,1260,482,1050,341,0,0,0,0,,
+smuggler,4026,death,thirst,13,342,30,Road to Ghorath,0,0,0,1,water on Veythar-Ghorath / Wind day 13,15,168,0,1,0,1150,821,542,301,0,0,0,0,,
+smuggler,4027,death,thirst,11,139,35,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Sandstorm day 11,4,35,0,0,0,226,205,0,240,0,0,0,0,,
+smuggler,4028,death,starvation,2,400,0,Road to Brineford,0,0,1,0,food on Kharûn-Brineford / Fog day 2,0,0,0,0,0,0,0,0,0,0,0,0,0,,
+smuggler,4029,death,thirst,15,575,30,Road to Ghorath,0,0,0,1,water on Veythar-Ghorath / Clear day 15,7,71,0,0,0,1457,758,1216,342,0,0,0,0,,
+smuggler,4030,death,starvation,19,142,0,Road to Brineford,0,0,1,0,food on Moraq / dock day 19; food on Moraq-Brineford / Wind day 19,5,71,0,0,0,446,610,0,422,0,0,0,0,,item held without being paid for
+smuggler,4031,death,starvation,24,279,71,Road to Veythar,0,0,1,0,food on Ghorath-Veythar / Heat day 24,13,110,0,0,0,1623,617,1466,596,0,0,0,0,,
+smuggler,4032,broke,broke,26,3,0,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Sandstorm day 26,15,93,0,0,0,902,674,397,566,0,0,0,-15,,
+smuggler,4033,death,starvation,15,217,122,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Clear day 15,6,33,1,0,126,1319,468,1175,381,0,0,0,0,,
+smuggler,4034,death,starvation,7,116,79,Road to Ridgewatch,0,0,1,0,food on Torvern-Ridgewatch / Heat day 7,0,0,0,0,0,198,72,0,158,0,0,0,0,,
+smuggler,4035,broke,broke,15,1,0,Road to Moraq,0,0,0,1,water on Ghorath-Moraq / Heat day 15,6,23,1,1,49,342,233,182,398,0,0,0,-25,,
+smuggler,4036,broke,broke,26,0,0,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Heat day 26,20,106,0,0,0,1452,824,1304,606,0,500,0,0,,
+smuggler,4037,broke,broke,14,4,0,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Clear day 14,6,19,0,1,0,329,153,98,333,0,0,0,0,,
+smuggler,4038,broke,broke,23,6,0,Road to Brineford,0,0,1,0,food on Moraq / dock day 23; food on Moraq-Brineford / Heat day 23,13,83,0,1,0,910,617,434,520,0,0,0,-15,,
+smuggler,4039,death,starvation,12,462,97,Road to Veythar,0,0,1,0,food on Ghorath-Veythar / Heat day 12,9,78,0,0,0,1066,475,911,258,0,0,0,0,,
+smuggler,4040,death,thirst,9,228,33,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 9,0,0,0,0,0,237,246,0,181,0,0,0,0,,
+smuggler,4041,death,thirst,7,241,25,Road to Brineford,0,0,0,1,water on Kharûn-Brineford / Fog day 7,1,10,0,0,0,63,29,0,125,0,0,0,0,,
+smuggler,4042,death,starvation,22,101,70,Road to Moraq,0,0,1,0,food on Brineford-Moraq / Heat day 22,11,70,0,0,0,1476,550,1095,468,0,0,0,-15,,item held without being paid for
+smuggler,4043,broke,broke,26,1,0,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Wind day 26,14,64,0,0,0,546,701,0,554,0,0,0,0,,
+smuggler,4044,broke,broke,11,6,0,Road to Moraq,0,0,1,0,food on Ghorath-Moraq / Sandstorm day 11,6,32,1,0,0,335,140,0,199,0,0,0,0,,
+smuggler,4045,death,thirst,13,692,28,Road to Ghorath,0,0,0,1,water on Veythar-Ghorath / Wind day 13,9,38,1,0,144,1059,475,1323,318,0,0,0,0,,
+smuggler,4046,death,starvation,22,76,0,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Clear day 22,16,78,0,1,0,861,693,309,480,0,0,0,0,,
+smuggler,4047,death,thirst,12,142,30,Road to Ghorath,0,0,0,1,water on Veythar-Ghorath / Heat day 12,9,42,0,0,0,1097,512,1284,307,0,650,0,0,,
+smuggler,4048,death,thirst,13,685,28,Road to Ghorath,0,0,0,1,water on Veythar-Ghorath / Sandstorm day 13,9,86,0,0,0,1055,480,1150,290,0,0,0,0,,
+smuggler,4049,broke,broke,20,0,0,Road to Ghorath,0,0,1,1,water+food on Veythar-Ghorath / Heat day 20,10,41,0,1,0,423,370,90,442,0,0,0,-10,,
+smuggler,4050,broke,broke,24,3,0,Road to Ghorath,0,0,0,1,water on Veythar-Ghorath / Heat day 24,9,24,0,0,0,307,303,102,510,0,0,0,0,,item held without being paid for
+smuggler,4051,broke,broke,9,7,0,Road to Brineford,0,0,0,1,water on Moraq-Brineford / Heat day 9,3,11,1,0,0,266,38,0,165,0,0,0,0,,item held without being paid for
+smuggler,4052,broke,broke,35,2,0,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Wind day 35,20,171,0,0,0,1528,1167,1307,859,0,500,0,0,,item held without being paid for
+smuggler,4053,broke,broke,22,4,0,Road to Ridgewatch,0,0,1,0,food on Torvern / dock day 22; food on Torvern-Ridgewatch / Wind day 22,5,45,0,1,0,521,285,331,476,0,0,0,-15,,item held without being paid for
+smuggler,4054,death,thirst,13,140,36,Road to Ghorath,0,0,0,1,water on Veythar-Ghorath / Heat day 13,8,82,0,1,0,1105,477,680,297,0,0,0,-15,,
+smuggler,4055,broke,broke,20,3,0,Road to Brineford,0,0,1,1,water+food on Moraq-Brineford / Wind day 20,12,44,0,0,0,564,462,177,472,0,0,0,0,,item held without being paid for
+smuggler,4056,death,starvation,14,7,4,Road to Moraq,0,0,1,0,food on Ghorath-Moraq / Sandstorm day 14,5,22,0,1,0,411,367,0,349,0,0,0,0,,
+smuggler,4057,death,starvation,13,107,0,Road to Moraq,0,0,1,0,food on Ghorath-Moraq / Heat day 13,10,27,0,1,0,400,224,173,290,0,0,0,0,,
+smuggler,4058,broke,broke,24,3,0,Road to Moraq,0,0,1,0,food on Ghorath-Moraq / Wind day 24,4,18,0,0,0,298,405,0,519,0,0,0,0,,item held without being paid for
+smuggler,4059,death,starvation,15,53,0,Road to Veythar,0,0,1,0,food on Ghorath-Veythar / Heat day 15,10,32,0,1,0,452,265,182,332,0,0,0,-25,,
+smuggler,4060,death,starvation,12,449,106,Road to Veythar,0,0,1,0,food on Ghorath-Veythar / Wind day 12,7,77,0,0,0,1075,471,902,249,0,0,0,0,,
+smuggler,4061,death,thirst,22,33,0,Road to Ghorath,0,0,0,1,water on Veythar-Ghorath / Heat day 22,12,64,0,0,0,587,532,187,499,0,0,0,0,,item held without being paid for
+smuggler,4062,broke,broke,20,5,0,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Wind day 20,9,28,0,0,0,325,260,82,412,0,0,0,0,,
+smuggler,4063,death,starvation,27,19,69,Road to Veythar,0,0,1,0,food on Ghorath-Veythar / Heat day 27,16,71,0,0,0,714,833,64,579,0,0,0,0,,item held without being paid for
+smuggler,4064,death,starvation,22,181,111,Road to Ghorath,0,0,1,0,food on Moraq / dock day 22; food on Moraq-Ghorath / Clear day 22,13,76,0,1,0,1404,553,1135,508,0,0,0,-25,,
+smuggler,4065,death,thirst,12,3,0,Road to Ghorath,0,0,0,1,water on Veythar-Ghorath / Heat day 12,5,18,1,0,0,265,112,0,244,0,0,0,0,,item held without being paid for
+smuggler,4066,death,starvation,35,156,77,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Sandstorm day 35,20,178,0,0,0,2037,1103,1689,799,0,200,0,0,,
+smuggler,4067,death,starvation,15,194,127,Road to Veythar,0,0,1,0,food on Ghorath-Veythar / Wind day 15,13,96,0,1,0,1469,623,942,317,0,0,0,0,,
+smuggler,4068,broke,broke,20,10,0,Road to Ghorath,0,0,1,0,food on Moraq-Ghorath / Wind day 20,4,21,0,0,0,331,358,0,447,0,0,0,0,,
+smuggler,4069,broke,broke,12,4,0,Road to Ghorath,0,0,1,0,food on Veythar-Ghorath / Sandstorm day 12,3,33,0,1,0,512,129,263,276,0,0,0,0,,
+smuggler,4070,death,thirst,13,432,31,Road to Ghorath,0,0,0,1,water on Veythar-Ghorath / Heat day 13,7,24,0,1,0,1116,450,961,278,0,0,0,0,,
+smuggler,4071,death,starvation,22,215,85,Road to Brineford,0,0,1,0,food on Moraq / dock day 22; food on Moraq-Brineford / Heat day 22,14,132,0,0,0,1557,554,1283,495,0,0,0,0,,
+smuggler,4072,broke,broke,14,7,0,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Heat day 14,9,51,0,1,0,471,318,91,331,0,0,0,0,,
+smuggler,4073,death,starvation,12,196,120,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Heat day 12,8,60,0,1,0,1259,479,818,257,0,0,0,0,,
+smuggler,4074,death,starvation,22,365,222,Road to Kharûn,0,0,1,0,food on Brineford-Kharûn / Heat day 22,18,151,0,0,0,2047,1084,1454,541,0,0,0,0,,
+smuggler,4075,death,starvation,15,220,153,Road to Ghorath,0,0,1,0,food on Moraq-Ghorath / Heat day 15,13,112,0,0,0,1547,597,1496,326,0,400,0,0,,
+smuggler,4076,death,starvation,13,179,66,Road to Moraq,0,0,1,0,food on Ghorath-Moraq / Sandstorm day 13,6,32,1,0,146,1020,572,670,312,0,0,0,0,,
+smuggler,4077,broke,broke,17,4,0,Road to Moraq,0,0,1,0,food on Ghorath-Moraq / Wind day 17,8,28,1,0,0,535,299,167,357,0,0,0,0,,
+smuggler,4078,broke,broke,21,10,0,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Wind day 21,11,53,0,0,0,428,385,92,454,0,0,0,0,,item held without being paid for
+smuggler,4079,death,starvation,14,211,7,Road to Veythar,0,0,1,0,food on Ghorath-Veythar / Wind day 14,9,53,0,0,0,393,407,78,281,0,0,0,0,,
+smuggler,4080,death,starvation,25,0,5,Road to Moraq,0,0,1,0,food on Ghorath-Moraq / Wind day 25,20,124,0,0,0,1597,940,1483,626,0,600,0,0,,
+smuggler,4081,death,starvation,15,166,11,Road to Veythar,0,0,1,0,food on Ghorath-Veythar / Clear day 15,14,67,1,0,19,528,591,38,346,0,0,0,0,,
+smuggler,4082,death,starvation,15,470,125,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Wind day 15,12,59,0,0,0,1496,528,1364,341,0,0,0,0,,
+smuggler,4083,broke,broke,14,3,0,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Heat day 14,7,25,0,1,0,322,123,91,289,0,0,0,0,,
+smuggler,4084,death,thirst,21,10,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 21,13,74,0,0,0,1172,740,1006,479,0,500,0,0,,item held without being paid for
+smuggler,4085,death,starvation,13,411,125,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Clear day 13,9,97,0,1,0,1370,575,1092,286,0,0,0,0,,
+smuggler,4086,death,starvation,20,441,103,Road to Moraq,0,0,1,0,food on Brineford-Moraq / Clear day 20,10,86,0,0,0,1796,663,1975,531,0,300,0,0,,
+smuggler,4087,death,thirst,11,406,30,Road to Ghorath,0,0,0,1,water on Veythar-Ghorath / Wind day 11,9,52,1,0,171,923,532,813,245,0,0,0,0,,
+smuggler,4088,death,starvation,12,256,229,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Clear day 12,9,70,0,0,0,1421,472,1069,264,0,0,0,0,,
+smuggler,4089,broke,broke,31,5,0,Road to Ghorath,0,0,1,0,food on Moraq-Ghorath / Sandstorm day 31,22,142,0,1,0,1853,1039,1145,741,0,0,0,0,,
+smuggler,4090,death,thirst,19,3,70,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Heat day 19,10,44,1,0,0,617,284,326,405,0,0,0,0,,item held without being paid for
+smuggler,4091,death,starvation,15,602,55,Road to Brineford,0,0,1,0,food on Moraq / dock day 15; food on Moraq-Brineford / Heat day 15,7,66,0,0,0,1658,765,1446,351,0,0,0,0,,
+smuggler,4092,death,thirst,9,244,23,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 9,0,0,0,0,0,220,242,0,178,0,0,0,0,,
+smuggler,4093,death,starvation,11,316,195,Road to Moraq,0,0,1,0,food on Ghorath-Moraq / Wind day 11,5,46,0,0,0,1203,486,881,263,0,0,0,0,,
+smuggler,4094,death,starvation,12,267,178,Road to Veythar,0,0,1,0,food on Ghorath-Veythar / Clear day 12,6,46,0,0,0,1202,408,927,266,0,0,0,0,,
+smuggler,4095,death,thirst,13,515,37,Road to Ghorath,0,0,0,1,water on Veythar-Ghorath / Heat day 13,6,58,0,0,0,1067,487,1225,315,0,200,0,-15,,
+smuggler,4096,death,starvation,28,299,81,Road to Torvern,0,0,1,0,food on Thalor-Torvern / Heat day 28,16,140,0,0,0,2239,896,2187,645,0,300,0,0,,
+smuggler,4097,death,starvation,28,86,19,Road to Southmark,0,0,1,0,food on Ghûl-Southmark / Wind day 28,15,88,1,0,191,1692,774,1482,687,0,0,0,0,,
+smuggler,4098,broke,broke,9,0,0,Road to Moraq,0,0,1,0,food on Ghorath / dock day 9; food on Ghorath-Moraq / Wind day 9,2,35,0,1,0,267,38,0,171,0,0,0,0,,
+smuggler,4099,death,starvation,12,717,54,Road to Ghorath,0,0,1,0,food on Moraq-Ghorath / Clear day 12,5,29,0,0,0,1134,481,1250,280,0,0,0,0,,
+smuggler,4100,death,starvation,12,109,31,Road to Moraq,0,0,1,0,food on Ghorath-Moraq / Sandstorm day 12,7,64,0,0,0,394,252,95,244,0,0,0,0,,item held without being paid for
+sarn,5001,death,starvation,15,67,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Clear day 15,3,7,0,0,0,58,82,0,357,0,0,0,0,,item held without being paid for
+sarn,5002,broke,broke,19,5,0,Road to Kharûn,0,0,1,1,water+food on Kaleth / dock day 19; water+food on Kaleth-Kharûn / Heat day 19,3,7,0,0,0,58,82,0,419,0,0,0,0,,
+sarn,5003,death,starvation,12,187,7,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Heat day 12,2,6,0,0,0,46,67,0,234,0,0,0,0,,item held without being paid for
+sarn,5004,death,thirst,17,116,0,Road to Westmark,0,0,0,1,water on Kharûn-Westmark / Heat day 17,1,2,0,0,0,60,180,0,379,0,0,0,-25,,item held without being paid for
+sarn,5005,death,starvation,14,109,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 14; food on Kaleth-Kharûn / Clear day 14,1,2,0,0,0,55,77,0,293,0,0,0,-20,,
+sarn,5006,broke,broke,17,1,0,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Sandstorm day 17,1,6,0,0,0,59,80,0,395,0,0,0,-25,,
+sarn,5007,death,starvation,11,146,0,Road to Westmark,0,0,1,0,food on Kharûn-Westmark / Heat day 11,2,3,0,0,0,56,72,0,220,0,0,0,-50,,
+sarn,5008,broke,broke,19,9,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 19; food on Kaleth-Kharûn / Heat day 19,2,8,0,0,0,69,75,0,397,0,0,0,0,,
+sarn,5009,death,starvation,15,79,8,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Wind day 15,1,2,0,0,0,58,84,0,332,0,0,0,-15,,
+sarn,5010,death,starvation,14,80,8,Road to Highmark,0,0,1,0,food on Draven-Highmark / Heat day 14,1,2,0,0,0,67,90,0,343,0,0,0,0,,item held without being paid for
+sarn,5011,death,starvation,15,86,8,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 15; food on Kaleth-Kharûn / Sandstorm day 15,1,2,0,0,0,53,77,0,338,0,0,0,0,,
+sarn,5012,death,thirst,15,109,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Sandstorm day 15,2,5,0,0,0,73,82,0,300,0,0,0,0,,
+sarn,5013,death,thirst,15,191,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Sandstorm day 15,4,11,0,0,0,60,155,0,304,0,0,0,0,,item held without being paid for
+sarn,5014,broke,broke,23,0,0,Road to Kaleth,0,0,0,1,water on Kharûn / dock day 23; water on Kharûn-Kaleth / Wind day 23,4,11,0,0,0,74,190,0,531,0,0,0,0,,item held without being paid for
+sarn,5015,death,starvation,11,161,8,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 11; food on Kaleth-Kharûn / Clear day 11,0,0,0,0,0,61,69,0,262,0,0,0,0,,
+sarn,5016,broke,broke,15,3,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Sandstorm day 15,1,2,0,0,0,46,77,0,393,0,0,0,-35,,
+sarn,5017,broke,broke,19,0,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 19; food on Kaleth-Kharûn / Wind day 19,2,8,0,0,0,74,72,0,428,0,0,0,0,,
+sarn,5018,broke,broke,18,3,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Clear day 18,2,8,0,0,0,62,84,0,414,0,0,0,-20,,
+sarn,5019,death,starvation,18,72,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 18; food on Kaleth-Kharûn / Heat day 18,4,9,0,0,0,73,166,0,436,0,0,0,0,,item held without being paid for
+sarn,5020,death,starvation,14,183,8,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 14,2,5,0,0,0,73,115,0,274,0,0,0,0,,item held without being paid for
+sarn,5021,death,starvation,15,29,5,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Clear day 15,2,6,0,0,0,53,68,0,366,0,0,0,-20,,item held without being paid for
+sarn,5022,death,starvation,14,17,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 14; food on Kaleth-Kharûn / Wind day 14,2,8,0,0,0,60,80,0,403,0,0,0,0,,
+sarn,5023,broke,broke,18,9,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 18; food on Kaleth-Kharûn / Wind day 18,1,2,0,0,0,60,74,0,400,0,0,0,-20,,item held without being paid for
+sarn,5024,death,starvation,14,117,7,Road to Kaleth,0,0,1,0,food on Kharûn / dock day 14; food on Kharûn-Kaleth / Wind day 14,2,5,0,0,0,70,77,0,305,0,0,0,0,,
+sarn,5025,death,thirst,8,284,0,Road to Draven,0,0,0,1,water on Highmark-Draven / Fog day 8,1,2,0,0,0,46,72,0,142,0,0,0,0,,
+sarn,5026,broke,broke,21,0,0,Road to Westmark,0,0,1,0,food on Kethra-Westmark / Heat day 21,1,2,0,0,0,60,77,0,412,0,0,0,-20,,
+sarn,5027,broke,broke,21,7,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Wind day 21,2,5,0,0,0,61,82,0,414,0,0,0,0,,
+sarn,5028,broke,broke,18,0,0,Road to Westmark,0,0,1,0,food on Kethra-Westmark / Heat day 18,3,6,0,0,0,60,81,0,416,0,0,0,-20,,
+sarn,5029,death,starvation,11,132,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Clear day 11,1,2,0,0,0,60,47,0,250,0,0,0,-5,,
+sarn,5030,broke,broke,18,1,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 18,2,8,0,0,0,55,80,0,399,0,0,0,-40,,
+sarn,5031,broke,broke,21,2,0,Road to Kharûn,0,0,1,1,water+food on Kaleth / dock day 21; water+food on Kaleth-Kharûn / Wind day 21,1,2,0,0,0,65,128,0,446,0,0,0,-15,,item held without being paid for
+sarn,5032,death,starvation,10,230,8,Road to Draven,0,0,1,0,food on Kharûn-Draven / Heat day 10,2,4,0,0,0,59,109,0,235,0,0,0,0,,item held without being paid for
+sarn,5033,death,starvation,11,168,8,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 11; food on Kaleth-Kharûn / Clear day 11,1,6,0,0,0,71,80,0,256,0,0,0,0,,
+sarn,5034,death,starvation,13,249,53,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Wind day 13,2,6,0,0,0,65,171,0,257,0,0,0,0,,item held without being paid for
+sarn,5035,broke,broke,18,0,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 18; food on Kaleth-Kharûn / Wind day 18,1,2,0,0,0,60,83,0,388,0,0,0,-35,,item held without being paid for
+sarn,5036,death,starvation,15,103,8,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 15; food on Kaleth-Kharûn / Heat day 15,2,5,0,0,0,61,131,0,367,0,0,0,0,,item held without being paid for
+sarn,5037,death,starvation,16,74,0,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Heat day 16,3,10,0,0,0,58,127,0,370,0,0,0,-40,,item held without being paid for
+sarn,5038,broke,broke,19,11,0,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Heat day 19,1,6,0,0,0,61,104,0,427,0,0,0,-20,,item held without being paid for
+sarn,5039,broke,broke,20,3,0,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Clear day 20,2,8,0,0,0,53,87,0,416,0,0,0,-15,,item held without being paid for
+sarn,5040,broke,broke,18,11,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 18,3,6,0,0,0,69,80,0,395,0,0,0,-20,,
+sarn,5041,broke,broke,20,2,0,Road to Brineford,0,0,1,0,food on Moraq / dock day 19; food on Moraq-Brineford / Heat day 19; food on Moraq-Brineford / Heat day 20,2,3,0,0,0,66,87,0,414,0,0,0,-20,,
+sarn,5042,broke,broke,19,7,0,Road to Kaleth,0,0,1,1,water+food on Kharûn-Kaleth / Wind day 19,0,0,0,0,0,59,64,0,398,0,0,0,-15,,
+sarn,5043,broke,broke,19,11,0,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Heat day 19,2,10,0,0,0,58,119,0,430,0,0,0,-20,,item held without being paid for
+sarn,5044,broke,broke,21,7,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 21; food on Kaleth-Kharûn / Heat day 21,3,7,0,0,0,58,87,0,452,0,0,0,0,,
+sarn,5045,broke,broke,22,8,0,Road to Kaleth,0,0,1,0,food on Kharûn / dock day 22; food on Kharûn-Kaleth / Heat day 22,1,2,0,0,0,69,92,0,415,0,0,0,0,,item held without being paid for
+sarn,5046,death,thirst,6,305,35,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 6,1,2,0,0,0,46,76,0,125,0,0,0,0,,item held without being paid for
+sarn,5047,broke,broke,24,3,0,Road to Kaleth,0,0,1,1,water on Draven / dock day 7; food on Kharûn-Kaleth / Sandstorm day 24,1,2,0,0,0,58,85,0,434,0,0,0,-20,,item held without being paid for
+sarn,5048,death,thirst,7,281,0,Road to Draven,0,0,0,1,water on Kharûn-Draven / Heat day 7,3,7,0,0,0,46,77,0,125,0,0,0,-25,,
+sarn,5049,death,starvation,18,61,0,Road to Kaleth,0,0,1,0,food on Kharûn / dock day 18; food on Kharûn-Kaleth / Clear day 18,3,9,0,0,0,53,138,0,399,0,0,0,-25,,item held without being paid for
+sarn,5050,death,starvation,15,15,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 15,1,2,0,0,0,58,77,0,379,0,0,0,-25,,
+sarn,5051,death,thirst,17,9,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 17,1,2,0,0,0,58,73,0,401,0,0,0,-5,,
+sarn,5052,broke,broke,20,3,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 20; food on Kaleth-Kharûn / Heat day 20,1,2,0,0,0,60,77,0,429,0,0,0,0,,
+sarn,5053,death,thirst,8,262,0,Road to Draven,0,0,0,1,water on Highmark / dock day 8; water on Highmark-Draven / Wind day 8,2,6,0,0,0,46,65,0,142,0,0,0,-15,,
+sarn,5054,broke,broke,17,4,0,Road to Brineford,0,0,1,0,food on Moraq-Brineford / Heat day 17,1,2,0,0,0,68,39,0,342,0,0,0,-25,,
+sarn,5055,broke,broke,25,9,0,Road to Kharûn,0,0,1,1,water+food on Kaleth / dock day 25; water+food on Kaleth-Kharûn / Clear day 25,3,8,0,0,0,56,213,0,563,0,0,0,0,,item held without being paid for
+sarn,5056,broke,broke,19,2,0,Road to Westmark,0,0,1,0,food on Kethra-Westmark / Wind day 19,2,8,0,0,0,79,72,0,386,0,0,0,-5,,
+sarn,5057,broke,broke,18,2,0,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Heat day 18,2,5,0,0,0,59,90,0,409,0,0,0,-35,,
+sarn,5058,death,thirst,7,286,0,Road to Highmark,0,0,0,1,water on Draven / dock day 7; water on Draven-Highmark / Wind day 7,1,2,0,0,0,46,77,0,125,0,0,0,-20,,
+sarn,5059,death,thirst,8,294,0,Road to Draven,0,0,0,1,water on Highmark / dock day 8; water on Highmark-Draven / Fog day 8,1,6,0,0,0,47,80,0,134,0,0,0,-5,,
+sarn,5060,death,thirst,8,234,0,Road to Draven,0,0,0,1,water on Highmark-Draven / Clear day 8,1,2,0,0,0,47,27,0,146,0,0,0,0,,
+sarn,5061,broke,broke,17,6,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Wind day 17,3,6,0,0,0,55,81,0,405,0,0,0,-15,,
+sarn,5062,death,starvation,11,121,50,Road to Highmark,0,0,1,1,water on Draven / dock day 7; food on Draven-Highmark / Sandstorm day 11,1,2,0,0,0,55,30,0,234,0,0,0,-20,,item held without being paid for
+sarn,5063,broke,broke,23,4,0,Road to Draven,0,0,1,0,food on Highmark-Draven / Clear day 23,2,6,0,0,0,60,143,0,469,0,0,0,-10,,item held without being paid for
+sarn,5064,broke,broke,21,1,0,Road to Kharûn,0,0,1,1,water+food on Kaleth-Kharûn / Clear day 21,3,8,0,0,0,72,118,0,385,0,0,0,-60,,item held without being paid for
+sarn,5065,death,starvation,12,184,7,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Wind day 12,1,2,0,0,0,60,77,0,228,0,0,0,-5,,
+sarn,5066,death,starvation,10,195,8,Road to Draven,0,0,1,0,food on Kharûn-Draven / Wind day 10,0,0,0,0,0,26,11,0,185,0,0,0,-35,,item held without being paid for
+sarn,5067,broke,broke,25,6,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Clear day 25,0,0,0,0,0,54,225,0,540,0,0,0,-25,,item held without being paid for
+sarn,5068,death,starvation,15,136,8,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Sandstorm day 15,2,6,0,0,0,58,149,0,355,0,0,0,0,,item held without being paid for
+sarn,5069,death,thirst,7,297,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Heat day 7,3,6,0,0,0,46,68,0,125,0,0,0,0,,
+sarn,5070,death,starvation,9,171,7,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Wind day 9,0,0,0,0,0,28,11,0,212,0,0,0,0,,item held without being paid for
+sarn,5071,broke,broke,22,0,0,Road to Kaleth,0,0,0,1,water on Kharûn / dock day 22; water on Kharûn-Kaleth / Clear day 22,0,0,0,0,0,61,151,0,505,0,0,0,-15,,item held without being paid for
+sarn,5072,death,thirst,8,290,0,Road to Draven,0,0,0,1,water on Highmark / dock day 8; water on Highmark-Draven / Clear day 8,2,4,0,0,0,47,80,0,143,0,0,0,0,,
+sarn,5073,death,thirst,8,269,0,Road to Draven,0,0,0,1,water on Highmark-Draven / Wind day 8,2,4,0,0,0,46,61,0,146,0,0,0,0,,
+sarn,5074,death,starvation,13,177,0,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Wind day 13,0,0,0,0,0,54,77,0,246,0,0,0,0,,
+sarn,5075,broke,broke,18,5,0,Road to Kaleth,0,0,1,0,food on Kharûn-Kaleth / Heat day 18,3,6,0,0,0,60,73,0,408,0,0,0,0,,
+sarn,5076,broke,broke,20,8,0,Road to Highmark,0,0,1,0,food on Draven / dock day 20; food on Draven-Highmark / Clear day 20,0,0,0,0,0,68,92,0,446,0,0,0,0,,item held without being paid for
+sarn,5077,broke,broke,18,8,0,Road to Kaleth,0,0,1,0,food on Westmark / dock day 15; food on Rukh / dock day 15; food on Kharûn-Kaleth / Wind day 18,1,4,0,0,0,56,79,0,415,0,0,0,0,,
+sarn,5078,death,starvation,15,75,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 15; food on Kaleth-Kharûn / Clear day 15,0,0,0,0,0,65,60,0,320,0,0,0,0,,
+sarn,5079,broke,broke,20,0,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Wind day 20,3,7,0,0,0,53,83,0,430,0,0,0,0,,item held without being paid for
+sarn,5080,death,starvation,3,387,0,Road to Kharûn,0,0,1,0,food on Draven-Kharûn / Heat day 3,0,0,0,0,0,0,0,0,13,0,0,0,0,,
+sarn,5081,broke,broke,17,10,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Wind day 17,2,5,0,0,0,56,90,0,424,0,0,0,0,,
+sarn,5082,death,thirst,7,313,0,Road to Draven,0,0,0,1,water on Kharûn-Draven / Clear day 7,2,8,0,0,0,46,80,0,121,0,0,0,0,,
+sarn,5083,broke,broke,20,8,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 20; food on Kaleth-Kharûn / Wind day 20,1,2,0,0,0,66,122,0,388,0,0,0,-60,,item held without being paid for
+sarn,5084,death,thirst,8,297,0,Road to Draven,0,0,0,1,water on Highmark-Draven / Wind day 8,1,2,0,0,0,46,77,0,134,0,0,0,0,,
+sarn,5085,death,starvation,15,91,0,Road to Kharûn,0,0,1,0,food on Kaleth / dock day 15; food on Kaleth-Kharûn / Clear day 15,2,8,0,0,0,58,75,0,321,0,0,0,-20,,
+sarn,5086,death,thirst,17,21,0,Road to Kaleth,0,0,0,1,water on Kharûn-Kaleth / Clear day 17,3,6,0,0,0,53,84,0,400,0,0,0,-25,,item held without being paid for
+sarn,5087,death,thirst,6,271,0,Road to Draven,0,0,0,1,water on Kharûn-Draven / Clear day 6,0,0,0,0,0,0,11,0,120,0,0,0,-20,,item held without being paid for
+sarn,5088,death,thirst and starvation,20,2,69,Road to Kaleth,0,0,1,1,water+food on Kharûn-Kaleth / Wind day 20,2,4,0,0,0,74,60,0,379,0,0,0,-20,,item held without being paid for
+sarn,5089,death,starvation,15,34,8,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Clear day 15,2,6,0,0,0,55,76,0,347,0,0,0,-40,,
+sarn,5090,broke,broke,22,3,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 22,1,2,0,0,0,62,82,0,442,0,0,0,-5,,
+sarn,5091,broke,broke,20,10,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Wind day 20,1,8,0,0,0,61,103,0,432,0,0,0,0,,
+sarn,5092,death,starvation,11,168,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 11,1,6,0,0,0,61,72,0,258,0,0,0,0,,
+sarn,5093,broke,broke,20,0,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 20,0,0,0,0,0,0,11,0,456,0,0,0,0,,item held without being paid for
+sarn,5094,broke,broke,17,3,0,Road to Kaleth,0,0,1,0,food on Kharûn / dock day 17; food on Kharûn-Kaleth / Wind day 17,1,2,0,0,0,59,49,0,387,0,0,0,0,,
+sarn,5095,broke,broke,18,10,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Clear day 18,2,6,0,0,0,53,62,0,399,0,0,0,0,,
+sarn,5096,death,starvation,10,237,0,Road to Kaleth,0,0,1,0,food on Kharûn / dock day 10; food on Kharûn-Kaleth / Clear day 10,1,6,0,0,0,61,80,0,212,0,0,0,0,,
+sarn,5097,broke,broke,19,1,0,Road to Kharûn,0,0,1,1,water on Draven / dock day 7; food on Kaleth / dock day 19; food on Kaleth-Kharûn / Wind day 19,2,5,0,0,0,65,100,0,434,0,0,0,0,,item held without being paid for
+sarn,5098,broke,broke,21,1,0,Road to Kharûn,0,0,0,1,water on Kaleth-Kharûn / Sandstorm day 21,1,8,0,0,0,54,88,0,448,0,0,0,0,,
+sarn,5099,broke,broke,22,0,0,Road to Kethra,0,0,0,1,water on Draven / dock day 13; water on Westmark-Kethra / Sandstorm day 22,1,2,0,0,0,55,77,0,437,0,0,0,0,,
+sarn,5100,death,starvation,15,147,0,Road to Kharûn,0,0,1,0,food on Kaleth-Kharûn / Heat day 15,2,3,0,0,0,55,105,0,318,0,0,0,-15,,item held without being paid for

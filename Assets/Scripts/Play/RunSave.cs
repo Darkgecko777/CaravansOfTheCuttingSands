@@ -95,6 +95,7 @@ namespace Caravans.Play
         public long encounterRngState;
         public long rescueRngState;
         public long npcRngState;
+        public long npcWeatherRngState;
         public int mountStockMonth;
         public CityStock[] mountStock;
         public long mountRngState;
@@ -275,6 +276,15 @@ namespace Caravans.Play
             public float edgeLength;
             public int[] path;
             public int[] cargo;
+            public bool weatherSet;
+            public int weatherSeg;
+            public int weatherSegs;
+            public int weatherKind0;
+            public int weatherKind1;
+            public int weatherKind2;
+            public bool weatherHeavy0;
+            public bool weatherHeavy1;
+            public bool weatherHeavy2;
         }
 
         [Serializable]

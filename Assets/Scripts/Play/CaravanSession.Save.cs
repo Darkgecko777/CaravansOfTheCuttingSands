@@ -177,6 +177,7 @@ namespace Caravans.Play
             save.encounterRngState = encounterRandom.State;
             save.rescueRngState = rescueRandom.State;
             save.npcRngState = npcRandom.State;
+            save.npcWeatherRngState = npcWeatherRandom != null ? npcWeatherRandom.State : 0;
             CaptureActions(save);
             CaptureRoad(save);
             return save;
@@ -345,6 +346,8 @@ namespace Caravans.Play
                 encounterRandom.State = save.encounterRngState;
                 rescueRandom.State = save.rescueRngState;
                 npcRandom.State = save.npcRngState;
+                if (save.npcWeatherRngState != 0 && npcWeatherRandom != null)
+                    npcWeatherRandom.State = save.npcWeatherRngState;
             }
 
             ApplyMountStock(save);
@@ -756,6 +759,15 @@ namespace Caravans.Play
             for (int i = 0; i < npc.Path.Count; i++)
                 row.path[i] = (int)npc.Path[i];
             row.cargo = (int[])npc.Cargo.Clone();
+            row.weatherSet = npc.WeatherSet;
+            row.weatherSeg = npc.WeatherSeg;
+            row.weatherSegs = npc.WeatherSegs;
+            row.weatherKind0 = (int)npc.WeatherKinds[0];
+            row.weatherKind1 = (int)npc.WeatherKinds[1];
+            row.weatherKind2 = (int)npc.WeatherKinds[2];
+            row.weatherHeavy0 = npc.WeatherHeavies[0];
+            row.weatherHeavy1 = npc.WeatherHeavies[1];
+            row.weatherHeavy2 = npc.WeatherHeavies[2];
             return row;
         }
 
@@ -774,6 +786,15 @@ namespace Caravans.Play
             int count = row.cargo.Length < npc.Cargo.Length ? row.cargo.Length : npc.Cargo.Length;
             for (int i = 0; i < count; i++)
                 npc.Cargo[i] = row.cargo[i];
+            npc.WeatherSet = row.weatherSet;
+            npc.WeatherSeg = row.weatherSeg;
+            npc.WeatherSegs = row.weatherSegs;
+            npc.WeatherKinds[0] = ClampWeather(row.weatherKind0);
+            npc.WeatherKinds[1] = ClampWeather(row.weatherKind1);
+            npc.WeatherKinds[2] = ClampWeather(row.weatherKind2);
+            npc.WeatherHeavies[0] = row.weatherHeavy0;
+            npc.WeatherHeavies[1] = row.weatherHeavy1;
+            npc.WeatherHeavies[2] = row.weatherHeavy2;
             return npc;
         }
     }

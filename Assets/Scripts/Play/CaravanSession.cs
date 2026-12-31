@@ -58,6 +58,11 @@ namespace Caravans.Play
             public float EdgeLength;
             public readonly List<PlaceId> Path = new List<PlaceId>();
             public readonly int[] Cargo = new int[WorldIds.GoodCount];
+            public bool WeatherSet;
+            public int WeatherSeg;
+            public int WeatherSegs;
+            public readonly WeatherKind[] WeatherKinds = new WeatherKind[3];
+            public readonly bool[] WeatherHeavies = new bool[3];
         }
 
         struct CargoUnit
@@ -159,6 +164,7 @@ namespace Caravans.Play
         internal RunRandom encounterRandom;
         internal RunRandom npcRandom;
         RunRandom weatherRandom;
+        RunRandom npcWeatherRandom;
 
         internal int RunSeed
         {
@@ -2742,8 +2748,9 @@ namespace Caravans.Play
                         continue;
                     if (weight + unitWeight > EconomyRates.WagonWeight)
                         continue;
-                    int unit = UnitProfit(origin, dest, id);
-                    if (unit > bestUnit)
+                    int paid;
+                    int unit = UnitProfit(origin, dest, id, load[good], out paid);
+                    if (unit >= 1 && unit >= paid * EconomyRates.NpcMinMargin && unit > bestUnit)
                     {
                         bestUnit = unit;
                         bestGood = good;
@@ -2761,9 +2768,11 @@ namespace Caravans.Play
             return profit;
         }
 
-        int UnitProfit(PlaceId origin, PlaceId dest, GoodId good)
+        int UnitProfit(PlaceId origin, PlaceId dest, GoodId good, int taken, out int paid)
         {
-            int paid = BuyPaid(origin, good);
+            GoodId shelf = ShelfGood(good);
+            int stock = shelves[(int)origin, (int)shelf].Stock - taken;
+            paid = BuyPaidFromStock(origin, good, stock, MerchantSpread());
             int received = Net(dest, good, 1f);
             return received - paid;
         }
@@ -2837,6 +2846,7 @@ namespace Caravans.Play
             npc.Distance = 0f;
             npc.EdgeLength = RoadGraph.Length(npc.From, npc.To);
             npc.Traveling = true;
+            RollNpcRoadWeather(npc);
         }
 
         void MoveNpcs(float hours)
@@ -2868,9 +2878,11 @@ namespace Caravans.Play
                 return;
             }
 
+            CatchNpcWeather(npc);
             float hours = RoadGraph.Hours(npc.From, npc.To);
             if (hours <= 0.0001f)
                 hours = EconomyRates.SeaHourFloor;
+            hours *= NpcLegScale(npc);
             float remain = Mathf.Max(0f, npc.EdgeLength - npc.Distance);
             float remainHours = hours * (remain / npc.EdgeLength);
             if (remainHours > left + 0.00001f)
@@ -2904,6 +2916,7 @@ namespace Caravans.Play
                 npc.Distance = 0f;
                 npc.EdgeLength = RoadGraph.Length(npc.From, npc.To);
                 npc.Traveling = true;
+                RollNpcRoadWeather(npc);
                 return;
             }
 
@@ -3329,6 +3342,7 @@ namespace Caravans.Play
             rescueRandom = RunRandom.ForStream(seed, 0x5E5C0E01UL);
             npcRandom = RunRandom.ForStream(seed, 0x4E5C0DE5UL);
             weatherRandom = RunRandom.ForStream(seed, 0x57EA7E12UL);
+            npcWeatherRandom = RunRandom.ForStream(seed, 0x4E51C8A7UL);
             BindMountStream(seed);
             BindTavernOfferStream(seed);
             lineRandom = null;
