@@ -128,6 +128,10 @@ namespace Caravans.Play
                 }
             }
 
+            EnsureWorkshopState();
+            save.trickleAccA = (float[])trickleAccA.Clone();
+            save.trickleAccB = (float[])trickleAccB.Clone();
+
             save.loggedBuy = Prices(loggedBuy);
             save.loggedSale = Prices(loggedSale);
             save.townPrices = TownPrices();
@@ -178,6 +182,8 @@ namespace Caravans.Play
             save.rescueRngState = rescueRandom.State;
             save.npcRngState = npcRandom.State;
             save.npcWeatherRngState = npcWeatherRandom != null ? npcWeatherRandom.State : 0;
+            save.shockRngState = shockRandom != null ? shockRandom.State : 0;
+            CaptureShocks(save);
             CaptureActions(save);
             CaptureRoad(save);
             return save;
@@ -245,6 +251,27 @@ namespace Caravans.Play
                     eatAcc[place, good] = save.eatAcc[index];
                     makeAcc[place, good] = save.makeAcc[index];
                 }
+            }
+
+            EnsureWorkshopState();
+            for (int i = 0; i < trickleAccA.Length; i++)
+            {
+                trickleAccA[i] = 0f;
+                trickleAccB[i] = 0f;
+            }
+
+            if (save.trickleAccA != null)
+            {
+                int n = save.trickleAccA.Length < trickleAccA.Length ? save.trickleAccA.Length : trickleAccA.Length;
+                for (int i = 0; i < n; i++)
+                    trickleAccA[i] = save.trickleAccA[i];
+            }
+
+            if (save.trickleAccB != null)
+            {
+                int n = save.trickleAccB.Length < trickleAccB.Length ? save.trickleAccB.Length : trickleAccB.Length;
+                for (int i = 0; i < n; i++)
+                    trickleAccB[i] = save.trickleAccB[i];
             }
 
             for (int i = 0; i < boughtHere.Length && i < save.boughtHere.Length; i++)
@@ -346,7 +373,11 @@ namespace Caravans.Play
                 npcRandom.State = save.npcRngState;
                 if (save.npcWeatherRngState != 0 && npcWeatherRandom != null)
                     npcWeatherRandom.State = save.npcWeatherRngState;
+                if (save.shockRngState != 0 && shockRandom != null)
+                    shockRandom.State = save.shockRngState;
             }
+
+            RestoreShocks(save);
 
             ApplyMountStock(save);
             tavernStockWeek = save.tavernStockWeek;
@@ -765,6 +796,8 @@ namespace Caravans.Play
             row.weatherHeavy0 = npc.WeatherHeavies[0];
             row.weatherHeavy1 = npc.WeatherHeavies[1];
             row.weatherHeavy2 = npc.WeatherHeavies[2];
+            row.restHours = npc.RestHours;
+            row.masterIndex = npc.MasterIndex;
             return row;
         }
 
@@ -792,6 +825,8 @@ namespace Caravans.Play
             npc.WeatherHeavies[0] = row.weatherHeavy0;
             npc.WeatherHeavies[1] = row.weatherHeavy1;
             npc.WeatherHeavies[2] = row.weatherHeavy2;
+            npc.RestHours = row.restHours;
+            npc.MasterIndex = row.masterIndex;
             return npc;
         }
     }

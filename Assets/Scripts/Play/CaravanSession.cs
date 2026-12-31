@@ -61,6 +61,8 @@ namespace Caravans.Play
             public int WeatherSegs;
             public readonly WeatherKind[] WeatherKinds = new WeatherKind[3];
             public readonly bool[] WeatherHeavies = new bool[3];
+            public float RestHours;
+            public int MasterIndex;
         }
 
         struct CargoUnit
@@ -81,6 +83,12 @@ namespace Caravans.Play
         readonly Shelf[,] shelves = new Shelf[WorldIds.PlaceCount, WorldIds.GoodCount];
         readonly float[,] eatAcc = new float[WorldIds.PlaceCount, WorldIds.GoodCount];
         readonly float[,] makeAcc = new float[WorldIds.PlaceCount, WorldIds.GoodCount];
+        float[] trickleAccA = new float[0];
+        float[] trickleAccB = new float[0];
+        int[] workshopMade = new int[0];
+        int[] workshopTrickleUsed = new int[0];
+        int[] workshopPlayerSold = new int[0];
+        int rivalSweeps;
         readonly List<CargoUnit> stacks = new List<CargoUnit>();
         readonly LoggedPrice[] loggedBuy = new LoggedPrice[WorldIds.GoodCount];
         readonly LoggedPrice[] loggedSale = new LoggedPrice[WorldIds.GoodCount];
@@ -482,6 +490,16 @@ namespace Caravans.Play
             if (index < 0 || index >= WorldIds.GoodCount)
                 return -1;
             return townQuotes[(int)place].Sell[index];
+        }
+
+        public bool PriceSeenToday(PlaceId place, GoodId good)
+        {
+            if (!HasPriceMemory(place))
+                return false;
+            int index = (int)good;
+            if (index < 0 || index >= WorldIds.GoodCount)
+                return false;
+            return townQuotes[(int)place].SellDay[index] == Day;
         }
 
         void ClearTownQuotes()
@@ -1079,6 +1097,7 @@ namespace Caravans.Play
             PutStock(Dock, shelf, StockOf(Dock, shelf) + 1);
             Coin += net;
             NoteSale(good, net, Dock);
+            NoteWorkshopPlayerSale(Dock, good, 1);
             NoteBuyLow(basis, net);
             NoteTrade(good, false, net, saved);
             TakeVisitBuy(good);
@@ -2399,11 +2418,13 @@ namespace Caravans.Play
         {
             MarkSaveDue();
             PayWages();
+            TickShocks();
             for (int place = 0; place < WorldIds.PlaceCount; place++)
             {
                 for (int good = 0; good < WorldIds.GoodCount; good++)
                 {
                     float amount = EconomyCatalog.Eat((PlaceId)place, (GoodId)good);
+                    amount *= ShockEatFactor((PlaceId)place, (GoodId)good);
                     if (amount <= 0f)
                         continue;
                     if (shelves[place, good].Stock <= 0)
@@ -2438,24 +2459,24 @@ namespace Caravans.Play
                 for (int place = 0; place < WorldIds.PlaceCount; place++)
                 {
                     if (EconomyCatalog.IsProducer((PlaceId)place, id))
-                        Make((PlaceId)place, id, false, default);
+                        Make((PlaceId)place, id, false, default, -1);
                 }
             }
 
             for (int i = 0; i < EconomyRates.Recipes.Length; i++)
             {
                 Recipe recipe = EconomyRates.Recipes[i];
-                Make(recipe.Place, recipe.Output, true, recipe);
+                Make(recipe.Place, recipe.Output, true, recipe, i);
             }
 
             ReplanDocked();
         }
 
-        void Make(PlaceId place, GoodId good, bool crafted, Recipe recipe)
+        void Make(PlaceId place, GoodId good, bool crafted, Recipe recipe, int recipeIndex)
         {
             int p = (int)place;
             int g = (int)good;
-            float want = EconomyCatalog.MakeAmount(place, good);
+            float want = EconomyCatalog.MakeAmount(place, good) * ShockMakeFactor(place, good);
             makeAcc[p, g] += want;
             int limit = shelves[p, g].Cap;
             if (shelves[p, g].Stock >= limit)
@@ -2464,12 +2485,36 @@ namespace Caravans.Play
                 return;
             }
 
+            int trickleUnitsA = 0;
+            int trickleUnitsB = 0;
+            if (crafted && recipeIndex >= 0)
+            {
+                EnsureWorkshopState();
+                trickleAccA[recipeIndex] += want * recipe.CountA * recipe.TrickleA;
+                trickleUnitsA = Mathf.FloorToInt(trickleAccA[recipeIndex]);
+                trickleAccA[recipeIndex] -= trickleUnitsA;
+                if (recipe.HasSecond)
+                {
+                    trickleAccB[recipeIndex] += want * recipe.CountB * recipe.TrickleB;
+                    trickleUnitsB = Mathf.FloorToInt(trickleAccB[recipeIndex]);
+                    trickleAccB[recipeIndex] -= trickleUnitsB;
+                }
+            }
+
             int room = limit - shelves[p, g].Stock;
             int ready = Mathf.FloorToInt(makeAcc[p, g]);
             int affordable = int.MaxValue;
             if (crafted)
             {
-                affordable = EconomyCatalog.Affordable(recipe, input => shelves[p, (int)input].Stock);
+                affordable = EconomyCatalog.Affordable(recipe, input =>
+                {
+                    int stock = shelves[p, (int)input].Stock;
+                    if (input == recipe.InputA)
+                        stock += trickleUnitsA;
+                    if (recipe.HasSecond && input == recipe.InputB)
+                        stock += trickleUnitsB;
+                    return stock;
+                });
             }
 
             int make = ready;
@@ -2484,15 +2529,88 @@ namespace Caravans.Play
             makeAcc[p, g] -= make;
             if (crafted && make > 0)
             {
-                PutStock(place, recipe.InputA, shelves[p, (int)recipe.InputA].Stock - recipe.CountA * make);
+                int needA = recipe.CountA * make;
+                int fromTrickleA = trickleUnitsA < needA ? trickleUnitsA : needA;
+                int fromShelfA = needA - fromTrickleA;
+                if (fromShelfA > 0)
+                    PutStock(place, recipe.InputA, shelves[p, (int)recipe.InputA].Stock - fromShelfA);
                 if (recipe.HasSecond)
-                    PutStock(place, recipe.InputB, shelves[p, (int)recipe.InputB].Stock - recipe.CountB * make);
+                {
+                    int needB = recipe.CountB * make;
+                    int fromTrickleB = trickleUnitsB < needB ? trickleUnitsB : needB;
+                    int fromShelfB = needB - fromTrickleB;
+                    if (fromShelfB > 0)
+                        PutStock(place, recipe.InputB, shelves[p, (int)recipe.InputB].Stock - fromShelfB);
+                    if (recipeIndex >= 0)
+                        workshopTrickleUsed[recipeIndex] += fromTrickleB;
+                }
+
+                if (recipeIndex >= 0)
+                {
+                    workshopMade[recipeIndex] += make;
+                    workshopTrickleUsed[recipeIndex] += fromTrickleA;
+                }
             }
 
             if (shelves[p, g].Stock >= limit)
                 makeAcc[p, g] = 0f;
             else if (crafted && affordable <= make)
                 makeAcc[p, g] = Mathf.Min(makeAcc[p, g], want);
+        }
+
+        void EnsureWorkshopState()
+        {
+            int n = EconomyRates.Recipes.Length;
+            if (trickleAccA != null && trickleAccA.Length == n)
+                return;
+            trickleAccA = new float[n];
+            trickleAccB = new float[n];
+            workshopMade = new int[n];
+            workshopTrickleUsed = new int[n];
+            workshopPlayerSold = new int[n];
+        }
+
+        public int WorkshopCount
+        {
+            get { return EconomyRates.Recipes.Length; }
+        }
+
+        public int WorkshopMade(int index)
+        {
+            EnsureWorkshopState();
+            return index >= 0 && index < workshopMade.Length ? workshopMade[index] : 0;
+        }
+
+        public int WorkshopTrickleUsed(int index)
+        {
+            EnsureWorkshopState();
+            return index >= 0 && index < workshopTrickleUsed.Length ? workshopTrickleUsed[index] : 0;
+        }
+
+        public int WorkshopPlayerSold(int index)
+        {
+            EnsureWorkshopState();
+            return index >= 0 && index < workshopPlayerSold.Length ? workshopPlayerSold[index] : 0;
+        }
+
+        public int RivalSweeps
+        {
+            get { return rivalSweeps; }
+        }
+
+        void NoteWorkshopPlayerSale(PlaceId place, GoodId good, int units)
+        {
+            if (units <= 0)
+                return;
+            EnsureWorkshopState();
+            Recipe[] recipes = EconomyRates.Recipes;
+            for (int i = 0; i < recipes.Length; i++)
+            {
+                if (recipes[i].Place != place)
+                    continue;
+                if (recipes[i].InputA == good || (recipes[i].HasSecond && recipes[i].InputB == good))
+                    workshopPlayerSold[i] += units;
+            }
         }
 
         void DecayRoadHours(float hours, float speed)
@@ -2588,19 +2706,16 @@ namespace Caravans.Play
         void SpawnNpcs()
         {
             npcs.Clear();
-            HouseId[] houses =
+            RivalMaster[] masters = GameConfig.Rivals != null ? GameConfig.Rivals.masters : null;
+            int count = masters == null ? 0 : masters.Length;
+            for (int i = 0; i < count; i++)
             {
-                HouseId.Kharun,
-                HouseId.Zamath, HouseId.Zamath,
-                HouseId.Thalor, HouseId.Thalor,
-                HouseId.Veythar, HouseId.Veythar,
-                HouseId.Ghorath, HouseId.Ghorath
-            };
-            for (int i = 0; i < houses.Length; i++)
-            {
+                RivalMaster row = masters[i];
                 var npc = new NpcCaravan();
-                npc.House = houses[i];
-                npc.Dock = (PlaceId)npcRandom.Next(WorldIds.PlaceCount);
+                npc.MasterIndex = i;
+                npc.House = ParseHouse(row != null ? row.house : null);
+                npc.Dock = ParsePlace(row != null ? row.home : null, PlaceId.Kharun);
+                npc.RestHours = 0f;
                 npcs.Add(npc);
             }
 
@@ -2608,19 +2723,47 @@ namespace Caravans.Play
             ReplanDocked();
         }
 
+        static HouseId ParseHouse(string name)
+        {
+            HouseId house;
+            if (!string.IsNullOrEmpty(name) && System.Enum.TryParse(name, false, out house))
+                return house;
+            return HouseId.Kharun;
+        }
+
+        static PlaceId ParsePlace(string name, PlaceId fallback)
+        {
+            PlaceId place;
+            if (!string.IsNullOrEmpty(name) && System.Enum.TryParse(name, false, out place))
+                return place;
+            return fallback;
+        }
+
         void StampNpcMasters()
         {
             RivalMaster[] masters = GameConfig.Rivals.masters;
+            bool indexed = false;
+            for (int i = 0; i < npcs.Count; i++)
+            {
+                if (npcs[i].MasterIndex != 0)
+                    indexed = true;
+            }
+
             for (int i = 0; i < npcs.Count; i++)
             {
                 string master = null;
                 string mount = null;
                 string rider = null;
-                if (masters != null && i < masters.Length && masters[i] != null)
+                int index = indexed ? npcs[i].MasterIndex : i;
+                if (index < 0 || masters == null || index >= masters.Length)
+                    index = i;
+                if (masters != null && index >= 0 && index < masters.Length && masters[index] != null)
                 {
-                    master = masters[i].name;
-                    mount = masters[i].mount;
-                    rider = masters[i].rider;
+                    master = masters[index].name;
+                    mount = masters[index].mount;
+                    rider = masters[index].rider;
+                    npcs[i].MasterIndex = index;
+                    npcs[i].House = ParseHouse(masters[index].house);
                 }
                 if (string.IsNullOrEmpty(master))
                     master = HouseName(npcs[i].House);
@@ -2638,21 +2781,36 @@ namespace Caravans.Play
                 if (npc.Traveling)
                     continue;
                 SellCargo(npc);
+                if (npc.RestHours > 0f)
+                    continue;
                 Plan(npc);
             }
         }
 
         void Plan(NpcCaravan npc)
         {
+            if (TryPlan(npc, true))
+                return;
+            TryPlan(npc, false);
+        }
+
+        bool TryPlan(NpcCaravan npc, bool habitualOnly)
+        {
             PlaceId origin = npc.Dock;
             float bestScore = 0f;
             int bestHops = 99;
             PlaceId bestDest = origin;
             int[] bestLoad = null;
+            bool habitual = habitualOnly && npcRandom != null
+                && npcRandom.NextDouble() < EconomyRates.NpcHabitualChance;
+            if (habitualOnly && !habitual)
+                return false;
             for (int place = 0; place < WorldIds.PlaceCount; place++)
             {
                 var dest = (PlaceId)place;
                 if (dest == origin)
+                    continue;
+                if (habitual && !OnMasterRoute(npc, dest))
                     continue;
                 int hops = RoadGraph.Hops(origin, dest);
                 if (hops <= 0 || hops > EconomyRates.NpcHopLimit)
@@ -2663,7 +2821,7 @@ namespace Caravans.Play
                 var load = new int[WorldIds.GoodCount];
                 int space = UsedSpace(npc);
                 int weight = UsedWeight(npc);
-                int profit = FillLoad(origin, dest, load, ref space, ref weight);
+                int profit = FillLoad(npc, origin, dest, load, ref space, ref weight);
                 if (profit <= 0)
                     continue;
                 float score = profit / Mathf.Max(TripHours(path), EconomyRates.SeaHourFloor);
@@ -2682,24 +2840,48 @@ namespace Caravans.Play
             if (bestLoad == null)
             {
                 npc.Traveling = false;
-                return;
+                return false;
             }
 
             BuyLoad(npc, bestLoad);
             StartPath(npc, RoadGraph.Path(origin, bestDest, EconomyRates.NpcHopLimit));
+            return true;
         }
 
-        int FillLoad(PlaceId origin, PlaceId dest, int[] load, ref int space, ref int weight)
+        static bool OnMasterRoute(NpcCaravan npc, PlaceId dest)
+        {
+            RivalMaster[] masters = GameConfig.Rivals != null ? GameConfig.Rivals.masters : null;
+            if (masters == null || npc.MasterIndex < 0 || npc.MasterIndex >= masters.Length)
+                return false;
+            RivalMaster row = masters[npc.MasterIndex];
+            if (row == null || row.route == null)
+                return false;
+            string name = dest.ToString();
+            for (int i = 0; i < row.route.Length; i++)
+            {
+                if (row.route[i] == name)
+                    return true;
+            }
+
+            return false;
+        }
+
+        int FillLoad(NpcCaravan npc, PlaceId origin, PlaceId dest, int[] load, ref int space, ref int weight)
         {
             int profit = 0;
             int guard = 0;
             int limit = EconomyRates.WagonSpace + 4;
+            int locked = -1;
+            bool sweep = false;
+            bool swept = false;
             while (guard++ < limit)
             {
                 int bestGood = -1;
                 int bestUnit = 0;
                 for (int good = 0; good < WorldIds.GoodCount; good++)
                 {
+                    if (locked >= 0 && good != locked)
+                        continue;
                     if (shelves[(int)origin, good].Stock - load[good] <= 0)
                         continue;
                     var id = (GoodId)good;
@@ -2713,7 +2895,9 @@ namespace Caravans.Play
                         continue;
                     int paid;
                     int unit = UnitProfit(origin, dest, id, load[good], out paid);
-                    if (unit >= 1 && unit >= paid * EconomyRates.NpcMinMargin && unit > bestUnit)
+                    bool open = sweep && locked == good && load[good] > 0;
+                    bool clears = open ? unit > 0 : unit >= 1 && unit >= paid * EconomyRates.NpcMinMargin;
+                    if (clears && unit > bestUnit)
                     {
                         bestUnit = unit;
                         bestGood = good;
@@ -2722,12 +2906,27 @@ namespace Caravans.Play
 
                 if (bestGood < 0)
                     break;
+                if (locked < 0)
+                {
+                    locked = bestGood;
+                    sweep = npcRandom != null && npcRandom.NextDouble() < EconomyRates.NpcSweepChance;
+                }
+                else if (sweep && load[bestGood] > 0)
+                {
+                    int paid;
+                    int unit = UnitProfit(origin, dest, (GoodId)bestGood, load[bestGood], out paid);
+                    if (!(unit >= 1 && unit >= paid * EconomyRates.NpcMinMargin))
+                        swept = true;
+                }
+
                 load[bestGood] += 1;
                 space += EconomyCatalog.Space((GoodId)bestGood);
                 weight += EconomyCatalog.Weight((GoodId)bestGood);
                 profit += bestUnit;
             }
 
+            if (swept)
+                rivalSweeps++;
             return profit;
         }
 
@@ -2819,10 +3018,26 @@ namespace Caravans.Play
             float origin = passCursor;
             for (int i = 0; i < npcs.Count; i++)
             {
+                NpcCaravan npc = npcs[i];
+                if (!npc.Traveling)
+                {
+                    if (npc.RestHours > 0f)
+                    {
+                        npc.RestHours -= hours;
+                        if (npc.RestHours <= 0f)
+                        {
+                            npc.RestHours = 0f;
+                            Plan(npc);
+                        }
+                    }
+
+                    continue;
+                }
+
                 float left = hours;
                 int guard = 0;
-                while (npcs[i].Traveling && left > 0.00001f && guard++ < 32)
-                    StepNpc(npcs[i], i, ref left, origin + (hours - left));
+                while (npc.Traveling && left > 0.00001f && guard++ < 32)
+                    StepNpc(npc, i, ref left, origin + (hours - left));
             }
 
             if (passWatch)
@@ -2886,7 +3101,7 @@ namespace Caravans.Play
             npc.Traveling = false;
             npc.Distance = 0f;
             SellCargo(npc);
-            Plan(npc);
+            npc.RestHours = EconomyRates.NpcDockRestHours;
         }
 
         static int UsedSpace(NpcCaravan npc)
@@ -2946,11 +3161,22 @@ namespace Caravans.Play
                 stock = 0;
             good = ShelfGood(good);
             Shelf shelf = shelves[(int)place, (int)good];
-            int quote = EconomyCatalog.ShelfPrice(shelf.BasePrice, stock, EconomyCatalog.DayUnit(place, good));
+            int quote = EconomyCatalog.ShelfPrice(shelf.BasePrice, stock, EconomyCatalog.DepthUnit(place, good));
+            float appetite = EconomyCatalog.Appetite(place, good);
+            if (appetite != 1f)
+                quote = Mathf.Max(1, Mathf.RoundToInt(quote * appetite));
+            float shock = ShockPriceFactor(place, good);
+            if (shock != 1f)
+                quote = Mathf.Max(1, Mathf.RoundToInt(quote * shock));
             float tip = TipFactor(place, good);
             if (tip != 1f)
                 quote = Mathf.RoundToInt(quote * tip);
             return quote;
+        }
+
+        public int QuoteAtStock(PlaceId place, GoodId good, int stock)
+        {
+            return ShelfQuote(place, good, stock);
         }
 
         int Ask(PlaceId place, GoodId good)
@@ -3294,6 +3520,15 @@ namespace Caravans.Play
                     };
                 }
             }
+
+            trickleAccA = new float[0];
+            trickleAccB = new float[0];
+            workshopMade = new int[0];
+            workshopTrickleUsed = new int[0];
+            workshopPlayerSold = new int[0];
+            rivalSweeps = 0;
+            EnsureWorkshopState();
+            ClearShocks();
         }
 
         void BindStreams(int seed)
@@ -3304,6 +3539,7 @@ namespace Caravans.Play
             encounterRandom = RunRandom.ForStream(seed, 0xE5C04111UL);
             rescueRandom = RunRandom.ForStream(seed, 0x5E5C0E01UL);
             npcRandom = RunRandom.ForStream(seed, 0x4E5C0DE5UL);
+            shockRandom = RunRandom.ForStream(seed, 0x5C0C4E11UL);
             weatherRandom = RunRandom.ForStream(seed, 0x57EA7E12UL);
             npcWeatherRandom = RunRandom.ForStream(seed, 0x4E51C8A7UL);
             BindMountStream(seed);

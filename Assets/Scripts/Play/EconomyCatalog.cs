@@ -180,7 +180,7 @@ namespace Caravans.Play
         {
             if (!Buys(place, good))
                 return DemandBand.None;
-            float unit = DayUnit(place, good);
+            float unit = DepthUnit(place, good);
             float cover = stock <= 0 ? 0f : stock / unit;
             if (cover >= EconomyRates.FullCoverDays)
                 return DemandBand.Low;
@@ -214,8 +214,73 @@ namespace Caravans.Play
 
         public static float DayUnit(PlaceId place, GoodId good)
         {
-            float local = Eat(place, good);
+            EnsureLoaded();
+            return DayUnitReady(place, good);
+        }
+
+        static float DayUnitReady(PlaceId place, GoodId good)
+        {
+            float local = eat[(int)place, (int)good];
             return local > 0f ? local : 1f;
+        }
+
+        public static bool KeepsPlainShelf(GoodId good)
+        {
+            return good == GoodId.Water || good == GoodId.Rations || good == GoodId.SeaWater;
+        }
+
+        public static float DepthUnit(PlaceId place, GoodId good)
+        {
+            EnsureLoaded();
+            return DepthUnitReady(place, good);
+        }
+
+        static float DepthUnitReady(PlaceId place, GoodId good)
+        {
+            float day = DayUnitReady(place, good);
+            if (KeepsPlainShelf(good))
+                return day;
+            float scale;
+            PlaceKind kind = KindOf(place);
+            if (kind == PlaceKind.City)
+                scale = EconomyRates.CityDepth;
+            else if (kind == PlaceKind.Post)
+                scale = EconomyRates.PostDepth;
+            else
+                scale = EconomyRates.VillageDepth;
+            if (producer[(int)place, (int)good] && EconomyRates.ProducerDepth > scale)
+                scale = EconomyRates.ProducerDepth;
+            return day * scale;
+        }
+
+        public static float Appetite(PlaceId place, GoodId good)
+        {
+            EnsureLoaded();
+            if (KeepsPlainShelf(good))
+                return 1f;
+            if (producer[(int)place, (int)good])
+                return EconomyRates.MakeAppetite;
+            float local = eat[(int)place, (int)good];
+            if (local <= 0f)
+                return EconomyRates.ZeroAppetite;
+            if (local < 1f)
+                return EconomyRates.LowAppetite;
+            float basis = 1f;
+            if (local >= 3f)
+                basis = EconomyRates.StrongCravingAppetite;
+            else if (local >= 2f)
+                basis = EconomyRates.CravingAppetite;
+            int hops = hopsFrom(place, good);
+            if (hops < 0)
+                hops = 0;
+            if (hops > EconomyRates.DistanceCapHops)
+                hops = EconomyRates.DistanceCapHops;
+            return basis * (1f + EconomyRates.DistanceStep * hops);
+        }
+
+        static int hopsFrom(PlaceId place, GoodId good)
+        {
+            return hops[(int)place, (int)good];
         }
 
         public static float Desired(GoodId good)
@@ -273,11 +338,17 @@ namespace Caravans.Play
             if (good == GoodId.SeaWater)
                 return IsProducer(place, good) ? EconomyRates.SeaStart : 0;
 
+            if (!IsProducer(place, good) && Eat(place, good) <= 0f)
+                return 0;
             int distance = HopsFromProducer(place, good);
-            int span = EconomyRates.FullCoverDays - distance;
+            int span = EconomyRates.FullCoverDays - 2 * distance;
+            if (span < 0)
+                span = 0;
+            if (!IsProducer(place, good) && Eat(place, good) >= 2f)
+                span -= 1;
             if (span <= 0)
                 return 0;
-            return Mathf.FloorToInt(DayUnit(place, good) * span);
+            return Mathf.FloorToInt(DepthUnit(place, good) * span);
         }
 
         public static int Cap(PlaceId place, GoodId good)
@@ -657,7 +728,7 @@ namespace Caravans.Play
                         continue;
                     }
 
-                    float day = eat[place, good] > 0f ? eat[place, good] : 1f;
+                    float day = DepthUnitReady((PlaceId)place, (GoodId)good);
                     int coverCap = Mathf.Max(1, Mathf.CeilToInt(EconomyRates.FullCoverDays * day));
                     int makeCap = producer[place, good] ? Mathf.CeilToInt(desired[good]) : 0;
                     cap[place, good] = Mathf.Max(coverCap, makeCap);

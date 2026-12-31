@@ -52,6 +52,8 @@ namespace Caravans.Play
         public int[] shelfStock;
         public float[] eatAcc;
         public float[] makeAcc;
+        public float[] trickleAccA;
+        public float[] trickleAccB;
         public int[] boughtHere;
         public bool[] loreGoods;
         public bool[] loreMounts;
@@ -96,6 +98,9 @@ namespace Caravans.Play
         public long rescueRngState;
         public long npcRngState;
         public long npcWeatherRngState;
+        public long shockRngState;
+        public ShockRow[] activeShocks;
+        public ShockCooldownRow[] shockCooldowns;
         public int mountStockMonth;
         public CityStock[] mountStock;
         public long mountRngState;
@@ -285,6 +290,22 @@ namespace Caravans.Play
             public bool weatherHeavy0;
             public bool weatherHeavy1;
             public bool weatherHeavy2;
+            public float restHours;
+            public int masterIndex;
+        }
+
+        [Serializable]
+        public class ShockRow
+        {
+            public string id;
+            public int endDay;
+        }
+
+        [Serializable]
+        public class ShockCooldownRow
+        {
+            public string id;
+            public int untilDay;
         }
 
         [Serializable]

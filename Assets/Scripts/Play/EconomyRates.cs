@@ -41,6 +41,61 @@ namespace Caravans.Play
             get { return GameConfig.Prices.productionScale; }
         }
 
+        public static float CityDepth
+        {
+            get { return GameConfig.Prices.cityDepth > 0f ? GameConfig.Prices.cityDepth : 2.8f; }
+        }
+
+        public static float VillageDepth
+        {
+            get { return GameConfig.Prices.villageDepth > 0f ? GameConfig.Prices.villageDepth : 1.5f; }
+        }
+
+        public static float PostDepth
+        {
+            get { return GameConfig.Prices.postDepth > 0f ? GameConfig.Prices.postDepth : 0.9f; }
+        }
+
+        public static float ProducerDepth
+        {
+            get { return GameConfig.Prices.producerDepth > 0f ? GameConfig.Prices.producerDepth : 2.5f; }
+        }
+
+        public static float MakeAppetite
+        {
+            get { return GameConfig.Prices.makeAppetite > 0f ? GameConfig.Prices.makeAppetite : 0.85f; }
+        }
+
+        public static float ZeroAppetite
+        {
+            get { return GameConfig.Prices.zeroAppetite > 0f ? GameConfig.Prices.zeroAppetite : 0.65f; }
+        }
+
+        public static float LowAppetite
+        {
+            get { return GameConfig.Prices.lowAppetite > 0f ? GameConfig.Prices.lowAppetite : 0.8f; }
+        }
+
+        public static float CravingAppetite
+        {
+            get { return GameConfig.Prices.cravingAppetite > 0f ? GameConfig.Prices.cravingAppetite : 1.15f; }
+        }
+
+        public static float StrongCravingAppetite
+        {
+            get { return GameConfig.Prices.strongCravingAppetite > 0f ? GameConfig.Prices.strongCravingAppetite : 1.28f; }
+        }
+
+        public static float DistanceStep
+        {
+            get { return GameConfig.Prices.distanceStep > 0f ? GameConfig.Prices.distanceStep : 0.06f; }
+        }
+
+        public static int DistanceCapHops
+        {
+            get { return GameConfig.Prices.distanceCapHops > 0 ? GameConfig.Prices.distanceCapHops : 4; }
+        }
+
         public static int MorningHour
         {
             get { return GameConfig.Travel.morningHour; }
@@ -141,6 +196,21 @@ namespace Caravans.Play
             get { return GameConfig.Rivals.minMarginPct; }
         }
 
+        public static float NpcDockRestHours
+        {
+            get { return GameConfig.Rivals.dockRestHours > 0f ? GameConfig.Rivals.dockRestHours : 48f; }
+        }
+
+        public static float NpcHabitualChance
+        {
+            get { return GameConfig.Rivals.habitualChance; }
+        }
+
+        public static float NpcSweepChance
+        {
+            get { return GameConfig.Rivals.sweepChance; }
+        }
+
         public static float SeaHourFloor
         {
             get { return GameConfig.Travel.seaHourFloor; }
@@ -236,8 +306,15 @@ namespace Caravans.Play
         public int CountA;
         public GoodId InputB;
         public int CountB;
+        public float TrickleA;
+        public float TrickleB;
 
         public Recipe(PlaceId place, GoodId output, GoodId inputA, int countA, GoodId inputB, int countB)
+            : this(place, output, inputA, countA, inputB, countB, 0f, 0f)
+        {
+        }
+
+        public Recipe(PlaceId place, GoodId output, GoodId inputA, int countA, GoodId inputB, int countB, float trickleA, float trickleB)
         {
             Place = place;
             Output = output;
@@ -245,6 +322,8 @@ namespace Caravans.Play
             CountA = countA;
             InputB = inputB;
             CountB = countB;
+            TrickleA = trickleA;
+            TrickleB = trickleB;
         }
 
         public bool HasSecond

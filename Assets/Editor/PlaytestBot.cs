@@ -126,6 +126,7 @@ public sealed class PlaytestBot
 
         townActs++;
         NoteTown(session, session.Dock);
+        NoteLocalShock(session);
         record.Towns.Add(CaravanSession.PlaceName(session.Dock));
         PlanDestination(session);
         if (townActs > 36)
@@ -184,8 +185,11 @@ public sealed class PlaytestBot
 
         if (session.CanSocialize() && WantTalk(session) && session.CanRest())
         {
-            session.TrySocialize();
-            return true;
+            if (session.TrySocialize())
+            {
+                NoteRumourShock(session);
+                return true;
+            }
         }
 
         if (WantScout(session) && session.CanRest())
@@ -431,22 +435,16 @@ public sealed class PlaytestBot
         if (!plannedBuy)
             return false;
 
-        GoodId pick = plannedGood;
-        if (soldHere[(int)pick] || !session.CanBuy(pick))
-        {
-            PlanDestination(session);
-            if (!plannedBuy)
-                return false;
-            pick = plannedGood;
-            if (soldHere[(int)pick] || !session.CanBuy(pick))
-                return false;
-        }
+        GoodId pick;
+        if (!BestBreakEvenGood(session, out pick))
+            return false;
 
         int cost = session.DealBuy(pick);
-        if (session.Coin - cost < TwoFullRefills(session))
+        int reserve = LegReserve(session);
+        if (session.Coin - cost < reserve)
             return false;
         if (style == Style.Sarn && record.TradeLoop && session.OwnedMapPieces < 5
-            && session.Coin - cost < NextHeirloomReserve(session) + TwoFullRefills(session))
+            && session.Coin - cost < NextHeirloomReserve(session) + reserve)
             return false;
         if (MaybeHaggle(session, record, cost))
             return true;
@@ -478,10 +476,67 @@ public sealed class PlaytestBot
         }
 
         if (sale < 0)
-            return 0;
-        if (sale * 10 < buy * 11)
-            return 0;
+            return -1;
+        if (sale < buy)
+            return -1;
         return sale - buy;
+    }
+
+    bool BestBreakEvenGood(CaravanSession session, out GoodId pick)
+    {
+        pick = plannedGood;
+        int best = -1;
+        bool found = false;
+        for (int i = 0; i < WorldIds.GoodCount; i++)
+        {
+            GoodId good = (GoodId)i;
+            if (good == GoodId.Rations || good == GoodId.Water)
+                continue;
+            if (soldHere[i] || !session.CanBuy(good))
+                continue;
+            if (session.CargoSpace() + EconomyCatalog.Space(good) > session.CargoSpaceCap)
+                continue;
+            if (session.CargoWeight() + EconomyCatalog.Weight(good) > session.CargoWeightCap)
+                continue;
+            int score = BuyScore(session, good);
+            if (score < 0)
+                continue;
+            if (!found || score > best)
+            {
+                found = true;
+                best = score;
+                pick = good;
+            }
+        }
+
+        return found;
+    }
+
+    int LegReserve(CaravanSession session)
+    {
+        PlaceId hop = plannedDest != session.Dock ? plannedDest : session.Dock;
+        if (hop == session.Dock)
+            return 0;
+        return SupplyCost(session, hop);
+    }
+
+    void NoteLocalShock(CaravanSession session)
+    {
+        string id;
+        string line;
+        GoodId good;
+        if (session.TryGetActiveShockAt(session.Dock, out id, out line, out good))
+            session.NoteHeardShock(id);
+    }
+
+    void NoteRumourShock(CaravanSession session)
+    {
+        string line;
+        PlaceId place;
+        GoodId good;
+        int hops = 2;
+        if (session.TryGetNearbyShock(session.Dock, hops, out line, out place, out good))
+            session.NoteHeardRumour(line);
     }
 
     int DestSale(CaravanSession session, PlaceId dest, GoodId good)
@@ -497,9 +552,23 @@ public sealed class PlaytestBot
             return -1;
         if (!session.HasPriceMemory(dest) && dest != session.Dock)
             return -1;
-        int sell = session.ShownSell(dest, good == GoodId.SeaWater ? GoodId.Water : good);
+        GoodId shelf = good == GoodId.SeaWater ? GoodId.Water : good;
+        int sell = session.ShownSell(dest, shelf);
         if (sell < 0 && good == GoodId.SeaWater)
             sell = session.ShownSell(dest, GoodId.SeaWater);
+        if (sell < 0)
+            return sell;
+        if (session.HasHeardShockAt(dest, shelf) && !session.PriceSeenToday(dest, shelf))
+        {
+            float shock = session.HeardShockSellFactor(dest, shelf);
+            if (shock != 1f)
+            {
+                sell = (int)System.Math.Round(sell * shock);
+                if (sell < 1)
+                    sell = 1;
+            }
+        }
+
         return sell;
     }
 
@@ -794,7 +863,10 @@ public sealed class PlaytestBot
         }
 
         if (session.CanSocialize() && session.TrySocialize())
+        {
+            NoteRumourShock(session);
             return true;
+        }
         return false;
     }
 
@@ -1165,7 +1237,7 @@ public sealed class PlaytestBot
 
         int space = session.CargoSpaceCap - session.CargoSpace();
         int weight = session.CargoWeightCap - session.CargoWeight();
-        int coin = session.Coin - TwoFullRefills(session) - SupplyCost(session, hop);
+        int coin = session.Coin - SupplyCost(session, hop);
         if (coin < 0)
             coin = 0;
         float hours = RoadGraph.Hours(session.Dock, hop);
@@ -1281,7 +1353,7 @@ public sealed class PlaytestBot
         int after = stock - 1;
         if (after < 0)
             after = 0;
-        int quote = EconomyCatalog.ShelfPrice(EconomyCatalog.BasePrice(shelf), after, EconomyCatalog.DayUnit(session.Dock, shelf));
+        int quote = session.QuoteAtStock(session.Dock, shelf, after);
         int ask = (int)Math.Round(quote * (1f + spread));
         if (ask < 1)
             ask = 1;

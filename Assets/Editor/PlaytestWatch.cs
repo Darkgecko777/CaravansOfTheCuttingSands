@@ -40,6 +40,12 @@ public sealed class PlaytestWatch
     int soldUnits;
     int soldAtLoss;
     int rivalUnits;
+    int shockedSaleCoin;
+    int rivalSweeps;
+    int[] workshopMade = new int[0];
+    int[] workshopTrickle = new int[0];
+    int[] workshopPlayer = new int[0];
+    readonly Dictionary<string, int> shockFires = new Dictionary<string, int>();
     int competeHits;
     int competeChances;
     int lastDay = -1;
@@ -100,6 +106,12 @@ public sealed class PlaytestWatch
     public int DecayCoinLost { get { return decayCoinLost; } }
     public int SeaWaterBought { get { return seaWaterBought; } }
     public int SeaWaterSold { get { return seaWaterSold; } }
+    public int ShockedSaleCoin { get { return shockedSaleCoin; } }
+    public int RivalSweeps { get { return rivalSweeps; } }
+    public int[] WorkshopMade { get { return workshopMade; } }
+    public int[] WorkshopTrickle { get { return workshopTrickle; } }
+    public int[] WorkshopPlayer { get { return workshopPlayer; } }
+    public Dictionary<string, int> ShockFires { get { return shockFires; } }
     public List<int>[] WaterSells { get { return waterSells; } }
     public readonly List<string> FullLeanDry = new List<string>();
 
@@ -228,6 +240,8 @@ public sealed class PlaytestWatch
                 soldAtLoss++;
         }
 
+        if (session.ActiveShockTouches(session.Dock, good))
+            shockedSaleCoin += proceeds;
         int stockAfter = session.StockOf(session.Dock, good);
         if (stockAfter > stockBefore)
             StartWait(session.Dock, good, stockBefore, session.Day, true);
@@ -249,6 +263,22 @@ public sealed class PlaytestWatch
         }
 
         waits.Clear();
+        rivalSweeps = session.RivalSweeps;
+        int shops = session.WorkshopCount;
+        workshopMade = new int[shops];
+        workshopTrickle = new int[shops];
+        workshopPlayer = new int[shops];
+        for (int i = 0; i < shops; i++)
+        {
+            workshopMade[i] = session.WorkshopMade(i);
+            workshopTrickle[i] = session.WorkshopTrickleUsed(i);
+            workshopPlayer[i] = session.WorkshopPlayerSold(i);
+        }
+
+        shockFires.Clear();
+        string[] ids = session.ShockFireIds();
+        for (int i = 0; i < ids.Length; i++)
+            shockFires[ids[i]] = session.ShockFireCount(ids[i]);
     }
 
     void NoteLeanDry(CaravanSession session, string kind)

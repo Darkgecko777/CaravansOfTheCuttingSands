@@ -6,7 +6,9 @@
       "inputA": "Shimmersteel",
       "countA": 2,
       "inputB": "Shimmersteel",
-      "countB": 0
+      "countB": 0,
+      "trickleA": 0.25,
+      "trickleB": 0
     },
     {
       "place": "Thalor",
@@ -14,7 +16,9 @@
       "inputA": "Shimmersteel",
       "countA": 1,
       "inputB": "TitansHeartRock",
-      "countB": 1
+      "countB": 1,
+      "trickleA": 0.25,
+      "trickleB": 0.25
     },
     {
       "place": "Veythar",
@@ -22,7 +26,9 @@
       "inputA": "Shimmersteel",
       "countA": 1,
       "inputB": "Shimmersteel",
-      "countB": 0
+      "countB": 0,
+      "trickleA": 0.25,
+      "trickleB": 0
     },
     {
       "place": "Zamath",
@@ -30,7 +36,9 @@
       "inputA": "LivingLumber",
       "countA": 1,
       "inputB": "LivingLumber",
-      "countB": 0
+      "countB": 0,
+      "trickleA": 0.25,
+      "trickleB": 0
     },
     {
       "place": "Ghul",
@@ -38,7 +46,9 @@
       "inputA": "Numbspindle",
       "countA": 1,
       "inputB": "Numbspindle",
-      "countB": 0
+      "countB": 0,
+      "trickleA": 0.25,
+      "trickleB": 0
     }
   ]
 }

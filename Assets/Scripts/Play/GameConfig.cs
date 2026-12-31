@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -38,6 +39,8 @@ namespace Caravans.Play
         static AmbientRoadLinesFile ambientRoadLines;
         static TownRumoursFile townRumours;
         static SfxFile sfx;
+        static MarketShocksFile marketShocks;
+        static MarketRegion[] marketRegions;
 
         public static ConsumptionFile Consumption
         {
@@ -270,6 +273,11 @@ namespace Caravans.Play
             get { EnsureLoaded(); return sfx; }
         }
 
+        public static MarketShocksFile MarketShocks
+        {
+            get { EnsureLoaded(); return marketShocks; }
+        }
+
         public static T ReadFile<T>(string file, params string[] keys) where T : class
         {
             return Read<T>(file, keys);
@@ -298,6 +306,8 @@ namespace Caravans.Play
             ambientRoadLines = null;
             townRumours = null;
             sfx = null;
+            marketShocks = null;
+            marketRegions = null;
             global::Caravans.Play.WeatherLook.Forget();
             EconomyCatalog.ForgetLoaded();
             EncounterCards.ForgetLoaded();
@@ -318,6 +328,9 @@ namespace Caravans.Play
                 "Spoils", "Cracks", "Fouls", "Damp", "Hardy", "SweetBliss");
             prices = Read<PriceFile>("prices.json",
                 "fullCoverDays", "ordinaryCoverDays", "emptyMultiplier", "fullMultiplier", "merchantSpread", "tavernPayRate", "productionScale",
+                "cityDepth", "villageDepth", "postDepth", "producerDepth",
+                "makeAppetite", "zeroAppetite", "lowAppetite", "cravingAppetite", "strongCravingAppetite",
+                "distanceStep", "distanceCapHops",
                 "waterBasePrice", "waterWeight", "waterSpace",
                 "rationBasePrice", "rationWeight", "rationSpace",
                 "tavernStock", "cityCap", "villagePostCap", "refillDays",
@@ -340,7 +353,7 @@ namespace Caravans.Play
                 "townRestHours", "campHours",
                 "steadySpeed", "steadyKit",
                 "dayKit", "pushCost", "pushHours", "pushSpeed");
-            rivals = Read<RivalFile>("rivals.json", "hopLimit", "minMarginPct", "masters", "name", "house", "mount", "rider");
+            rivals = Read<RivalFile>("rivals.json", "hopLimit", "minMarginPct", "dockRestHours", "habitualChance", "sweepChance", "masters", "name", "house", "home", "route", "mount", "rider");
             encounters = Read<EncounterFile>("encounters.json",
                 "baseChance", "carefulOffset", "rushOffset", "floorChance",
                 "fireHourMin", "fireHourMax");
@@ -408,6 +421,7 @@ namespace Caravans.Play
             CheckAmbientRoadLines(ambientRoadLines);
             townRumours = Read<TownRumoursFile>("town_rumours.json", "schemaVersion", "rumours", "place", "text");
             CheckTownRumours(townRumours);
+            marketShocks = ReadMarketShocks();
             sfx = Read<SfxFile>("sfx.json",
                 "bedGain", "crossfadeSeconds", "townFadeSeconds",
                 "breathLow", "breathHigh", "gustLow", "gustHigh",
@@ -775,16 +789,108 @@ namespace Caravans.Play
                 WorkshopRow row = file.recipes[i];
                 if (row == null || row.countA <= 0)
                     throw new InvalidOperationException("workshops.json recipe " + i + " has no first input count.");
+                float trickleA = row.trickleA;
+                float trickleB = row.trickleB;
+                if (trickleA < 0f || trickleA > 1f || trickleB < 0f || trickleB > 1f)
+                    throw new InvalidOperationException("workshops.json recipe " + i + " trickle must be from 0 to 1.");
                 recipes[i] = new Recipe(
                     Parse<PlaceId>(row.place, "place"),
                     Parse<GoodId>(row.output, "output"),
                     Parse<GoodId>(row.inputA, "inputA"),
                     row.countA,
                     Parse<GoodId>(row.inputB, "inputB"),
-                    row.countB);
+                    row.countB,
+                    trickleA,
+                    trickleB);
             }
 
             return recipes;
+        }
+
+        static MarketShocksFile ReadMarketShocks()
+        {
+            MarketShocksFile file = Read<MarketShocksFile>("market_shocks.json",
+                "schemaVersion", "minActive", "maxActive", "checkIntervalDays", "cooldownDays", "rumourMaxHops",
+                "shocks", "id", "type", "good", "targetKind", "target", "magnitude", "minDays", "maxDays", "weight",
+                "marketLine", "rumourLine", "demandPriceMult", "supplyCollapseStockMult", "supplyGlutStockAddFrac");
+            if (file.shocks == null || file.shocks.Length == 0)
+                throw new InvalidOperationException("market_shocks.json has no shocks.");
+            marketRegions = ParseMarketRegions();
+            return file;
+        }
+
+        static MarketRegion[] ParseMarketRegions()
+        {
+            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "data", "config", "market_shocks.json"));
+            string text = File.ReadAllText(path);
+            int start = text.IndexOf("\"regions\"", StringComparison.Ordinal);
+            int end = text.IndexOf("\"shocks\"", StringComparison.Ordinal);
+            if (start < 0 || end <= start)
+                throw new InvalidOperationException("market_shocks.json is missing regions.");
+            string block = text.Substring(start, end - start);
+            var regions = new List<MarketRegion>();
+            int cursor = 0;
+            while (cursor < block.Length)
+            {
+                int nameStart = block.IndexOf('"', cursor);
+                if (nameStart < 0)
+                    break;
+                int nameEnd = block.IndexOf('"', nameStart + 1);
+                if (nameEnd < 0)
+                    break;
+                string name = block.Substring(nameStart + 1, nameEnd - nameStart - 1);
+                cursor = nameEnd + 1;
+                if (name == "regions")
+                    continue;
+                int arrayStart = block.IndexOf('[', cursor);
+                int arrayEnd = arrayStart >= 0 ? block.IndexOf(']', arrayStart) : -1;
+                if (arrayStart < 0 || arrayEnd < 0)
+                    break;
+                string array = block.Substring(arrayStart + 1, arrayEnd - arrayStart - 1);
+                var places = new List<string>();
+                int p = 0;
+                while (p < array.Length)
+                {
+                    int a = array.IndexOf('"', p);
+                    if (a < 0)
+                        break;
+                    int b = array.IndexOf('"', a + 1);
+                    if (b < 0)
+                        break;
+                    places.Add(array.Substring(a + 1, b - a - 1));
+                    p = b + 1;
+                }
+
+                regions.Add(new MarketRegion { Name = name, Places = places.ToArray() });
+                cursor = arrayEnd + 1;
+            }
+
+            if (regions.Count == 0)
+                throw new InvalidOperationException("market_shocks.json has no regions.");
+            return regions.ToArray();
+        }
+
+        public static bool RegionContains(string region, PlaceId place)
+        {
+            EnsureLoaded();
+            if (marketRegions == null || string.IsNullOrEmpty(region))
+                return false;
+            string key = place.ToString();
+            for (int i = 0; i < marketRegions.Length; i++)
+            {
+                if (!string.Equals(marketRegions[i].Name, region, StringComparison.Ordinal))
+                    continue;
+                string[] places = marketRegions[i].Places;
+                if (places == null)
+                    return false;
+                for (int p = 0; p < places.Length; p++)
+                {
+                    if (places[p] == key)
+                        return true;
+                }
+            }
+
+            return false;
         }
 
         static AbundanceTable ReadAbundance()
@@ -935,6 +1041,17 @@ namespace Caravans.Play
         public float merchantSpread;
         public float tavernPayRate;
         public float productionScale;
+        public float cityDepth;
+        public float villageDepth;
+        public float postDepth;
+        public float producerDepth;
+        public float makeAppetite;
+        public float zeroAppetite;
+        public float lowAppetite;
+        public float cravingAppetite;
+        public float strongCravingAppetite;
+        public float distanceStep;
+        public int distanceCapHops;
         public int waterBasePrice;
         public int waterWeight;
         public int waterSpace;
@@ -1017,6 +1134,8 @@ namespace Caravans.Play
     {
         public string name;
         public string house;
+        public string home;
+        public string[] route;
         public string mount;
         public string rider;
         public string[] lines;
@@ -1027,6 +1146,9 @@ namespace Caravans.Play
     {
         public int hopLimit;
         public float minMarginPct;
+        public float dockRestHours;
+        public float habitualChance;
+        public float sweepChance;
         public RivalMaster[] masters;
     }
 
@@ -1056,6 +1178,8 @@ namespace Caravans.Play
         public int countA;
         public string inputB;
         public int countB;
+        public float trickleA;
+        public float trickleB;
     }
 
     [Serializable]

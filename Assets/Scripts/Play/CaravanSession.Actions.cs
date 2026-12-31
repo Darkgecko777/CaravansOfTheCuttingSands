@@ -68,6 +68,22 @@ namespace Caravans.Play
         {
             if (!CanSocialize())
                 return false;
+            string rumourLine;
+            PlaceId shockPlace;
+            GoodId shockGood;
+            int rumourHops = GameConfig.MarketShocks != null ? GameConfig.MarketShocks.rumourMaxHops : 2;
+            if (TryGetNearbyShock(Dock, rumourHops, out rumourLine, out shockPlace, out shockGood))
+            {
+                if (!TrySpend(GameConfig.Actions.socialize))
+                    return false;
+                RecordSell(shockPlace, shockGood);
+                NoteHeardRumour(rumourLine);
+                rumourPopupLine = rumourLine;
+                Touch();
+                NoteSpend();
+                return true;
+            }
+
             GoodId good;
             if (!PickRumourGood(out good))
                 return false;

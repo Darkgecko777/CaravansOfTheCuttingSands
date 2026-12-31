@@ -47,13 +47,14 @@ public sealed class PlaytestReport
     public void WriteSummary(bool finished, int runsPerStyle, int maxDays, string note)
     {
         var text = new StringBuilder();
-        text.AppendLine("# Playtest bots v5, 31 December 2026");
+        text.AppendLine("# Playtest bots v6, 31 December 2026");
         text.AppendLine();
         text.AppendLine(finished ? "The batch finished." : "The batch is still writing. This summary covers the runs finished so far.");
         text.AppendLine();
         WriteCompare(text);
         WriteFindings(text);
         WriteV5(text);
+        WriteV6(text);
         text.AppendLine();
         text.AppendLine("Runs recorded: " + runs.Count + ". Target per style: " + runsPerStyle + ". Day cap: " + maxDays + ".");
         text.AppendLine("Seeds are 1001-1100 greedy, 2001-2100 cautious, 3001-3100 reckless, 4001-4100 smuggler, and 5001-5100 Sarn.");
@@ -981,9 +982,9 @@ public sealed class PlaytestReport
 
     void WriteCompare(StringBuilder text)
     {
-        text.AppendLine("## v4 and v5");
+        text.AppendLine("## v5 and v6");
         text.AppendLine();
-        V2Snap v2 = ReadPriorSnap("Playtest_Dec31_v4");
+        V2Snap v2 = ReadPriorSnap("Playtest_Dec31_v5");
         List<int> gaps = AllGaps();
         List<int> profits = AllProfits();
         List<int> buyout = AllBuyoutDays();
@@ -992,7 +993,7 @@ public sealed class PlaytestReport
         profits.Sort();
         buyout.Sort();
         flood.Sort();
-        text.AppendLine("| Measure | v4 | v5 |");
+        text.AppendLine("| Measure | v5 | v6 |");
         text.AppendLine("| --- | --- | --- |");
         text.AppendLine("| neighbouring buy-price gap, median | " + v2.GapMedian + " | " + DayPct(gaps, 0.5f) + " |");
         text.AppendLine("| neighbouring buy-price gap, 90th percentile | " + v2.GapP90 + " | " + DayPct(gaps, 0.9f) + " |");
@@ -1003,10 +1004,10 @@ public sealed class PlaytestReport
         text.AppendLine("| shelf recovery days after a sale, 90th percentile | " + v2.SaleP90 + " | " + DayPct(flood, 0.9f) + " |");
         text.AppendLine("| rival units moved per day | " + v2.RivalPerDay + " | " + RivalPerDayText() + " |");
         text.AppendLine();
-        text.AppendLine("| Style | v4 deaths | v5 deaths | v4 broke | v5 broke | v4 coin d10 | v5 coin d10 | v4 coin d25 | v5 coin d25 |");
+        text.AppendLine("| Style | v5 deaths | v6 deaths | v5 broke | v6 broke | v5 coin d10 | v6 coin d10 | v5 coin d25 | v6 coin d25 |");
         text.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- | --- |");
         string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
-        List<V1Row> prior = ReadPrior("Playtest_Dec31_v4");
+        List<V1Row> prior = ReadPrior("Playtest_Dec31_v5");
         for (int s = 0; s < styles.Length; s++)
         {
             string style = styles[s];
@@ -1019,6 +1020,117 @@ public sealed class PlaytestReport
         }
 
         text.AppendLine();
+    }
+
+    void WriteV6(StringBuilder text)
+    {
+        text.AppendLine("## Day-25 and day-50 purse ceiling");
+        text.AppendLine();
+        text.AppendLine("| Style | Day 25 best | Day 25 90th | Day 50 best | Day 50 90th |");
+        text.AppendLine("| --- | --- | --- | --- | --- |");
+        string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
+        for (int s = 0; s < styles.Length; s++)
+        {
+            text.AppendLine("| " + styles[s]
+                + " | " + BestOrNone(styles[s], 25)
+                + " | " + PctOrNone(styles[s], 25, 0.9f)
+                + " | " + BestOrNone(styles[s], 50)
+                + " | " + PctOrNone(styles[s], 50, 0.9f)
+                + " |");
+        }
+
+        text.AppendLine();
+        text.AppendLine("## Market shocks");
+        text.AppendLine();
+        var fires = new Dictionary<string, int>();
+        int shockedCoin = 0;
+        int sweeps = 0;
+        var made = new int[0];
+        var trickle = new int[0];
+        var player = new int[0];
+        for (int i = 0; i < runs.Count; i++)
+        {
+            PlaytestWatch watch = runs[i].Watch;
+            if (watch == null)
+                continue;
+            shockedCoin += watch.ShockedSaleCoin;
+            sweeps += watch.RivalSweeps;
+            if (watch.WorkshopMade != null && watch.WorkshopMade.Length > made.Length)
+            {
+                made = new int[watch.WorkshopMade.Length];
+                trickle = new int[watch.WorkshopMade.Length];
+                player = new int[watch.WorkshopMade.Length];
+            }
+
+            if (watch.WorkshopMade != null)
+            {
+                for (int w = 0; w < watch.WorkshopMade.Length; w++)
+                {
+                    made[w] += watch.WorkshopMade[w];
+                    trickle[w] += watch.WorkshopTrickle[w];
+                    player[w] += watch.WorkshopPlayer[w];
+                }
+            }
+
+            if (watch.ShockFires == null)
+                continue;
+            foreach (KeyValuePair<string, int> pair in watch.ShockFires)
+            {
+                int have;
+                fires.TryGetValue(pair.Key, out have);
+                fires[pair.Key] = have + pair.Value;
+            }
+        }
+
+        if (fires.Count == 0)
+            text.AppendLine("No shocks fired.");
+        else
+        {
+            var ids = new List<string>(fires.Keys);
+            ids.Sort(StringComparer.Ordinal);
+            for (int i = 0; i < ids.Count; i++)
+                text.AppendLine("- " + ids[i] + ": " + fires[ids[i]]);
+        }
+
+        text.AppendLine();
+        text.AppendLine("Coin made by bots on shocked goods: " + shockedCoin + ".");
+        text.AppendLine();
+        text.AppendLine("## Rival sweeps and workshop output");
+        text.AppendLine();
+        float sweepEach = runs.Count == 0 ? 0f : sweeps / (float)runs.Count;
+        text.AppendLine("Rival sweeps per run: " + sweepEach.ToString("0.00", CultureInfo.InvariantCulture)
+            + " (" + sweeps + " sweeps over " + runs.Count + " runs).");
+        text.AppendLine();
+        text.AppendLine("| Workshop | Output | Trickle inputs used | Player inputs sold |");
+        text.AppendLine("| --- | --- | --- | --- |");
+        Recipe[] recipes = EconomyRates.Recipes;
+        for (int i = 0; i < made.Length; i++)
+        {
+            string name = "workshop " + i;
+            if (recipes != null && i < recipes.Length)
+                name = CaravanSession.PlaceName(recipes[i].Place) + " " + CaravanSession.GoodName(recipes[i].Output);
+            text.AppendLine("| " + name + " | " + made[i] + " | " + trickle[i] + " | " + player[i] + " |");
+        }
+
+        text.AppendLine();
+    }
+
+    string BestOrNone(string style, int day)
+    {
+        List<int> coins = CoinsOnDay(style, day);
+        if (coins.Count == 0)
+            return "none reached";
+        coins.Sort();
+        return coins[coins.Count - 1].ToString(CultureInfo.InvariantCulture);
+    }
+
+    string PctOrNone(string style, int day, float p)
+    {
+        List<int> coins = CoinsOnDay(style, day);
+        if (coins.Count == 0)
+            return "none reached";
+        coins.Sort();
+        return Percentile(coins, p).ToString(CultureInfo.InvariantCulture);
     }
 
     void WriteFindings(StringBuilder text)
@@ -1185,6 +1297,9 @@ public sealed class PlaytestReport
             + " (`data/config/rivals.json` `hopLimit`, read as `EconomyRates.NpcHopLimit`)");
         text.AppendLine("- minimum margin: " + EconomyRates.NpcMinMargin.ToString("0.00", CultureInfo.InvariantCulture)
             + " (`data/config/rivals.json` `minMarginPct`, read as `EconomyRates.NpcMinMargin`); a rival takes a unit only when profit is at least that share of the paid price, and at least 1 coin");
+        text.AppendLine("- dock rest: " + EconomyRates.NpcDockRestHours.ToString("0", CultureInfo.InvariantCulture)
+            + " hours (`dockRestHours`); habitual route chance " + EconomyRates.NpcHabitualChance.ToString("0.00", CultureInfo.InvariantCulture)
+            + "; sweep chance " + EconomyRates.NpcSweepChance.ToString("0.00", CultureInfo.InvariantCulture));
         text.AppendLine("- cargo: " + EconomyRates.WagonSpace + " slots and " + EconomyRates.WagonWeight
             + " weight (`data/config/travel.json` `wagonSpace` and `wagonWeight`, read as `EconomyRates.WagonSpace` and `EconomyRates.WagonWeight`)");
         text.AppendLine("- decision rule: `CaravanSession.Plan` picks a destination within the hop limit with the best profit per trip hour; `FillLoad` buys units that clear the minimum margin until the rival cap, pricing each further unit of the same good after the units already loaded; `SellCargo` sells on arrival; `UnitProfit` uses the climbing buy price and `Net` with the merchant spread");

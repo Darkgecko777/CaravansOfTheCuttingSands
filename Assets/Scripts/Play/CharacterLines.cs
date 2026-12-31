@@ -35,6 +35,30 @@ namespace Caravans.Play
             CharacterLinesFile.Character speaker = Find(file, place, screen);
             if (speaker == null)
                 return false;
+            if (screen == "market")
+            {
+                string shockId;
+                string marketLine;
+                GoodId shockGood;
+                if (session.TryGetActiveShockAt(session.Dock, out shockId, out marketLine, out shockGood)
+                    && !session.ShockMarketSpoken(shockId))
+                {
+                    session.NoteHeardShock(shockId);
+                    session.NoteShockMarketSpoken(shockId);
+                    spoken = new Spoken
+                    {
+                        characterId = speaker.id,
+                        lineId = shockId,
+                        intro = false,
+                        speakerLine = speaker.speakerLine ?? "",
+                        portrait = speaker.portrait ?? "",
+                        text = marketLine,
+                        kharunTavern = false
+                    };
+                    return !string.IsNullOrEmpty(spoken.text);
+                }
+            }
+
             return Speak(session, file, speaker, out spoken);
         }
 

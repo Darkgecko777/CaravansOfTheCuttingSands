@@ -39,13 +39,13 @@ namespace Caravans.Play.Tests
         [Test]
         public void PriceAnchorsSitAtEmptyOrdinaryAndFull()
         {
-            Assert.AreEqual(2f, EconomyCatalog.CoverMultiplier(0f), 0.001f);
-            Assert.AreEqual(1f, EconomyCatalog.CoverMultiplier(3f), 0.001f);
-            Assert.AreEqual(0.5f, EconomyCatalog.CoverMultiplier(6f), 0.001f);
+            Assert.AreEqual(1.8f, EconomyCatalog.CoverMultiplier(0f), 0.001f);
+            Assert.AreEqual(1f, EconomyCatalog.CoverMultiplier(4f), 0.001f);
+            Assert.AreEqual(0.5f, EconomyCatalog.CoverMultiplier(8f), 0.001f);
             Assert.AreEqual(0.5f, EconomyCatalog.CoverMultiplier(9f), 0.001f);
-            Assert.AreEqual(100, EconomyCatalog.ShelfPrice(50, 0, 1f));
-            Assert.AreEqual(50, EconomyCatalog.ShelfPrice(50, 3, 1f));
-            Assert.AreEqual(25, EconomyCatalog.ShelfPrice(50, 6, 1f));
+            Assert.AreEqual(90, EconomyCatalog.ShelfPrice(50, 0, 1f));
+            Assert.AreEqual(50, EconomyCatalog.ShelfPrice(50, 4, 1f));
+            Assert.AreEqual(25, EconomyCatalog.ShelfPrice(50, 8, 1f));
             Assert.AreEqual(25, EconomyCatalog.ShelfPrice(50, 12, 1f));
             Assert.AreEqual(1, EconomyCatalog.ShelfPrice(1, 6, 1f));
         }
@@ -71,10 +71,10 @@ namespace Caravans.Play.Tests
             var session = new CaravanSession(1);
             Assert.AreEqual(27f, EconomyCatalog.WorldEat(GoodId.ShimmersteelJars), 0.01f);
             Assert.AreEqual(21f, EconomyCatalog.WorldEat(GoodId.Water), 0.01f);
-            Assert.AreEqual(6, session.StockOf(PlaceId.Kharun, GoodId.ShimmersteelJars));
-            Assert.AreEqual(10, session.StockOf(PlaceId.Draven, GoodId.ShimmersteelJars));
-            Assert.AreEqual(6, session.StockOf(PlaceId.Draven, GoodId.FingerFungus));
-            Assert.AreEqual(5, session.StockOf(PlaceId.Kharun, GoodId.FingerFungus));
+            Assert.AreEqual(16, session.StockOf(PlaceId.Kharun, GoodId.ShimmersteelJars));
+            Assert.AreEqual(15, session.StockOf(PlaceId.Draven, GoodId.ShimmersteelJars));
+            Assert.AreEqual(20, session.StockOf(PlaceId.Draven, GoodId.FingerFungus));
+            Assert.AreEqual(16, session.StockOf(PlaceId.Kharun, GoodId.FingerFungus));
             Assert.AreEqual(0f, EconomyCatalog.Eat(PlaceId.Zamath, GoodId.WaterWitchingRods), 0.001f);
             Assert.Greater(session.StockOf(PlaceId.Zamath, GoodId.WaterWitchingRods), 0);
         }
@@ -92,11 +92,12 @@ namespace Caravans.Play.Tests
             session.SetShelf(PlaceId.Kharun, GoodId.ShimmersteelJars, 0);
             session.SetShelf(PlaceId.Kharun, GoodId.Shimmersteel, 0);
             session.TickNight();
-            Assert.AreEqual(0, session.StockOf(PlaceId.Kharun, GoodId.ShimmersteelJars));
+            Assert.AreEqual(6, session.StockOf(PlaceId.Kharun, GoodId.ShimmersteelJars));
+            Assert.AreEqual(0, session.StockOf(PlaceId.Kharun, GoodId.Shimmersteel));
 
             session.SetShelf(PlaceId.Kharun, GoodId.Shimmersteel, 5);
             session.TickNight();
-            Assert.AreEqual(2, session.StockOf(PlaceId.Kharun, GoodId.ShimmersteelJars));
+            Assert.AreEqual(15, session.StockOf(PlaceId.Kharun, GoodId.ShimmersteelJars));
             Assert.AreEqual(1, session.StockOf(PlaceId.Kharun, GoodId.Shimmersteel));
         }
 
@@ -231,20 +232,20 @@ namespace Caravans.Play.Tests
         [Test]
         public void TavernBuysBannedGoodsAndTheGateCanTakeThem()
         {
-            var priced = new CaravanSession();
+            var priced = new CaravanSession(1);
             priced.SetShelf(PlaceId.Kharun, GoodId.DreamLotusNectar, 0);
             priced.SetShelf(PlaceId.Kharun, GoodId.SweetBliss, 0);
             priced.SetShelf(PlaceId.Kharun, GoodId.EyesOfArkhul, 0);
-            Assert.AreEqual(259, priced.TavernBuyPrice(GoodId.DreamLotusNectar));
-            Assert.AreEqual(85, priced.TavernBuyPrice(GoodId.SweetBliss));
-            Assert.AreEqual(333, priced.TavernBuyPrice(GoodId.EyesOfArkhul));
+            Assert.AreEqual(185, priced.TavernBuyPrice(GoodId.DreamLotusNectar));
+            Assert.AreEqual(108, priced.TavernBuyPrice(GoodId.SweetBliss));
+            Assert.AreEqual(144, priced.TavernBuyPrice(GoodId.EyesOfArkhul));
             priced.ShotDockAt(PlaceId.Veythar);
             priced.SetShelf(PlaceId.Veythar, GoodId.CrimsonEyedMelonJuice, 0);
-            Assert.AreEqual(101, priced.TavernBuyPrice(GoodId.CrimsonEyedMelonJuice));
+            Assert.AreEqual(99, priced.TavernBuyPrice(GoodId.CrimsonEyedMelonJuice));
             priced.ShotDockAt(PlaceId.Kharun);
             priced.SetShelf(PlaceId.Kharun, GoodId.DreamLotusNectar, 3);
             priced.GiveCargo(GoodId.DreamLotusNectar, 1f);
-            Assert.AreEqual(231, priced.TavernBuyPrice(GoodId.DreamLotusNectar));
+            Assert.AreEqual(166, priced.TavernBuyPrice(GoodId.DreamLotusNectar));
             var opening = new CaravanSession();
             opening.ShotDockAt(PlaceId.Ghorath);
             int nectarBuy = opening.BuyCost(PlaceId.Ghorath, GoodId.DreamLotusNectar);
@@ -285,7 +286,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(2, tavern.StockOf(PlaceId.Kharun, GoodId.DreamLotusNectar));
             Assert.AreEqual(purse + pay, tavern.Coin);
 
-            var gate = new CaravanSession();
+            var gate = new CaravanSession(1);
             gate.SetCoin(400);
             gate.SetShelf(PlaceId.Kharun, GoodId.DreamLotusNectar, 0);
             gate.GiveCargo(GoodId.DreamLotusNectar, 1f);
@@ -300,8 +301,8 @@ namespace Caravans.Play.Tests
             gate.ForceInspection(CaravanSession.InspectionForce.Fine);
             gate.ShotArrive(PlaceId.Kharun);
             Assert.AreEqual(1, gate.CargoOf(GoodId.DreamLotusNectar));
-            Assert.AreEqual(coin - 130, gate.Coin);
-            Assert.IsTrue(gate.InspectionNotice.Contains("130"));
+            Assert.AreEqual(coin - 92, gate.Coin);
+            Assert.IsTrue(gate.InspectionNotice.Contains("92"));
             gate.ForceInspection(CaravanSession.InspectionForce.Confiscate);
             gate.ShotArrive(PlaceId.Kharun);
             Assert.AreEqual(0, gate.CargoOf(GoodId.DreamLotusNectar));
@@ -513,8 +514,8 @@ namespace Caravans.Play.Tests
             Assert.Less(session.PriceOf(PlaceId.Thalor, GoodId.Rations), session.PriceOf(PlaceId.Ashar, GoodId.Rations));
             Assert.Less(session.PriceOf(PlaceId.Ghorath, GoodId.Water), session.PriceOf(PlaceId.Kharun, GoodId.Water));
             Assert.Less(session.PriceOf(PlaceId.Kharun, GoodId.Water), session.PriceOf(PlaceId.Moraq, GoodId.Water));
-            Assert.AreEqual(6, session.StockOf(PlaceId.Kharun, GoodId.ShimmersteelJars));
-            Assert.AreEqual(6, session.StockOf(PlaceId.Draven, GoodId.FingerFungus));
+            Assert.AreEqual(16, session.StockOf(PlaceId.Kharun, GoodId.ShimmersteelJars));
+            Assert.AreEqual(20, session.StockOf(PlaceId.Draven, GoodId.FingerFungus));
 
             session.SetShelf(PlaceId.Westmark, GoodId.ShimmersteelJars, 0);
             int water = session.StockOf(PlaceId.Westmark, GoodId.Water);

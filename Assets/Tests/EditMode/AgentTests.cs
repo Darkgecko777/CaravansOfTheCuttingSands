@@ -468,7 +468,11 @@ namespace Caravans.Play.Tests
         {
             if (stock < 0)
                 stock = 0;
-            return EconomyCatalog.ShelfPrice(EconomyCatalog.BasePrice(good), stock, EconomyCatalog.DayUnit(PlaceId.Kharun, good));
+            int quote = EconomyCatalog.ShelfPrice(EconomyCatalog.BasePrice(good), stock, EconomyCatalog.DepthUnit(PlaceId.Kharun, good));
+            float appetite = EconomyCatalog.Appetite(PlaceId.Kharun, good);
+            if (appetite != 1f)
+                quote = Mathf.Max(1, Mathf.RoundToInt(quote * appetite));
+            return quote;
         }
 
         static CaravanSession Ride(RoadPace pace, params GoodId[] goods)
