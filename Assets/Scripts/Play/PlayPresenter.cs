@@ -152,6 +152,7 @@ namespace Caravans.Play
         TextMeshProUGUI placeText;
         TextMeshProUGUI clockText;
         TextMeshProUGUI coinText;
+        RectTransform coinIcon;
         TextMeshProUGUI cargoText;
         TextMeshProUGUI outlookText;
         LayoutElement outlookFit;
@@ -1258,6 +1259,7 @@ namespace Caravans.Play
             ApprovedArt art = ApprovedArt.Load();
             BuildActionPips(cluster);
             HudIcon(cluster, art != null ? art.iconScrubstone : null, 40f);
+            coinIcon = cluster.GetChild(cluster.childCount - 1) as RectTransform;
             coinText = HudText(cluster, 80f, TextAlignmentOptions.MidlineLeft);
             coinText.color = Ink;
             coinText.fontSize = UiType.Hud;
