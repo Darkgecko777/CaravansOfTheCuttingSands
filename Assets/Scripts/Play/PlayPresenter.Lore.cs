@@ -86,7 +86,7 @@ namespace Caravans.Play
         {
             loreRoot = Child(root, "LoreBook");
             PlaceBook(loreRoot);
-            LorePageOn(loreRoot);
+            DocumentOn(loreRoot, true);
             RaiseCanvas(loreRoot.gameObject, 18);
             BookCloseButton(loreRoot, CloseBooks);
 
@@ -449,54 +449,6 @@ namespace Caravans.Play
             Redraw();
         }
 
-        void LorePageOn(RectTransform root)
-        {
-            var rim = Child(root, "Rim");
-            Stretch(rim);
-            var rimImage = rim.gameObject.AddComponent<Image>();
-            rimImage.sprite = quad;
-            rimImage.color = LoreEdgeInk;
-            rimImage.raycastTarget = true;
-
-            var face = Child(root, "Face");
-            Stretch(face);
-            face.offsetMin = new Vector2(LoreEdge, LoreEdge);
-            face.offsetMax = new Vector2(-LoreEdge, -LoreEdge);
-            var raw = face.gameObject.AddComponent<RawImage>();
-            raw.raycastTarget = false;
-            Sprite slate = Resources.Load<Sprite>("Ui/Locked/ui_palestone_slate");
-            if (slate != null && slate.texture != null)
-            {
-                raw.texture = slate.texture;
-                raw.uvRect = PalestoneFace(slate);
-                raw.color = LorePage;
-            }
-            else
-                raw.color = LorePage;
-            FitLoreFace();
-        }
-
-        void FitLoreFace()
-        {
-            if (loreRoot == null)
-                return;
-            Transform face = loreRoot.Find("Face");
-            if (face == null)
-                return;
-            RawImage raw = face.GetComponent<RawImage>();
-            RectTransform faceRect = face as RectTransform;
-            if (raw == null || faceRect == null || raw.texture == null)
-                return;
-            float faceW = faceRect.rect.width;
-            float faceH = faceRect.rect.height;
-            if (faceW < 1f || faceH < 1f)
-                return;
-            Sprite slate = Resources.Load<Sprite>("Ui/Locked/ui_palestone_slate");
-            if (slate == null || slate.texture == null)
-                return;
-            raw.uvRect = CoverPalestone(PalestoneFace(slate), slate.texture, faceW / faceH);
-        }
-
         static Rect PalestoneFace(Sprite slate)
         {
             Rect tex = slate.textureRect;
@@ -508,25 +460,6 @@ namespace Caravans.Play
             float w = Mathf.Max(1f, tex.width - border.x - border.z);
             float h = Mathf.Max(1f, tex.height - border.y - border.w);
             return new Rect(x / width, y / height, w / width, h / height);
-        }
-
-        static Rect CoverPalestone(Rect cream, Texture texture, float faceAspect)
-        {
-            float texW = Mathf.Max(1f, texture.width);
-            float texH = Mathf.Max(1f, texture.height);
-            float creamW = cream.width * texW;
-            float creamH = cream.height * texH;
-            float creamAspect = creamW / Mathf.Max(creamH, 1f);
-            if (faceAspect > creamAspect)
-            {
-                float usedH = creamW / Mathf.Max(faceAspect, 0.01f);
-                float y = cream.y + (creamH - usedH) * 0.5f / texH;
-                return new Rect(cream.x, y, cream.width, usedH / texH);
-            }
-
-            float usedW = creamH * faceAspect;
-            float x = cream.x + (creamW - usedW) * 0.5f / texW;
-            return new Rect(x, cream.y, usedW / texW, cream.height);
         }
 
         void BuildLoreFactsHead(RectTransform parent)
@@ -1010,7 +943,11 @@ namespace Caravans.Play
                 loreOrigin.color = LoreOriginInk(origin);
             }
             LoreBookFile.Good row = GameConfig.LoreGood(good);
-            loreBody.text = row == null || string.IsNullOrEmpty(row.text) ? "" : row.text;
+            string entry = row == null || string.IsNullOrEmpty(row.text) ? "" : row.text;
+            string lore = EconomyCatalog.GoodsLore(good);
+            if (!string.IsNullOrEmpty(lore) && entry.IndexOf(lore, System.StringComparison.Ordinal) < 0)
+                entry = entry.Length == 0 ? lore : entry + "\n\n" + lore;
+            loreBody.text = entry;
             loreBodyHost.gameObject.SetActive(loreBody.text.Length > 0);
             ShowLorePlate(good);
             ShowLoreFacts(good);

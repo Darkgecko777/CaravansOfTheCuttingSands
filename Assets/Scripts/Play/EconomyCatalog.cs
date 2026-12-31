@@ -437,12 +437,11 @@ namespace Caravans.Play
         public static string GoodsTip(PlaceId place, GoodId good)
         {
             string tip = DecayTip(good);
+            tip += "\nSpace " + Space(good);
+            tip += "\nWeight " + Weight(good);
             string role = RoleLine(LocalRole(place, good));
             if (role.Length > 0)
                 tip += "\n" + role;
-            string lore = GoodsLore(good);
-            if (!string.IsNullOrEmpty(lore))
-                tip += "\n" + lore;
             return tip;
         }
 

@@ -5111,7 +5111,6 @@ namespace Caravans.Play
             book.anchorMax = Vector2.one;
             book.offsetMin = Vector2.zero;
             book.offsetMax = new Vector2(0f, -(TopBarHeight - SceneTuck));
-            FitLoreFace();
         }
 
         Button BookCloseButton(RectTransform book, UnityEngine.Events.UnityAction close)
@@ -5193,11 +5192,7 @@ namespace Caravans.Play
                 goodName.color = FrontUi.LogBody;
                 goodName.raycastTarget = true;
                 var goodTip = goodName.gameObject.AddComponent<HoverTooltip>();
-                string goodHover = EconomyCatalog.DecayTip(good);
-                string goodLore = EconomyCatalog.GoodsLore(good);
-                if (!string.IsNullOrEmpty(goodLore))
-                    goodHover += "\n" + goodLore;
-                goodTip.SetText(goodHover);
+                goodTip.SetText(EconomyCatalog.GoodsTip(session.Dock, good));
                 ChartFlex(row, LoggedBuyText(good)).color = FrontUi.LogBody;
                 ChartFlex(row, LoggedSaleText(good)).color = FrontUi.LogBody;
             }

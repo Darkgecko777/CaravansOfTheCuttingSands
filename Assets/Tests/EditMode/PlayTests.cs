@@ -1627,15 +1627,18 @@ namespace Caravans.Play.Tests
         }
 
         [Test]
-        public void GoodsTipEndsWithTheLoreSentence()
+        public void GoodsTipKeepsTradeFactsAndLeavesLoreOut()
         {
             string lore = GameConfig.GoodsTooltip(GoodId.ShimmersteelJars);
             Assert.IsFalse(string.IsNullOrEmpty(lore));
             string tip = EconomyCatalog.GoodsTip(PlaceId.Kharun, GoodId.ShimmersteelJars);
-            Assert.IsTrue(tip.EndsWith(lore));
             Assert.IsTrue(tip.StartsWith(EconomyCatalog.DecayTip(GoodId.ShimmersteelJars)));
-            string book = EconomyCatalog.DecayTip(GoodId.ShimmersteelJars);
-            Assert.IsFalse(book.Contains(lore));
+            Assert.IsTrue(tip.Contains("Space " + EconomyCatalog.Space(GoodId.ShimmersteelJars)));
+            Assert.IsTrue(tip.Contains("Weight " + EconomyCatalog.Weight(GoodId.ShimmersteelJars)));
+            Assert.IsTrue(tip.Contains("Made here."));
+            Assert.IsFalse(tip.Contains(lore));
+            string book = EconomyCatalog.GoodsLore(GoodId.ShimmersteelJars);
+            Assert.AreEqual(lore, book);
         }
 
         [Test]
