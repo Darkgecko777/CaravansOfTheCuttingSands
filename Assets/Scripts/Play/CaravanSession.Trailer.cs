@@ -31,6 +31,7 @@ namespace Caravans.Play
             TrailerHoldClock = false;
             TrailerMarchScale = 0f;
             trailerResumePace = 0;
+            trailerStormHeavy = false;
         }
 
         internal void TrailerPinClock()
@@ -68,6 +69,57 @@ namespace Caravans.Play
         {
             TrailerHoldPicture = true;
         }
+
+        internal void TrailerMoveNpcs(float hours)
+        {
+            MoveNpcs(hours);
+            Touch();
+        }
+
+        internal void TrailerEnsureDuzhuOffer()
+        {
+            EnsureMountStock();
+            if (mountStock == null)
+                return;
+            for (int i = 0; i < mountStock.Length; i++)
+            {
+                RunSave.CityStock city = mountStock[i];
+                if (city == null || city.place != (int)PlaceId.Kharun || city.ids == null || city.ids.Length == 0)
+                    continue;
+                for (int n = 0; n < city.ids.Length; n++)
+                {
+                    if (!string.IsNullOrEmpty(city.ids[n]) && city.ids[n].StartsWith("duzhu", System.StringComparison.Ordinal))
+                        return;
+                }
+
+                city.ids[city.ids.Length - 1] = "duzhu_3";
+                Touch();
+                return;
+            }
+        }
+
+        internal string TrailerDuzhuOffer()
+        {
+            TrailerEnsureDuzhuOffer();
+            string[] ids = CityOfferIds();
+            for (int i = 0; i < ids.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(ids[i]) && ids[i].StartsWith("duzhu", System.StringComparison.Ordinal))
+                    return ids[i];
+            }
+
+            return "duzhu_3";
+        }
+
+        internal bool TrailerForceWeather(WeatherKind kind, bool heavy)
+        {
+            if (!ShotPlaceWeather(kind, CaravanPoint, 0.12f))
+                return false;
+            DebugSetWeather(kind, heavy);
+            return WeatherAt(CaravanPoint) == kind && LegHeavy == (heavy && kind != WeatherKind.Clear);
+        }
+
+        bool trailerStormHeavy;
 
         internal void TrailerSetClock(int day, float hour)
         {
@@ -442,6 +494,119 @@ namespace Caravans.Play
                         return false;
                     TrailerPinClock();
                     return true;
+                // Launch trailer, editor-only.
+                case "01_sandstorm_open":
+                    SuppressEncounters = true;
+                    if (!TrailerHoldRoad(PlaceId.Draven, 1, 0.28f, 1, 11f, 1))
+                        return false;
+                    if (!TrailerForceWeather(WeatherKind.Sandstorm, true))
+                        return false;
+                    TrailerKeepPicture();
+                    ClearPasses();
+                    return Traveling && LegDestination == PlaceId.Draven && WeatherAt(CaravanPoint) == WeatherKind.Sandstorm && LegHeavy;
+                case "03_buy_kharun":
+                    stacks.Clear();
+                    SetCoin(600);
+                    TrailerSetClock(1, EconomyRates.MorningHour);
+                    ShotDockAt(PlaceId.Kharun);
+                    return CargoCount == 0 && Coin == 600 && Dock == PlaceId.Kharun;
+                case "04_road_to_draven":
+                    SuppressEncounters = true;
+                    if (!TrailerHoldRoad(PlaceId.Draven, 1, 0.32f, 1, 13.5f, 1))
+                        return false;
+                    ClearPasses();
+                    TrailerKeepPicture();
+                    return Traveling && LegDestination == PlaceId.Draven && WeatherAt(CaravanPoint) == WeatherKind.Clear;
+                case "05_sell_draven":
+                    return TrailerGiveBought(PlaceId.Draven, 3, 20);
+                case "06_heat_water":
+                    SuppressEncounters = true;
+                    if (!TrailerHoldRoad(PlaceId.Draven, 1, 0.30f, 1, 13.5f, 1))
+                        return false;
+                    if (!TrailerForceWeather(WeatherKind.Heat, true))
+                        return false;
+                    SetKit(22f, KitRationCapacity);
+                    TrailerKeepPicture();
+                    ClearPasses();
+                    return Traveling && LegDestination == PlaceId.Draven && WeatherAt(CaravanPoint) == WeatherKind.Heat && LegHeavy && WaterLitres > 8f;
+                case "07_storm_days":
+                    SuppressEncounters = true;
+                    if (!TrailerDuzhu() || !TrailerOpenLeg(PlaceId.Draven, 1, 0.22f, 2, 11f))
+                        return false;
+                    if (!TrailerPlaceIncomingSandstorm())
+                        return false;
+                    trailerStormHeavy = true;
+                    TrailerHoldDeparture(1);
+                    TrailerKeepPicture();
+                    return Traveling && Pace == 0 && MerchantMountTier == 2 && WeatherAt(CaravanPoint) == WeatherKind.Clear;
+                case "08_event_choice":
+                    if (!TrailerPauseOnRoad(PlaceId.Draven, 0.45f, 11f))
+                        return false;
+                    ShotEncounter("TE-BL-02");
+                    return EncounterPending && EncounterId == "TE-BL-02" && EncounterChoiceCount >= 1;
+                case "09_buy_contraband":
+                    ShotDockAt(PlaceId.Ghorath);
+                    stacks.Clear();
+                    SetCoin(800);
+                    TrailerSetClock(1, EconomyRates.MorningHour);
+                    return !Traveling && Dock == PlaceId.Ghorath && StockOf(PlaceId.Ghorath, GoodId.DreamLotusNectar) > 0 && Coin >= BuyCost(PlaceId.Ghorath, GoodId.DreamLotusNectar);
+                case "10_tavern_sale":
+                    ShotDockAt(PlaceId.Kharun);
+                    stacks.Clear();
+                    GiveCargo(GoodId.DreamLotusNectar, 1f);
+                    SetCoin(400);
+                    TrailerSetClock(1, EconomyRates.MorningHour);
+                    return !Traveling && Dock == PlaceId.Kharun && CargoOf(GoodId.DreamLotusNectar) > 0 && CanTavernSell(GoodId.DreamLotusNectar);
+                case "11_gate_inspection":
+                    ShotDockAt(PlaceId.Kharun);
+                    stacks.Clear();
+                    GiveCargo(GoodId.DreamLotusNectar, 1f);
+                    SetCoin(800);
+                    ForceInspection(InspectionForce.Fine);
+                    ShotArrive(PlaceId.Kharun);
+                    return !Traveling && Dock == PlaceId.Kharun && !string.IsNullOrEmpty(InspectionNotice);
+                case "12_stables_upgrade":
+                    ShotDockAt(PlaceId.Kharun);
+                    TrailerThrask();
+                    TrailerEnsureDuzhuOffer();
+                    SetCoin(2000);
+                    FillKit();
+                    TrailerSetClock(1, EconomyRates.MorningHour);
+                    return !Traveling && Dock == PlaceId.Kharun && Coin >= 800 && MerchantMountTier == 1;
+                case "13_hire_agent":
+                    ShotDockAt(PlaceId.Kharun);
+                    ShotClearAgents();
+                    ShotOfferAgent("Haggler");
+                    SetCoin(Mathf.Max(800, AgentHireCost("Haggler") + 200));
+                    return !Traveling && Dock == PlaceId.Kharun && !AgentHired("Haggler") && Coin >= AgentHireCost("Haggler");
+                case "14_map_rivals":
+                    ShotDockAt(PlaceId.Kharun);
+                    FillKit();
+                    ShotShowNpcTokens();
+                    TrailerSetClock(1, EconomyRates.MorningHour);
+                    return !Traveling && Dock == PlaceId.Kharun && CanTakeRoad();
+                case "15_living_lumber":
+                    ShotDockAt(PlaceId.Zamath);
+                    TrailerSetClock(1, EconomyRates.MorningHour);
+                    return !Traveling && Dock == PlaceId.Zamath;
+                case "16_lore_book":
+                    ShotDockAt(PlaceId.Kharun);
+                    ShotDressLore();
+                    return !Traveling && LoreGoodOpen(GoodId.LivingLumber);
+                case "17_fog_night":
+                    SuppressEncounters = true;
+                    if (!TrailerHoldRoad(PlaceId.Draven, 1, 0.30f, 1, 22f, 1))
+                        return false;
+                    if (!TrailerForceWeather(WeatherKind.Fog, true))
+                        return false;
+                    TrailerPinClock();
+                    TrailerKeepPicture();
+                    ClearPasses();
+                    return Traveling && LegDestination == PlaceId.Draven && WeatherAt(CaravanPoint) == WeatherKind.Fog;
+                case "18_sarn_tease":
+                    ShotDockAt(PlaceId.Kharun);
+                    SetCoin(2000);
+                    return MapPieceOnSale(1) && !MapPieceOwned(1);
                 default:
                     return false;
             }

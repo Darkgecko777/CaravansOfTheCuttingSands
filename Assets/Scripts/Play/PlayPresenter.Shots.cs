@@ -140,6 +140,18 @@ namespace Caravans.Play
                     return ShotStoreRivalPass();
                 case "store-stables":
                     return ShotStoreStables();
+                case "store-01-market":
+                    return ShotStoreMarketBuy();
+                case "store-02-sandstorm-road":
+                    return ShotStoreSandstormRoad();
+                case "store-03-event-card":
+                    return ShotStoreEventCard();
+                case "store-04-tavern-smuggling":
+                    return ShotStoreTavernSmuggling();
+                case "store-05-map":
+                    return ShotStoreMap();
+                case "store-06-lore-book":
+                    return ShotStoreLoreBook();
                 default:
                     return false;
             }
@@ -1139,6 +1151,106 @@ namespace Caravans.Play
                 && !session.Traveling
                 && session.Dock == PlaceId.Kharun
                 && session.MountOwned(MountCatalog.StarterId);
+        }
+
+        bool ShotStoreSandstormRoad()
+        {
+            if (!session.Traveling || session.LegDestination != PlaceId.Kaleth)
+                travelRoadShot = false;
+            if (!ShotCleanRoad(13.5f, true, false))
+                return false;
+            session.DebugSetWeather(WeatherKind.Sandstorm, true);
+            SnapWeatherLook();
+            PaintRoadWeather();
+            if (travelDemo != null)
+                travelDemo.RefreshAmbient();
+            session.SetPaused(true);
+            QuietStoreTips();
+            return session.Traveling
+                && session.WeatherAt(session.CaravanPoint) == WeatherKind.Sandstorm
+                && session.LegHeavy
+                && travelDemo != null
+                && travelDemo.PictureShown;
+        }
+
+        bool ShotStoreEventCard()
+        {
+            if (!session.Traveling || session.LegDestination != PlaceId.Kaleth)
+                travelRoadShot = false;
+            if (!ShotCleanRoad(13.5f, false, false))
+                return false;
+            if (!eventCardPushed)
+            {
+                session.ShotEncounter("TE-BL-02");
+                eventCardPushed = true;
+                FinishShot();
+            }
+
+            QuietStoreTips();
+            return session.EncounterPending
+                && !session.EncounterResolved
+                && session.EncounterId == "TE-BL-02"
+                && session.EncounterChoiceCount >= 1
+                && travelDemo != null
+                && travelDemo.PictureShown;
+        }
+
+        bool ShotStoreTavernSmuggling()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            if (session.CargoOf(GoodId.DreamLotusNectar) < 1)
+                session.GiveCargo(GoodId.DreamLotusNectar, 1f);
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Tavern;
+            session.NoteTavernEntry();
+            FinishShot();
+            QuietStoreTips();
+            if (speakerRoot != null)
+                speakerRoot.gameObject.SetActive(false);
+            return plazaSpot == PlazaSpot.Tavern
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && session.CanTavernSell(GoodId.DreamLotusNectar)
+                && (tavernEntryRoot == null || !tavernEntryRoot.gameObject.activeSelf);
+        }
+
+        bool ShotStoreMap()
+        {
+            if (!ShotCleanGates())
+                return false;
+            session.ShotShowNpcTokens();
+            FinishShot();
+            QuietStoreTips();
+            return roadLit
+                && pendingDest == PlaceId.Draven
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun
+                && session.NpcCount >= 3;
+        }
+
+        bool ShotStoreLoreBook()
+        {
+            ShotCloseCards();
+            if (session.Traveling || session.Dock != PlaceId.Kharun)
+                session.ShotDockAt(PlaceId.Kharun);
+            session.ShotDressLore();
+            page = Page.Market;
+            logbookOpen = false;
+            loreOpen = true;
+            loreTab = 0;
+            lorePick = (int)GoodId.LivingLumber;
+            loreRowsFor = -1;
+            FinishShot();
+            RebuildLore();
+            QuietStoreTips();
+            return loreOpen
+                && loreRoot != null
+                && loreRoot.gameObject.activeSelf
+                && session.LoreGoodOpen(GoodId.LivingLumber)
+                && !session.Traveling
+                && session.Dock == PlaceId.Kharun;
         }
     }
 }

@@ -125,8 +125,10 @@ namespace Caravans.Play
 
             SnapWeatherLook();
             FinishShot();
-            if (StoreTrailerShot(trailerShot))
+            if (StoreTrailerShot(trailerShot) || LaunchTrailerShot(trailerShot))
                 QuietStoreTips();
+            if (LaunchTrailerShot(trailerShot))
+                session.TravelConsequences = true;
             trailerLength = TrailerFrames(trailerShot);
             if (trailerLength <= 0)
             {
@@ -144,7 +146,9 @@ namespace Caravans.Play
             trailerLive = true;
             session.TrailerReleaseHold();
             if (trailerShot == "01_dawn_crossing" || trailerShot == "03_road_day" || trailerShot == "04_road_dusk_to_night" || trailerShot == "06_rival_pass" || trailerShot == "10_sandstorm_in"
-                || trailerShot == "04_road_day_rival_pass" || trailerShot == "11_night_road" || trailerShot == "20_dusk_road")
+                || trailerShot == "04_road_day_rival_pass" || trailerShot == "11_night_road" || trailerShot == "20_dusk_road"
+                || trailerShot == "01_sandstorm_open" || trailerShot == "04_road_to_draven" || trailerShot == "06_heat_water"
+                || trailerShot == "07_storm_days" || trailerShot == "17_fog_night")
                 session.TrailerKeepPicture();
             trailerSawNight = false;
             trailerSawVision = false;
@@ -293,6 +297,56 @@ namespace Caravans.Play
                     session.ShotShowNpcTokens();
                     AskRoad(PlaceId.Draven);
                     return roadLit && pendingDest == PlaceId.Draven;
+                // Launch trailer, editor-only.
+                case "03_buy_kharun":
+                case "05_sell_draven":
+                case "09_buy_contraband":
+                case "15_living_lumber":
+                    page = Page.Market;
+                    speakerVisit = "";
+                    if (shotId == "15_living_lumber")
+                        SelectShop(GoodId.LivingLumber);
+                    return page == Page.Market;
+                case "10_tavern_sale":
+                case "13_hire_agent":
+                case "18_sarn_tease":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Tavern;
+                    session.NoteTavernEntry();
+                    speakerVisit = "";
+                    return plazaSpot == PlazaSpot.Tavern;
+                case "12_stables_upgrade":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Stables;
+                    speakerVisit = "";
+                    return EconomyCatalog.IsCity(session.Dock);
+                case "14_map_rivals":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Gates;
+                    session.ShotShowNpcTokens();
+                    AskRoad(PlaceId.Draven);
+                    speakerVisit = "";
+                    return roadLit && pendingDest == PlaceId.Draven;
+                case "16_lore_book":
+                    page = Page.Market;
+                    logbookOpen = false;
+                    loreOpen = true;
+                    loreTab = 0;
+                    lorePick = (int)GoodId.LivingLumber;
+                    loreRowsFor = -1;
+                    speakerVisit = "";
+                    return loreOpen && session.LoreGoodOpen(GoodId.LivingLumber);
+                case "01_sandstorm_open":
+                case "04_road_to_draven":
+                case "06_heat_water":
+                case "07_storm_days":
+                case "08_event_choice":
+                case "11_gate_inspection":
+                case "17_fog_night":
+                    page = Page.Plaza;
+                    plazaSpot = PlazaSpot.Gates;
+                    speakerVisit = "";
+                    return true;
                 default:
                     page = Page.Plaza;
                     plazaSpot = PlazaSpot.Gates;
@@ -475,6 +529,61 @@ namespace Caravans.Play
                         session.ClearPasses();
                         TrailerStartRival();
                     }
+                    break;
+                // Launch trailer, editor-only.
+                case "03_buy_kharun":
+                    if (frame == TrailerAt(1.0d))
+                        TrailerSelectCheap();
+                    else if (frame == TrailerAt(1.6d) || frame == TrailerAt(2.2d) || frame == TrailerAt(2.8d))
+                        TrailerLaunchBuy();
+                    break;
+                case "04_road_to_draven":
+                    if (frame == TrailerAt(1.0d))
+                    {
+                        session.ClearPasses();
+                        TrailerStartRival();
+                    }
+                    break;
+                case "05_sell_draven":
+                    if (frame == TrailerAt(1.0d))
+                    {
+                        TrailerSelectUnit();
+                        if (string.IsNullOrEmpty(trailerFault))
+                            NoteTrailer("select");
+                    }
+                    else if (frame == TrailerAt(2.0d))
+                        TrailerSell("sell");
+                    break;
+                case "08_event_choice":
+                    if (frame == TrailerAt(1.2d))
+                        TrailerLaunchResolve();
+                    break;
+                case "09_buy_contraband":
+                    if (frame == TrailerAt(1.0d))
+                        TrailerSelectNectar();
+                    else if (frame == TrailerAt(1.8d))
+                        TrailerLaunchBuy();
+                    break;
+                case "10_tavern_sale":
+                    if (frame == TrailerAt(1.4d))
+                        TrailerTavernSell();
+                    break;
+                case "12_stables_upgrade":
+                    if (frame == TrailerAt(1.2d))
+                        TrailerLaunchBuyDuzhu();
+                    else if (frame == TrailerAt(2.4d))
+                        TrailerLaunchDepartKaleth();
+                    break;
+                case "13_hire_agent":
+                    if (frame == TrailerAt(1.4d))
+                        TrailerHire("Haggler", "hire-haggler");
+                    break;
+                case "14_map_rivals":
+                    session.TrailerMoveNpcs(1f / 60f);
+                    break;
+                case "18_sarn_tease":
+                    if (frame == TrailerAt(1.6d))
+                        TrailerBuyPiece();
                     break;
             }
         }
@@ -699,8 +808,7 @@ namespace Caravans.Play
             session.ShotOfferAgent(role);
             HireShownAgent(role);
             FinishShot();
-            bool hired = role == "Guard" ? session.GuardHired : session.HagglerHired;
-            if (!hired)
+            if (!session.AgentHired(role))
             {
                 FailTrailer(role + " was not hired.");
                 return;
@@ -1008,9 +1116,182 @@ namespace Caravans.Play
                 case "20_dusk_road":
                 case "21_map_route_dotted":
                     return true;
+                case "01_sandstorm_open":
+                case "03_buy_kharun":
+                case "04_road_to_draven":
+                case "05_sell_draven":
+                case "06_heat_water":
+                case "07_storm_days":
+                case "08_event_choice":
+                case "09_buy_contraband":
+                case "10_tavern_sale":
+                case "11_gate_inspection":
+                case "12_stables_upgrade":
+                case "13_hire_agent":
+                case "14_map_rivals":
+                case "15_living_lumber":
+                case "16_lore_book":
+                case "17_fog_night":
+                case "18_sarn_tease":
+                    return true;
                 default:
                     return false;
             }
+        }
+
+        static bool LaunchTrailerShot(string shotId)
+        {
+            return RemakeTrailerShot(shotId) && shotId != null && shotId.Length > 3
+                && (shotId.StartsWith("01_sandstorm") || shotId.StartsWith("03_buy") || shotId.StartsWith("04_road_to")
+                    || shotId.StartsWith("05_sell_draven") || shotId.StartsWith("06_heat") || shotId.StartsWith("07_storm")
+                    || shotId.StartsWith("08_event") || shotId.StartsWith("09_buy") || shotId.StartsWith("10_tavern")
+                    || shotId.StartsWith("11_gate") || shotId.StartsWith("12_stables") || shotId.StartsWith("13_hire")
+                    || shotId.StartsWith("14_map") || shotId.StartsWith("15_living") || shotId.StartsWith("16_lore")
+                    || shotId.StartsWith("17_fog") || shotId.StartsWith("18_sarn_tease"));
+        }
+
+        void TrailerSelectCheap()
+        {
+            GoodId pick = GoodId.ShimmersteelJars;
+            int cost = int.MaxValue;
+            bool found = false;
+            for (int i = 0; i < WorldIds.GoodCount; i++)
+            {
+                GoodId good = (GoodId)i;
+                if (good == GoodId.Rations || good == GoodId.Water || good == GoodId.SeaWater)
+                    continue;
+                if (!session.CanBuy(good))
+                    continue;
+                int price = session.BuyCost(session.Dock, good);
+                if (price >= cost)
+                    continue;
+                cost = price;
+                pick = good;
+                found = true;
+            }
+
+            if (!found)
+            {
+                FailTrailer("No cheap good could be selected.");
+                return;
+            }
+
+            SelectShop(pick);
+            FinishShot();
+            if (!shopSelected)
+            {
+                FailTrailer("The cheap good did not select.");
+                return;
+            }
+
+            NoteTrailer("select");
+        }
+
+        void TrailerSelectNectar()
+        {
+            SelectShop(GoodId.DreamLotusNectar);
+            FinishShot();
+            if (!shopSelected || pickedGood != GoodId.DreamLotusNectar)
+            {
+                FailTrailer("Dream Lotus Nectar did not select.");
+                return;
+            }
+
+            NoteTrailer("select");
+        }
+
+        void TrailerLaunchBuy()
+        {
+            int before = session.CargoCount;
+            PressBuy();
+            FinishShot();
+            if (session.CargoCount <= before)
+            {
+                FailTrailer("Buy did not take a unit.");
+                return;
+            }
+
+            trailerBuys++;
+            NoteTrailer(trailerBuys == 1 ? "buy-1" : trailerBuys == 2 ? "buy-2" : "buy-3");
+        }
+
+        void TrailerLaunchResolve()
+        {
+            string result = session.TrailerResolveTone(0, true);
+            if (string.IsNullOrEmpty(result))
+                result = session.TrailerResolveTone(0, false);
+            FinishShot();
+            if (string.IsNullOrEmpty(result))
+            {
+                FailTrailer("The encounter did not resolve.");
+                return;
+            }
+
+            NoteTrailer("choice");
+            NoteTrailer("result");
+        }
+
+        void TrailerTavernSell()
+        {
+            int before = session.Coin;
+            if (!session.TryTavernSell(GoodId.DreamLotusNectar))
+            {
+                FailTrailer("The tavern did not buy the nectar.");
+                return;
+            }
+
+            FinishShot();
+            if (session.Coin <= before || session.CargoOf(GoodId.DreamLotusNectar) > 0)
+            {
+                FailTrailer("The tavern sale did not raise coin.");
+                return;
+            }
+
+            NoteTrailer("tavern-sell");
+        }
+
+        void TrailerLaunchBuyDuzhu()
+        {
+            string id = session.TrailerDuzhuOffer();
+            if (!session.TryBuyMount(id))
+            {
+                FailTrailer("The duzhu was not bought.");
+                return;
+            }
+
+            FinishShot();
+            if (!session.MountOwned(id) || session.MerchantMountTier != 2)
+            {
+                FailTrailer("The duzhu is not the caravan.");
+                return;
+            }
+
+            NoteTrailer("mount-bought");
+        }
+
+        void TrailerLaunchDepartKaleth()
+        {
+            page = Page.Plaza;
+            plazaSpot = PlazaSpot.Gates;
+            AskRoad(PlaceId.Kaleth);
+            FinishShot();
+            if (!roadLit || pendingDest != PlaceId.Kaleth)
+            {
+                FailTrailer("The Kaleth road did not light.");
+                return;
+            }
+
+            Embark();
+            FinishShot();
+            if (!session.Traveling || departureOpen)
+            {
+                FailTrailer("The duzhu did not leave on the road.");
+                return;
+            }
+
+            session.ChoosePace(1);
+            session.TrailerKeepPicture();
+            NoteTrailer("road");
         }
 
         void TrailerPaceQuiet()
@@ -1122,6 +1403,30 @@ namespace Caravans.Play
                     return 300;
                 case "10_sandstorm_in":
                     return 420;
+                // Launch trailer, editor-only.
+                case "01_sandstorm_open":
+                case "02_title":
+                    return 180;
+                case "04_road_to_draven":
+                case "06_heat_water":
+                case "07_storm_days":
+                case "09_buy_contraband":
+                case "10_tavern_sale":
+                case "11_gate_inspection":
+                case "13_hire_agent":
+                case "14_map_rivals":
+                case "15_living_lumber":
+                case "16_lore_book":
+                case "17_fog_night":
+                case "18_sarn_tease":
+                case "19_end_card":
+                    return 240;
+                case "03_buy_kharun":
+                case "05_sell_draven":
+                case "12_stables_upgrade":
+                    return 300;
+                case "08_event_choice":
+                    return 360;
                 default:
                     return 0;
             }

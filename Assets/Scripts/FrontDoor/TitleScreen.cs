@@ -16,6 +16,11 @@ namespace Caravans.FrontDoor
         Button continueRow;
         Button confirmBack;
         OptionsSheet options;
+        Image logoImage;
+        TextMeshProUGUI tagline;
+        GameObject versionHost;
+        Image umLogo;
+        string trailerShot = string.Empty;
 
         public static void Spawn()
         {
@@ -59,7 +64,7 @@ namespace Caravans.FrontDoor
                 var logoFit = logo.gameObject.AddComponent<LayoutElement>();
                 logoFit.preferredWidth = 980f;
                 logoFit.preferredHeight = 240f;
-                var logoImage = logo.gameObject.AddComponent<Image>();
+                logoImage = logo.gameObject.AddComponent<Image>();
                 logoImage.sprite = art.logoTitle;
                 logoImage.preserveAspect = true;
                 logoImage.raycastTarget = false;
@@ -69,7 +74,7 @@ namespace Caravans.FrontDoor
                 FrontUi.Label(column, "Caravans of the Cutting Sands", 42f, false, FrontUi.TitleGold, new Vector2(1400f, 64f), false, true);
             }
 
-            FrontUi.Label(column, "Every road has a price.", UiType.Small, false, FrontUi.Subtitle, new Vector2(1400f, 36f));
+            tagline = FrontUi.Label(column, "Every road has a price.", UiType.Small, false, FrontUi.Subtitle, new Vector2(1400f, 36f));
 
             BuildMenu(SaveSlot.HasValidSave());
             BuildOptions(canvas);
@@ -145,6 +150,10 @@ namespace Caravans.FrontDoor
 
         void Update()
         {
+#if UNITY_EDITOR
+            if (TrailerClock.Active)
+                ShotTrailerTick();
+#endif
             var keyboard = Keyboard.current;
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame)
                 return;
@@ -161,6 +170,7 @@ namespace Caravans.FrontDoor
         void BuildVersion(RectTransform canvas)
         {
             var host = FrontUi.Box(canvas, "Version", new Vector2(220f, 32f));
+            versionHost = host.gameObject;
             host.anchorMin = host.anchorMax = new Vector2(1f, 0f);
             host.pivot = new Vector2(1f, 0f);
             host.anchoredPosition = new Vector2(-28f, 20f);
@@ -378,6 +388,63 @@ namespace Caravans.FrontDoor
                 OpenConfirm();
             else
                 CloseConfirm();
+        }
+
+        public void ShotTrailerLook(string shotId)
+        {
+            trailerShot = shotId ?? string.Empty;
+            ShotOptions(false);
+            ShotConfirm(false);
+            if (menuFrame != null)
+                menuFrame.gameObject.SetActive(false);
+            if (tagline != null)
+                tagline.gameObject.SetActive(false);
+            if (versionHost != null)
+                versionHost.SetActive(false);
+            if (logoImage != null)
+                logoImage.gameObject.SetActive(true);
+            HideUmLogo();
+            ShotTrailerTick();
+        }
+
+        public void ShotTrailerTick()
+        {
+            if (trailerShot != "19_end_card")
+                return;
+            bool um = TrailerClock.Frames >= 120;
+            if (logoImage != null)
+                logoImage.gameObject.SetActive(!um);
+            if (um)
+                ShowUmLogo();
+            else
+                HideUmLogo();
+        }
+
+        void ShowUmLogo()
+        {
+            if (umLogo == null)
+            {
+                Sprite sprite = Resources.Load<Sprite>("Ui/Brand/um_logo");
+                if (sprite == null || menuColumn == null)
+                    return;
+                var host = FrontUi.Box(menuColumn.parent as RectTransform, "UmLogo", new Vector2(720f, 280f));
+                host.anchorMin = host.anchorMax = new Vector2(0.5f, 0.5f);
+                host.pivot = new Vector2(0.5f, 0.5f);
+                host.anchoredPosition = Vector2.zero;
+                umLogo = host.gameObject.AddComponent<Image>();
+                umLogo.sprite = sprite;
+                umLogo.preserveAspect = true;
+                umLogo.color = Color.white;
+                umLogo.raycastTarget = false;
+            }
+
+            umLogo.gameObject.SetActive(true);
+        }
+
+        void HideUmLogo()
+        {
+            if (umLogo != null)
+                umLogo.gameObject.SetActive(false);
         }
 #endif
     }

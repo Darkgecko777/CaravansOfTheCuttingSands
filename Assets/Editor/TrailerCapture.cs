@@ -60,6 +60,7 @@ public static class TrailerCapture
         public float SlotEnd;
         public string[] ActionAt;
         public string[] ActionWhat;
+        public string[] Captions;
     }
 
     [Serializable]
@@ -88,6 +89,7 @@ public static class TrailerCapture
         public int frames;
         public string scene;
         public string setup;
+        public string[] captions;
         public ManifestAction[] actions;
         public ManifestEvent[] events;
         public string fingerprintStart;
@@ -129,29 +131,28 @@ public static class TrailerCapture
         Make("08", "lore_book", false, false, 5f, 0f, 0f, "SampleScene", "Lore Book, Goods, Shimmersteel Jars open.", null, null)
     };
 
-    // Trailer remake, editor-only. Store clips stay on their own menu.
+    // Launch trailer, editor-only. Store clips stay on their own menu.
     static readonly Shot[] RemakeShots =
     {
-        Make("01", "dawn_crossing", false, false, 8f, 0f, 0f, "SampleScene", "Dawn on the Kharûn to Kaleth road, Steady, the duzhu with its rider, dawn held, inside the Dune Sea. The normal travel UI is shown. The walk is slowed so eight seconds stay inside the Dune Sea.", null, null),
-        Make("02", "leave_kharun_gates", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn Gates, two pack units bought at Kharûn, full kit, Day 1 at 08:00. The Draven road lights as the thin dotted ink route, then Embark.", new[] { "1.6", "3.2" }, new[] { "AskRoad(Draven)", "Embark()" }),
-        Make("03", "market_ledger_max_buy", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn market ledger, coin 600, packs empty. A row is selected, Max Buy sets the quantity, then Buy. Coin and the pack and weight pips update. The row tip sits under the selected row.", new[] { "1.2", "2.4", "3.8" }, new[] { "SelectShop", "PressMaxBuy()", "PressBuy()" }),
-        Make("04", "road_day_rival_pass", false, false, 6f, 0f, 0f, "SampleScene", "Day road on the Kharûn to Kaleth road, Steady, the duzhu with its rider, inside the Dune Sea. After one second a rival passes in the opposite lane, facing the way it moves, sized to the player's caravan, slip readable and fully faded in.", new[] { "1.0" }, new[] { "PlayRivalPass" }),
-        Make("05", "sell_profit", false, false, 5f, 0f, 0f, "SampleScene", "Draven market, three pack units bought cheaper than Draven pays. A caravan row is selected, then Sell, and coin rises.", new[] { "1.2", "2.6" }, new[] { "SelectWagon(0)", "PressSell()" }),
-        Make("06", "tavern_hire", false, false, 5f, 0f, 0f, "SampleScene", "Kharûn tavern, coin 400, rank 1, no agents. The guard is hired.", new[] { "1.6" }, new[] { "HireShownAgent(Guard)" }),
-        Make("07", "gates_scout_report", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn Gates, the Draven road already lit, scout points ready. Send a sand swift opens the slip.", new[] { "1.6" }, new[] { "PressScout()" }),
-        Make("08", "event_card_choice_result", false, false, 6f, 0f, 0f, "SampleScene", "On the Draven road, paused. Dagh Counts Packs opens with only its choices, then a choice and the result.", new[] { "1.0", "3.0" }, new[] { "ShotEncounter(TE-BL-02)", "ResolveOutcome good" }),
-        Make("09", "manifest_condition", false, false, 5f, 0f, 0f, "SampleScene", "Draven market after a leg. Condition bars are visibly lower on three goods.", null, null),
-        Make("10", "sandstorm_in", false, false, 7f, 0f, 0f, "SampleScene", "Kharûn to Draven, Steady, Day 2 at 11:00, the duzhu with its rider. The sandstorm closes on the caravan, and the caravan is drawn in front of the haze.", null, null),
-        Make("11", "night_road", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn to Kaleth at 22:00, Steady, the duzhu with its rider, inside the Dune Sea.", null, null),
-        Make("12", "cargo_loss_result", false, false, 6f, 0f, 0f, "SampleScene", "Rush, no guard, four pack units, paused on the Draven road. The cargo-loss card opens, then the result showing the loss.", new[] { "1.0", "3.2" }, new[] { "ShotEncounter(CA-04)", "ResolveOutcome bad" }),
-        Make("13", "living_lumber", false, false, 5f, 0f, 0f, "SampleScene", "Zamath market. Living Lumber is selected and its eyes stay clear, with no tip over it.", null, null),
-        Make("14", "rank_up_toast", false, false, 5f, 0f, 0f, "SampleScene", "Kharûn market, points just under rank 5, one pack unit whose sale crosses it. The toast sits on its dark plate.", new[] { "1.2", "2.4" }, new[] { "SelectWagon(0)", "PressSell()" }),
-        Make("16", "stables_mounts", false, false, 5f, 0f, 0f, "SampleScene", "Kharûn Stables, the short monthly list, coin enough for the duzhu. The duzhu is bought.", new[] { "1.6" }, new[] { "TryBuyMount(duzhu_3)" }),
-        Make("17", "tavern_sarn_heirloom", false, false, 6f, 0f, 0f, "SampleScene", "Kharûn tavern, rank 1, coin 2000. A Sarn Heirloom is bought.", new[] { "2.0" }, new[] { "BuyShownPiece(1)" }),
-        Make("18", "sarn_road_embark", false, false, 5f, 0f, 0f, "SampleScene", "Westmark Gates with the Sarn road already lit, five fragments owned, full kit. Embark.", new[] { "2.0" }, new[] { "EmbarkSarnRoad()" }),
-        Make("19", "city_market", false, true, 5f, 0f, 0f, "SampleScene", "Thalor market in the morning.", null, null),
-        Make("20", "dusk_road", false, true, 6.5f, 0f, 0f, "SampleScene", "Dusk on the Kharûn to Kaleth road, Steady, the duzhu with its rider, dusk held, inside the Dune Sea.", null, null),
-        Make("21", "map_route_dotted", false, true, 5f, 0f, 0f, "SampleScene", "Kharûn Gates with the dotted ink route lit and rival tokens on the map, held still.", null, null)
+        Launch("01", "sandstorm_open", false, 3f, "A heavy sandstorm already on the road, the caravan pushing through. First frame, no pre-roll calm.", null, null, new[] { "Cross the Cutting Sands." }),
+        Launch("02", "title", true, 3f, "The title wordmark on the title screen background, with no menu showing.", null, null, new[] { "Every road has a price." }),
+        Launch("03", "buy_kharun", false, 5f, "Kharûn market: select a cheap good, then Buy several times. Coin falls, and the cargo pips rise.", new[] { "1.0", "1.6", "2.2", "2.8" }, new[] { "SelectShop", "PressBuy()", "PressBuy()", "PressBuy()" }, new[] { "Buy where it's cheap." }),
+        Launch("04", "road_to_draven", false, 4f, "Clear day road toward Draven, with a rival passing fully faded in.", new[] { "1.0" }, new[] { "PlayRivalPass" }, new[] { "Sell where it's scarce." }),
+        Launch("05", "sell_draven", false, 5f, "Draven market: sell the same good at a profit, and coin rises.", new[] { "1.0", "2.0" }, new[] { "SelectWagon(0)", "PressSell()" }, new[] { "Prices shift with every crate you move." }),
+        Launch("06", "heat_water", false, 4f, "Heavy heat on the road, with the water counter visibly dropping.", null, null, new[] { "Heat drains your water." }),
+        Launch("07", "storm_days", false, 4f, "A sandstorm closing in, with the travel time stretching.", null, null, new[] { "Sandstorms cost you days." }),
+        Launch("08", "event_choice", false, 6f, "A travel event card: pick a choice, then show the result.", new[] { "1.2", "3.2" }, new[] { "ResolveOutcome", "result" }, new[] { "Every event is a choice, and every choice costs something." }),
+        Launch("09", "buy_contraband", false, 4f, "Ghorath market: buy Dream Lotus Nectar.", new[] { "1.0", "1.8" }, new[] { "SelectShop(DreamLotusNectar)", "PressBuy()" }, new[] { "Some goods are banned." }),
+        Launch("10", "tavern_sale", false, 4f, "A tavern in a town where Dream Lotus Nectar is banned: sell it, and coin jumps.", new[] { "1.4" }, new[] { "TryTavernSell(DreamLotusNectar)" }, new[] { "Taverns pay well for them." }),
+        Launch("11", "gate_inspection", false, 4f, "Force an inspection at a gate, and show its notice.", null, null, new[] { "Gate guards check your cargo." }),
+        Launch("12", "stables_upgrade", false, 5f, "Kharûn Stables: buy a duzhu, then a short cut to it on the road.", new[] { "1.2", "2.4" }, new[] { "TryBuyMount(duzhu)", "Depart(Kaleth)" }, new[] { "Upgrade from thrask to duzhu to pincer." }),
+        Launch("13", "hire_agent", false, 4f, "A tavern hire board: hire an agent.", new[] { "1.4" }, new[] { "HireShownAgent" }, new[] { "Hire agents." }),
+        Launch("14", "map_rivals", false, 4f, "The Gates map with a dotted route lit and rival tokens moving.", null, null, new[] { "Rival caravans chase the same profits." }),
+        Launch("15", "living_lumber", false, 4f, "Zamath market with Living Lumber selected and its eyes visible.", null, null, new[] { "A world of molt-skin, stone coin and living wood." }),
+        Launch("16", "lore_book", false, 4f, "The Lore Book open on a goods entry.", null, null, new[] { "Every good has a story in the Lore Book." }),
+        Launch("17", "fog_night", false, 4f, "Fog rolling in on a night road.", null, null, null),
+        Launch("18", "sarn_tease", false, 4f, "A tavern selling a Sarn Heirloom.", new[] { "1.6" }, new[] { "BuyShownPiece(1)" }, new[] { "Find the Sarn Heirlooms." }),
+        Launch("19", "end_card", true, 4f, "The title background with the logo, then the unaltered UM logo.", null, null, new[] { "Available now on Steam." })
     };
 
     static bool updateHooked;
@@ -209,7 +210,7 @@ public static class TrailerCapture
 
     static bool RemakeRun
     {
-        get { return SessionState.GetString(SetKey, "") == "remake"; }
+        get { return SessionState.GetString(SetKey, "") == "launch" || SessionState.GetString(SetKey, "") == "remake"; }
     }
 
     static bool RemakeSettle
@@ -234,13 +235,13 @@ public static class TrailerCapture
         return kept.ToArray();
     }
 
-    [MenuItem("Caravans/Trailer/Capture Trailer Remake Clips")]
+    [MenuItem("Caravans/Trailer/Capture Launch Trailer Clips")]
     static void CaptureRemake()
     {
         CaptureRemakeSubset("");
     }
 
-    // only is a comma-separated list of remake clip ids. Empty records the whole remake set.
+    // only is a comma-separated list of launch clip ids. Empty records the whole launch set.
     public static void CaptureRemakeSubset(string only)
     {
         Hook();
@@ -251,8 +252,8 @@ public static class TrailerCapture
             return;
         }
 
-        SessionState.SetString(SetKey, "remake");
-        SessionState.SetString(FolderRelKey, "Recordings/Trailer_Dec22");
+        SessionState.SetString(SetKey, "launch");
+        SessionState.SetString(FolderRelKey, "Recordings/Trailer_Dec30");
         SessionState.SetString(OnlyKey, only ?? "");
         SessionState.SetBool(SkipPrepareKey, !string.IsNullOrEmpty(only));
         if (EditorApplication.isPlaying)
@@ -424,6 +425,7 @@ public static class TrailerCapture
         StopRecorder();
         EndSaveSandbox();
         TrailerClock.End();
+        TrailerCaption.Hide();
         ReleaseSteamOff();
         RestoreOverlays();
         RestoreBackground();
@@ -501,6 +503,12 @@ public static class TrailerCapture
                 return;
             if (shot.Title)
             {
+                if (SceneManager.GetActiveScene().name != Gate.TitleScene)
+                {
+                    SceneManager.LoadScene(Gate.TitleScene);
+                    return;
+                }
+
                 if (!TitleReady())
                     return;
                 phase = Phase.Apply;
@@ -648,12 +656,19 @@ public static class TrailerCapture
         {
             TrailerClock.ResetFrames();
             fingerprintStart = "title";
+            TitleScreen title = UnityEngine.Object.FindAnyObjectByType<TitleScreen>();
+            if (title != null && RemakeRun)
+                title.ShotTrailerLook(shot.Id);
+            if (RemakeRun)
+                TrailerCaption.Begin(shot.Id);
         }
         else
         {
             PlayPresenter play = FindPlay();
             play.TrailerStartFrames();
             fingerprintStart = play.TrailerFingerprint;
+            if (RemakeRun)
+                TrailerCaption.Begin(shot.Id);
         }
 
         phase = Phase.Record;
@@ -715,6 +730,7 @@ public static class TrailerCapture
         if (play != null)
             eventCount = play.TrailerEventCount;
         StopRecorder();
+        TrailerCaption.Hide();
         var entry = new ManifestShot();
         entry.nn = shot.Nn;
         entry.name = shot.Name;
@@ -724,6 +740,7 @@ public static class TrailerCapture
         entry.frames = shot.Frames;
         entry.scene = shot.Scene;
         entry.setup = shot.Setup;
+        entry.captions = shot.Captions ?? new string[0];
         entry.fingerprintStart = fingerprintStart;
         entry.fingerprintEnd = endPrint;
         entry.editSlot = new ManifestSlot();
@@ -785,7 +802,7 @@ public static class TrailerCapture
         WriteManifest();
         if (!RemakeRun)
             JoinStoreTrailer();
-        string written = RemakeRun ? "Recordings/Trailer_Dec22/." : "Recordings/Store_Dec10/.";
+        string written = RemakeRun ? "Recordings/Trailer_Dec30/." : "Recordings/Store_Dec10/.";
         UnityEngine.Debug.Log("Trailer capture wrote " + ActiveShots().Length + " clips to " + written);
         SessionState.SetString(RunKey, "done");
         EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(TitleScenePath);
@@ -870,6 +887,8 @@ public static class TrailerCapture
             return false;
         title.ShotOptions(false);
         title.ShotSaveState(false);
+        if (RemakeRun)
+            title.ShotTrailerLook(ActiveShots()[step].Id);
         return true;
     }
 
@@ -1188,6 +1207,14 @@ public static class TrailerCapture
         shot.SlotEnd = slotEnd;
         shot.ActionAt = at;
         shot.ActionWhat = what;
+        shot.Captions = new string[0];
+        return shot;
+    }
+
+    static Shot Launch(string nn, string name, bool title, float seconds, string setup, string[] at, string[] what, string[] captions)
+    {
+        Shot shot = Make(nn, name, title, false, seconds, 0f, 0f, title ? "TitleScreen" : "SampleScene", setup, at, what);
+        shot.Captions = captions ?? new string[0];
         return shot;
     }
 

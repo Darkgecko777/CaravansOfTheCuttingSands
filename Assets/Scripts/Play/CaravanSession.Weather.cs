@@ -284,7 +284,7 @@ namespace Caravans.Play
             if (LegTravelHours + 0.0001f < trailerStormHour)
                 return;
             trailerStormHour = -1f;
-            ApplyLegWeather(WeatherKind.Sandstorm, false);
+            ApplyLegWeather(WeatherKind.Sandstorm, trailerStormHeavy);
         }
 
         float HoursUntilLegWeather()

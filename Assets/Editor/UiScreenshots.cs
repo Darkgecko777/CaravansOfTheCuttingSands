@@ -25,7 +25,7 @@ public static class UiScreenshots
     const string BackgroundOk = "Caravans.UiShots.BackgroundOk";
     const string TitleScenePath = "Assets/Scenes/TitleScreen.unity";
     const string ReviewFolder = "Screenshots/Clean_Dec23";
-    const string StoreFolder = "Screenshots/Store_Dec22";
+    const string StoreFolder = "Screenshots/Store_Dec30";
     const int Width = 1920;
     const int Height = 1080;
     const double StepSeconds = 40d;
@@ -65,15 +65,12 @@ public static class UiScreenshots
 
     static readonly Shot[] StoreShots =
     {
-        ShotOf("store-market-buy", "store_01_market_buy.png", "SampleScene", "Kharûn market, a shop row selected, the trade strip ready to buy, caravan partly loaded.", Kind.Play, Kind.Play),
-        ShotOf("store-market-sell", "store_02_market_sell.png", "SampleScene", "Draven market, a caravan row selected, ready to sell.", Kind.Play, Kind.Play),
-        ShotOf("store-living-lumber", "store_03_market_living_lumber.png", "SampleScene", "Zamath market, Living Lumber selected.", Kind.Play, Kind.Play),
-        ShotOf("store-tavern-agents", "store_04_tavern_agents.png", "SampleScene", "Kharûn tavern hire board, entry card closed.", Kind.Play, Kind.Play),
-        ShotOf("store-tavern-rumours", "store_05_tavern_rumours.png", "SampleScene", "Kharûn tavern rumours board, entry card closed.", Kind.Play, Kind.Play),
-        ShotOf("store-gates-route", "store_06_gates_route.png", "SampleScene", "Kharûn Gates, a neighbour road lit, rival tokens on the map.", Kind.PlayMap, Kind.PlayMap),
-        ShotOf("store-road-day-riders", "store_07_road_day_riders.png", "SampleScene", "Day road, the owned thrask with its rider.", Kind.Play, Kind.Play),
-        ShotOf("store-rival-pass", "store_08_rival_pass.png", "SampleScene", "Rival passing, fully faded in, facing its way of travel.", Kind.Play, Kind.Play),
-        ShotOf("store-stables", "store_09_stables.png", "SampleScene", "Kharûn Stables, the owned thrask and the monthly list.", Kind.Play, Kind.Play),
+        ShotOf("store-01-market", "store_01_market.png", "SampleScene", "Kharûn market, a good selected and ready to buy, the caravan partly loaded.", Kind.Play, Kind.Play),
+        ShotOf("store-02-sandstorm-road", "store_02_sandstorm_road.png", "SampleScene", "The caravan in a heavy sandstorm.", Kind.Play, Kind.Play),
+        ShotOf("store-03-event-card", "store_03_event_card.png", "SampleScene", "A travel event card with its choices.", Kind.Play, Kind.Play),
+        ShotOf("store-04-tavern-smuggling", "store_04_tavern_smuggling.png", "SampleScene", "A tavern sale of a banned good.", Kind.Play, Kind.Play),
+        ShotOf("store-05-map", "store_05_map.png", "SampleScene", "The Gates map with a dotted route and rival tokens.", Kind.PlayMap, Kind.PlayMap),
+        ShotOf("store-06-lore-book", "store_06_lore_book.png", "SampleScene", "The Lore Book open on a goods entry.", Kind.Play, Kind.Play),
     };
 
     static bool updateHooked;
@@ -478,7 +475,8 @@ public static class UiScreenshots
             || shot.Apply == "event-card"
             || shot.Apply == "event-card-agent"
             || shot.Apply == "event-card-agent-open"
-            || shot.Apply == "store-road-day-riders" || shot.Apply == "store-rival-pass";
+            || shot.Apply == "store-road-day-riders" || shot.Apply == "store-rival-pass"
+            || shot.Apply == "store-02-sandstorm-road" || shot.Apply == "store-03-event-card";
     }
 
     static bool TimedOut(Shot shot)
