@@ -264,7 +264,21 @@ namespace Caravans.Play
             int shown = piece;
             if (owned && session.CanReadMapLeaf(shown))
             {
-                Button read = StackButton(MapFooter(), "Read the heirloom", () => OpenMapLeaf(shown));
+                Button read = TradeSeal(MapFooter(), "Read the heirloom", () => OpenMapLeaf(shown));
+                TextMeshProUGUI readText = read.GetComponentInChildren<TextMeshProUGUI>();
+                float readWidth = 130f;
+                if (readText != null)
+                    readWidth = Mathf.Max(130f, readText.GetPreferredValues("Read the heirloom").x + 48f);
+                ResizePlate(read, readWidth, 64f);
+                LayoutElement readPlate = read.GetComponent<LayoutElement>();
+                readPlate.minWidth = readWidth;
+                readPlate.preferredWidth = readWidth;
+                readPlate.flexibleWidth = 0f;
+                readPlate.minHeight = 64f;
+                readPlate.preferredHeight = 64f;
+                readPlate.flexibleHeight = 0f;
+                read.GetComponent<RectTransform>().sizeDelta = new Vector2(readWidth, 64f);
+                PaintTrade(read);
                 tavernBuys.Add(read);
                 copy.Append("Read the heirloom");
             }

@@ -602,7 +602,7 @@ namespace Caravans.Play
                 case "10_tavern_sale":
                     if (session.Traveling)
                         break;
-                    if (frame == TrailerAt(4.5d))
+                    if (frame == TrailerAt(8.2d))
                         TrailerTavernSell();
                     break;
                 case "12_stables":
@@ -628,7 +628,7 @@ namespace Caravans.Play
                         TrailerFlipLore();
                     break;
                 case "19_sarn_heirloom":
-                    if (frame == TrailerAt(3.0d))
+                    if (frame == TrailerAt(4.5d))
                         TrailerBuyPiece();
                     break;
             }
@@ -1670,9 +1670,10 @@ namespace Caravans.Play
                     return 720;
                 case "08_event_choice":
                 case "11_gate_inspection":
-                case "19_sarn_heirloom":
                 case "20_profit_sales":
                     return 600;
+                case "19_sarn_heirloom":
+                    return 720;
                 default:
                     return 0;
             }

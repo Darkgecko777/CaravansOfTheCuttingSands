@@ -143,7 +143,7 @@ public static class TrailerCapture
         Launch("07", "storm_stretch", false, 12f, "Heavy sandstorm at full strength from frame one, with the travel time stretching.", null, null, null),
         Launch("08", "event_choice", false, 10f, "A travel event card: pick a choice, then show the result.", new[] { "3.2" }, new[] { "ResolveOutcome" }, null),
         Launch("09", "buy_contraband", false, 12f, "Arrive at Ghorath, then the market. Buy Dream Lotus Nectar.", new[] { "4.0", "4.8" }, new[] { "SelectShop(DreamLotusNectar)", "PressBuy()" }, null),
-        Launch("10", "tavern_sale", false, 12f, "Arrive at a town where Dream Lotus Nectar is banned, then the tavern. Quiet trade shows the nectar, then sell it.", new[] { "4.5" }, new[] { "TryTavernSell(DreamLotusNectar)" }, null),
+        Launch("10", "tavern_sale", false, 12f, "Arrive at a town where Dream Lotus Nectar is banned, then the tavern. Quiet trade shows the nectar, then sell it.", new[] { "8.2" }, new[] { "TryTavernSell(DreamLotusNectar)" }, null),
         Launch("11", "gate_inspection", false, 10f, "Arrive with banned cargo. A forced inspection at the Gates shows its notice.", null, null, null),
         Launch("12", "stables", false, 12f, "Arrive at Kharûn, then the stables. Buy a duzhu.", new[] { "4.2" }, new[] { "TryBuyMount(duzhu)" }, null),
         Launch("13", "duzhu_road", false, 12f, "Day road with the new duzhu.", null, null, null),
@@ -152,7 +152,7 @@ public static class TrailerCapture
         Launch("16", "living_lumber", false, 12f, "Arrive at Zamath, then the market with Living Lumber selected and its eyes visible.", null, null, null),
         Launch("17", "lore_book", false, 12f, "Arrive at Kharûn, then the Lore Book on a goods entry, then flip to a second one.", new[] { "6.0" }, new[] { "PickLoreRow" }, null),
         Launch("18", "fog_night", false, 12f, "Fog rolling in on a night road.", null, null, null),
-        Launch("19", "sarn_heirloom", false, 10f, "Kharûn tavern with the Sarn Heirloom offer, then Buy.", new[] { "3.0" }, new[] { "BuyShownPiece" }, null),
+        Launch("19", "sarn_heirloom", false, 12f, "Kharûn tavern with the Sarn Heirloom offer, then Buy.", new[] { "4.5" }, new[] { "BuyShownPiece" }, null),
         Launch("20", "profit_sales", false, 10f, "Zamath market. Sell a profitable load one unit at a time so the rising profit text stacks.", new[] { "1.2", "1.8", "2.4", "3.0", "3.6", "4.2", "4.8", "5.4" }, new[] { "PressSell()", "PressSell()", "PressSell()", "PressSell()", "PressSell()", "PressSell()", "PressSell()", "PressSell()" }, null)
     };
 

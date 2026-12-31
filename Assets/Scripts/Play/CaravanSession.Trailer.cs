@@ -634,9 +634,11 @@ namespace Caravans.Play
                 case "19_sarn_heirloom":
                     SuppressEncounters = true;
                     ShotDockAt(PlaceId.Kharun);
+                    stacks.Clear();
+                    GiveCargo(GoodId.DreamLotusNectar, 1f);
                     SetCoin(2000);
                     TrailerSetClock(1, EconomyRates.MorningHour);
-                    return !Traveling && Dock == PlaceId.Kharun && Coin >= 600 && MapPieceOnSale(1) && !MapPieceOwned(1);
+                    return !Traveling && Dock == PlaceId.Kharun && Coin >= 600 && MapPieceOnSale(1) && !MapPieceOwned(1) && CargoOf(GoodId.DreamLotusNectar) > 0;
                 case "20_profit_sales":
                     SuppressEncounters = true;
                     if (!TrailerDuzhu())
