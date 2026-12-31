@@ -3169,7 +3169,11 @@ namespace Caravans.Play
                 quote = Mathf.Max(1, Mathf.RoundToInt(quote * shock));
             float tip = TipFactor(place, good);
             if (tip != 1f)
+            {
                 quote = Mathf.RoundToInt(quote * tip);
+                if (!EconomyCatalog.KeepsPlainShelf(good))
+                    quote = Mathf.Max(1, quote);
+            }
             return quote;
         }
 

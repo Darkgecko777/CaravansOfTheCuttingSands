@@ -1,0 +1,151 @@
+style,seed,end,death,day,coin,cargo,location,heirlooms,endingDay,ranOutFood,ranOutWater,emptyNote,haggleUses,haggleSaved,fines,confiscations,fineCoin,marketBuy,marketSell,tavernSell,fill,heirloom,mount,agent,eventCoin,exception,impossible
+greedy,1001,day-limit,,100,3743,255,Draven,1,0,0,0,,232,1799,0,0,0,15489,33297,0,6349,600,6225,500,-62,,
+greedy,1002,day-limit,,100,3881,604,Draven,1,0,0,0,,224,1820,0,0,0,14822,33456,0,6085,600,7150,500,-20,,
+greedy,1003,day-limit,,100,1248,224,Road to Draven,1,0,0,0,,217,1413,0,0,0,13264,30657,0,6499,600,6860,1000,-62,,item held without being paid for
+greedy,1004,day-limit,,100,5534,217,Road to Kharûn,1,0,0,0,,208,1475,0,0,0,12104,30884,0,6494,600,4425,1000,-65,,
+greedy,1005,day-limit,,100,2265,216,Draven,1,0,0,0,,233,2107,0,0,0,13781,32053,0,7399,600,5960,1000,-88,,
+greedy,1006,day-limit,,100,2034,658,Draven,1,0,0,0,,228,1974,0,0,0,13561,31637,0,6979,600,6575,1000,-86,,
+greedy,1007,day-limit,,100,3397,196,Road to Draven,1,0,0,0,,226,1628,0,0,0,14017,32784,0,5988,600,7825,500,-65,,item held without being paid for
+greedy,1008,day-limit,,100,10359,210,Road to Kharûn,1,0,0,0,,205,1435,0,0,0,11196,29991,0,5121,600,1700,500,-117,,
+greedy,1009,day-limit,,100,1861,168,Road to Draven,1,0,0,0,,220,1878,0,0,0,14540,32299,0,6812,600,6985,1000,-35,,
+greedy,1010,day-limit,,100,5161,183,Kharûn,1,0,0,0,,216,1605,0,0,0,14089,32777,0,6523,600,4400,1000,-30,,
+greedy,1011,day-limit,,100,1052,476,Draven,1,0,0,0,,231,1608,0,0,0,14216,31926,0,6949,600,7075,1000,-2,,
+greedy,1012,day-limit,,100,253,125,Draven,1,0,0,0,,230,1188,0,0,0,10176,25104,0,6479,600,6575,500,-129,,
+greedy,1013,day-limit,,100,3465,273,Kharûn,1,0,0,0,,230,2184,0,0,0,14828,31865,0,6571,600,5025,1000,-85,,
+greedy,1014,day-limit,,100,1260,112,Kharûn,1,0,0,0,,215,2180,0,0,0,13607,32322,0,6956,600,8025,1000,-88,,
+greedy,1015,day-limit,,100,8360,476,Draven,1,0,0,0,,205,2098,0,0,0,13973,31928,0,5280,600,4100,0,-40,,item held without being paid for
+greedy,1016,day-limit,,100,1475,166,Road to Draven,1,0,0,0,,229,2022,0,0,0,13978,31782,0,7126,600,6750,1000,-68,,
+greedy,1017,day-limit,,100,1529,159,Road to Draven,1,0,0,0,,223,1661,0,0,0,14185,31553,0,6548,600,6325,1500,-79,,item held without being paid for
+greedy,1018,day-limit,,100,1744,449,Draven,1,0,0,0,,231,2215,0,0,0,14509,32824,0,7097,600,6910,1000,-115,,item held without being paid for
+greedy,1019,day-limit,,100,3187,91,Road to Kharûn,1,0,0,0,,230,1569,0,0,0,13781,32041,0,6783,600,5660,1000,-50,,
+greedy,1020,day-limit,,100,2989,91,Road to Kharûn,1,0,0,0,,226,1806,0,0,0,14288,32685,0,6804,600,6360,1000,-53,,item held without being paid for
+greedy,1021,day-limit,,100,4263,249,Road to Kharûn,1,0,0,0,,225,1783,0,0,0,13347,32863,0,6154,600,7460,500,-129,,item held without being paid for
+greedy,1022,day-limit,,100,3472,132,Road to Kharûn,1,0,0,0,,221,1965,0,0,0,14529,32873,0,6731,600,5760,1000,-65,,
+greedy,1023,day-limit,,100,887,396,Draven,1,0,0,0,,222,1671,0,0,0,15153,33400,0,6834,600,7800,1000,-47,,
+greedy,1024,day-limit,,100,4566,177,Kharûn,1,0,0,0,,216,1527,0,0,0,12852,31865,0,6039,600,6350,1000,-69,,
+greedy,1025,day-limit,,100,1036,200,Kharûn,1,0,0,0,,229,1556,0,0,0,14426,32122,0,6360,600,8210,1000,-22,,item held without being paid for
+cautious,2001,day-limit,,100,1419,307,Road to Draven,1,0,0,0,,225,2260,0,0,0,15017,31478,0,6786,600,6975,500,-28,,
+cautious,2002,broke,broke,75,6,0,Kaleth,1,0,0,0,,132,1006,0,0,0,6422,17662,0,4680,600,4350,1000,-40,,
+cautious,2003,day-limit,,100,5465,958,Draven,1,0,0,0,,188,1330,0,0,0,11070,29318,0,6269,600,4275,1000,-30,,item held without being paid for
+cautious,2004,day-limit,,100,8386,218,Kharûn,1,0,0,0,,218,1740,0,0,0,11979,33629,0,5969,600,4975,1000,-34,,
+cautious,2005,day-limit,,100,1121,89,Road to Kharûn,1,0,0,0,,225,1672,0,0,0,15265,32559,0,6587,600,8110,500,-20,,item held without being paid for
+cautious,2006,day-limit,,100,643,468,Draven,1,0,0,0,,220,1711,0,0,0,14711,31630,0,6574,600,7575,1000,-45,,
+cautious,2007,day-limit,,100,2889,318,Draven,1,0,0,0,,218,2284,0,0,0,15909,33563,0,6525,600,6610,1000,-55,,item held without being paid for
+cautious,2008,day-limit,,100,6770,224,Road to Kharûn,1,0,0,0,,219,1494,0,0,0,11508,31455,0,6201,600,4310,1000,0,,item held without being paid for
+cautious,2009,day-limit,,100,694,353,Draven,1,0,0,0,,219,1641,0,0,0,14407,31564,0,6172,600,8200,1000,-57,,
+cautious,2010,day-limit,,100,4369,202,Kharûn,1,0,0,0,,224,1743,0,0,0,15306,33473,0,6502,600,5075,1000,-39,,
+cautious,2011,day-limit,,100,4246,247,Kharûn,1,0,0,0,,222,1682,0,0,0,14924,32685,0,6249,600,5560,500,-76,,
+cautious,2012,day-limit,,100,4218,165,Road to Draven,1,0,0,0,,216,2314,0,0,0,14620,31756,0,6447,600,5175,500,-65,,
+cautious,2013,day-limit,,100,2529,158,Road to Kharûn,1,0,0,0,,225,1608,0,0,0,14512,32254,0,6878,600,5885,1000,-67,,item held without being paid for
+cautious,2014,day-limit,,100,4305,120,Road to Draven,1,0,0,0,,225,1727,0,0,0,13131,32777,0,6580,600,6200,1000,-42,,
+cautious,2015,day-limit,,100,4649,256,Kharûn,1,0,0,0,,216,2227,0,0,0,13254,31737,0,6357,600,6175,500,-40,,
+cautious,2016,day-limit,,100,5429,529,Draven,1,0,0,0,,225,1635,0,0,0,13907,32236,0,6305,600,4300,1000,-45,,
+cautious,2017,day-limit,,100,6150,1156,Draven,1,0,0,0,,191,2033,0,0,0,12078,30145,0,5456,600,5775,500,-30,,
+cautious,2018,day-limit,,100,1826,495,Draven,1,0,0,0,,227,1981,0,0,0,14352,31764,0,6928,600,6375,1000,-115,,
+cautious,2019,day-limit,,100,1266,424,Draven,1,0,0,0,,217,2034,0,0,0,15536,30843,0,6244,600,5850,1000,-25,,
+cautious,2020,death,starvation,35,911,156,Road to Kharûn,1,0,1,0,food on Draven-Kharûn / Fog day 35,65,490,0,0,0,2943,7471,0,1515,600,1250,500,-7,,
+cautious,2021,day-limit,,100,2207,197,Road to Draven,1,0,0,0,,228,2010,0,0,0,14348,31282,0,7131,600,5300,1000,-108,,
+cautious,2022,day-limit,,100,5255,430,Draven,1,0,0,0,,227,2402,0,0,0,14260,32602,0,6506,600,5275,500,-33,,
+cautious,2023,day-limit,,100,2031,520,Draven,1,0,0,0,,221,1454,0,0,0,13351,31145,0,6963,600,5925,1000,-5,,
+cautious,2024,day-limit,,100,5360,125,Kharûn,1,0,0,0,,204,1671,0,0,0,14508,33245,0,6121,600,5675,500,-122,,
+cautious,2025,day-limit,,100,944,411,Draven,1,0,0,0,,192,1182,0,0,0,10137,25663,0,6329,600,6675,500,-32,,
+reckless,3001,day-limit,,100,2977,182,Road to Kharûn,1,0,0,0,,0,0,0,0,0,16902,32112,0,5018,600,6975,0,-85,,
+reckless,3002,day-limit,,100,12205,24,Road to Kharûn,1,0,0,0,,0,0,0,0,0,13478,34427,0,4159,600,4350,0,-65,,item held without being paid for
+reckless,3003,day-limit,,100,4546,238,Road to Draven,1,0,0,0,,0,0,0,0,0,17555,32743,0,4992,600,5425,0,-100,,
+reckless,3004,day-limit,,100,5242,296,Kharûn,1,0,0,0,,0,0,0,0,0,15192,31429,0,4868,600,5875,0,-67,,
+reckless,3005,day-limit,,100,6812,202,Road to Draven,1,0,0,0,,0,0,0,0,0,15068,31816,0,4801,600,4900,0,-65,,
+reckless,3006,day-limit,,100,8278,126,Road to Draven,1,0,0,0,,0,0,0,0,0,15421,32381,0,4702,600,3750,0,-60,,
+reckless,3007,day-limit,,100,2335,317,Kharûn,1,0,0,0,,0,0,0,0,0,17461,31821,0,4765,600,7110,0,-25,,
+reckless,3008,day-limit,,100,10718,900,Draven,1,0,0,0,,0,0,0,0,0,12855,32295,0,3897,600,4550,0,-105,,
+reckless,3009,day-limit,,100,8033,272,Road to Draven,1,0,0,0,,0,0,0,0,0,13447,31353,0,4853,600,4785,0,-65,,
+reckless,3010,day-limit,,100,1948,258,Road to Draven,1,0,0,0,,0,0,0,0,0,16557,32533,0,5101,600,8650,0,-107,,
+reckless,3011,day-limit,,100,3309,114,Road to Kharûn,1,0,0,0,,0,0,0,0,0,14359,29453,0,4905,600,6625,0,-85,,
+reckless,3012,day-limit,,100,7115,240,Road to Draven,1,0,0,0,,0,0,0,0,0,15683,32967,0,4559,600,5410,0,-45,,
+reckless,3013,day-limit,,100,9798,180,Road to Draven,1,0,0,0,,0,0,0,0,0,13954,32898,0,4236,600,4660,0,-65,,
+reckless,3014,day-limit,,100,2805,384,Draven,1,0,0,0,,0,0,0,0,0,16436,31195,0,4754,600,7000,0,-60,,
+reckless,3015,day-limit,,100,459,106,Road to Kharûn,1,0,0,0,,0,0,0,0,0,17128,31373,0,4921,600,8650,0,-60,,
+reckless,3016,day-limit,,100,45,190,Road to Draven,1,0,0,0,,0,0,0,0,0,13398,27533,0,5180,600,8660,0,-80,,item held without being paid for
+reckless,3017,day-limit,,100,3845,159,Road to Draven,1,0,0,0,,0,0,0,0,0,15927,32111,0,5027,600,7110,0,-62,,
+reckless,3018,day-limit,,100,9466,334,Kharûn,1,0,0,0,,0,0,0,0,0,14730,32823,0,4687,600,3700,0,-100,,
+reckless,3019,day-limit,,100,4032,64,Road to Kharûn,1,0,0,0,,0,0,0,0,0,17012,31309,0,4898,600,5150,0,-62,,
+reckless,3020,day-limit,,100,741,200,Road to Draven,1,0,0,0,,0,0,0,0,0,14327,27698,0,5125,600,7285,0,-80,,
+reckless,3021,day-limit,,100,4748,195,Road to Draven,1,0,0,0,,0,0,0,0,0,17852,32658,0,5093,600,4725,0,-90,,
+reckless,3022,day-limit,,100,7230,64,Road to Kharûn,1,0,0,0,,0,0,0,0,0,13973,31509,0,4906,600,5210,0,-5,,
+reckless,3023,day-limit,,100,4214,174,Kharûn,1,0,0,0,,0,0,0,0,0,11731,27920,0,5025,600,6785,0,-40,,
+reckless,3024,day-limit,,100,3225,156,Kharûn,1,0,0,0,,0,0,0,0,0,17131,32025,0,4974,600,6485,0,-40,,
+reckless,3025,day-limit,,100,3446,108,Road to Kharûn,1,0,0,0,,0,0,0,0,0,18882,32652,0,4849,600,5175,0,-100,,
+smuggler,4001,death,starvation,2,107,36,Road to Brineford,0,0,1,0,food on Kharûn-Brineford / Fog day 2,1,4,0,0,0,78,0,0,15,0,200,0,0,,
+smuggler,4002,broke,broke,20,0,0,Brineford,0,0,0,1,water on Brineford / dock day 20,23,94,0,1,0,1853,1399,1112,558,0,500,0,0,,
+smuggler,4003,day-limit,,100,457,64,Road to Ghorath,0,0,0,0,,128,715,2,6,43,15664,10374,11060,3585,0,1525,500,15,,
+smuggler,4004,broke,broke,46,1,0,Ghorath,0,0,0,0,,68,401,2,2,0,6371,5136,3418,1612,0,970,0,0,,
+smuggler,4005,broke,broke,17,9,0,Moraq,0,0,1,0,food on Moraq / dock day 17,22,118,1,0,0,2039,1613,745,410,0,300,0,0,,
+smuggler,4006,broke,broke,15,0,0,Moraq,0,0,0,0,,11,56,1,0,0,1212,1041,312,341,0,200,0,0,,
+smuggler,4007,broke,broke,55,4,0,Moraq,0,0,0,0,,97,419,0,2,0,6196,6868,2061,2004,0,1100,0,-25,,
+smuggler,4008,broke,broke,15,1,0,Veythar,0,0,0,0,,26,89,0,1,0,1126,1438,0,511,0,200,0,0,,
+smuggler,4009,broke,broke,25,1,0,Veythar,0,0,0,0,,36,150,1,0,0,3058,2169,1801,726,0,600,0,0,,
+smuggler,4010,broke,broke,90,8,0,Moraq,0,0,0,0,,118,696,1,2,0,14428,9924,9794,3887,0,1835,0,-5,,
+smuggler,4011,broke,broke,7,2,0,Moraq,0,0,0,0,,6,44,0,1,0,633,576,0,141,0,200,0,0,,
+smuggler,4012,death,starvation,2,107,32,Road to Brineford,0,0,1,0,food on Kharûn-Brineford / Fog day 2,1,4,0,0,0,78,0,0,15,0,200,0,0,,
+smuggler,4013,broke,broke,26,3,0,Brineford,0,0,0,0,,40,161,0,0,0,2195,2353,569,829,0,300,0,0,,
+smuggler,4014,broke,broke,14,0,0,Moraq,0,0,0,0,,17,57,0,0,0,897,934,105,342,0,200,0,0,,
+smuggler,4015,death,starvation,40,180,33,Road to Ghorath,0,0,1,0,food on Veythar-Ghorath / Sandstorm day 40,55,246,2,0,0,4838,3360,2843,1185,0,400,0,0,,
+smuggler,4016,broke,broke,35,5,0,Brineford,0,0,0,0,,40,183,0,1,0,3299,2967,1796,1109,0,750,0,0,,
+smuggler,4017,broke,broke,14,5,0,Brineford,0,0,0,1,water on Brineford / dock day 14,15,90,1,0,0,1252,1324,148,320,0,300,0,0,,
+smuggler,4018,broke,broke,85,2,0,Moraq,0,0,0,1,water on Moraq / dock day 85,114,598,2,2,11,12940,8221,9267,3305,0,1660,0,0,,
+smuggler,4019,broke,broke,14,1,0,Moraq,0,0,0,0,,13,70,1,0,0,981,964,163,345,0,200,0,0,,
+smuggler,4020,day-limit,,100,296,48,Road to Ghorath,0,0,0,0,,131,702,3,6,0,14953,10916,9330,4102,0,1345,0,0,,
+smuggler,4021,day-limit,,100,185,1192,Veythar,0,0,0,0,,126,770,4,1,272,17406,9969,13491,3770,0,1650,500,-12,,
+smuggler,4022,broke,broke,10,4,0,Brineford,0,0,1,0,food on Brineford / dock day 10,13,45,1,0,0,743,799,0,252,0,200,0,0,,
+smuggler,4023,broke,broke,26,0,0,Moraq,0,0,0,0,,37,125,0,2,0,2338,2115,719,696,0,200,0,0,,
+smuggler,4024,broke,broke,16,3,0,Veythar,0,0,0,0,,15,75,0,1,0,1426,1334,459,379,0,400,0,0,,
+smuggler,4025,broke,broke,47,5,0,Ghorath,0,0,0,0,,64,211,1,1,0,3883,3855,1747,1464,0,650,0,0,,
+sarn,5001,broke,broke,36,0,0,Southmark,1,0,0,0,,49,309,0,0,0,2020,4268,0,1298,600,750,0,0,,
+sarn,5002,day-limit,,100,849,24,Kaleth,1,0,0,0,,117,1029,0,0,0,6037,16529,0,5147,600,2125,1000,-5,,
+sarn,5003,death,starvation,32,9,0,Road to Kaleth,1,0,1,0,food on Kharûn-Kaleth / Clear day 32,46,374,0,0,0,2108,4979,0,1187,600,1475,0,0,,
+sarn,5004,day-limit,,100,1815,112,Kaleth,1,0,0,0,,133,1323,0,0,0,6734,18490,0,5479,600,2350,1000,-43,,
+sarn,5005,broke,broke,29,7,0,Kharûn,1,0,0,0,,36,191,0,0,0,1267,2979,0,770,600,750,0,0,,
+sarn,5006,broke,broke,44,6,0,Kharûn,1,0,1,0,food on Kharûn / dock day 44,64,439,0,0,0,2677,6567,27,1957,600,1070,500,0,,
+sarn,5007,broke,broke,47,3,0,Kaleth,1,0,0,1,water on Kaleth / dock day 47,68,496,0,0,0,2739,7326,0,2004,600,1610,500,0,,
+sarn,5008,broke,broke,38,7,0,Kaleth,1,0,1,0,food on Kaleth / dock day 38,44,273,0,0,0,1735,3827,0,965,600,900,0,-20,,item held without being paid for
+sarn,5009,broke,broke,99,1,0,Zamath,2,0,0,0,,136,1261,0,0,0,6354,18411,22,5664,2500,1560,1500,-58,,
+sarn,5010,broke,broke,28,6,0,Kharûn,1,0,0,0,,40,223,0,0,0,1159,3275,0,910,600,1000,0,0,,
+sarn,5011,broke,broke,47,0,0,Kaleth,1,0,0,0,,75,410,0,0,0,2453,6285,0,1877,600,400,1000,-8,,
+sarn,5012,broke,broke,31,0,0,Southmark,1,0,0,0,,41,209,0,0,0,1403,2828,0,805,600,400,0,-20,,
+sarn,5013,broke,broke,41,5,0,Kharûn,1,0,1,0,food on Kharûn / dock day 41,34,231,0,0,0,1391,3221,0,990,600,650,0,0,,
+sarn,5014,broke,broke,55,1,0,Kharûn,1,0,0,0,,70,417,0,0,0,2437,6227,0,1923,600,1050,500,-20,,
+sarn,5015,broke,broke,47,1,0,Kharûn,1,0,1,0,food on Kharûn / dock day 47,36,214,0,0,0,1317,2941,0,1023,600,400,0,0,,
+sarn,5016,broke,broke,50,1,0,Southmark,1,0,0,0,,67,525,0,0,0,3314,8208,0,2213,600,1875,500,-5,,
+sarn,5017,broke,broke,38,3,0,Kaleth,1,0,0,0,,66,404,0,0,0,2044,5322,0,1580,600,750,500,-15,,
+sarn,5018,broke,broke,42,3,0,Road to Kharûn,1,0,0,1,water on Kaleth-Kharûn / Sandstorm day 42,56,297,0,0,0,1854,4826,23,1466,600,650,500,0,,item held without being paid for
+sarn,5019,broke,broke,42,5,0,Southmark,1,0,0,0,,54,337,0,0,0,2527,6200,0,1777,600,970,500,-5,,
+sarn,5020,broke,broke,24,1,35,Zamath,1,0,0,0,,43,240,0,0,0,1447,3431,0,748,600,1050,0,0,,
+sarn,5021,broke,broke,40,0,0,Kaleth,1,0,0,0,,67,460,0,0,0,2527,6683,0,1600,600,1660,500,-20,,
+sarn,5022,broke,broke,45,5,0,Southmark,1,0,1,0,food on Southmark / dock day 45,63,484,0,0,0,2731,6749,0,1873,600,1200,500,0,,
+sarn,5023,broke,broke,83,1,0,Southmark,2,0,1,0,food on Southmark / dock day 83,116,1083,0,0,0,5644,15864,35,4438,2500,2175,1000,-10,,
+sarn,5024,broke,broke,43,0,0,Kharûn,1,0,1,1,water+food on Kharûn / dock day 43,58,371,0,0,0,2192,5578,0,1586,600,850,500,-10,,
+sarn,5025,broke,broke,32,2,0,Kaleth,1,0,0,0,,37,191,0,0,0,1195,2820,0,788,600,650,0,0,,
+planner,6001,broke,broke,93,1,0,Ridgewatch,0,0,1,0,food on Ridgewatch / dock day 93,0,0,0,0,0,15577,23389,0,3786,0,4400,0,-40,,item held without being paid for
+planner,6002,day-limit,,100,501,90,Kaleth,0,0,0,0,,0,0,0,0,0,17093,23274,22,4615,0,1525,0,-22,,item held without being paid for
+planner,6003,broke,broke,7,3,0,Kharûn,0,0,1,0,food on Kharûn / dock day 7,0,0,0,0,0,100,182,0,79,0,400,0,0,,
+planner,6004,broke,broke,22,1,0,Kaleth,0,0,0,1,water on Kaleth / dock day 22,0,0,0,0,0,880,2031,0,430,0,1120,0,0,,
+planner,6005,broke,broke,15,2,0,Kaleth,0,0,0,0,,0,0,0,0,0,459,1178,0,297,0,850,0,0,,
+planner,6006,day-limit,,100,11090,488,Highmark,0,0,0,0,,0,0,0,0,0,17582,38116,157,4646,0,5350,0,-20,,
+planner,6007,day-limit,,100,7190,157,Road to Draven,0,0,0,0,,0,0,1,0,40,21118,41561,170,5373,0,8425,0,-20,,item held without being paid for
+planner,6008,broke,broke,9,3,0,Kharûn,0,0,0,0,,0,0,0,0,0,137,288,0,128,0,400,0,-20,,item held without being paid for
+planner,6009,broke,broke,18,0,0,Kaleth,0,0,1,0,food on Kaleth / dock day 18,0,0,0,0,0,411,1027,0,366,0,650,0,0,,
+planner,6010,day-limit,,100,2547,254,Kaleth,0,0,0,0,,0,0,0,0,0,19212,27577,0,4403,0,1860,0,0,,item held without being paid for
+planner,6011,day-limit,,100,1250,471,Zamath,0,0,0,0,,0,0,0,0,0,19885,30000,0,4985,0,4275,0,-20,,item held without being paid for
+planner,6012,broke,broke,41,7,0,Kaleth,0,0,0,0,,0,0,0,0,0,3511,6292,0,1614,0,1560,0,0,,item held without being paid for
+planner,6013,broke,broke,19,0,0,Draven,0,0,0,0,,0,0,0,0,0,702,1650,0,398,0,950,0,0,,
+planner,6014,broke,broke,16,1,0,Draven,0,0,0,0,,0,0,0,0,0,462,1069,0,356,0,650,0,0,,item held without being paid for
+planner,6015,broke,broke,9,0,0,Kaleth,0,0,0,0,,0,0,0,0,0,219,443,0,124,0,500,0,0,,
+planner,6016,day-limit,,100,551,298,Kaleth,0,0,0,0,,0,0,0,0,0,18800,25043,39,4911,0,1250,0,0,,item held without being paid for
+planner,6017,broke,broke,10,3,0,Kaleth,0,0,0,0,,0,0,0,0,0,219,430,0,108,0,500,0,0,,
+planner,6018,day-limit,,100,420,305,Kaleth,0,0,0,0,,0,0,0,0,0,18977,25702,46,4771,0,2010,0,0,,item held without being paid for
+planner,6019,broke,broke,30,1,0,Southmark,0,0,1,0,food on Southmark / dock day 30,0,0,0,0,0,974,2830,0,1200,0,1050,0,-20,,
+planner,6020,day-limit,,100,403,383,Highmark,0,0,0,0,,0,0,0,0,0,15617,28577,205,4892,0,8310,0,10,,
+planner,6021,day-limit,,100,398,288,Kharûn,0,0,0,0,,0,0,0,0,0,17773,27059,42,4770,0,4575,0,0,,
+planner,6022,broke,broke,6,5,0,Ghûl,0,0,0,0,,0,0,0,0,0,131,235,0,99,0,400,0,0,,
+planner,6023,day-limit,,100,1408,191,Kharûn,0,0,0,0,,0,0,0,1,0,15348,22605,89,4193,0,2175,0,0,,item held without being paid for
+planner,6024,broke,broke,8,0,0,Draven,0,0,0,0,,0,0,0,0,0,123,218,0,85,0,400,0,-25,,
+planner,6025,day-limit,,100,4330,172,Kaleth,0,0,0,0,,0,0,0,0,0,21550,39240,0,5396,0,8350,0,-44,,item held without being paid for

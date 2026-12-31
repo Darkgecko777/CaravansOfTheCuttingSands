@@ -47,7 +47,7 @@ public sealed class PlaytestReport
     public void WriteSummary(bool finished, int runsPerStyle, int maxDays, string note)
     {
         var text = new StringBuilder();
-        text.AppendLine("# Playtest bots v8, 31 December 2026");
+        text.AppendLine("# Playtest bots v9, 31 December 2026");
         text.AppendLine();
         text.AppendLine(finished ? "The batch finished." : "The batch is still writing. This summary covers the runs finished so far.");
         text.AppendLine();
@@ -984,9 +984,9 @@ public sealed class PlaytestReport
 
     void WriteCompare(StringBuilder text)
     {
-        text.AppendLine("## v7 and v8");
+        text.AppendLine("## v8 and v9");
         text.AppendLine();
-        V2Snap v2 = ReadPriorSnap("Playtest_Dec31_v7");
+        V2Snap v2 = ReadPriorSnap("Playtest_Dec31_v8");
         List<int> gaps = AllGaps();
         List<int> profits = AllProfits();
         List<int> buyout = AllBuyoutDays();
@@ -998,23 +998,24 @@ public sealed class PlaytestReport
         List<int> greedyWorth = WorthOnDay("greedy", 25);
         greedyWorth.Sort();
         string greedyWorthText = greedyWorth.Count == 0 ? "none" : Percentile(greedyWorth, 0.5f).ToString(CultureInfo.InvariantCulture);
-        text.AppendLine("| Measure | v7 | v8 |");
+        text.AppendLine("| Measure | v8 | v9 |");
         text.AppendLine("| --- | --- | --- |");
         text.AppendLine("| neighbouring buy-price gap, median | " + v2.GapMedian + " | " + DayPct(gaps, 0.5f) + " |");
         text.AppendLine("| neighbouring buy-price gap, 90th percentile | " + v2.GapP90 + " | " + DayPct(gaps, 0.9f) + " |");
         text.AppendLine("| median profit per trade leg | " + v2.ProfitMedian + " | " + DayPct(profits, 0.5f) + " |");
         text.AppendLine("| average price rise per unit bought | " + v2.PriceRise + " | " + PriceRiseText() + " |");
         text.AppendLine("| greedy day-25 coin plus cargo | " + v2.GreedyWorth25 + " | " + greedyWorthText + " |");
+        text.AppendLine("| units sold at a loss | " + v2.LossPct + " | " + LossPctText() + " |");
         text.AppendLine("| shelf recovery days after a buy, median | " + v2.BuyMedian + " | " + DayPct(buyout, 0.5f) + " |");
         text.AppendLine("| shelf recovery days after a buy, 90th percentile | " + v2.BuyP90 + " | " + DayPct(buyout, 0.9f) + " |");
         text.AppendLine("| shelf recovery days after a sale, median | " + v2.SaleMedian + " | " + DayPct(flood, 0.5f) + " |");
         text.AppendLine("| shelf recovery days after a sale, 90th percentile | " + v2.SaleP90 + " | " + DayPct(flood, 0.9f) + " |");
         text.AppendLine("| rival units moved per day | " + v2.RivalPerDay + " | " + RivalPerDayText() + " |");
         text.AppendLine();
-        text.AppendLine("| Style | v7 deaths | v8 deaths | v7 thirst | v8 thirst | v7 broke | v8 broke | v7 coin d10 | v8 coin d10 | v7 coin d25 | v8 coin d25 |");
+        text.AppendLine("| Style | v8 deaths | v9 deaths | v8 thirst | v9 thirst | v8 broke | v9 broke | v8 coin d10 | v9 coin d10 | v8 coin d25 | v9 coin d25 |");
         text.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
         string[] styles = StyleNames();
-        List<V1Row> prior = ReadPrior("Playtest_Dec31_v7");
+        List<V1Row> prior = ReadPrior("Playtest_Dec31_v8");
         for (int s = 0; s < styles.Length; s++)
         {
             string style = styles[s];
@@ -1436,6 +1437,7 @@ public sealed class PlaytestReport
         public string RivalPerDay = "none";
         public string PriceRise = "none";
         public string GreedyWorth25 = "none";
+        public string LossPct = "none";
     }
 
     static V2Snap ReadPriorSnap(string reportName)
@@ -1469,6 +1471,8 @@ public sealed class PlaytestReport
             }
             else if (line.StartsWith("- Average price rise per unit bought:", StringComparison.Ordinal))
                 snap.PriceRise = DigitsAfter(line, ": ");
+            else if (line.StartsWith("- Bought units sold at a loss:", StringComparison.Ordinal))
+                snap.LossPct = DigitsAfter(line, ": ") + "%";
             else if (snap.GreedyWorth25 == "none" && line.StartsWith("| greedy | 25 |", StringComparison.Ordinal))
                 snap.GreedyWorth25 = DigitsAfter(line, "| 25 | ");
         }
@@ -1650,6 +1654,24 @@ public sealed class PlaytestReport
         if (riseN == 0)
             return "none";
         return (rise / riseN).ToString("0.00", CultureInfo.InvariantCulture);
+    }
+
+    string LossPctText()
+    {
+        int sold = 0;
+        int loss = 0;
+        for (int i = 0; i < runs.Count; i++)
+        {
+            PlaytestWatch watch = runs[i].Watch;
+            if (watch == null)
+                continue;
+            sold += watch.SoldUnits;
+            loss += watch.SoldAtLoss;
+        }
+
+        if (sold == 0)
+            return "none";
+        return (100f * loss / sold).ToString("0.0", CultureInfo.InvariantCulture) + "%";
     }
 
     static string MedianV1(List<V1Row> rows, string style, int day)
