@@ -187,8 +187,9 @@ namespace Caravans.Play
         TextMeshProUGUI detailName;
         TextMeshProUGUI tradeBuyText;
         TextMeshProUGUI tradeSellText;
-        TextMeshProUGUI tradeQtyText;
         TextMeshProUGUI lastTradeLine;
+        TextMeshProUGUI tradeLockLine;
+        TextMeshProUGUI haggleMark;
         TextMeshProUGUI weightValue;
         TextMeshProUGUI packsValue;
         TextMeshProUGUI packsFreeText;
@@ -202,9 +203,7 @@ namespace Caravans.Play
         RectTransform weightPipHost;
         RectTransform weightLine;
         LayoutElement tradeStripFit;
-        int tradeQty = 1;
-        int tradeForId = -1;
-        bool tradeFromShop;
+        string tradeLock = string.Empty;
         RawImage groundImage;
         RectTransform gatesColumn;
         RectTransform tavernKit;
@@ -228,10 +227,6 @@ namespace Caravans.Play
         Button buyButton;
         Button sellButton;
         Button sortButton;
-        Button qtyMinus;
-        Button qtyPlus;
-        Button maxBuyButton;
-        Button sellAllButton;
         Button gatesTab;
         Button tavernTab;
         Button stablesTab;
@@ -787,7 +782,7 @@ namespace Caravans.Play
             wagonColumn = wagon;
             var wagonCol = wagon.gameObject.AddComponent<VerticalLayoutGroup>();
             wagonCol.spacing = 4f;
-            wagonCol.padding = new RectOffset(16, 16, 12, 12);
+            wagonCol.padding = new RectOffset(16, 16, 12, 20);
             wagonCol.childAlignment = TextAnchor.UpperLeft;
             wagonCol.childControlWidth = true;
             wagonCol.childControlHeight = true;
@@ -2842,9 +2837,9 @@ namespace Caravans.Play
             if (shopSort == ShopSort.Name)
                 order = string.Compare(CaravanSession.GoodName(a), CaravanSession.GoodName(b), System.StringComparison.OrdinalIgnoreCase);
             else if (shopSort == ShopSort.PriceHigh)
-                order = session.BuyCost(session.Dock, b).CompareTo(session.BuyCost(session.Dock, a));
+                order = session.DealBuy(b).CompareTo(session.DealBuy(a));
             else if (shopSort == ShopSort.PriceLow)
-                order = session.BuyCost(session.Dock, a).CompareTo(session.BuyCost(session.Dock, b));
+                order = session.DealBuy(a).CompareTo(session.DealBuy(b));
             else if (shopSort == ShopSort.Demand)
                 order = DemandRank(a).CompareTo(DemandRank(b));
             else if (shopSort == ShopSort.DemandLow)
@@ -2903,6 +2898,63 @@ namespace Caravans.Play
             pickedGood = good;
             wagonPick = -1;
             sortMenuOpen = false;
+            tradeLock = string.Empty;
+            drawn = -1;
+        }
+
+        void ClickShop(GoodId good)
+        {
+            if (!ShiftHeld())
+            {
+                SelectShop(good);
+                return;
+            }
+
+            SelectShop(good);
+            ShiftBuy(good);
+        }
+
+        void ClickWagon(int index)
+        {
+            if (!ShiftHeld())
+            {
+                SelectWagon(index);
+                return;
+            }
+
+            SelectWagon(index);
+            if (index < 0 || session == null || index >= session.CargoCount)
+                return;
+            ShiftSell(session.CargoGoodAt(index));
+        }
+
+        static bool ShiftHeld()
+        {
+            Keyboard keyboard = Keyboard.current;
+            return keyboard != null && (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
+        }
+
+        void ShiftBuy(GoodId good)
+        {
+            if (session.CanBuy(good))
+            {
+                PressBuy();
+                return;
+            }
+
+            tradeLock = BuyLock(true, good);
+            drawn = -1;
+        }
+
+        void ShiftSell(GoodId good)
+        {
+            if (session.CanSell(good))
+            {
+                PressSell();
+                return;
+            }
+
+            tradeLock = SellLock(true, good);
             drawn = -1;
         }
 
@@ -2957,6 +3009,7 @@ namespace Caravans.Play
             wagonPick = index;
             pickedGood = session.CargoGoodAt(index);
             sortMenuOpen = false;
+            tradeLock = string.Empty;
             drawn = -1;
         }
 
@@ -2965,70 +3018,35 @@ namespace Caravans.Play
             if (!SelectionLive())
                 return;
             GoodId good = SelectedGood();
-            int taken;
-            session.QuoteBuyRun(good, tradeQty, out taken);
-            if (taken < 1)
-                return;
             int coinBefore = session.Coin;
-            bool moved = false;
-            for (int i = 0; i < taken; i++)
-            {
-                if (!session.TryBuy(good))
-                    break;
-                moved = true;
-            }
-
-            if (moved)
-            {
-                MarketSounds.PlayBuy(good);
-                ShowBuyJuice(coinBefore - session.Coin);
-            }
+            if (!session.TryBuy(good))
+                return;
+            tradeLock = string.Empty;
+            MarketSounds.PlayBuy(good);
+            ShowBuyJuice(coinBefore - session.Coin);
         }
 
         void PressSell()
         {
             if (!SelectionLive())
                 return;
-            GoodId good = SelectedGood();
-            int taken;
-            session.QuoteSellRun(good, tradeQty, out taken);
-            SellUnits(good, taken);
-        }
-
-        void PressSellAll()
-        {
-            if (!SelectionLive())
-                return;
-            SellUnits(SelectedGood(), session.CargoOf(SelectedGood()));
+            SellUnits(SelectedGood(), 1);
         }
 
         void PressMaxBuy()
         {
             if (!SelectionLive())
                 return;
-            int taken;
-            session.QuoteBuyRun(SelectedGood(), 9999, out taken);
-            if (taken < 1)
-                return;
-            tradeQty = taken;
-            drawn = -1;
-        }
-
-        void NudgeQty(int delta)
-        {
-            if (!SelectionLive())
-                return;
             GoodId good = SelectedGood();
-            int cap = QtyCap(good);
-            int next = tradeQty + delta;
-            if (next < 1)
-                next = 1;
-            if (next > cap)
-                next = cap;
-            if (next == tradeQty)
+            int coinBefore = session.Coin;
+            bool moved = false;
+            while (session.TryBuy(good))
+                moved = true;
+            if (!moved)
                 return;
-            tradeQty = next;
-            drawn = -1;
+            tradeLock = string.Empty;
+            MarketSounds.PlayBuy(good);
+            ShowBuyJuice(coinBefore - session.Coin);
         }
 
         void SellUnits(GoodId good, int count)
@@ -3049,6 +3067,7 @@ namespace Caravans.Play
 
             if (!moved)
                 return;
+            tradeLock = string.Empty;
             int gained = session.Coin - coinBefore;
             MarketSounds.PlaySale(gained);
             PlaySfx.PlayCoin();
@@ -3188,7 +3207,7 @@ namespace Caravans.Play
             nav.mode = Navigation.Mode.None;
             button.navigation = nav;
             GoodId captured = good;
-            button.onClick.AddListener(() => SelectShop(captured));
+            button.onClick.AddListener(() => ClickShop(captured));
             UiClicks.Hook(button);
             buttons.Add(button);
             RowLayout(row, 8f);
@@ -3200,7 +3219,7 @@ namespace Caravans.Play
             ShopGap(row);
             int stock = session.StockOf(session.Dock, good);
             LedgerLine(row, stock.ToString(), 78f, TextAlignmentOptions.MidlineRight, Ink);
-            LedgerLine(row, session.BuyCost(session.Dock, good).ToString(), 72f, TextAlignmentOptions.MidlineRight, RoleInk(role));
+            LedgerLine(row, session.DealBuy(good).ToString(), 72f, TextAlignmentOptions.MidlineRight, RoleInk(role));
             DemandBand band = EconomyCatalog.DemandOf(session.Dock, good, stock);
             LedgerLine(row, DemandWord(band), 112f, TextAlignmentOptions.MidlineRight, DemandInk(band));
             var tip = row.gameObject.AddComponent<HoverTooltip>();
@@ -3242,7 +3261,7 @@ namespace Caravans.Play
             nav.mode = Navigation.Mode.None;
             button.navigation = nav;
             int captured = firstIndex;
-            button.onClick.AddListener(() => SelectWagon(captured));
+            button.onClick.AddListener(() => ClickWagon(captured));
             UiClicks.Hook(button);
             buttons.Add(button);
             RowLayout(row, 4f);
@@ -3254,7 +3273,7 @@ namespace Caravans.Play
             LedgerLine(row, (qty * EconomyCatalog.Weight(good)).ToString(), 44f, TextAlignmentOptions.MidlineRight, Ink);
             int worst = WorstHeld(good);
             bool buys = EconomyCatalog.Buys(session.Dock, good);
-            string sell = buys && worst >= 0 ? session.SellValueAt(worst).ToString() : "\u2014";
+            string sell = buys && worst >= 0 ? session.DealSell(worst).ToString() : "\u2014";
             LedgerLine(row, sell, 56f, TextAlignmentOptions.MidlineRight, Ink);
             float integrity = worst >= 0 ? session.CargoIntegrityAt(worst) : 1f;
             ConditionBar(row, good, integrity);
@@ -3454,8 +3473,8 @@ namespace Caravans.Play
         {
             var strip = Child(parent, "Trade");
             tradeStripFit = strip.gameObject.AddComponent<LayoutElement>();
-            tradeStripFit.preferredHeight = 140f;
-            tradeStripFit.minHeight = 140f;
+            tradeStripFit.preferredHeight = 156f;
+            tradeStripFit.minHeight = 156f;
             tradeStripFit.flexibleHeight = 0f;
             var column = strip.gameObject.AddComponent<VerticalLayoutGroup>();
             column.spacing = 4f;
@@ -3503,6 +3522,16 @@ namespace Caravans.Play
             tradeBuyText.overflowMode = TextOverflowModes.Overflow;
             var buyFit = tradeBuyText.gameObject.AddComponent<LayoutElement>();
             buyFit.flexibleWidth = 0f;
+            haggleMark = Body(prices, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            haggleMark.color = FrontUi.Gold;
+            haggleMark.text = "Haggled";
+            haggleMark.textWrappingMode = TextWrappingModes.NoWrap;
+            haggleMark.overflowMode = TextOverflowModes.Overflow;
+            var markFit = haggleMark.gameObject.AddComponent<LayoutElement>();
+            markFit.flexibleWidth = 0f;
+            markFit.preferredWidth = 72f;
+            markFit.minWidth = 72f;
+            haggleMark.gameObject.SetActive(false);
             tradeSellText = Body(prices, UiType.Small, TextAlignmentOptions.MidlineRight);
             tradeSellText.color = Ink;
             tradeSellText.textWrappingMode = TextWrappingModes.NoWrap;
@@ -3510,33 +3539,31 @@ namespace Caravans.Play
             var sellFit = tradeSellText.gameObject.AddComponent<LayoutElement>();
             sellFit.flexibleWidth = 1f;
 
-            var step = Child(strip, "Step");
-            PinHeight(step, 36f, 0f);
-            RowLayout(step, 6f);
-            qtyMinus = TradePlate(step, "\u2212", () => NudgeQty(-1), 44f);
-            var qtyBox = Child(step, "Qty");
-            var qtyFit = qtyBox.gameObject.AddComponent<LayoutElement>();
-            qtyFit.preferredWidth = 52f;
-            qtyFit.minWidth = 52f;
-            qtyFit.preferredHeight = 36f;
-            qtyFit.flexibleWidth = 0f;
-            var qtyFace = qtyBox.gameObject.AddComponent<Image>();
-            qtyFace.sprite = quad;
-            qtyFace.color = Field;
-            qtyFace.raycastTarget = false;
-            tradeQtyText = Body(qtyBox, UiType.Small, TextAlignmentOptions.Center);
-            Stretch(tradeQtyText.rectTransform);
-            tradeQtyText.textWrappingMode = TextWrappingModes.NoWrap;
-            qtyPlus = TradePlate(step, "+", () => NudgeQty(1), 44f);
-            maxBuyButton = TradePlate(step, "Max buy", PressMaxBuy, 168f);
-            sellAllButton = TradePlate(step, "Sell all", PressSellAll, 128f);
-
             var actions = Child(strip, "Actions");
-            PinHeight(actions, 36f, 0f);
-            RowLayout(actions, 6f);
-            buyButton = TradePlate(actions, "Buy", PressBuy, 0f);
-            sellButton = TradePlate(actions, "Sell", PressSell, 0f);
-            haggleButton = TradePlate(actions, "Haggle", PressHaggle, 128f);
+            PinHeight(actions, 44f, 0f);
+            RowLayout(actions, 8f);
+            buyButton = TradePlate(actions, "Buy", PressBuy, 0f, 44f);
+            sellButton = TradePlate(actions, "Sell", PressSell, 0f, 44f);
+
+            var haggleRow = Child(strip, "HaggleRow");
+            PinHeight(haggleRow, 44f, 0f);
+            var haggleLayout = haggleRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            haggleLayout.spacing = 0f;
+            haggleLayout.padding = new RectOffset(2, 2, 0, 0);
+            haggleLayout.childAlignment = TextAnchor.MiddleCenter;
+            haggleLayout.childControlWidth = true;
+            haggleLayout.childControlHeight = true;
+            haggleLayout.childForceExpandWidth = false;
+            haggleLayout.childForceExpandHeight = true;
+            var haggleLeft = Child(haggleRow, "Left");
+            var haggleLeftFit = haggleLeft.gameObject.AddComponent<LayoutElement>();
+            haggleLeftFit.flexibleWidth = 1f;
+            haggleLeftFit.minWidth = 0f;
+            haggleButton = TradePlate(haggleRow, "Haggle", PressHaggle, 168f, 44f);
+            var haggleRight = Child(haggleRow, "Right");
+            var haggleRightFit = haggleRight.gameObject.AddComponent<LayoutElement>();
+            haggleRightFit.flexibleWidth = 1f;
+            haggleRightFit.minWidth = 0f;
             haggleTip = haggleButton.gameObject.AddComponent<HoverTooltip>();
             PaintHaggleTip();
 
@@ -3546,6 +3573,13 @@ namespace Caravans.Play
             lastTradeLine.overflowMode = TextOverflowModes.Overflow;
             PinHeight(lastTradeLine.rectTransform, 22f, 0f);
             lastTradeLine.gameObject.SetActive(false);
+
+            tradeLockLine = Body(strip, UiType.Small, TextAlignmentOptions.MidlineLeft);
+            tradeLockLine.color = Ink;
+            tradeLockLine.textWrappingMode = TextWrappingModes.NoWrap;
+            tradeLockLine.overflowMode = TextOverflowModes.Overflow;
+            PinHeight(tradeLockLine.rectTransform, 22f, 0f);
+            tradeLockLine.gameObject.SetActive(false);
 
             haggleNote = Body(strip, UiType.Small, TextAlignmentOptions.Center);
             haggleNote.color = Ink;
@@ -3557,6 +3591,11 @@ namespace Caravans.Play
 
         Button TradePlate(RectTransform parent, string label, UnityEngine.Events.UnityAction action, float width)
         {
+            return TradePlate(parent, label, action, width, 36f);
+        }
+
+        Button TradePlate(RectTransform parent, string label, UnityEngine.Events.UnityAction action, float width, float height)
+        {
             Button button = Tab(parent, label, action, true);
             TextMeshProUGUI text = button.GetComponentInChildren<TextMeshProUGUI>();
             if (text != null)
@@ -3564,13 +3603,14 @@ namespace Caravans.Play
                 text.fontSize = UiType.Small;
                 text.textWrappingMode = TextWrappingModes.NoWrap;
                 text.overflowMode = TextOverflowModes.Overflow;
+                text.alignment = TextAlignmentOptions.Center;
                 text.rectTransform.offsetMin = new Vector2(4f, 0f);
                 text.rectTransform.offsetMax = new Vector2(-4f, 0f);
             }
 
             LayoutElement element = button.GetComponent<LayoutElement>();
-            element.preferredHeight = 36f;
-            element.minHeight = 36f;
+            element.preferredHeight = height;
+            element.minHeight = height;
             if (width > 0f)
             {
                 element.preferredWidth = width;
@@ -3604,7 +3644,6 @@ namespace Caravans.Play
         {
             if (detailName == null)
                 return;
-            NoteTradeQty();
             bool live = SelectionLive();
             GoodId good = SelectedGood();
             detailName.text = live ? CaravanSession.GoodName(good) : "Select a good";
@@ -3622,75 +3661,43 @@ namespace Caravans.Play
                 tradeIcon.color = texture != null ? Color.white : Color.clear;
             }
 
-            int buyTaken = 0;
-            int buyCoin = 0;
-            int sellTaken = 0;
-            int sellCoin = 0;
-            int maxBuy = 0;
             int oneTaken = 0;
             int oneCoin = 0;
             if (live)
-            {
-                buyCoin = session.QuoteBuyRun(good, tradeQty, out buyTaken);
-                sellCoin = session.QuoteSellRun(good, tradeQty, out sellTaken);
-                session.QuoteBuyRun(good, 9999, out maxBuy);
                 oneCoin = session.QuoteSellRun(good, 1, out oneTaken);
-            }
 
+            bool haggled = session.HagglePending;
             if (tradeBuyText != null)
             {
                 tradeBuyText.text = live ? "Buy " + session.DealBuy(good) : "Buy: none";
+                tradeBuyText.color = live && haggled ? FrontUi.Gold : Ink;
                 FitTradePrice(tradeBuyText);
             }
+            if (haggleMark != null)
+                haggleMark.gameObject.SetActive(live && haggled);
             if (tradeSellText != null)
             {
                 tradeSellText.text = live && oneTaken > 0 ? "Sell " + oneCoin : "Sell: none held";
+                tradeSellText.color = live && oneTaken > 0 && haggled ? FrontUi.Gold : Ink;
                 FitTradePrice(tradeSellText);
             }
-            if (tradeQtyText != null)
-                tradeQtyText.text = tradeQty.ToString();
-            PlateText(maxBuyButton, "Max buy " + maxBuy);
-            PlateText(buyButton, buyTaken > 0 ? "Buy " + buyTaken + " \u00b7 " + buyCoin : "Buy");
-            PlateText(sellButton, sellTaken > 0 ? "Sell " + sellTaken + " \u00b7 " + sellCoin : "Sell");
+            PlateText(buyButton, "Buy");
+            PlateText(sellButton, "Sell");
             PaintLastTrade(good, live);
+            PaintTradeLockLine();
             PaintHaggleTip();
             FitTradeStrip();
             ApplyFreeButtons();
         }
 
-        void NoteTradeQty()
+        void PaintTradeLockLine()
         {
-            if (!SelectionLive())
-            {
-                tradeQty = 1;
-                tradeForId = -1;
+            if (tradeLockLine == null)
                 return;
-            }
-
-            GoodId good = SelectedGood();
-            bool fromShop = wagonPick < 0;
-            int id = (int)good;
-            if (id != tradeForId || fromShop != tradeFromShop)
-            {
-                tradeQty = 1;
-                tradeForId = id;
-                tradeFromShop = fromShop;
-            }
-
-            int cap = QtyCap(good);
-            if (tradeQty > cap)
-                tradeQty = cap;
-            if (tradeQty < 1)
-                tradeQty = 1;
-        }
-
-        int QtyCap(GoodId good)
-        {
-            int taken;
-            session.QuoteBuyRun(good, 9999, out taken);
-            int held = session.CargoOf(good);
-            int cap = taken > held ? taken : held;
-            return cap < 1 ? 1 : cap;
+            bool show = !string.IsNullOrEmpty(tradeLock);
+            tradeLockLine.gameObject.SetActive(show);
+            if (show)
+                tradeLockLine.text = tradeLock;
         }
 
         void PaintLastTrade(GoodId good, bool live)
@@ -3715,8 +3722,10 @@ namespace Caravans.Play
         {
             if (tradeStripFit == null)
                 return;
-            float height = 140f;
+            float height = 156f;
             if (lastTradeLine != null && lastTradeLine.gameObject.activeSelf)
+                height += 26f;
+            if (tradeLockLine != null && tradeLockLine.gameObject.activeSelf)
                 height += 26f;
             if (haggleNote != null && haggleNote.gameObject.activeSelf)
                 height += 32f;
@@ -4326,34 +4335,14 @@ namespace Caravans.Play
             PaintLock(embarkButton, embarkOn, "Embark", embarkLock);
             bool trading = SelectionLive();
             GoodId tradeGood = SelectedGood();
-            int buyTaken = 0;
-            int sellTaken = 0;
-            int maxBuy = 0;
-            if (trading)
-            {
-                session.QuoteBuyRun(tradeGood, tradeQty, out buyTaken);
-                session.QuoteSellRun(tradeGood, tradeQty, out sellTaken);
-                session.QuoteBuyRun(tradeGood, 9999, out maxBuy);
-            }
-
-            PaintLock(buyButton, buyTaken > 0, buyTaken > 0 ? "Buy " + buyTaken + " · " + session.QuoteBuyRun(tradeGood, tradeQty, out _) : "Buy", BuyLock(trading, tradeGood));
-            int sellCoin = 0;
-            if (trading)
-                sellCoin = session.QuoteSellRun(tradeGood, tradeQty, out sellTaken);
-            PaintLock(sellButton, sellTaken > 0, sellTaken > 0 ? "Sell " + sellTaken + " · " + sellCoin : "Sell", SellLock(trading, tradeGood));
-            if (qtyMinus != null)
-                PaintLock(qtyMinus, trading && tradeQty > 1, "\u2212", trading ? "Quantity is 1" : "Select a good");
-            if (qtyPlus != null)
-                PaintLock(qtyPlus, trading && tradeQty < QtyCap(tradeGood), "+", trading ? "Cannot buy more" : "Select a good");
-            if (maxBuyButton != null)
-                PaintLock(maxBuyButton, trading && maxBuy > 0, "Max buy " + maxBuy, trading ? BuyLock(true, tradeGood) : "Select a good");
-            if (sellAllButton != null)
-            {
-                bool sellAll = trading
-                    && session.CargoOf(tradeGood) > 0
-                    && EconomyCatalog.Buys(session.Dock, tradeGood);
-                PaintLock(sellAllButton, sellAll, "Sell all", SellLock(trading, tradeGood));
-            }
+            bool canBuy = trading && session.CanBuy(tradeGood);
+            bool canSell = trading && session.CanSell(tradeGood);
+            PaintTradeLock(buyButton, canBuy, "Buy", canBuy
+                ? "Buy one. Shift-click a good in the market list to buy one straight away."
+                : BuyLock(trading, tradeGood));
+            PaintTradeLock(sellButton, canSell, "Sell", canSell
+                ? "Sell one. Shift-click a good in Your Caravan to sell one straight away."
+                : SellLock(trading, tradeGood));
             sortButton.interactable = true;
             for (int i = 0; i < sortChoices.Count; i++)
                 sortChoices[i].interactable = true;
@@ -4406,6 +4395,15 @@ namespace Caravans.Play
             PaintLock(pace2, paceOn, "2×", paceLock);
             PaintLock(pace4, paceOn, "4×", paceLock);
             backButton.interactable = true;
+        }
+
+        static void PaintTradeLock(Button button, bool on, string ready, string hover)
+        {
+            if (button == null)
+                return;
+            button.interactable = on;
+            PlateText(button, ready);
+            SetLockTip(button, hover ?? "");
         }
 
         static void PaintLock(Button button, bool on, string ready, string reason)

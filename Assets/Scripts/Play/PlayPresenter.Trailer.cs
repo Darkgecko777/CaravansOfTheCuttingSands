@@ -634,6 +634,12 @@ namespace Caravans.Play
             FinishShot();
             if (session.CargoCount <= before)
             {
+                if (trailerBuys > 0)
+                {
+                    NoteTrailer(trailerBuys == 1 ? "buy-1" : "buy-2");
+                    return;
+                }
+
                 FailTrailer("Buy did not take a unit.");
                 return;
             }
@@ -881,14 +887,16 @@ namespace Caravans.Play
 
         void TrailerMaxBuy()
         {
+            int before = session.CargoCount;
             PressMaxBuy();
             FinishShot();
-            if (tradeQty < 2)
+            if (session.CargoCount < before + 2)
             {
-                FailTrailer("Max buy did not raise the quantity.");
+                FailTrailer("Max buy did not take more than one unit.");
                 return;
             }
 
+            trailerBuys += session.CargoCount - before;
             NoteTrailer("max-buy");
         }
 

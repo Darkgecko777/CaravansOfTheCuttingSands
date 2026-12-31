@@ -270,6 +270,75 @@ namespace Caravans.Play
             return page == Page.Market && !session.Traveling && session.Dock == PlaceId.Kharun && ShotCardsClear;
         }
 
+        void QuietMarketButtonsShot()
+        {
+            shotHidesHover = true;
+            HoverTooltip.SuppressPointer = true;
+            HideHover();
+            HideLoreNotice();
+            ClearJuice();
+        }
+
+        public bool ShotMarketButtonsSelected()
+        {
+            QuietMarketButtonsShot();
+            if (!ShotCleanMarket())
+                return false;
+            SelectShop(GoodId.ShimmersteelJars);
+            QuietMarketButtonsShot();
+            FinishShot();
+            return shopSelected
+                && pickedGood == GoodId.ShimmersteelJars
+                && session.CargoCount == 0
+                && !session.HagglePending;
+        }
+
+        public bool ShotMarketButtonsHaggle()
+        {
+            QuietMarketButtonsShot();
+            if (session.CargoCount == 0 && session.HagglePending && shopSelected && pickedGood == GoodId.ShimmersteelJars)
+            {
+                FinishShot();
+                QuietMarketButtonsShot();
+                return page == Page.Market && session.HagglePending;
+            }
+
+            if (!ShotMarketButtonsSelected())
+                return false;
+            if (!session.TryHaggle())
+                return false;
+            QuietMarketButtonsShot();
+            FinishShot();
+            return session.HagglePending
+                && shopSelected
+                && pickedGood == GoodId.ShimmersteelJars
+                && session.CargoCount == 0;
+        }
+
+        public bool ShotMarketButtonsBought()
+        {
+            QuietMarketButtonsShot();
+            if (session.CargoCount == 1
+                && !session.HagglePending
+                && session.HaggleNotice().StartsWith("Haggle saved"))
+            {
+                SelectShop(GoodId.ShimmersteelJars);
+                QuietMarketButtonsShot();
+                FinishShot();
+                return page == Page.Market && session.CargoCount == 1;
+            }
+
+            if (!ShotMarketButtonsHaggle())
+                return false;
+            PressBuy();
+            QuietMarketButtonsShot();
+            FinishShot();
+            QuietMarketButtonsShot();
+            return !session.HagglePending
+                && session.CargoCount == 1
+                && session.HaggleNotice().StartsWith("Haggle saved");
+        }
+
         bool ShotMarketScroll(bool bottom)
         {
             if (!ShotCleanMarket())
