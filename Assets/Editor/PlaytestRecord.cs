@@ -52,4 +52,5 @@ public sealed class PlaytestRecord
     public int Guard1;
     public int Guard2;
     public int DecayCoinLost;
+    public int ShortDeparts;
 }

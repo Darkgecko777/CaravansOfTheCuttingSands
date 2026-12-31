@@ -114,6 +114,7 @@ public sealed class PlaytestWatch
     public Dictionary<string, int> ShockFires { get { return shockFires; } }
     public List<int>[] WaterSells { get { return waterSells; } }
     public readonly List<string> FullLeanDry = new List<string>();
+    public int ShortDeparts { get; private set; }
 
     public void Begin(CaravanSession session)
     {
@@ -166,6 +167,11 @@ public sealed class PlaytestWatch
         loadDistinct.Add(DistinctCargo(session));
         loadSlots.Add(session.CargoSpace());
         loadWeights.Add(session.CargoWeight());
+        SupplyForecast forecast = session.ForecastRoad(dest, RoadPace.Steady);
+        float heldWater = session.WaterLitres + session.CargoOf(GoodId.Water) * EconomyRates.WaterLitresPerUnit;
+        float heldFood = session.RationKg + session.CargoOf(GoodId.Rations) * EconomyRates.RationsKgPerUnit;
+        if (heldWater + 0.05f < forecast.WaterNeed || heldFood + 0.05f < forecast.RationNeed)
+            ShortDeparts++;
         SnapshotCargo(session);
     }
 

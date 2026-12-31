@@ -47,24 +47,26 @@ public sealed class PlaytestReport
     public void WriteSummary(bool finished, int runsPerStyle, int maxDays, string note)
     {
         var text = new StringBuilder();
-        text.AppendLine("# Playtest bots v6, 31 December 2026");
+        text.AppendLine("# Playtest bots v7, 31 December 2026");
         text.AppendLine();
         text.AppendLine(finished ? "The batch finished." : "The batch is still writing. This summary covers the runs finished so far.");
         text.AppendLine();
         WriteCompare(text);
         WriteFindings(text);
+        WriteLoadStop(text);
         WriteV5(text);
         WriteV6(text);
+        WriteV7(text);
         text.AppendLine();
         text.AppendLine("Runs recorded: " + runs.Count + ". Target per style: " + runsPerStyle + ". Day cap: " + maxDays + ".");
-        text.AppendLine("Seeds are 1001-1100 greedy, 2001-2100 cautious, 3001-3100 reckless, 4001-4100 smuggler, and 5001-5100 Sarn.");
+        text.AppendLine("Seeds are 1001-1100 greedy, 2001-2100 cautious, 3001-3100 reckless, 4001-4100 smuggler, 5001-5100 Sarn, and 6001-6100 planner.");
         if (!string.IsNullOrEmpty(note))
             text.AppendLine(note);
         text.AppendLine();
         text.AppendLine("Command line:");
         text.AppendLine();
         text.AppendLine("```");
-        text.AppendLine("\"C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.4f1\\Editor\\Unity.exe\" -batchmode -nographics -projectPath \"C:\\Dev\\Projects\\Unity\\Caravans of the Cutting Sands\" -executeMethod PlaytestBots.RunFromCommandLine -quit -runs 100 -styles greedy,cautious,reckless,smuggler,sarn -maxDays 100");
+        text.AppendLine("\"C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.4f1\\Editor\\Unity.exe\" -batchmode -nographics -projectPath \"C:\\Dev\\Projects\\Unity\\Caravans of the Cutting Sands\" -executeMethod PlaytestBots.RunFromCommandLine -quit -runs 100 -styles greedy,cautious,reckless,smuggler,sarn,planner -maxDays 100");
         text.AppendLine("```");
         text.AppendLine();
         text.AppendLine("The Editor menu is Caravans/Run Playtest Bots. Close the open Editor before a batchmode run, because the project can only be open once.");
@@ -92,7 +94,7 @@ public sealed class PlaytestReport
         text.AppendLine();
         text.AppendLine("| Style | Day | Median | 10th | 90th |");
         text.AppendLine("| --- | --- | --- | --- | --- |");
-        string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
+        string[] styles = StyleNames();
         int[] days = { 10, 25, 50, 100 };
         for (int s = 0; s < styles.Length; s++)
         {
@@ -123,7 +125,7 @@ public sealed class PlaytestReport
         text.AppendLine();
         text.AppendLine("| Style | Day 10 median | Day 10 against 700-900 | Day 25 median | Day 25 against 2,000 |");
         text.AppendLine("| --- | --- | --- | --- | --- |");
-        string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
+        string[] styles = StyleNames();
         for (int s = 0; s < styles.Length; s++)
         {
             string day10 = MedianOrNone(styles[s], 10);
@@ -321,7 +323,7 @@ public sealed class PlaytestReport
     {
         text.AppendLine("## Sarn ending");
         text.AppendLine();
-        string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
+        string[] styles = StyleNames();
         for (int s = 0; s < styles.Length; s++)
         {
             int reached = 0;
@@ -538,7 +540,7 @@ public sealed class PlaytestReport
     {
         text.AppendLine("## Achievement unlocks");
         text.AppendLine();
-        string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
+        string[] styles = StyleNames();
         string[] ids =
         {
             RunAchievements.FirstHeirloom, RunAchievements.SarnsRest, RunAchievements.EveryRoad,
@@ -944,7 +946,7 @@ public sealed class PlaytestReport
 
         text.AppendLine("## Mount buys");
         text.AppendLine();
-        string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
+        string[] styles = StyleNames();
         for (int s = 0; s < styles.Length; s++)
         {
             int buys = 0;
@@ -982,9 +984,9 @@ public sealed class PlaytestReport
 
     void WriteCompare(StringBuilder text)
     {
-        text.AppendLine("## v5 and v6");
+        text.AppendLine("## v6 and v7");
         text.AppendLine();
-        V2Snap v2 = ReadPriorSnap("Playtest_Dec31_v5");
+        V2Snap v2 = ReadPriorSnap("Playtest_Dec31_v6");
         List<int> gaps = AllGaps();
         List<int> profits = AllProfits();
         List<int> buyout = AllBuyoutDays();
@@ -993,7 +995,7 @@ public sealed class PlaytestReport
         profits.Sort();
         buyout.Sort();
         flood.Sort();
-        text.AppendLine("| Measure | v5 | v6 |");
+        text.AppendLine("| Measure | v6 | v7 |");
         text.AppendLine("| --- | --- | --- |");
         text.AppendLine("| neighbouring buy-price gap, median | " + v2.GapMedian + " | " + DayPct(gaps, 0.5f) + " |");
         text.AppendLine("| neighbouring buy-price gap, 90th percentile | " + v2.GapP90 + " | " + DayPct(gaps, 0.9f) + " |");
@@ -1004,10 +1006,10 @@ public sealed class PlaytestReport
         text.AppendLine("| shelf recovery days after a sale, 90th percentile | " + v2.SaleP90 + " | " + DayPct(flood, 0.9f) + " |");
         text.AppendLine("| rival units moved per day | " + v2.RivalPerDay + " | " + RivalPerDayText() + " |");
         text.AppendLine();
-        text.AppendLine("| Style | v5 deaths | v6 deaths | v5 broke | v6 broke | v5 coin d10 | v6 coin d10 | v5 coin d25 | v6 coin d25 |");
+        text.AppendLine("| Style | v6 deaths | v7 deaths | v6 broke | v7 broke | v6 coin d10 | v7 coin d10 | v6 coin d25 | v7 coin d25 |");
         text.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- | --- |");
-        string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
-        List<V1Row> prior = ReadPrior("Playtest_Dec31_v5");
+        string[] styles = StyleNames();
+        List<V1Row> prior = ReadPrior("Playtest_Dec31_v6");
         for (int s = 0; s < styles.Length; s++)
         {
             string style = styles[s];
@@ -1028,7 +1030,7 @@ public sealed class PlaytestReport
         text.AppendLine();
         text.AppendLine("| Style | Day 25 best | Day 25 90th | Day 50 best | Day 50 90th |");
         text.AppendLine("| --- | --- | --- | --- | --- |");
-        string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
+        string[] styles = StyleNames();
         for (int s = 0; s < styles.Length; s++)
         {
             text.AppendLine("| " + styles[s]
@@ -1776,5 +1778,185 @@ public sealed class PlaytestReport
         if (text.IndexOf(',') < 0 && text.IndexOf('"') < 0 && text.IndexOf('\n') < 0)
             return text;
         return "\"" + text.Replace("\"", "\"\"") + "\"";
+    }
+
+    static string[] StyleNames()
+    {
+        return new[] { "greedy", "cautious", "reckless", "smuggler", "sarn", "planner" };
+    }
+
+    void WriteLoadStop(StringBuilder text)
+    {
+        text.AppendLine("## Why v6 loads stopped early");
+        text.AppendLine();
+        text.AppendLine("Buying stopped early for three reasons. SimulateLoad applied decay and refused a load when no unit stayed non-negative after decay, so BuyGoods bought nothing even when a unit still broke even on sale against buy. DestSale used the last seen sell and did not climb the destination shelf, while the origin buy price climbed, so later units failed sale against buy. SellUnwanted dumped cargo whenever coin fell below two full kit refills, even when the planned destination still paid more. v7 keeps adding units while any unit at least breaks even at the planned destination, after the kit reserve, until slots or weight run out.");
+        text.AppendLine();
+    }
+
+    void WriteV7(StringBuilder text)
+    {
+        text.AppendLine("## Coin plus cargo by day, runs still alive");
+        text.AppendLine();
+        text.AppendLine("Targets are about 800 at day 10 and about 2,000 at day 25. Only runs still alive on that day are counted.");
+        text.AppendLine();
+        text.AppendLine("| Style | Day | Median coin plus cargo | Alive runs | Target |");
+        text.AppendLine("| --- | --- | --- | --- | --- |");
+        string[] styles = StyleNames();
+        int[] days = { 1, 5, 10, 15, 20, 25, 50 };
+        for (int s = 0; s < styles.Length; s++)
+        {
+            for (int d = 0; d < days.Length; d++)
+            {
+                List<int> worth = WorthOnDay(styles[s], days[d]);
+                string target = TargetLine(days[d]);
+                if (worth.Count == 0)
+                {
+                    text.AppendLine("| " + styles[s] + " | " + days[d] + " | none alive | 0 | " + target + " |");
+                    continue;
+                }
+
+                worth.Sort();
+                text.AppendLine("| " + styles[s] + " | " + days[d] + " | " + Percentile(worth, 0.5f)
+                    + " | " + worth.Count + " | " + target + " |");
+            }
+        }
+
+        text.AppendLine();
+        text.AppendLine("## Deaths by cause, and short departures");
+        text.AppendLine();
+        text.AppendLine("| Style | Deaths | Broke | Short departures |");
+        text.AppendLine("| --- | --- | --- | --- |");
+        int shortAll = 0;
+        for (int s = 0; s < styles.Length; s++)
+        {
+            int deaths = 0;
+            int broke = 0;
+            int shortDepart = 0;
+            var causes = new Dictionary<string, int>();
+            for (int i = 0; i < runs.Count; i++)
+            {
+                if (runs[i].Style != styles[s])
+                    continue;
+                shortDepart += runs[i].ShortDeparts;
+                if (runs[i].End == "broke")
+                    broke++;
+                else if (runs[i].End == "death")
+                {
+                    deaths++;
+                    AddCount(causes, string.IsNullOrEmpty(runs[i].DeathCause) ? "death" : runs[i].DeathCause);
+                }
+            }
+
+            shortAll += shortDepart;
+            text.AppendLine("| " + styles[s] + " | " + deaths + " | " + broke + " | " + shortDepart + " |");
+            foreach (KeyValuePair<string, int> pair in causes)
+                text.AppendLine("| " + styles[s] + " / " + pair.Key + " | " + pair.Value + " |  |  |");
+        }
+
+        text.AppendLine();
+        text.AppendLine("Departures made below the forecast need: " + shortAll + ".");
+        text.AppendLine();
+        text.AppendLine("## Median cargo fill and distinct goods");
+        text.AppendLine();
+        text.AppendLine("| Style | Median slots | Median weight | Median distinct goods |");
+        text.AppendLine("| --- | --- | --- | --- |");
+        for (int s = 0; s < styles.Length; s++)
+        {
+            var slots = new List<int>();
+            var weights = new List<int>();
+            var distinct = new List<int>();
+            for (int i = 0; i < runs.Count; i++)
+            {
+                if (runs[i].Style != styles[s] || runs[i].Watch == null)
+                    continue;
+                PlaytestWatch watch = runs[i].Watch;
+                for (int n = 0; n < watch.LoadSlots.Count; n++)
+                    slots.Add(watch.LoadSlots[n]);
+                for (int n = 0; n < watch.LoadWeights.Count; n++)
+                    weights.Add(watch.LoadWeights[n]);
+                for (int n = 0; n < watch.LoadDistinct.Count; n++)
+                    distinct.Add(watch.LoadDistinct[n]);
+            }
+
+            slots.Sort();
+            weights.Sort();
+            distinct.Sort();
+            text.AppendLine("| " + styles[s] + " | "
+                + (slots.Count == 0 ? "none" : Percentile(slots, 0.5f).ToString(CultureInfo.InvariantCulture))
+                + " | " + (weights.Count == 0 ? "none" : Percentile(weights, 0.5f).ToString(CultureInfo.InvariantCulture))
+                + " | " + (distinct.Count == 0 ? "none" : Percentile(distinct, 0.5f).ToString(CultureInfo.InvariantCulture))
+                + " |");
+        }
+
+        text.AppendLine();
+        text.AppendLine("## Planner against the simulated good player");
+        text.AppendLine();
+        text.AppendLine("| Day | Planner median coin | Sim good player |");
+        text.AppendLine("| --- | --- | --- |");
+        text.AppendLine("| 10 | " + MedianOrNone("planner", 10) + " | 777 |");
+        text.AppendLine("| 25 | " + MedianOrNone("planner", 25) + " | 1930 |");
+        text.AppendLine();
+    }
+
+    List<int> WorthOnDay(string style, int day)
+    {
+        var worth = new List<int>();
+        for (int i = 0; i < runs.Count; i++)
+        {
+            if (runs[i].Style != style)
+                continue;
+            if (!AliveOnDay(runs[i], day))
+                continue;
+            int coin = CoinAt(runs[i], day);
+            int cargo = CargoAt(runs[i], day);
+            if (coin < 0)
+                continue;
+            if (cargo < 0)
+                cargo = 0;
+            worth.Add(coin + cargo);
+        }
+
+        return worth;
+    }
+
+    static bool AliveOnDay(PlaytestRecord run, int day)
+    {
+        if (run.Day > day)
+            return true;
+        if (run.Day < day)
+            return false;
+        return run.End != "death" && run.End != "broke";
+    }
+
+    static int CargoAt(PlaytestRecord run, int day)
+    {
+        int cargo = -1;
+        for (int i = 0; i < run.Timeline.Count; i++)
+        {
+            string[] parts = run.Timeline[i].Split(',');
+            int at;
+            int value;
+            if (parts.Length < 5 || !int.TryParse(parts[2], out at) || !int.TryParse(parts[4], out value))
+                continue;
+            if (at <= day)
+                cargo = value;
+        }
+
+        if (cargo < 0 && run.Day >= day)
+            cargo = run.CargoValue;
+        return cargo;
+    }
+
+    static string TargetLine(int day)
+    {
+        if (day == 10)
+            return "about 800";
+        if (day == 25)
+            return "about 2,000";
+        if (day < 10)
+            return "";
+        if (day < 25)
+            return "";
+        return "";
     }
 }

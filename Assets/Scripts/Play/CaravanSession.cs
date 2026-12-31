@@ -1024,9 +1024,8 @@ namespace Caravans.Play
         {
             if (Traveling || held >= capacity - 0.0001f)
                 return false;
-            int stock = StockOf(Dock, good);
             int price = BuyCost(Dock, good);
-            return stock > 0 && Coin >= price;
+            return Coin >= price;
         }
 
         bool TryFill(GoodId good, float held, float capacity, float perUnit, System.Action<float> store)
@@ -1035,7 +1034,7 @@ namespace Caravans.Play
                 return false;
             int stock = StockOf(Dock, good);
             int price = BuyCost(Dock, good);
-            PutStock(Dock, good, stock - 1);
+            PutStock(Dock, good, stock > 0 ? stock - 1 : 0);
             Coin -= price;
             store(Mathf.Min(capacity, held + perUnit));
             Touch();

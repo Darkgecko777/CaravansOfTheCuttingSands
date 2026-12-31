@@ -155,7 +155,10 @@ public static class PlaytestRun
         if (!string.IsNullOrEmpty(session.StableId))
             record.Mounts.Add(session.StableId);
         if (record.Watch != null)
+        {
             record.DecayCoinLost = record.Watch.DecayCoinLost;
+            record.ShortDeparts = record.Watch.ShortDeparts;
+        }
         if (session.HagglerHired)
             record.Agents.Add("Haggler");
         if (session.SmugglerHired)
@@ -337,6 +340,7 @@ public static class PlaytestRun
             case PlaytestBot.Style.Reckless: return "reckless";
             case PlaytestBot.Style.Smuggler: return "smuggler";
             case PlaytestBot.Style.Sarn: return "sarn";
+            case PlaytestBot.Style.Planner: return "planner";
             default: return "greedy";
         }
     }
@@ -353,6 +357,7 @@ public static class PlaytestRun
             case "reckless": style = PlaytestBot.Style.Reckless; return true;
             case "smuggler": style = PlaytestBot.Style.Smuggler; return true;
             case "sarn": style = PlaytestBot.Style.Sarn; return true;
+            case "planner": style = PlaytestBot.Style.Planner; return true;
             default: return false;
         }
     }

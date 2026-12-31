@@ -4502,8 +4502,6 @@ namespace Caravans.Play
         {
             if (held >= capacity - 0.0001f)
                 return verb + " · full";
-            if (session.StockOf(session.Dock, good) <= 0)
-                return verb + " · none for sale";
             return verb + " · " + session.BuyCost(session.Dock, good) + " coin";
         }
 
@@ -4513,8 +4511,6 @@ namespace Caravans.Play
                 return "Already on the road";
             if (held >= capacity - 0.0001f)
                 return verb + " · full";
-            if (session.StockOf(session.Dock, good) <= 0)
-                return verb + " · none for sale";
             int price = session.BuyCost(session.Dock, good);
             if (session.Coin < price)
                 return "Need " + price + " coin";

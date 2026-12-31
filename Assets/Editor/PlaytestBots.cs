@@ -46,7 +46,7 @@ public static class PlaytestBots
         }
 
         List<PlaytestBot.Style> styles = ParseStyles(styleList);
-        string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Reports", "Playtest_Dec31_v6"));
+        string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Reports", "Playtest_Dec31_v7"));
         var report = new PlaytestReport(folder);
         var clock = System.Diagnostics.Stopwatch.StartNew();
         int done = 0;
@@ -81,6 +81,7 @@ public static class PlaytestBots
             styles.Add(PlaytestBot.Style.Reckless);
             styles.Add(PlaytestBot.Style.Smuggler);
             styles.Add(PlaytestBot.Style.Sarn);
+            styles.Add(PlaytestBot.Style.Planner);
             return styles;
         }
 
