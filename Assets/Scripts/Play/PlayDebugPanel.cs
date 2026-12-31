@@ -282,6 +282,9 @@ namespace Caravans.Play
             AddHeader(content, "Progress");
             pieceInput = FieldRow(content, "Pieces", "Grant", TMP_InputField.ContentType.IntegerNumber, ApplyPieces);
 
+            AddHeader(content, "Ending");
+            AddButton(content, "Show ending", 0f, ShowEnding);
+
             SetOpen(false);
         }
 
@@ -665,6 +668,13 @@ namespace Caravans.Play
             int guard = 0;
             while (session.DebugAddRandomCargo() && guard < 64)
                 guard++;
+        }
+
+        void ShowEnding()
+        {
+            if (session == null)
+                return;
+            session.ShotShowEnd();
         }
 
         void ApplyPieces()

@@ -405,11 +405,6 @@ namespace Caravans.Play
             TravelDistance = 0f;
         }
 
-        internal void ShotShowEnd()
-        {
-            ShowEnd();
-        }
-
         public void ShotOpenCritical()
         {
             if (!Traveling)

@@ -88,5 +88,15 @@
       "action": "toTitle"
     }
   ],
-  "notes": "No lose screen: there is no lose condition. Death is the soft reset. Save is not in this slice, so the run ends on the title."
+  "notes": "No lose screen: there is no lose condition. Death is the soft reset. Save is not in this slice, so the run ends on the title.",
+  "credits": "Caravans of the Cutting Sands\nAn Uncanny Mercantile game\n\nCreated by\nDerek Renfrey (Darkgecko)\n\nDesign, story and direction\nDerek Renfrey (Darkgecko)\n\nBuilt with\nGrok Bot and Grok Build: Caravans Bot, UM Graphics Bot, UM Systems Bot and Music Dev Muse\n\nMusic\nUM, made with Suno\n\nSound\nMade with Stable Audio and ElevenLabs\n\nEngine\nUnity\n\nThanks for travelling the Cutting Sands.",
+  "creditHeaders": [
+    "Caravans of the Cutting Sands",
+    "Created by",
+    "Design, story and direction",
+    "Built with",
+    "Music",
+    "Sound",
+    "Engine"
+  ]
 }

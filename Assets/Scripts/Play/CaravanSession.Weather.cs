@@ -28,6 +28,7 @@ namespace Caravans.Play
         int weatherSegment;
         bool pinClearWeather;
         float trailerStormHour = -1f;
+        bool trailerStormHeavy;
 
         public bool LegHeavy { get; private set; }
 

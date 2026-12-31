@@ -750,6 +750,13 @@ namespace Caravans.Play
             Touch();
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal void ShotShowEnd()
+        {
+            ShowEnd();
+        }
+#endif
+
         void JumpMapLeg(bool toRest)
         {
             kitFactor = 1f;

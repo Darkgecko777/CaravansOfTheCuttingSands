@@ -359,7 +359,8 @@ namespace Caravans.Play
                 "arrivalId", "arrivalTitle", "arrivalScene", "arrivalLockedLine", "arrivalReadyLine", "embarkLabel", "embarkResult", "returnLabel", "returnResult",
                 "finalCards", "title", "line", "fraction");
             endScreen = Read<EndScreenFile>("end_screen.json",
-                "schemaVersion", "title", "lines", "footer", "statsHeading", "stats", "key", "label", "buttons", "action");
+                "schemaVersion", "title", "lines", "footer", "statsHeading", "stats", "key", "label", "buttons", "action",
+                "credits", "creditHeaders");
             agents = Read<AgentFile>("agents.json",
                 "hagglerHire", "hagglerWage",
                 "smugglerHire", "smugglerWage", "survivalistHire", "survivalistWage",

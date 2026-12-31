@@ -136,8 +136,6 @@ namespace Caravans.Play
             }
         }
 
-        bool trailerStormHeavy;
-
         internal void TrailerSetClock(int day, float hour)
         {
             Day = day;

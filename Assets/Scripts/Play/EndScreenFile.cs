@@ -12,6 +12,8 @@ namespace Caravans.Play
         public string statsHeading;
         public Stat[] stats;
         public Button[] buttons;
+        public string credits;
+        public string[] creditHeaders;
 
         [Serializable]
         public class Stat

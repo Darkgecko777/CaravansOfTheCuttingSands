@@ -42,6 +42,8 @@ namespace Caravans.Play
         LandmarkDepart landmarkDepart;
         RectTransform endRoot;
         RectTransform endRows;
+        RectTransform endCredits;
+        ScrollRect endScroll;
         TextMeshProUGUI endTitleText;
         TextMeshProUGUI endBodyText;
         Button endTitleButton;
@@ -121,7 +123,42 @@ namespace Caravans.Play
             endTitleText = Body(endRoot, UiType.Header, TextAlignmentOptions.Center);
             endTitleText.color = FrontUi.Gold;
             endTitleText.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
-            endRows = Child(endRoot, "Ledger");
+            var scrollRt = Child(endRoot, "Scroll");
+            var scrollFit = scrollRt.gameObject.AddComponent<LayoutElement>();
+            scrollFit.flexibleHeight = 1f;
+            scrollFit.minHeight = 120f;
+            endScroll = scrollRt.gameObject.AddComponent<ScrollRect>();
+            endScroll.horizontal = false;
+            endScroll.vertical = true;
+            endScroll.movementType = ScrollRect.MovementType.Clamped;
+            endScroll.scrollSensitivity = 24f;
+            var viewport = Child(scrollRt, "Viewport");
+            Stretch(viewport);
+            var viewportImage = viewport.gameObject.AddComponent<Image>();
+            viewportImage.sprite = quad;
+            viewportImage.color = new Color(1f, 1f, 1f, 0.01f);
+            viewportImage.raycastTarget = true;
+            var mask = viewport.gameObject.AddComponent<Mask>();
+            mask.showMaskGraphic = false;
+            var content = Child(viewport, "Content");
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = new Vector2(0f, 0f);
+            var contentLayout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            contentLayout.spacing = 16f;
+            contentLayout.childAlignment = TextAnchor.UpperCenter;
+            contentLayout.childControlWidth = true;
+            contentLayout.childControlHeight = true;
+            contentLayout.childForceExpandWidth = true;
+            contentLayout.childForceExpandHeight = false;
+            var contentFit = content.gameObject.AddComponent<ContentSizeFitter>();
+            contentFit.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            contentFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            endScroll.viewport = viewport;
+            endScroll.content = content;
+            endRows = Child(content, "Ledger");
             var rows = endRows.gameObject.AddComponent<VerticalLayoutGroup>();
             rows.spacing = 6f;
             rows.childAlignment = TextAnchor.UpperCenter;
@@ -129,9 +166,18 @@ namespace Caravans.Play
             rows.childControlHeight = true;
             rows.childForceExpandWidth = true;
             rows.childForceExpandHeight = false;
-            var rowsFit = endRows.gameObject.AddComponent<LayoutElement>();
-            rowsFit.flexibleHeight = 1f;
-            rowsFit.preferredHeight = 760f;
+            endCredits = Child(content, "Credits");
+            var credits = endCredits.gameObject.AddComponent<VerticalLayoutGroup>();
+            credits.spacing = 4f;
+            credits.padding = new RectOffset(12, 12, 8, 8);
+            credits.childAlignment = TextAnchor.UpperCenter;
+            credits.childControlWidth = true;
+            credits.childControlHeight = true;
+            credits.childForceExpandWidth = true;
+            credits.childForceExpandHeight = false;
+            var creditsFit = endCredits.gameObject.AddComponent<LayoutElement>();
+            creditsFit.flexibleHeight = 0f;
+            AttachSlimScrollbar(endScroll);
             endBodyText = Body(endRoot, UiType.Small, TextAlignmentOptions.TopLeft);
             endBodyText.gameObject.SetActive(false);
             var slot = Child(endRoot, "TitleButton");
@@ -167,9 +213,14 @@ namespace Caravans.Play
             if (endRoot != null)
             {
                 bool show = session != null && session.EndScreenUp && !introOpen;
+                bool was = endRoot.gameObject.activeSelf;
                 endRoot.gameObject.SetActive(show);
                 if (show)
+                {
                     PaintEndScreen();
+                    if (!was && endScroll != null)
+                        endScroll.verticalNormalizedPosition = 1f;
+                }
             }
         }
 
@@ -821,7 +872,56 @@ namespace Caravans.Play
                 }
             }
 
+            float keep = endScroll != null ? endScroll.verticalNormalizedPosition : 1f;
             RebuildEndRows();
+            RebuildEndCredits();
+            Canvas.ForceUpdateCanvases();
+            RebuildEndCredits();
+            if (endScroll != null)
+                endScroll.verticalNormalizedPosition = keep;
+        }
+
+        void RebuildEndCredits()
+        {
+            if (endCredits == null)
+                return;
+            ClearChildren(endCredits);
+            EndScreenFile file = GameConfig.EndScreen;
+            if (file == null || string.IsNullOrEmpty(file.credits))
+                return;
+            string[] lines = file.credits.Replace("\r\n", "\n").Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string text = lines[i];
+                if (string.IsNullOrEmpty(text))
+                {
+                    RectTransform gap = Child(endCredits, "Gap");
+                    var gapFit = gap.gameObject.AddComponent<LayoutElement>();
+                    gapFit.preferredHeight = 16f;
+                    gapFit.minHeight = 16f;
+                    continue;
+                }
+
+                bool header = CreditHeader(file.creditHeaders, text);
+                TextMeshProUGUI line = Body(endCredits, header ? UiType.Header : UiType.Body, TextAlignmentOptions.Center);
+                line.color = Ink;
+                line.text = text;
+                line.textWrappingMode = TextWrappingModes.Normal;
+                line.overflowMode = TextOverflowModes.Overflow;
+            }
+        }
+
+        static bool CreditHeader(string[] headers, string text)
+        {
+            if (headers == null || string.IsNullOrEmpty(text))
+                return false;
+            for (int i = 0; i < headers.Length; i++)
+            {
+                if (headers[i] == text)
+                    return true;
+            }
+
+            return false;
         }
 
         void RebuildEndRows()
