@@ -9,11 +9,11 @@ Every mount kit was scaled to about 60 percent of the old size and rounded to wh
 | Mount | Rations | Water |
 | --- | --- | --- |
 | lean thrask | 11 kg | 35 L |
-| plain thrask | 10 kg | 24 L |
-| sturdy thrask | 11 kg | 27 L |
-| broad thrask | 11 kg | 27 L |
-| strong thrask | 12 kg | 30 L |
-| heavy thrask | 12 kg | 30 L |
+| plain thrask | 11 kg | 35 L |
+| sturdy thrask | 12 kg | 37 L |
+| broad thrask | 12 kg | 37 L |
+| strong thrask | 13 kg | 40 L |
+| heavy thrask | 13 kg | 40 L |
 | young duzhu | 17 kg | 42 L |
 | lean duzhu | 17 kg | 42 L |
 | duzhu | 18 kg | 45 L |
@@ -45,7 +45,7 @@ Hours and supplies are for a lean thrask with no agents, Steady pace, and the st
 
 The scaled lean kit of 10 kg and 24 L did not cover the worst leg with a 15 percent margin. Heavy heat on Kharûn–Brineford needs 29.74 L, and heavy sandstorm on that same leg needs 8.88 kg.
 
-The lean thrask alone was raised to 11 kg and 35 L. That kit covers the worst water leg with a 17.7 percent margin and the worst food leg with a 23.9 percent margin. No other mount was raised. Leg lengths are unchanged.
+The lean thrask was raised to 11 kg and 35 L. That kit covers the worst water leg with a 17.7 percent margin and the worst food leg with a 23.9 percent margin. The other thrask kits were then raised so each tier carries at least as much as the one below it. Duzhu, pincer, pack-beast shares and daily use stay as they are. Leg lengths are unchanged.
 
 ## Fill
 
