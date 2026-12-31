@@ -629,6 +629,24 @@ namespace Caravans.Play
             float sum = mount != null ? (water ? mount.waterLitres : mount.rationKg) : (water ? 35f : 11f);
             if (sum <= 0f)
                 sum = water ? 35f : 11f;
+            if (agents > 0)
+            {
+                float agentShare = 0f;
+                float thraskShare = 0f;
+                if (file != null)
+                {
+                    if (file.agent != null)
+                        agentShare = water ? file.agent.waterPerDay : file.agent.rationsPerDay;
+                    KitTier thrask = TierOf(1);
+                    if (thrask != null)
+                        thraskShare = water ? thrask.waterPerDay : thrask.rationsPerDay;
+                }
+
+                float addedDaily = agentShare + thraskShare;
+                float days = water ? 3.5f : 2.75f;
+                sum += agents * days * addedDaily;
+            }
+
             if (packBeasts != null)
             {
                 for (int i = 0; i < packBeasts.Length; i++)

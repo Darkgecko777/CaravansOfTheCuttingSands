@@ -47,7 +47,7 @@ public sealed class PlaytestReport
     public void WriteSummary(bool finished, int runsPerStyle, int maxDays, string note)
     {
         var text = new StringBuilder();
-        text.AppendLine("# Playtest bots v7, 31 December 2026");
+        text.AppendLine("# Playtest bots v8, 31 December 2026");
         text.AppendLine();
         text.AppendLine(finished ? "The batch finished." : "The batch is still writing. This summary covers the runs finished so far.");
         text.AppendLine();
@@ -59,14 +59,14 @@ public sealed class PlaytestReport
         WriteV7(text);
         text.AppendLine();
         text.AppendLine("Runs recorded: " + runs.Count + ". Target per style: " + runsPerStyle + ". Day cap: " + maxDays + ".");
-        text.AppendLine("Seeds are 1001-1100 greedy, 2001-2100 cautious, 3001-3100 reckless, 4001-4100 smuggler, 5001-5100 Sarn, and 6001-6100 planner.");
+        text.AppendLine("Seeds are 1001-1025 greedy, 2001-2025 cautious, 3001-3025 reckless, 4001-4025 smuggler, 5001-5025 Sarn, and 6001-6025 planner.");
         if (!string.IsNullOrEmpty(note))
             text.AppendLine(note);
         text.AppendLine();
         text.AppendLine("Command line:");
         text.AppendLine();
         text.AppendLine("```");
-        text.AppendLine("\"C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.4f1\\Editor\\Unity.exe\" -batchmode -nographics -projectPath \"C:\\Dev\\Projects\\Unity\\Caravans of the Cutting Sands\" -executeMethod PlaytestBots.RunFromCommandLine -quit -runs 100 -styles greedy,cautious,reckless,smuggler,sarn,planner -maxDays 100");
+        text.AppendLine("\"C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.4f1\\Editor\\Unity.exe\" -batchmode -nographics -projectPath \"C:\\Dev\\Projects\\Unity\\Caravans of the Cutting Sands\" -executeMethod PlaytestBots.RunFromCommandLine -quit -runs 25 -styles greedy,cautious,reckless,smuggler,sarn,planner -maxDays 100");
         text.AppendLine("```");
         text.AppendLine();
         text.AppendLine("The Editor menu is Caravans/Run Playtest Bots. Close the open Editor before a batchmode run, because the project can only be open once.");
@@ -984,9 +984,9 @@ public sealed class PlaytestReport
 
     void WriteCompare(StringBuilder text)
     {
-        text.AppendLine("## v6 and v7");
+        text.AppendLine("## v7 and v8");
         text.AppendLine();
-        V2Snap v2 = ReadPriorSnap("Playtest_Dec31_v6");
+        V2Snap v2 = ReadPriorSnap("Playtest_Dec31_v7");
         List<int> gaps = AllGaps();
         List<int> profits = AllProfits();
         List<int> buyout = AllBuyoutDays();
@@ -995,26 +995,32 @@ public sealed class PlaytestReport
         profits.Sort();
         buyout.Sort();
         flood.Sort();
-        text.AppendLine("| Measure | v6 | v7 |");
+        List<int> greedyWorth = WorthOnDay("greedy", 25);
+        greedyWorth.Sort();
+        string greedyWorthText = greedyWorth.Count == 0 ? "none" : Percentile(greedyWorth, 0.5f).ToString(CultureInfo.InvariantCulture);
+        text.AppendLine("| Measure | v7 | v8 |");
         text.AppendLine("| --- | --- | --- |");
         text.AppendLine("| neighbouring buy-price gap, median | " + v2.GapMedian + " | " + DayPct(gaps, 0.5f) + " |");
         text.AppendLine("| neighbouring buy-price gap, 90th percentile | " + v2.GapP90 + " | " + DayPct(gaps, 0.9f) + " |");
         text.AppendLine("| median profit per trade leg | " + v2.ProfitMedian + " | " + DayPct(profits, 0.5f) + " |");
+        text.AppendLine("| average price rise per unit bought | " + v2.PriceRise + " | " + PriceRiseText() + " |");
+        text.AppendLine("| greedy day-25 coin plus cargo | " + v2.GreedyWorth25 + " | " + greedyWorthText + " |");
         text.AppendLine("| shelf recovery days after a buy, median | " + v2.BuyMedian + " | " + DayPct(buyout, 0.5f) + " |");
         text.AppendLine("| shelf recovery days after a buy, 90th percentile | " + v2.BuyP90 + " | " + DayPct(buyout, 0.9f) + " |");
         text.AppendLine("| shelf recovery days after a sale, median | " + v2.SaleMedian + " | " + DayPct(flood, 0.5f) + " |");
         text.AppendLine("| shelf recovery days after a sale, 90th percentile | " + v2.SaleP90 + " | " + DayPct(flood, 0.9f) + " |");
         text.AppendLine("| rival units moved per day | " + v2.RivalPerDay + " | " + RivalPerDayText() + " |");
         text.AppendLine();
-        text.AppendLine("| Style | v6 deaths | v7 deaths | v6 broke | v7 broke | v6 coin d10 | v7 coin d10 | v6 coin d25 | v7 coin d25 |");
-        text.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+        text.AppendLine("| Style | v7 deaths | v8 deaths | v7 thirst | v8 thirst | v7 broke | v8 broke | v7 coin d10 | v8 coin d10 | v7 coin d25 | v8 coin d25 |");
+        text.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
         string[] styles = StyleNames();
-        List<V1Row> prior = ReadPrior("Playtest_Dec31_v6");
+        List<V1Row> prior = ReadPrior("Playtest_Dec31_v7");
         for (int s = 0; s < styles.Length; s++)
         {
             string style = styles[s];
             text.AppendLine("| " + style
                 + " | " + CountDeaths(prior, style) + " | " + CountDeathsV2(style)
+                + " | " + CountThirst(prior, style) + " | " + CountThirstV8(style)
                 + " | " + CountBroke(prior, style) + " | " + CountBrokeV3(style)
                 + " | " + MedianV1(prior, style, 10) + " | " + MedianV2(style, 10)
                 + " | " + MedianV1(prior, style, 25) + " | " + MedianV2(style, 25)
@@ -1428,6 +1434,8 @@ public sealed class PlaytestReport
         public string SaleMedian = "none";
         public string SaleP90 = "none";
         public string RivalPerDay = "none";
+        public string PriceRise = "none";
+        public string GreedyWorth25 = "none";
     }
 
     static V2Snap ReadPriorSnap(string reportName)
@@ -1459,6 +1467,10 @@ public sealed class PlaytestReport
                 snap.GapMedian = DigitsAfter(line, "median ");
                 snap.GapP90 = DigitsAfter(line, "90th percentile ");
             }
+            else if (line.StartsWith("- Average price rise per unit bought:", StringComparison.Ordinal))
+                snap.PriceRise = DigitsAfter(line, ": ");
+            else if (snap.GreedyWorth25 == "none" && line.StartsWith("| greedy | 25 |", StringComparison.Ordinal))
+                snap.GreedyWorth25 = DigitsAfter(line, "| 25 | ");
         }
 
         return snap;
@@ -1494,6 +1506,7 @@ public sealed class PlaytestReport
         public int Coin;
         public int Mount;
         public int Agent;
+        public string Death;
         public readonly Dictionary<int, int> CoinOnDay = new Dictionary<int, int>();
     }
 
@@ -1520,6 +1533,7 @@ public sealed class PlaytestReport
             row.Style = parts[0];
             int.TryParse(parts[1], out row.Seed);
             row.End = parts[2];
+            row.Death = parts.Length > 3 ? parts[3] : "";
             int.TryParse(parts[4], out row.Day);
             int.TryParse(parts[5], out row.Coin);
             if (parts.Length > 23)
@@ -1587,6 +1601,55 @@ public sealed class PlaytestReport
         }
 
         return n;
+    }
+
+    static int CountThirst(List<V1Row> rows, string style)
+    {
+        int n = 0;
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].Style != style || rows[i].End != "death")
+                continue;
+            if (!string.IsNullOrEmpty(rows[i].Death) && rows[i].Death.IndexOf("thirst", StringComparison.Ordinal) >= 0)
+                n++;
+        }
+
+        return n;
+    }
+
+    int CountThirstV8(string style)
+    {
+        int n = 0;
+        for (int i = 0; i < runs.Count; i++)
+        {
+            if (runs[i].Style != style || runs[i].End != "death")
+                continue;
+            if (!string.IsNullOrEmpty(runs[i].DeathCause) && runs[i].DeathCause.IndexOf("thirst", StringComparison.Ordinal) >= 0)
+                n++;
+        }
+
+        return n;
+    }
+
+    string PriceRiseText()
+    {
+        float rise = 0f;
+        int riseN = 0;
+        for (int i = 0; i < runs.Count; i++)
+        {
+            PlaytestWatch watch = runs[i].Watch;
+            if (watch == null)
+                continue;
+            for (int r = 0; r < watch.PriceRises.Count; r++)
+            {
+                rise += watch.PriceRises[r];
+                riseN++;
+            }
+        }
+
+        if (riseN == 0)
+            return "none";
+        return (rise / riseN).ToString("0.00", CultureInfo.InvariantCulture);
     }
 
     static string MedianV1(List<V1Row> rows, string style, int day)

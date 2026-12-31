@@ -101,6 +101,7 @@ namespace Caravans.Play
                 return false;
             SetHired(slot, false);
             SyncHiredCount();
+            ClampKitToCapacity();
             Touch();
             return true;
         }
@@ -301,6 +302,7 @@ namespace Caravans.Play
             }
 
             SyncHiredCount();
+            ClampKitToCapacity();
             agentNotice = LeaveLine(left);
             if (Traveling)
                 lastNotice = agentNotice;
