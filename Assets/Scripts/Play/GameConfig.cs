@@ -317,7 +317,7 @@ namespace Caravans.Play
                 "nightBase", "nightWeather", "cap", "townRate", "eventDay", "rows",
                 "Spoils", "Cracks", "Fouls", "Damp", "Hardy", "SweetBliss");
             prices = Read<PriceFile>("prices.json",
-                "fullCoverDays", "ordinaryCoverDays", "emptyMultiplier", "fullMultiplier", "merchantSpread", "productionScale",
+                "fullCoverDays", "ordinaryCoverDays", "emptyMultiplier", "fullMultiplier", "merchantSpread", "tavernPayRate", "productionScale",
                 "waterBasePrice", "waterWeight", "waterSpace",
                 "rationBasePrice", "rationWeight", "rationSpace",
                 "tavernStock", "cityCap", "villagePostCap", "refillDays",
@@ -921,6 +921,7 @@ namespace Caravans.Play
         public float emptyMultiplier;
         public float fullMultiplier;
         public float merchantSpread;
+        public float tavernPayRate;
         public float productionScale;
         public int waterBasePrice;
         public int waterWeight;

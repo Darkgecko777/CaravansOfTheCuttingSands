@@ -83,7 +83,7 @@ namespace Caravans.Play
             WeatherKind kind = PredictedWeather(dest);
             float hours = ForecastHours(dest, ChosenPace);
             string word = hours + 0.0001f < GameConfig.Climate.forecastLikelyHours ? "likely" : "uncertain";
-            return "Weather Prediction: " + Climate.Name(kind) + ", " + word;
+            return "Forecast: " + Climate.Name(kind).ToLowerInvariant() + " " + word;
         }
 
         public string GatesChangeLine(PlaceId dest)
@@ -94,7 +94,7 @@ namespace Caravans.Play
             string mid = TravelEvents.SegmentTerrain(from, dest, 1);
             if (string.IsNullOrEmpty(mid))
                 return string.Empty;
-            return "May change crossing the " + mid + ".";
+            return "It may change once you reach the " + mid + ".";
         }
 
         public string GatesTravelLine(PlaceId dest)

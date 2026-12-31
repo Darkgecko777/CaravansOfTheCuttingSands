@@ -14,6 +14,10 @@ namespace Caravans.Play
         const float InspectionLineWidth = 716f;
         const float QuietWidth = 540f;
         const float QuietGap = 16f;
+        const float QuietSellWidth = 96f;
+        const float QuietSellHeight = 36f;
+        const float QuietPayWidth = 120f;
+        const float QuietRowHeight = 36f;
 
         GameObject quietBoard;
         RectTransform quietRows;
@@ -154,7 +158,9 @@ namespace Caravans.Play
                 dealLayout.childControlHeight = true;
                 dealLayout.childForceExpandWidth = false;
                 dealLayout.childForceExpandHeight = false;
-                deal.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
+                var dealFit = deal.gameObject.AddComponent<LayoutElement>();
+                dealFit.preferredHeight = QuietRowHeight;
+                dealFit.minHeight = QuietRowHeight;
                 TextMeshProUGUI title = Body(deal, UiType.Small, TextAlignmentOptions.MidlineLeft);
                 title.color = FrontUi.Gold;
                 title.text = EconomyCatalog.GoodName(id);
@@ -163,7 +169,7 @@ namespace Caravans.Play
                 var titleFit = title.gameObject.AddComponent<LayoutElement>();
                 titleFit.flexibleWidth = 1f;
                 titleFit.minWidth = 80f;
-                titleFit.preferredHeight = 44f;
+                titleFit.preferredHeight = QuietRowHeight;
                 string priceText = pay + " coin";
                 TextMeshProUGUI price = Body(deal, UiType.Small, TextAlignmentOptions.MidlineRight);
                 price.color = Ink;
@@ -171,9 +177,9 @@ namespace Caravans.Play
                 price.textWrappingMode = TextWrappingModes.NoWrap;
                 price.overflowMode = TextOverflowModes.Overflow;
                 var priceFit = price.gameObject.AddComponent<LayoutElement>();
-                priceFit.preferredWidth = 120f;
-                priceFit.minWidth = 120f;
-                priceFit.preferredHeight = 44f;
+                priceFit.preferredWidth = QuietPayWidth;
+                priceFit.minWidth = QuietPayWidth;
+                priceFit.preferredHeight = QuietRowHeight;
                 priceFit.flexibleWidth = 0f;
                 TextMeshProUGUI priceLabel = price;
                 AddQuietPlate(deal, "Sell", session.CanTavernSell(id), QuietSellLock(id), () => PressQuietSell(id, priceLabel));
@@ -207,14 +213,14 @@ namespace Caravans.Play
             pay.color = FrontUi.Gold;
             pay.text = "Pay";
             var payFit = pay.gameObject.AddComponent<LayoutElement>();
-            payFit.preferredWidth = 120f;
-            payFit.minWidth = 120f;
+            payFit.preferredWidth = QuietPayWidth;
+            payFit.minWidth = QuietPayWidth;
             payFit.preferredHeight = 28f;
             payFit.flexibleWidth = 0f;
             var spacer = Child(row, "SellHead");
             var spacerFit = spacer.gameObject.AddComponent<LayoutElement>();
-            spacerFit.preferredWidth = 130f;
-            spacerFit.minWidth = 130f;
+            spacerFit.preferredWidth = QuietSellWidth;
+            spacerFit.minWidth = QuietSellWidth;
             spacerFit.preferredHeight = 28f;
             spacerFit.flexibleWidth = 0f;
         }
@@ -261,8 +267,15 @@ namespace Caravans.Play
 
         void AddQuietPlate(RectTransform parent, string ready, bool live, string reason, UnityEngine.Events.UnityAction action)
         {
-            Button plate = TradeSeal(parent, ready, action);
-            ResizePlate(plate, 130f, 44f);
+            Button plate = TradePlate(parent, ready, action, QuietSellWidth);
+            var element = plate.GetComponent<LayoutElement>();
+            element.preferredWidth = QuietSellWidth;
+            element.minWidth = QuietSellWidth;
+            element.preferredHeight = QuietSellHeight;
+            element.minHeight = QuietSellHeight;
+            element.flexibleWidth = 0f;
+            plate.GetComponent<RectTransform>().sizeDelta = new Vector2(QuietSellWidth, QuietSellHeight);
+            ButtonSkin.Fit(plate);
             PaintLock(plate, live, ready, reason);
             PaintTrade(plate);
             quietBuys.Add(plate);

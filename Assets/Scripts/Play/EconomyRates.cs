@@ -31,6 +31,11 @@ namespace Caravans.Play
             get { return GameConfig.Prices.merchantSpread; }
         }
 
+        public static float TavernPayRate
+        {
+            get { return GameConfig.Prices.tavernPayRate; }
+        }
+
         public static float ProductionScale
         {
             get { return GameConfig.Prices.productionScale; }

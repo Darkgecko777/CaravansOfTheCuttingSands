@@ -71,7 +71,7 @@ namespace Caravans.Play
                 townLayoutRetry = true;
             }
             float travelH = 1080f - TopBarHeight;
-            float midH = travelH - DockHeight - LocationGap * 2f;
+            float midH = travelH - DockHeight - BarGap * 2f;
             float mapW = Mathf.Max(8f, midH) * RoadPath.Aspect;
             float rowW = GatesPanelWidth + LocationGap + mapW;
             float rowLeft = Mathf.Max(0f, (bodyW - rowW) * 0.5f);

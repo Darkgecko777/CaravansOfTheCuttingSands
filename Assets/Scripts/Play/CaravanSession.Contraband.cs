@@ -79,8 +79,44 @@ namespace Caravans.Play
 
         int TavernPay(PlaceId place, GoodId good, int stock, float integrity)
         {
-            int gross = GrossFromStock(place, good, stock, integrity, EconomyRates.MerchantSpread);
-            return Mathf.Max(0, RoundHalfUp(gross * 1.25f));
+            int average = LegalAskAverage(good);
+            float ease = TavernEase(stock);
+            float pay = average * EconomyRates.TavernPayRate * ease * Mathf.Clamp01(integrity);
+            return Mathf.Max(0, RoundHalfUp(pay));
+        }
+
+        int LegalAskAverage(GoodId good)
+        {
+            int sum = 0;
+            int count = 0;
+            int fallbackSum = 0;
+            int fallbackCount = 0;
+            for (int i = 0; i < WorldIds.PlaceCount; i++)
+            {
+                var place = (PlaceId)i;
+                if (EconomyCatalog.IsContraband(place, good))
+                    continue;
+                int ask = BuyCost(place, good);
+                fallbackSum += ask;
+                fallbackCount++;
+                if (StockOf(place, good) <= 0)
+                    continue;
+                sum += ask;
+                count++;
+            }
+
+            if (count > 0)
+                return Mathf.Max(1, Mathf.RoundToInt(sum / (float)count));
+            if (fallbackCount > 0)
+                return Mathf.Max(1, Mathf.RoundToInt(fallbackSum / (float)fallbackCount));
+            return 1;
+        }
+
+        static float TavernEase(int stock)
+        {
+            if (stock < 0)
+                stock = 0;
+            return 1f / (1f + 0.04f * stock);
         }
 
         void InspectOnArrival()

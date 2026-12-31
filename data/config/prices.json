@@ -4,6 +4,7 @@
   "emptyMultiplier": 2,
   "fullMultiplier": 0.5,
   "merchantSpread": 0.15,
+  "tavernPayRate": 1.8,
   "productionScale": 1,
   "waterBasePrice": 6,
   "waterWeight": 2,

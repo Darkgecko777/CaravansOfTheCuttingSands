@@ -19,6 +19,7 @@ namespace Caravans.Play
         // Scene art overlaps the hide bar's lower edge so the town grain shows past the trim.
         const float SceneTuck = 8f;
         const float LocationGap = 8f;
+        const float BarGap = 5f;
         const float GatesPanelWidth = 450f;
         const float CaravanPanelWidth = 500f;
         const float QuietPanelWidth = 580f;
@@ -601,8 +602,8 @@ namespace Caravans.Play
             townBody = Child(dock, "Body");
             townBody.anchorMin = Vector2.zero;
             townBody.anchorMax = Vector2.one;
-            townBody.offsetMin = new Vector2(LocationGap, DockHeight + LocationGap);
-            townBody.offsetMax = new Vector2(-LocationGap, -LocationGap);
+            townBody.offsetMin = new Vector2(LocationGap, DockHeight + BarGap);
+            townBody.offsetMax = new Vector2(-LocationGap, -BarGap);
             var body = townBody;
 
             marketPage = BuildMarket(body);
@@ -913,9 +914,9 @@ namespace Caravans.Play
             infoLayout.childControlHeight = true;
             infoLayout.childForceExpandWidth = true;
             infoLayout.childForceExpandHeight = false;
-            var infoFit = gatesInfo.gameObject.AddComponent<ContentSizeFitter>();
-            infoFit.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            infoFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var infoFit = gatesInfo.gameObject.AddComponent<LayoutElement>();
+            infoFit.preferredHeight = 36f;
+            infoFit.minHeight = 36f;
             outlookText = Body(gatesInfo, UiType.Body, TextAlignmentOptions.Center);
             outlookText.color = Ink;
             outlookFit = outlookText.gameObject.AddComponent<LayoutElement>();
@@ -4233,12 +4234,27 @@ namespace Caravans.Play
 
         void FitOutlook()
         {
+            Canvas.ForceUpdateCanvases();
             FitGatesLine(outlookText, outlookFit);
             FitGatesLine(weatherPredictText, null);
             FitGatesLine(weatherChangeText, null);
             FitGatesLine(travelTimeText, null);
             if (gatesInfo != null)
+            {
+                var infoFit = gatesInfo.GetComponent<LayoutElement>();
+                if (infoFit == null)
+                    infoFit = gatesInfo.gameObject.AddComponent<LayoutElement>();
+                // A set preferred height wins over the layout group, so clear it before measuring the lines.
+                infoFit.preferredHeight = -1f;
+                infoFit.minHeight = -1f;
                 LayoutRebuilder.ForceRebuildLayoutImmediate(gatesInfo);
+                float height = LayoutUtility.GetPreferredHeight(gatesInfo);
+                if (height < 36f)
+                    height = 36f;
+                infoFit.preferredHeight = height;
+                infoFit.minHeight = height;
+            }
+
             if (gatesColumn != null)
                 LayoutRebuilder.ForceRebuildLayoutImmediate(gatesColumn);
         }
@@ -4247,16 +4263,26 @@ namespace Caravans.Play
         {
             if (line == null || !line.gameObject.activeSelf)
                 return;
-            float width = line.rectTransform.rect.width;
-            if (width < 200f)
-                width = GatesPanelRight - FrameGap - 32f;
-            float height = Mathf.Ceil(line.GetPreferredValues(line.text, width, 0f).y);
+            line.textWrappingMode = TextWrappingModes.Normal;
+            line.overflowMode = TextOverflowModes.Overflow;
+            float width = GatesInfoTextWidth();
+            float height = Mathf.Ceil(line.GetPreferredValues(line.text ?? string.Empty, width, 0f).y);
+            float lineHeight = UiType.Body * 1.3f;
+            if (height < lineHeight)
+                height = lineHeight;
             if (fit == null)
                 fit = line.GetComponent<LayoutElement>();
             if (fit == null)
                 fit = line.gameObject.AddComponent<LayoutElement>();
             fit.preferredHeight = height;
             fit.minHeight = height;
+        }
+
+        float GatesInfoTextWidth()
+        {
+            if (gatesInfo != null && gatesInfo.rect.width > 80f)
+                return Mathf.Max(80f, gatesInfo.rect.width - 32f);
+            return Mathf.Max(80f, GatesPanelWidth - 16f - 32f);
         }
 
         string NextCampLine()
@@ -4679,7 +4705,7 @@ namespace Caravans.Play
             }
 
             float travelH = 1080f - TopBarHeight;
-            float midH = travelH - DockHeight - LocationGap * 2f;
+            float midH = travelH - DockHeight - BarGap * 2f;
             float mapH = Mathf.Max(8f, midH);
             float mapW = mapH * RoadPath.Aspect;
             float rowW = GatesPanelWidth + LocationGap + mapW;
@@ -4688,8 +4714,8 @@ namespace Caravans.Play
             float mapLeft = rowLeft + GatesPanelWidth + LocationGap;
             mapFrame.anchorMin = Vector2.zero;
             mapFrame.anchorMax = Vector2.one;
-            mapFrame.offsetMin = new Vector2(mapLeft, DockHeight + LocationGap);
-            mapFrame.offsetMax = new Vector2(mapLeft + mapW - 1920f, -LocationGap);
+            mapFrame.offsetMin = new Vector2(mapLeft, DockHeight + BarGap);
+            mapFrame.offsetMax = new Vector2(mapLeft + mapW - 1920f, -BarGap);
         }
 
         void UpdateRoute()

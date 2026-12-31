@@ -162,7 +162,7 @@ namespace Caravans.FrontDoor
         }
 
         // Bone caps stay in proportion. The trim tiles along the width, and the bone shaft tiles down the height.
-        // The grain is a child under the border, so the bone frame draws on top of the fill.
+        // The grain fills the whole bar under the border, so the bone frame draws on top of the fill.
         public static void HideBar(Image image, float height)
         {
             if (image == null)
@@ -227,16 +227,7 @@ namespace Caravans.FrontDoor
             bottom += 8f;
         }
 
-        // Fill runs up to the bone caps and the studded trim. The frame leather stays hidden, so the tiled hide is one grain.
-        static void HideBarFillInset(float height, out float left, out float right, out float top, out float bottom)
-        {
-            float scale = height > 1f ? height / 187f : 1f;
-            left = 52f * scale;
-            right = 52f * scale;
-            top = 40f * scale;
-            bottom = 37f * scale;
-        }
-
+        // One tiled hide fills the whole bar behind the bone border. Grain size stays at 1.
         static void HideBarFill(RectTransform frame, float height)
         {
             Transform existing = frame.Find("Fill");
@@ -262,9 +253,8 @@ namespace Caravans.FrontDoor
             fillRt.SetAsFirstSibling();
             fillRt.anchorMin = Vector2.zero;
             fillRt.anchorMax = Vector2.one;
-            HideBarFillInset(height, out float left, out float right, out float top, out float bottom);
-            fillRt.offsetMin = new Vector2(left, bottom);
-            fillRt.offsetMax = new Vector2(-right, -top);
+            fillRt.offsetMin = Vector2.zero;
+            fillRt.offsetMax = Vector2.zero;
             Sprite hide = FrontArt.HideFill();
             fill.sprite = hide;
             fill.type = hide != null ? Image.Type.Tiled : Image.Type.Simple;
