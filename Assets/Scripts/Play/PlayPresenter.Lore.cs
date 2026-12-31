@@ -944,9 +944,8 @@ namespace Caravans.Play
             }
             LoreBookFile.Good row = GameConfig.LoreGood(good);
             string entry = row == null || string.IsNullOrEmpty(row.text) ? "" : row.text;
-            string lore = EconomyCatalog.GoodsLore(good);
-            if (!string.IsNullOrEmpty(lore) && entry.IndexOf(lore, System.StringComparison.Ordinal) < 0)
-                entry = entry.Length == 0 ? lore : entry + "\n\n" + lore;
+            if (entry.Length == 0)
+                entry = EconomyCatalog.GoodsLore(good) ?? "";
             loreBody.text = entry;
             loreBodyHost.gameObject.SetActive(loreBody.text.Length > 0);
             ShowLorePlate(good);
