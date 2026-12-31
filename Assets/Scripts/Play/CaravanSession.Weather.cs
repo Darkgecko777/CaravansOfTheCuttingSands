@@ -598,10 +598,10 @@ namespace Caravans.Play
 
         static void AddHurt(System.Collections.Generic.List<string> parts, string type, WeatherKind kind)
         {
-            float factor = WeatherFactor(type, kind);
-            if (factor <= 1.0001f)
+            float rate = WeatherFactor(type, kind);
+            if (rate <= 0.0000001f)
                 return;
-            parts.Add(type + " goods (×" + FactorLabel(factor) + ")");
+            parts.Add(type + " goods");
         }
 
         string CarriedHurt(WeatherKind kind)
@@ -613,7 +613,7 @@ namespace Caravans.Play
                 if (CargoOf(id) <= 0)
                     continue;
                 string type = EconomyCatalog.DecayTypeOf(id).ToString();
-                if (WeatherFactor(type, kind) <= 1.0001f)
+                if (WeatherFactor(type, kind) <= 0.0000001f)
                     continue;
                 names.Add(GoodName(id));
             }
@@ -636,7 +636,7 @@ namespace Caravans.Play
         {
             DecayFile file = GameConfig.Decay;
             if (file == null || file.rows == null)
-                return 1f;
+                return 0f;
             string key = type + "|" + kind;
             for (int i = 0; i < file.rows.Length; i++)
             {
@@ -645,7 +645,7 @@ namespace Caravans.Play
                     return row.value;
             }
 
-            return 1f;
+            return 0f;
         }
 
         static string FactorLabel(float factor)

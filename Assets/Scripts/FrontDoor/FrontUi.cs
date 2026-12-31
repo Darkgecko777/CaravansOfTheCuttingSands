@@ -711,8 +711,6 @@ namespace Caravans.FrontDoor
         public const string Encounter = "encounter";
         public const string Arrive = "arrive";
         public const string Decay = "gesh-decay";
-        public const string TownGoods = "gesh-town-goods";
-        public const string Night = "gesh-night";
         public const string Weather = "gesh-weather";
         public const string Stables = "gesh-stables";
         public const string Tavern = "gesh-tavern";
@@ -727,7 +725,7 @@ namespace Caravans.FrontDoor
         public static readonly string[] Ids =
         {
             Intro, BuyGates, BuyMarket, Route, Depart, Pace, Supplies, Camp, Encounter, Arrive,
-            Decay, TownGoods, Night, Weather, Stables, Tavern, Contraband, Haggle, Actions,
+            Decay, Weather, Stables, Tavern, Contraband, Haggle, Actions,
             Swift, Hire, SarnFirst, SarnAll
         };
 
@@ -741,8 +739,8 @@ namespace Caravans.FrontDoor
         public const string RouteLetter = "Pick a road on the map to light it up. Kaleth is the short hop from here.\nGesh";
         public const string DepartBody = "Top up your skins and ration bag here if they're low. When you press Embark, you leave straight away.";
         public const string DepartLetter = "Top up your skins and ration bag at the Gates if they're low. When you press Embark, you leave straight away.\nGesh";
-        public const string PaceBody = "Steady is the normal pace.";
-        public const string PaceLetter = "Steady is the normal pace.\nGesh";
+        public const string PaceBody = "The caravan keeps one road speed. 1×, 2×, and 4× only change how fast the hours pass.";
+        public const string PaceLetter = "The caravan keeps one road speed. 1×, 2×, and 4× only change how fast the hours pass.\nGesh";
         public const string SuppliesBody = "The bar above shows how many days of water and food you have left in your skins and ration bag.";
         public const string SuppliesLetter = "The bar on the road screen shows how many days of water and food you have left in your skins and ration bag.\nGesh";
         public const string CampBody = "Action points refill when you rest in a town, once per visit.";
@@ -751,14 +749,10 @@ namespace Caravans.FrontDoor
         public const string EncounterLetter = "Something's happened on the road. Read the card and pick what to do.\nGesh";
         public const string ArriveBody = "You're in. Sell what you carried at the Market. Goods sell for more where they're scarce than where they're plentiful.";
         public const string ArriveLetter = "You've arrived. Sell what you carried at the Market. Goods sell for more where they're scarce than where they're plentiful.\nGesh";
-        public const string DecayBody = "Most goods lose condition on the road, and the worse their condition, the less they sell for. Different goods spoil in different weather, so check a good before you buy it.";
-        public const string DecayLetter = "Most goods lose condition on the road, and the worse their condition, the less they sell for. Different goods spoil in different weather, so check a good before you buy it.\nGesh";
-        public const string TownGoodsBody = "Goods in your packs lose condition more slowly while you're in a town than on the road.";
-        public const string TownGoodsLetter = "Goods in your packs lose condition more slowly while you're in a town than on the road.\nGesh";
-        public const string NightBody = "At night the weather does half as much harm and your cargo ages more slowly, but bandits are half again as likely.";
-        public const string NightLetter = "At night the weather does half as much harm and your cargo ages more slowly, but bandits are half again as likely.\nGesh";
-        public const string WeatherBody = "Weather affects your cargo and your water. Heat makes you go through your skins faster, and wind and sandstorms damage some goods.";
-        public const string WeatherLetter = "Weather affects your cargo and your water. Heat makes you go through your skins faster, and wind and sandstorms damage some goods.\nGesh";
+        public const string DecayBody = "Goods only lose condition in bad weather, and some places make it worse. The worse a good's condition, the less it sells for, so check which weather hurts it before you buy.";
+        public const string DecayLetter = "Goods only lose condition in bad weather, and some places make it worse. The worse a good's condition, the less it sells for, so check which weather hurts it before you buy.\nGesh";
+        public const string WeatherBody = "Weather affects your cargo and your water. Heat makes you go through your skins faster, and each kind of weather damages certain goods. If the weather turns on the road, you can spend actions to protect your cargo.";
+        public const string WeatherLetter = "Weather affects your cargo and your water. Heat makes you go through your skins faster, and each kind of weather damages certain goods. If the weather turns on the road, you can spend actions to protect your cargo.\nGesh";
         public const string StablesBody = "A bigger mount carries more, but it also drinks and eats more every day, so fill your skins and ration bag to match.";
         public const string StablesLetter = "A bigger mount carries more, but it also drinks and eats more every day, so fill your skins and ration bag to match.\nGesh";
         public const string TavernBody = "Spend time in a town's tavern and you'll learn more about the place. What you learn goes into your Lore Book.";
@@ -853,16 +847,6 @@ namespace Caravans.FrontDoor
             {
                 spoken = DecayBody;
                 written = DecayLetter;
-            }
-            else if (id == TownGoods)
-            {
-                spoken = TownGoodsBody;
-                written = TownGoodsLetter;
-            }
-            else if (id == Night)
-            {
-                spoken = NightBody;
-                written = NightLetter;
             }
             else if (id == Weather)
             {

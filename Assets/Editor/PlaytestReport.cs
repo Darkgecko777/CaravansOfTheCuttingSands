@@ -47,12 +47,13 @@ public sealed class PlaytestReport
     public void WriteSummary(bool finished, int runsPerStyle, int maxDays, string note)
     {
         var text = new StringBuilder();
-        text.AppendLine("# Playtest bots v4, 31 December 2026");
+        text.AppendLine("# Playtest bots v5, 31 December 2026");
         text.AppendLine();
         text.AppendLine(finished ? "The batch finished." : "The batch is still writing. This summary covers the runs finished so far.");
         text.AppendLine();
         WriteCompare(text);
         WriteFindings(text);
+        WriteV5(text);
         text.AppendLine();
         text.AppendLine("Runs recorded: " + runs.Count + ". Target per style: " + runsPerStyle + ". Day cap: " + maxDays + ".");
         text.AppendLine("Seeds are 1001-1100 greedy, 2001-2100 cautious, 3001-3100 reckless, 4001-4100 smuggler, and 5001-5100 Sarn.");
@@ -462,9 +463,29 @@ public sealed class PlaytestReport
         }
 
         loads.Sort();
+        var slots = new List<int>();
+        var weights = new List<int>();
+        for (int i = 0; i < runs.Count; i++)
+        {
+            PlaytestWatch watch = runs[i].Watch;
+            if (watch == null)
+                continue;
+            for (int d = 0; d < watch.LoadSlots.Count; d++)
+                slots.Add(watch.LoadSlots[d]);
+            for (int d = 0; d < watch.LoadWeights.Count; d++)
+                weights.Add(watch.LoadWeights[d]);
+        }
+
+        slots.Sort();
+        weights.Sort();
         text.AppendLine("Typical load, median distinct goods aboard at departure: "
             + (loads.Count == 0 ? "none" : Percentile(loads, 0.5f).ToString(CultureInfo.InvariantCulture))
             + ".");
+        text.AppendLine("Median cargo fill at departure: "
+            + (slots.Count == 0 ? "none" : Percentile(slots, 0.5f).ToString(CultureInfo.InvariantCulture))
+            + " slots and "
+            + (weights.Count == 0 ? "none" : Percentile(weights, 0.5f).ToString(CultureInfo.InvariantCulture))
+            + " weight.");
         text.AppendLine();
         text.AppendLine("Units bought by the player bots:");
         text.AppendLine();
@@ -836,7 +857,7 @@ public sealed class PlaytestReport
             if (end < 0)
                 break;
             string id = json.Substring(start, end - start);
-            if (id.StartsWith("TE-") || id.StartsWith("SR-"))
+            if (!string.IsNullOrEmpty(id))
                 ids.Add(id);
             at = end + 1;
         }
@@ -871,11 +892,98 @@ public sealed class PlaytestReport
         return ids;
     }
 
+    void WriteV5(StringBuilder text)
+    {
+        text.AppendLine("## Events by trigger");
+        text.AppendLine();
+        int weather = 0;
+        int biome = 0;
+        int transition = 0;
+        int rival = 0;
+        int scripted = 0;
+        var seen = new Dictionary<string, int>();
+        for (int i = 0; i < runs.Count; i++)
+        {
+            weather += runs[i].TriggerWeather;
+            biome += runs[i].TriggerBiome;
+            transition += runs[i].TriggerTransition;
+            rival += runs[i].TriggerRival;
+            scripted += runs[i].TriggerScripted;
+            CountSet(seen, runs[i].Events);
+        }
+
+        text.AppendLine("Weather cards: " + weather + ". Biome cards: " + biome
+            + ". Transition cards: " + transition + ". Rival cards: " + rival
+            + ". Scripted cards: " + scripted + ".");
+        text.AppendLine();
+        WriteMissing(text, "Events never drawn", seen, EventIds());
+
+        text.AppendLine("## Decay guards and decay loss");
+        text.AppendLine();
+        int guard0 = 0;
+        int guard1 = 0;
+        int guard2 = 0;
+        var decay = new List<int>();
+        for (int i = 0; i < runs.Count; i++)
+        {
+            guard0 += runs[i].Guard0;
+            guard1 += runs[i].Guard1;
+            guard2 += runs[i].Guard2;
+            decay.Add(runs[i].DecayCoinLost);
+        }
+
+        decay.Sort();
+        text.AppendLine("Decay guards bought: 0 AP " + guard0 + ", 1 AP " + guard1 + ", 2 AP " + guard2 + ".");
+        text.AppendLine("Coin lost to decay per run: median "
+            + (decay.Count == 0 ? "none" : Percentile(decay, 0.5f).ToString(CultureInfo.InvariantCulture))
+            + ", 90th percentile "
+            + (decay.Count == 0 ? "none" : Percentile(decay, 0.9f).ToString(CultureInfo.InvariantCulture))
+            + ".");
+        text.AppendLine();
+
+        text.AppendLine("## Mount buys");
+        text.AppendLine();
+        string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
+        for (int s = 0; s < styles.Length; s++)
+        {
+            int buys = 0;
+            var mounts = new Dictionary<string, int>();
+            for (int i = 0; i < runs.Count; i++)
+            {
+                if (runs[i].Style != styles[s])
+                    continue;
+                if (runs[i].MountCoin > 0)
+                    buys++;
+                CountSet(mounts, runs[i].Mounts);
+            }
+
+            text.Append("- " + styles[s] + ": " + buys + " runs bought a mount");
+            if (mounts.Count == 0)
+                text.AppendLine(".");
+            else
+            {
+                text.Append(". Owned: ");
+                bool first = true;
+                foreach (KeyValuePair<string, int> pair in mounts)
+                {
+                    if (!first)
+                        text.Append(", ");
+                    first = false;
+                    text.Append(pair.Key + " " + pair.Value);
+                }
+
+                text.AppendLine(".");
+            }
+        }
+
+        text.AppendLine();
+    }
+
     void WriteCompare(StringBuilder text)
     {
-        text.AppendLine("## v3 and v4");
+        text.AppendLine("## v4 and v5");
         text.AppendLine();
-        V2Snap v2 = ReadPriorSnap("Playtest_Dec30_v3");
+        V2Snap v2 = ReadPriorSnap("Playtest_Dec31_v4");
         List<int> gaps = AllGaps();
         List<int> profits = AllProfits();
         List<int> buyout = AllBuyoutDays();
@@ -884,7 +992,7 @@ public sealed class PlaytestReport
         profits.Sort();
         buyout.Sort();
         flood.Sort();
-        text.AppendLine("| Measure | v3 | v4 |");
+        text.AppendLine("| Measure | v4 | v5 |");
         text.AppendLine("| --- | --- | --- |");
         text.AppendLine("| neighbouring buy-price gap, median | " + v2.GapMedian + " | " + DayPct(gaps, 0.5f) + " |");
         text.AppendLine("| neighbouring buy-price gap, 90th percentile | " + v2.GapP90 + " | " + DayPct(gaps, 0.9f) + " |");
@@ -895,10 +1003,10 @@ public sealed class PlaytestReport
         text.AppendLine("| shelf recovery days after a sale, 90th percentile | " + v2.SaleP90 + " | " + DayPct(flood, 0.9f) + " |");
         text.AppendLine("| rival units moved per day | " + v2.RivalPerDay + " | " + RivalPerDayText() + " |");
         text.AppendLine();
-        text.AppendLine("| Style | v3 deaths | v4 deaths | v3 broke | v4 broke | v3 coin d10 | v4 coin d10 | v3 coin d25 | v4 coin d25 |");
+        text.AppendLine("| Style | v4 deaths | v5 deaths | v4 broke | v5 broke | v4 coin d10 | v5 coin d10 | v4 coin d25 | v5 coin d25 |");
         text.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- | --- |");
         string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
-        List<V1Row> prior = ReadPrior("Playtest_Dec30_v3");
+        List<V1Row> prior = ReadPrior("Playtest_Dec31_v4");
         for (int s = 0; s < styles.Length; s++)
         {
             string style = styles[s];

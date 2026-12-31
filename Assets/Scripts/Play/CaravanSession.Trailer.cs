@@ -333,9 +333,9 @@ namespace Caravans.Play
                         return false;
                     if (!ShotDepartPaused(PlaceId.Draven))
                         return false;
-                    ChooseRoadPace(RoadPace.Rush);
+                    ResumeRoad();
                     ShotEncounter("CA-03");
-                    return GuardHired && ChosenPace == RoadPace.Rush && EncounterId == "CA-03" && CargoCount == 3;
+                    return GuardHired && EncounterId == "CA-03" && CargoCount == 3;
                 case "14_sandstorm_in":
                     if (!TrailerOpenLeg(PlaceId.Draven, 2, 0.20f, 2, 11f))
                         return false;
@@ -346,12 +346,10 @@ namespace Caravans.Play
                     if (!TrailerArmRushLoss())
                         return false;
                     string result = TrailerResolveTone(0, false);
-                    if (string.IsNullOrEmpty(result) || result.IndexOf("The rush cost you one", System.StringComparison.Ordinal) < 0)
-                        return false;
-                    if (RoadNoteCount < 1)
+                    if (string.IsNullOrEmpty(result))
                         return false;
                     ShotDockAt(PlaceId.Draven);
-                    return !Traveling && RoadNoteCount >= 1;
+                    return !Traveling;
                 case "18_rank_up":
                     return TrailerArmRank();
                 case "19_tavern_map_piece":
@@ -734,7 +732,7 @@ namespace Caravans.Play
             FillKit();
             if (!TrailerParkClear())
                 return false;
-            ChooseRoadPace(RoadPace.Steady);
+            ResumeRoad();
             if (!DepartTo(dest))
                 return false;
             ChoosePace(pace);
@@ -858,7 +856,7 @@ namespace Caravans.Play
                 return false;
             if (!ShotDepartPaused(PlaceId.Draven))
                 return false;
-            ChooseRoadPace(RoadPace.Rush);
+            ResumeRoad();
             int best = 0;
             int value = -1;
             for (int i = 0; i < CargoCount; i++)
@@ -875,7 +873,7 @@ namespace Caravans.Play
             if (openCard)
                 ShotEncounter("CA-04");
             bool card = !openCard || EncounterId == "CA-04";
-            return ChosenPace == RoadPace.Rush && !GuardHired && card && CargoCount == 4 && rushCargoIndex == best && EncounterPending == openCard;
+            return !GuardHired && card && CargoCount == 4 && rushCargoIndex == best && EncounterPending == openCard;
         }
 
         // Trailer remake, editor-only.
@@ -921,7 +919,7 @@ namespace Caravans.Play
                 return false;
             FillKit();
             TrailerSetClock(day, hour);
-            ChooseRoadPace(RoadPace.Steady);
+            ResumeRoad();
             if (!DepartTo(dest))
                 return false;
             ChoosePace(1);

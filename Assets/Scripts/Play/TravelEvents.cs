@@ -43,8 +43,8 @@ namespace Caravans.Play
             odds = Read<TravelOddsFile>("travel_event_odds.json");
             if (odds == null || odds.rows == null)
                 throw new InvalidOperationException("travel_event_odds.json did not parse.");
-            if (odds.schemaVersion != 1)
-                throw new InvalidOperationException("travel_event_odds.json schemaVersion must be 1.");
+            if (odds.schemaVersion != 2)
+                throw new InvalidOperationException("travel_event_odds.json schemaVersion must be 2.");
             segments = Read<TravelSegmentsFile>("travel_segments.json");
             loaded = true;
         }
@@ -129,13 +129,40 @@ namespace Caravans.Play
             return 1f;
         }
 
-        public static float NightCategoryOdds(string category)
+        public static float WeatherFlipOdds
         {
-            EnsureLoaded();
-            TravelOddsRow row = Row("nightCategory", category);
-            if (row == null || row.odds <= 0f)
-                return 1f;
-            return row.odds;
+            get
+            {
+                EnsureLoaded();
+                return odds.weatherFlipOdds > 0f ? odds.weatherFlipOdds : 1f;
+            }
+        }
+
+        public static float BiomeChangeOdds
+        {
+            get
+            {
+                EnsureLoaded();
+                return odds.biomeChangeOdds > 0f ? odds.biomeChangeOdds : 0.5f;
+            }
+        }
+
+        public static float TransitionShare
+        {
+            get
+            {
+                EnsureLoaded();
+                return odds.transitionShare > 0f ? odds.transitionShare : 0.5f;
+            }
+        }
+
+        public static float RivalMeetingOdds
+        {
+            get
+            {
+                EnsureLoaded();
+                return odds.rivalMeetingOdds > 0f ? odds.rivalMeetingOdds : 1f;
+            }
         }
 
         public static string Near(PlaceId from, PlaceId to, float fraction)
@@ -183,7 +210,7 @@ namespace Caravans.Play
                 if (prev != null && !string.Equals(terrain, prev, StringComparison.Ordinal))
                 {
                     bool seen = crossed != null && crossed.Contains(i);
-                    if (!seen && fraction <= acc + 0.0002f)
+                    if (!seen)
                     {
                         index = i;
                         boundary = acc;
@@ -200,10 +227,10 @@ namespace Caravans.Play
             return false;
         }
 
-        public static int BadShift(string pace, string time, string weather)
+        public static int BadShift(string weather)
         {
             EnsureLoaded();
-            int shift = RowShift("pace", pace) + RowShift("time", time) + RowShift("weather", weather);
+            int shift = RowShift("weather", weather);
             if (shift < 0)
                 shift = 0;
             return shift;
@@ -242,22 +269,16 @@ namespace Caravans.Play
             return Draw("biome", from, to, biome, fromTerrain, toTerrain, null, nearPlaces, hasFlag, cargoOk, drawn, random, true, mountTier);
         }
 
-        public static EncounterCard DrawMidpoint(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, int mountTier = 0)
+        public static EncounterCard DrawWeather(PlaceId from, PlaceId to, WeatherKind weather, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, int mountTier = 0)
         {
             EnsureLoaded();
-            return Draw("biome", from, to, biome, null, null, null, nearPlaces, hasFlag, cargoOk, drawn, random, false, mountTier);
+            return Draw("weather", from, to, biome, null, null, weather.ToString().ToLowerInvariant(), nearPlaces, hasFlag, cargoOk, drawn, random, false, mountTier);
         }
 
-        public static EncounterCard DrawWeather(PlaceId from, PlaceId to, WeatherKind weather, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, int mountTier = 0)
+        public static EncounterCard DrawRival(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, int mountTier = 0)
         {
             EnsureLoaded();
-            return Draw("weather", from, to, "", null, null, weather.ToString().ToLowerInvariant(), nearPlaces, hasFlag, cargoOk, drawn, random, false, mountTier);
-        }
-
-        public static EncounterCard DrawFog(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, int mountTier = 0)
-        {
-            EnsureLoaded();
-            return DrawFogWeather(from, to, biome, nearPlaces, hasFlag, cargoOk, drawn, random, mountTier);
+            return Draw("rival", from, to, biome, null, null, null, nearPlaces, hasFlag, cargoOk, drawn, random, false, mountTier);
         }
 
         public static int SegmentCount(PlaceId from, PlaceId to)
@@ -312,63 +333,21 @@ namespace Caravans.Play
             return order.Length - 1;
         }
 
-        static EncounterCard DrawFogWeather(PlaceId from, PlaceId to, string biome, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, int mountTier)
-        {
-            var ready = new List<EncounterCard>();
-            var weights = new List<float>();
-            float sum = 0f;
-            for (int i = 0; i < cards.Count; i++)
-            {
-                EncounterCard card = cards[i];
-                if (!string.Equals(card.status, "live", StringComparison.OrdinalIgnoreCase))
-                    continue;
-                TravelDraw draw = card.draw;
-                if (draw == null || string.IsNullOrEmpty(draw.trigger))
-                    continue;
-                if (!string.Equals(draw.trigger, "weather", StringComparison.OrdinalIgnoreCase))
-                    continue;
-                if (!Listed(draw.weather, "fog"))
-                    continue;
-                if (drawn != null && drawn.Contains(card.id))
-                    continue;
-                if (draw.biomes != null && draw.biomes.Length > 0 && !BiomePool(draw.biomes, biome))
-                    continue;
-                if (draw.nearPlaces != null && draw.nearPlaces.Length > 0 && !AnyListed(draw.nearPlaces, nearPlaces))
-                    continue;
-                if (!RoadOk(draw.requireRoads, from, to))
-                    continue;
-                if (!string.IsNullOrEmpty(draw.requireFlag) && (hasFlag == null || !hasFlag(draw.requireFlag)))
-                    continue;
-                if (!string.IsNullOrEmpty(draw.blockFlag) && hasFlag != null && hasFlag(draw.blockFlag))
-                    continue;
-                if (!CargoOk(draw.requiresCargoTypes, cargoOk))
-                    continue;
-                if (!EncounterCards.MountFits(card.mountTier, mountTier))
-                    continue;
-                float weight = draw.weight > 0f ? draw.weight : 1f;
-                ready.Add(card);
-                weights.Add(weight);
-                sum += weight;
-            }
-
-            if (ready.Count == 0 || sum <= 0f)
-                return null;
-            if (random == null)
-                random = new System.Random();
-            double roll = random.NextDouble() * sum;
-            float acc = 0f;
-            for (int i = 0; i < ready.Count; i++)
-            {
-                acc += weights[i];
-                if (roll < acc)
-                    return ready[i];
-            }
-
-            return ready[ready.Count - 1];
-        }
-
         static EncounterCard Draw(string trigger, PlaceId from, PlaceId to, string biome, string fromTerrain, string toTerrain, string weatherName, string[] nearPlaces, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, System.Random random, bool crossing, int mountTier)
         {
+            if (random == null)
+                random = new System.Random();
+            bool transitionsOnly = false;
+            bool poolOnly = false;
+            if (crossing && string.Equals(trigger, "biome", StringComparison.OrdinalIgnoreCase)
+                && HasTransition(from, to, fromTerrain, toTerrain, hasFlag, cargoOk, drawn, mountTier))
+            {
+                if (random.NextDouble() < TransitionShare)
+                    transitionsOnly = true;
+                else
+                    poolOnly = true;
+            }
+
             var ready = new List<EncounterCard>();
             var weights = new List<float>();
             float sum = 0f;
@@ -391,7 +370,17 @@ namespace Caravans.Play
                     {
                         bool match = transitionCard && TransitionOk(draw, fromTerrain, toTerrain);
                         bool pool = !transitionCard && BiomePool(draw.biomes, biome);
-                        if (!match && !pool)
+                        if (transitionsOnly)
+                        {
+                            if (!match)
+                                continue;
+                        }
+                        else if (poolOnly)
+                        {
+                            if (!pool)
+                                continue;
+                        }
+                        else if (!match && !pool)
                             continue;
                     }
                     else
@@ -405,6 +394,13 @@ namespace Caravans.Play
                 else if (string.Equals(trigger, "weather", StringComparison.OrdinalIgnoreCase))
                 {
                     if (!Listed(draw.weather, weatherName))
+                        continue;
+                    if (draw.biomes != null && draw.biomes.Length > 0 && !BiomePool(draw.biomes, biome))
+                        continue;
+                }
+                else if (string.Equals(trigger, "rival", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (draw.biomes != null && draw.biomes.Length > 0 && !BiomePool(draw.biomes, biome))
                         continue;
                 }
 
@@ -429,8 +425,6 @@ namespace Caravans.Play
 
             if (ready.Count == 0 || sum <= 0f)
                 return null;
-            if (random == null)
-                random = new System.Random();
             double roll = random.NextDouble() * sum;
             float acc = 0f;
             for (int i = 0; i < ready.Count; i++)
@@ -564,6 +558,38 @@ namespace Caravans.Play
                 && Enum.TryParse(road.Substring(dash + 1), false, out b);
         }
 
+        static bool HasTransition(PlaceId from, PlaceId to, string fromTerrain, string toTerrain, Func<string, bool> hasFlag, Func<string, bool> cargoOk, HashSet<string> drawn, int mountTier)
+        {
+            for (int i = 0; i < cards.Count; i++)
+            {
+                EncounterCard card = cards[i];
+                if (!string.Equals(card.status, "live", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                TravelDraw draw = card.draw;
+                if (draw == null || !string.Equals(draw.trigger, "biome", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (draw.transitions == null || draw.transitions.Length == 0)
+                    continue;
+                if (drawn != null && drawn.Contains(card.id))
+                    continue;
+                if (!TransitionOk(draw, fromTerrain, toTerrain))
+                    continue;
+                if (!RoadOk(draw.requireRoads, from, to))
+                    continue;
+                if (!string.IsNullOrEmpty(draw.requireFlag) && (hasFlag == null || !hasFlag(draw.requireFlag)))
+                    continue;
+                if (!string.IsNullOrEmpty(draw.blockFlag) && hasFlag != null && hasFlag(draw.blockFlag))
+                    continue;
+                if (!CargoOk(draw.requiresCargoTypes, cargoOk))
+                    continue;
+                if (!EncounterCards.MountFits(card.mountTier, mountTier))
+                    continue;
+                return true;
+            }
+
+            return false;
+        }
+
         static bool TransitionOk(TravelDraw draw, string fromTerrain, string toTerrain)
         {
             if (draw.transitions == null)
@@ -689,14 +715,10 @@ namespace Caravans.Play
         class TravelOddsFile
         {
             public int schemaVersion;
-            public float beatFirstHour;
-            public float beatEveryHours;
-            public float tellLeadHours;
-            public float oddsBase;
-            public float oddsFloor;
-            public float oddsCap;
-            public float transitionOdds;
-            public float campOdds;
+            public float weatherFlipOdds;
+            public float biomeChangeOdds;
+            public float transitionShare;
+            public float rivalMeetingOdds;
             public int badShiftCap;
             public TravelOddsRow[] rows;
         }

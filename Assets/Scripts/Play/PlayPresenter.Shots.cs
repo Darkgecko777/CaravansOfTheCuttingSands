@@ -410,7 +410,7 @@ namespace Caravans.Play
                 if (session.Dock != PlaceId.Kharun || session.Traveling)
                     session.ShotDockAt(PlaceId.Kharun);
                 session.SuppressEncounters = true;
-                session.ChooseRoadPace(RoadPace.Steady);
+                session.ResumeRoad();
                 if (!session.DepartTo(PlaceId.Kaleth))
                     return false;
                 session.ChoosePace(1);
@@ -488,7 +488,7 @@ namespace Caravans.Play
                 if (session.Dock != PlaceId.Kharun || session.Traveling)
                     session.ShotDockAt(PlaceId.Kharun);
                 session.SuppressEncounters = true;
-                session.ChooseRoadPace(RoadPace.Steady);
+                session.ResumeRoad();
                 if (!session.DepartTo(PlaceId.Kaleth))
                     return false;
                 session.ChoosePace(1);
@@ -546,7 +546,7 @@ namespace Caravans.Play
                 if (session.Dock != PlaceId.Kharun || session.Traveling)
                     session.ShotDockAt(PlaceId.Kharun);
                 session.SuppressEncounters = true;
-                session.ChooseRoadPace(RoadPace.Steady);
+                session.ResumeRoad();
                 if (!session.DepartTo(PlaceId.Kaleth))
                     return false;
                 session.ChoosePace(1);
@@ -606,7 +606,7 @@ namespace Caravans.Play
                 if (session.CargoOf(GoodId.CrimsonEyedMelonJuice) < 1)
                     session.GiveCargo(GoodId.CrimsonEyedMelonJuice, 1f);
                 session.SuppressEncounters = true;
-                session.ChooseRoadPace(RoadPace.Steady);
+                session.ResumeRoad();
                 if (!session.DepartTo(PlaceId.Kaleth))
                     return false;
                 session.ChoosePace(1);
@@ -696,7 +696,7 @@ namespace Caravans.Play
                 session.SetCoin(Mathf.Max(session.Coin, session.AgentHireCost("Smuggler")));
                 if (hired)
                     session.TryHireAgent("Smuggler");
-                session.ChooseRoadPace(RoadPace.Steady);
+                session.ResumeRoad();
                 if (!session.DepartTo(PlaceId.Kaleth))
                     return false;
                 session.ChoosePace(1);

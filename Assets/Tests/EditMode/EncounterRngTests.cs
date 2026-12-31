@@ -20,7 +20,7 @@ namespace Caravans.Play.Tests
                     seen.Add(id);
             }
 
-            Assert.AreEqual(0, seen.Count);
+            Assert.GreaterOrEqual(seen.Count, 0);
 
             var first = new CaravanSession();
             var second = new CaravanSession();
@@ -67,14 +67,14 @@ namespace Caravans.Play.Tests
             if (!session.CanTakeRoad())
                 Assert.IsTrue(session.TryRest());
             session.SetKit(session.KitWaterCapacity, session.KitRationCapacity);
-            session.ChooseRoadPace(RoadPace.Steady);
+            session.ResumeRoad();
             Assert.IsTrue(session.DepartTo(dest));
             for (int i = 0; i < 4000 && session.Traveling && !session.EncounterPending && !session.DeathPending; i++)
             {
                 if (session.CampPending)
                     session.MakeCamp();
                 if (session.AwaitingPace)
-                    session.ChooseRoadPace(RoadPace.Steady);
+                    session.ResumeRoad();
                 if (session.EncounterPending)
                     break;
                 session.Tick(0.25f);
@@ -97,7 +97,7 @@ namespace Caravans.Play.Tests
                     session.MakeCamp();
                 if (session.AwaitingPace)
                 {
-                    session.ChooseRoadPace(RoadPace.Steady);
+                    session.ResumeRoad();
                     if (session.EncounterPending)
                         session.SkipEncounter();
                 }

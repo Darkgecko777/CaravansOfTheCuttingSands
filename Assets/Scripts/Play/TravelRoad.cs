@@ -281,7 +281,7 @@ namespace Caravans.Play
             pendingLive = false;
             boundSession = session;
             if (boundSession != null)
-                boundSession.ChooseRoadPace(RoadPace.Steady);
+                boundSession.ResumeRoad();
             SetTimeIndex(0);
             if (bound != null)
                 chart = bound;

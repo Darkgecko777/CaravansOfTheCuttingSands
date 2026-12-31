@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "status": "Box proposal, Dec 29 2026, for the events and agents overhaul. schemaVersion 3: triggers are biome, weather or scripted; every card has three choices at 0, 1 and 2 AP and a card-level agent (smuggler, haggler, survivalist, none) that makes the 1 AP choice free. Not wired: the loader still requires schemaVersion 2.",
+  "status": "Box proposal, Dec 31 2026 (v3). State-change triggers: weather flip (always, with decayGuard), biome change (50%, with transitionShare), rival meeting (always), scripted (FU-01). Timed beats, camp, night, pace and patron systems removed.",
   "tokens": {
     "text": {
       "{mount}": "merchant's mount by tier: thrask | duzhu | pincer beast",
@@ -697,92 +697,6 @@
       "ffDefault": 0
     },
     {
-      "id": "TE-SF-04",
-      "source": "new",
-      "status": "live",
-      "kind": "weather",
-      "agent": "survivalist",
-      "severity": 2,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "Salt Thirst",
-      "scene": "Salt dust coats your lips and your {mount}'s mouth. Every swallow tastes of salt. You and your {mount} keep drinking, and the skins empty faster than the road goes by.",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "Salt Flats"
-        ],
-        "weight": 1.0,
-        "trigger": "biome"
-      },
-      "choices": [
-        {
-          "label": "Drink as little as you can",
-          "hint": "You save water, but your {mount} may give out.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "b1",
-              "weight": 60,
-              "tone": "good",
-              "result": "It's small sips and cracked lips, and your {mount} sulks, but you make it.",
-              "effects": {
-                "waterDays": -0.1
-              }
-            },
-            {
-              "key": "b2",
-              "weight": 40,
-              "tone": "bad",
-              "result": "Your {mount} lies down in the salt and won't get up. It takes a long time, and it licks the crust the whole time.",
-              "effects": {
-                "delayHours": 2,
-                "waterDays": -0.1
-              }
-            }
-          ]
-        },
-        {
-          "label": "Pour measured cups at set stops",
-          "hint": "You lose only a little water.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You stop at set times and pour one cup for yourself and one for your {mount}. Your {mount} grumbles, but the skins stay heavy.",
-              "effects": {
-                "waterDays": -0.1
-              }
-            }
-          ]
-        },
-        {
-          "label": "Rinse the salt off you and your {mount} and cover the skins",
-          "hint": "You lose no water.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You wipe the salt off your lips and your {mount}'s muzzle, and tie hides over the skins to keep them cool. Neither you nor your {mount} needs to drink more than usual."
-            }
-          ]
-        }
-      ],
-      "notes": "",
-      "scope": "launch",
-      "see": "happens",
-      "tell": "Salt dust cakes your lips and your {mount}'s mouth, and the skins are emptying fast.",
-      "tellVisual": "heat-haze (WeatherLook)",
-      "ffDefault": 0
-    },
-    {
       "id": "TE-BL-01",
       "source": "new",
       "status": "live",
@@ -1458,74 +1372,84 @@
         "weather": [
           "heat"
         ],
-        "weight": 1.5,
+        "weight": 1.0,
         "trigger": "weather"
       },
       "choices": [
         {
-          "label": "Keep moving through the heat",
-          "hint": "You lose water, and your food may age.",
+          "label": "Push on without shade",
+          "hint": "No cargo protection. You may lose water.",
           "skillMode": "none",
           "apCost": 0,
           "outcomes": [
             {
-              "key": "b1",
-              "weight": 60,
+              "key": "a1",
+              "weight": 55,
               "tone": "bad",
-              "result": "You don't stop. By the next halt, the water in your skins is as warm as blood.",
+              "result": "By the next rise, the water in your skins is warm and low, and the packs have baked in the sun.",
               "effects": {
-                "waterDays": -0.3
+                "waterDays": -0.5
               }
             },
             {
-              "key": "b2",
-              "weight": 40,
-              "tone": "bad",
-              "result": "The food packs sweat through the worst of it. By the time it cools, everything you can eat smells a day older.",
-              "effects": {
-                "waterDays": -0.3,
-                "ageDays": 1,
-                "ageTypes": [
-                  "Spoils",
-                  "Cracks"
-                ]
-              }
+              "key": "a2",
+              "weight": 45,
+              "tone": "neutral",
+              "result": "You keep your {mount} moving through the noon glare. The packs stay uncovered."
             }
           ]
         },
         {
-          "label": "Rig hides for shade and keep moving",
-          "hint": "You lose only a little water.",
+          "label": "Rig a quick hide canopy as you walk",
+          "hint": "Cuts Heat decay in half for this leg. Costs a little water.",
           "skillMode": "none",
           "apCost": 1,
           "outcomes": [
             {
-              "key": "c1",
+              "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You rig hides over the loads to shade your {mount} and keep it walking. You drink a little extra, but the food stays good.",
+              "result": "You rig hides over the frame and wet the edges from your skin. It cuts the heat on the load for the rest of the leg.",
               "effects": {
-                "waterDays": -0.15
+                "waterDays": -0.25,
+                "decayGuard": {
+                  "types": [
+                    "Spoils",
+                    "Cracks"
+                  ],
+                  "factor": 0.5,
+                  "scope": "leg"
+                }
               }
             }
           ]
         },
         {
-          "label": "Cover the food and the skins with wet hides",
-          "hint": "You lose no water, and your food stays good.",
+          "label": "Wrap the load in wet hides and re-seal the food",
+          "hint": "Protects Spoils and Cracks goods for this leg.",
           "skillMode": "none",
           "apCost": 2,
           "outcomes": [
             {
               "key": "a1",
               "weight": 100,
-              "tone": "neutral",
-              "result": "You wet some hides and lay them over the food packs and the water skins. The heat passes, and nothing spoils."
+              "tone": "good",
+              "result": "You wrap every perishable and dry-cracking pack in wet hides and press the resin seams shut. Your cargo holds through the heat.",
+              "effects": {
+                "decayGuard": {
+                  "types": [
+                    "Spoils",
+                    "Cracks"
+                  ],
+                  "factor": 0,
+                  "scope": "leg"
+                }
+              }
             }
           ]
         }
       ],
-      "notes": "",
+      "notes": "v3 Heat flip. decayGuard on Spoils and Cracks.",
       "scope": "launch",
       "see": "happens",
       "tell": "It's noon, and your {mount} casts the only shade in sight.",
@@ -2155,97 +2079,6 @@
       "tellVisual": "salt_pans"
     },
     {
-      "id": "TE-CO-03",
-      "source": "new",
-      "status": "live",
-      "kind": "weather",
-      "agent": "survivalist",
-      "severity": 2,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "Sea Fog",
-      "scene": "At first light, fog rolls in off the water and settles on the packs, wet and salty. You can taste it on your lips. By midday, all your food will be sweating in its wrappings.",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "Coast"
-        ],
-        "weight": 1.0,
-        "trigger": "weather",
-        "requiresCargoTypes": [
-          "Damp"
-        ],
-        "weather": [
-          "fog"
-        ]
-      },
-      "choices": [
-        {
-          "label": "Ride on and hope",
-          "hint": "Your damp goods may age.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "b1",
-              "weight": 60,
-              "tone": "bad",
-              "result": "The wet salt soaks into the wrappings. Before long, the damp goods have aged half a day.",
-              "effects": {
-                "ageDays": 0.5,
-                "ageTypes": [
-                  "damp"
-                ]
-              }
-            },
-            {
-              "key": "b2",
-              "weight": 40,
-              "tone": "good",
-              "result": "The fog lifts early, and the packs start to dry on the frame."
-            }
-          ]
-        },
-        {
-          "label": "Dry only the packs that need it",
-          "hint": "Your goods stay dry. Costs a day's rations.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You unwrap the wettest packs and hang their wrappings over the frame, leaving the rest wrapped. Once they're dry enough to travel, you pack them again. This costs you a day's rations.",
-              "effects": {
-                "rationDays": -1
-              }
-            }
-          ]
-        },
-        {
-          "label": "Wrap the damp goods in dry hides before the fog settles",
-          "hint": "Your goods stay dry, and you lose no ground.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You wrap the damp goods in dry hides and tie them shut before the fog gets into them. When the fog lifts, everything inside is still dry."
-            }
-          ]
-        }
-      ],
-      "notes": "",
-      "scope": "launch",
-      "see": "coming",
-      "tell": "Fog rolls in off the water and settles on the packs, wet and salty.",
-      "tellVisual": "TBD: sea-fog veil (or reuse WeatherLook haze)",
-      "ffDefault": 0
-    },
-    {
       "id": "TE-CO-04",
       "source": "new",
       "status": "live",
@@ -2298,7 +2131,7 @@
               "result": "The stink gets into everything you're carrying. After a while of cutting, your food smells of it for good.",
               "effects": {
                 "delayHours": 1,
-                "ageDays": 1
+                "integrityHit": 0.1
               }
             }
           ]
@@ -2361,183 +2194,10 @@
       "ffDefault": 0
     },
     {
-      "id": "TE-GN-01",
-      "source": "new",
-      "status": "live",
-      "kind": "hazard",
-      "agent": "survivalist",
-      "severity": 1,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "Leaking Seam",
-      "scene": "A seam in one of your water skins has split. Sand gets in with every lurch, and water gets out. From the dark patch down your {mount}'s side and the drip off its belly, it's been leaking since dawn.",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "any"
-        ],
-        "weight": 1.0,
-        "trigger": "biome"
-      },
-      "choices": [
-        {
-          "label": "Ride on and drink fast",
-          "hint": "You may lose a lot of water, or only a mouthful.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "b1",
-              "weight": 50,
-              "tone": "bad",
-              "result": "It leaks all day. By the time you stop, the skin is half full of sand and slaps empty against the frame.",
-              "effects": {
-                "waterDays": -0.4
-              }
-            },
-            {
-              "key": "b2",
-              "weight": 50,
-              "tone": "good",
-              "result": "Later the seam has swollen shut on its own. You only lose a mouthful.",
-              "effects": {
-                "waterDays": -0.05
-              }
-            }
-          ]
-        },
-        {
-          "label": "Stop and stitch it",
-          "hint": "You lose only a little water. Costs a day's rations.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You stitch the skin with Zar'Kun sinew and a bone needle. The seam holds, and you've kept most of the water. This costs you a day's rations.",
-              "effects": {
-                "rationDays": -1,
-                "waterDays": -0.1
-              }
-            }
-          ]
-        },
-        {
-          "label": "Move the water into other skins, then stitch the seam",
-          "hint": "You lose no water and no ground.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You pour what's left into the other skins, then stitch the split seam with Zar'Kun sinew. You lose no water, and the seam holds."
-            }
-          ]
-        }
-      ],
-      "notes": "",
-      "ffDefault": 0,
-      "scope": "launch",
-      "see": "happens",
-      "tell": "A wet patch is spreading on your {mount}'s side. A skin is leaking.",
-      "tellVisual": "none"
-    },
-    {
-      "id": "TE-GN-02",
-      "source": "new",
-      "status": "live",
-      "kind": "hazard",
-      "agent": "none",
-      "severity": 1,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "Snapped Lashing",
-      "scene": "A sinew lashing snaps with a crack. The load slides, and one pack is left hanging off your {mount}'s side by a single strap. Something inside it clinks with every step.",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "any"
-        ],
-        "weight": 1.0,
-        "trigger": "biome"
-      },
-      "choices": [
-        {
-          "label": "Hold it and ride on",
-          "hint": "It may hold, or the pack may fall.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "b1",
-              "weight": 55,
-              "tone": "good",
-              "result": "You ride to the next stop with one arm through the strap. It holds, and so does your shoulder, just about."
-            },
-            {
-              "key": "b2",
-              "weight": 45,
-              "tone": "bad",
-              "result": "The last strap snaps. The pack hits the ground, and the clinking stops.",
-              "effects": {
-                "cargo": [
-                  {
-                    "select": "random",
-                    "integrityHit": 0.25
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "label": "Stop and re-tie it",
-          "hint": "The pack is safe. Costs a day's rations.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You re-tie the whole load, pulling every knot twice. This costs you a day's rations.",
-              "effects": {
-                "rationDays": -1
-              }
-            }
-          ]
-        },
-        {
-          "label": "Tie it off to the frame and re-tie it as you walk",
-          "hint": "The pack is safe, and you lose no ground.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You tie the hanging pack off to the frame, then re-tie the lashing as you walk beside your {mount}. Nothing falls, and you keep your pace."
-            }
-          ]
-        }
-      ],
-      "notes": "",
-      "ffDefault": 0,
-      "scope": "launch",
-      "see": "happens",
-      "tell": "A lashing snaps, and one pack hangs by a single strap.",
-      "tellVisual": "none"
-    },
-    {
       "id": "TE-NT-02",
       "source": "new",
       "status": "live",
-      "kind": "night",
+      "kind": "hazard",
       "agent": "survivalist",
       "severity": 2,
       "skillTag": "",
@@ -2569,7 +2229,7 @@
               "key": "a2",
               "weight": 40,
               "tone": "bad",
-              "result": "The track ices over in the cold. You spend a long time leading your {mount} over frozen rock, one careful step at a time.",
+              "result": "The track ices over in the cold. You spend a long time leading your {mount} over frozen rock, one slow step at a time.",
               "effects": {
                 "delayHours": 2
               }
@@ -2605,106 +2265,11 @@
           ]
         }
       ],
-      "notes": "",
+      "notes": " Folded into biome pool in v3.",
       "scope": "launch",
       "see": "coming",
       "tell": "Frost stiffens the skins, and your {mount} shivers and groans.",
       "tellVisual": "frost_patches",
-      "ffDefault": 0
-    },
-    {
-      "id": "TE-NT-03",
-      "source": "new",
-      "status": "live",
-      "kind": "people",
-      "agent": "haggler",
-      "severity": 2,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "Ravik's Dark Stop",
-      "scene": "A lamp swings across the road, then another. Ravik's Ghorath caravan has stopped for the night without a fire showing, and they call out to you quietly: who travels this late, and why? Their stopping place smells of melon rind. They're already asking about prices.",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "any"
-        ],
-        "weight": 1.0,
-        "trigger": "biome"
-      },
-      "choices": [
-        {
-          "label": "Share their fire",
-          "hint": "You may get water, or lose a pack.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 75,
-              "tone": "good",
-              "result": "Ravik pours you water from his own skin and asks the price of everything you've seen since Kharûn. You tell him most of it.",
-              "effects": {
-                "waterDays": 0.25
-              }
-            },
-            {
-              "key": "a2",
-              "weight": 25,
-              "tone": "bad",
-              "result": "While you're talking, someone slips a pack off the back of your {mount}. Ravik's people say they saw nothing, and each of them tells you so, quietly.",
-              "effects": {
-                "cargo": [
-                  {
-                    "select": "random",
-                    "units": -1,
-                    "fallbackCoin": 15
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "label": "Sit with them and keep your packs close",
-          "hint": "You get water, and your packs stay safe.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You sit with them and keep your packs beside you. Ravik pours you water from his own skin, and nothing goes missing.",
-              "effects": {
-                "waterDays": 0.25
-              }
-            }
-          ]
-        },
-        {
-          "label": "Trade news of prices with Ravik",
-          "hint": "You get water, and Ravik fills your skins.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "good",
-              "result": "You trade news of prices with Ravik. He pours you water from his own skin, and his people fill your skins before you go.",
-              "effects": {
-                "waterDays": 0.5,
-                "fillKit": true
-              }
-            }
-          ]
-        }
-      ],
-      "notes": "",
-      "scope": "launch",
-      "see": "coming",
-      "tell": "A lamp swings across the road, then another. Someone at a dark stop calls out quietly.",
-      "tellVisual": "TBD: lamps at a stop",
       "ffDefault": 0
     },
     {
@@ -2726,170 +2291,89 @@
         "weather": [
           "sandstorm"
         ],
-        "weight": 1.5,
-        "trigger": "weather"
-      },
-      "choices": [
-        {
-          "label": "Keep moving",
-          "hint": "Sand may get into your food.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "b1",
-              "weight": 50,
-              "tone": "bad",
-              "result": "Sand gets into every food pack. It'll sell for less now, and it crunches.",
-              "effects": {
-                "cargo": [
-                  {
-                    "select": "food",
-                    "integrityHit": 0.15
-                  }
-                ]
-              }
-            },
-            {
-              "key": "b2",
-              "weight": 50,
-              "tone": "good",
-              "result": "You come out the far side rubbed raw, but you've lost nothing except a little skin."
-            }
-          ]
-        },
-        {
-          "label": "Stop and cover just the food",
-          "hint": "Your food stays clean. Costs a day's rations.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You find the torn wrapping by the sound, tie it shut and cover that side of the load. The food stays clean. This costs you a day's rations.",
-              "effects": {
-                "rationDays": -1
-              }
-            }
-          ]
-        },
-        {
-          "label": "Seal every food pack with resin as you go",
-          "hint": "Your food stays clean, and you lose no ground.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You find the torn wrapping by the sound and seal it, then smear resin over the seams of every food pack. The food stays clean, and you keep moving."
-            }
-          ]
-        }
-      ],
-      "notes": "",
-      "scope": "launch",
-      "see": "happens",
-      "tell": "The storm gets into your eyes, your teeth, the seams and the food.",
-      "tellVisual": "sandstorm (WeatherLook + music)",
-      "ffDefault": 0
-    },
-    {
-      "id": "TE-ST-02",
-      "source": "new",
-      "status": "live",
-      "kind": "weather",
-      "agent": "survivalist",
-      "severity": 2,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "Pack on the Wind",
-      "scene": "A gust off the crest hits like a punch. A pack tears off the frame and bounces away downwind, end over end, the lashings cracking every time it lands.",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "any"
-        ],
-        "weather": [
-          "wind",
-          "sandstorm"
-        ],
         "weight": 1.0,
         "trigger": "weather"
       },
       "choices": [
         {
-          "label": "Chase it down",
-          "hint": "You may get the pack back, or find it split open.",
+          "label": "Walk blind through the storm",
+          "hint": "No cargo protection. You may lose time and water.",
           "skillMode": "none",
           "apCost": 0,
           "outcomes": [
             {
               "key": "a1",
-              "weight": 70,
-              "tone": "good",
-              "result": "You run into the wind and drag it back scratched, but whole.",
+              "weight": 65,
+              "tone": "bad",
+              "result": "The storm drives sand into every seam and slows your {mount} to a crawl. You spend water clearing your eyes and mouth.",
               "effects": {
-                "delayHours": 1
+                "delayHours": 1.5,
+                "waterDays": -0.5
               }
             },
             {
               "key": "a2",
-              "weight": 30,
-              "tone": "bad",
-              "result": "Much later you find it split open on a rock, with half of it blown away.",
-              "effects": {
-                "delayHours": 2,
-                "cargo": [
-                  {
-                    "select": "random",
-                    "integrityHit": 0.35
-                  }
-                ]
-              }
+              "weight": 35,
+              "tone": "neutral",
+              "result": "You hold the track by feel, though the sand scours every uncovered pack."
             }
           ]
         },
         {
-          "label": "Rope up and go after it",
-          "hint": "You get the pack back undamaged. Costs a day's rations.",
+          "label": "Stop and smear resin over the torn seams",
+          "hint": "Cuts Sandstorm decay in half for this leg. Costs a day's rations.",
           "skillMode": "none",
           "apCost": 1,
           "outcomes": [
             {
-              "key": "b1",
+              "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You tie yourself to your {mount} with a long rope and go after it. Soon you're back, with the pack in your arms. This costs you a day's rations.",
+              "result": "You crouch beside your {mount} and press fresh resin into the worst seams. Half the grit stays out for the rest of the leg. This costs you a day's rations.",
               "effects": {
-                "rationDays": -1
+                "rationDays": -1,
+                "decayGuard": {
+                  "types": [
+                    "Fouls",
+                    "Cracks"
+                  ],
+                  "factor": 0.5,
+                  "scope": "leg"
+                }
               }
             }
           ]
         },
         {
-          "label": "Rope the pack and haul it back from your {mount}",
-          "hint": "You get the pack back undamaged, and lose no ground.",
+          "label": "Double-wrap and resin-seal the whole load",
+          "hint": "Protects Fouls and Cracks goods for this leg.",
           "skillMode": "none",
           "apCost": 2,
           "outcomes": [
             {
               "key": "a1",
               "weight": 100,
-              "tone": "neutral",
-              "result": "You tie a rope to the loose pack before it rolls far, and haul it back from the saddle. It comes back scratched, but whole, and you keep moving."
+              "tone": "good",
+              "result": "You fold spare hides over the packs and seal every overlap with resin. The storm hammers the outside and leaves your goods untouched.",
+              "effects": {
+                "decayGuard": {
+                  "types": [
+                    "Fouls",
+                    "Cracks"
+                  ],
+                  "factor": 0,
+                  "scope": "leg"
+                }
+              }
             }
           ]
         }
       ],
-      "notes": "'Let it go' only makes sense with a rumour clock running. Kept as a real option.",
+      "notes": "v3 Sandstorm flip. decayGuard on Fouls and Cracks.",
       "scope": "launch",
       "see": "happens",
-      "tell": "A gust hits like a punch, and a pack tears off the frame.",
-      "tellVisual": "wind-haze (WeatherLook)",
+      "tell": "The storm gets into your eyes, your teeth, the seams and the food.",
+      "tellVisual": "sandstorm (WeatherLook + music)",
       "ffDefault": 0
     },
     {
@@ -2917,29 +2401,30 @@
       "choices": [
         {
           "label": "Keep moving through the heat",
-          "hint": "You lose water, and your food ages.",
+          "hint": "No cargo protection. You may lose water.",
           "skillMode": "none",
           "apCost": 0,
           "outcomes": [
             {
-              "key": "b1",
-              "weight": 100,
+              "key": "a1",
+              "weight": 60,
               "tone": "bad",
-              "result": "You keep going. You use nearly half a day's water, and by the time it cools all the food in your packs is a day older.",
+              "result": "Your {mount} slows in the glare, and you drink more than you planned. Nothing covers the packs.",
               "effects": {
-                "waterDays": -0.4,
-                "ageDays": 1,
-                "ageTypes": [
-                  "Spoils",
-                  "Cracks"
-                ]
+                "waterDays": -0.5
               }
+            },
+            {
+              "key": "a2",
+              "weight": 40,
+              "tone": "neutral",
+              "result": "You push on through the shimmer without stopping. The packs take the full heat."
             }
           ]
         },
         {
-          "label": "Rig hides for shade and keep moving",
-          "hint": "You lose only a little water.",
+          "label": "Stop and drape wet hides over the load",
+          "hint": "Cuts Heat decay in half for this leg. Costs a day's rations.",
           "skillMode": "none",
           "apCost": 1,
           "outcomes": [
@@ -2947,29 +2432,47 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You rig hides over the loads to shade your {mount} and keep it walking. You drink a little extra, but the food stays good.",
+              "result": "You stop, wet spare hides and drape them over the packs. It takes the edge off the heat for the rest of the leg. This costs you a day's rations.",
               "effects": {
-                "waterDays": -0.15
+                "rationDays": -1,
+                "decayGuard": {
+                  "types": [
+                    "Spoils",
+                    "Cracks"
+                  ],
+                  "factor": 0.5,
+                  "scope": "leg"
+                }
               }
             }
           ]
         },
         {
-          "label": "Wet the hides and cover the food and the skins",
-          "hint": "You lose no water, and your food stays good.",
+          "label": "Seal the seams and rig double shade",
+          "hint": "Protects Spoils and Cracks goods for this leg.",
           "skillMode": "none",
           "apCost": 2,
           "outcomes": [
             {
               "key": "a1",
               "weight": 100,
-              "tone": "neutral",
-              "result": "You wet some hides and lay them over the food packs and the water skins. The worst of the heat passes, and nothing spoils."
+              "tone": "good",
+              "result": "You smear resin over the seams and rig a double hide awning over the load. The heat won't touch your goods on this leg.",
+              "effects": {
+                "decayGuard": {
+                  "types": [
+                    "Spoils",
+                    "Cracks"
+                  ],
+                  "factor": 0,
+                  "scope": "leg"
+                }
+              }
             }
           ]
         }
       ],
-      "notes": "",
+      "notes": "v3 Heat flip. decayGuard on Spoils and Cracks.",
       "scope": "launch",
       "see": "coming",
       "tell": "The air above the sand shakes like the air over a fire.",
@@ -2990,9 +2493,10 @@
       "visual": "none",
       "draw": {
         "biomes": [
-          "any"
+          "Badlands",
+          "Highlands"
         ],
-        "weight": 1.5,
+        "weight": 1.0,
         "cooldownLegs": 2,
         "trigger": "biome"
       },
@@ -3063,116 +2567,11 @@
           ]
         }
       ],
-      "notes": "Choice c shows only when {place} is reached faster via the origin (design.md 5).",
+      "notes": "Choice c shows only when {place} is reached faster via the origin (design.md 5). Folded into Badlands/Highlands biome pool in v3.",
       "scope": "launch",
       "see": "coming",
       "tell": "A drover coming the other way pulls up, his thrask covered in sweat.",
       "tellVisual": "TBD: oncoming drover silhouette",
-      "ffDefault": 0
-    },
-    {
-      "id": "TE-RU-02",
-      "source": "new",
-      "status": "live",
-      "kind": "rumour",
-      "agent": "haggler",
-      "severity": 2,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "A Flooded Market",
-      "scene": "Kolv's Veythar caravan is coming back from {dest} with light packs, and they're angry. They took {good} there and found the market already full of it. Kolv tells you once, without repeating himself: \"Prices are on the floor.\" You're carrying the same thing.",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "any"
-        ],
-        "weight": 0.5,
-        "cooldownLegs": 3,
-        "trigger": "biome"
-      },
-      "choices": [
-        {
-          "label": "Ride on and take your chances",
-          "hint": "If there's a glut, you may sell for less.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "b1",
-              "weight": 100,
-              "tone": "bad",
-              "result": "You ride on. Kolv doesn't look back to see which way you went.",
-              "effects": {
-                "priceMods": [
-                  {
-                    "place": "destination",
-                    "good": "cargoMost",
-                    "pct": -30,
-                    "days": 2,
-                    "truth": 0.8
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "label": "Ask Kolv where the market is better",
-          "hint": "You get a price tip, which may be true.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "good",
-              "result": "Kolv opens his hands, as people do in Veythar, and tells you once: {place} is short of {good2}, and they're paying for it.",
-              "effects": {
-                "priceMods": [
-                  {
-                    "place": "rumourPlace",
-                    "good": "rumourGood",
-                    "pct": 35,
-                    "days": 3,
-                    "truth": 0.7
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "label": "Pay Kolv for a better market",
-          "hint": "You get a surer price tip.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "good",
-              "result": "For ten coin, Kolv tells you once: {place} is short of {good2}, and they're paying for it. Then he turns back toward Veythar.",
-              "effects": {
-                "coin": -10,
-                "priceMods": [
-                  {
-                    "place": "rumourPlace",
-                    "good": "rumourGood",
-                    "pct": 35,
-                    "days": 3,
-                    "truth": 0.9
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      ],
-      "notes": "Draw only when the caravan carries at least one unit of a good the destination buys (engine check).",
-      "scope": "launch",
-      "see": "coming",
-      "tell": "A Veythar caravan is coming back with light packs, and they look angry.",
-      "tellVisual": "TBD: oncoming caravan silhouette",
       "ffDefault": 0
     },
     {
@@ -3189,9 +2588,11 @@
       "visual": "none",
       "draw": {
         "biomes": [
-          "any"
+          "Dry Scrub",
+          "Dune Sea",
+          "Badlands"
         ],
-        "weight": 0.8,
+        "weight": 1.0,
         "cooldownLegs": 4,
         "trigger": "biome"
       },
@@ -3262,7 +2663,7 @@
           ]
         }
       ],
-      "notes": "",
+      "notes": " Folded into Kharun-adjacent biome pools in v3.",
       "scope": "launch",
       "see": "coming",
       "tell": "A House Kharûn rider pulls up in your shade.",
@@ -3374,7 +2775,7 @@
       "source": "legacy",
       "status": "live",
       "legacyCategory": "Catchall",
-      "kind": "night",
+      "kind": "hazard",
       "agent": "none",
       "severity": 2,
       "skillTag": "",
@@ -3459,7 +2860,7 @@
           ]
         }
       ],
-      "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
+      "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier. Folded into biome pool in v3.",
       "scope": "launch",
       "see": "coming",
       "tell": "Green eyes shine beyond the lamplight, low to the sand.",
@@ -3654,7 +3055,7 @@
       "source": "legacy",
       "status": "live",
       "legacyCategory": "Catchall",
-      "kind": "night",
+      "kind": "hazard",
       "agent": "none",
       "severity": 2,
       "skillTag": "",
@@ -3733,7 +3134,7 @@
           ]
         }
       ],
-      "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
+      "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier. Folded into biome pool in v3.",
       "scope": "launch",
       "see": "coming",
       "tell": "Light grows in the wrong part of the sky.",
@@ -3745,7 +3146,7 @@
       "source": "legacy",
       "status": "live",
       "legacyCategory": "Catchall",
-      "kind": "night",
+      "kind": "hazard",
       "agent": "none",
       "severity": 2,
       "skillTag": "",
@@ -3822,7 +3223,7 @@
           ]
         }
       ],
-      "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
+      "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier. Folded into biome pool in v3.",
       "scope": "launch",
       "see": "coming",
       "tell": "Pale seams glow in the ground, branching and joining up again.",
@@ -3834,7 +3235,7 @@
       "source": "legacy",
       "status": "live",
       "legacyCategory": "Catchall",
-      "kind": "night",
+      "kind": "hazard",
       "agent": "survivalist",
       "severity": 2,
       "skillTag": "",
@@ -3911,7 +3312,7 @@
           ]
         }
       ],
-      "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
+      "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier. Folded into biome pool in v3.",
       "scope": "launch",
       "see": "happens",
       "tell": "Dusk is long gone, but the sand is warmer than it should be.",
@@ -4095,96 +3496,6 @@
       "scope": "launch",
       "see": "coming",
       "tell": "Something rattles in the ground ahead, though there's no wind.",
-      "tellVisual": "none",
-      "ffDefault": 0
-    },
-    {
-      "id": "CA-10",
-      "source": "legacy",
-      "status": "live",
-      "legacyCategory": "Catchall",
-      "kind": "hazard",
-      "agent": "none",
-      "severity": 2,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "The Bond Goes Quiet",
-      "mountTier": 2,
-      "scene": "Your {mount} stops dead in the middle of the road. You can feel its mood through your bond with it, and right now it's flat and stubborn. It won't take another step, and you can't tell why.",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "any"
-        ],
-        "weight": 1.0,
-        "trigger": "biome"
-      },
-      "choices": [
-        {
-          "label": "Drive it on",
-          "hint": "It may walk on, or a load may fall.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "b1",
-              "weight": 55,
-              "tone": "bad",
-              "result": "It balks and twists under its frame. A lashing gives way, and one of your goods hits the ground.",
-              "effects": {
-                "cargo": [
-                  {
-                    "select": "random",
-                    "integrityHit": 0.15
-                  }
-                ]
-              }
-            },
-            {
-              "key": "b2",
-              "weight": 45,
-              "tone": "good",
-              "milder": true,
-              "result": "Slowly you feel its mood warm up again through the bond, and then your {mount} walks on."
-            }
-          ]
-        },
-        {
-          "label": "Sit with it until the bond settles",
-          "hint": "Your {mount} walks on. Costs a day's rations.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You stop pulling and put your hand on its neck until your own nerves settle. The bond warms, and your {mount} walks on. This costs you a day's rations.",
-              "effects": {
-                "rationDays": -1
-              }
-            }
-          ]
-        },
-        {
-          "label": "Sit with it and loosen the load",
-          "hint": "It walks on, and you lose no ground.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You stop pulling, loosen the load and put your hand on its neck until your own nerves settle. The bond warms, and your {mount} walks on."
-            }
-          ]
-        }
-      ],
-      "notes": "Text rewritten 2026-11-26; original design notes stay in encounters/encounters_batch1.json. {mount} = merchant's mount by tier.",
-      "scope": "launch",
-      "see": "happens",
-      "tell": "Your {mount} stops dead. Through your bond, you feel only a flat, stubborn mood.",
       "tellVisual": "none",
       "ffDefault": 0
     },
@@ -5076,96 +4387,6 @@
       "ffDefault": 0
     },
     {
-      "id": "WC-01",
-      "source": "legacy",
-      "status": "live",
-      "legacyCategory": "WeatherClear",
-      "kind": "weather",
-      "agent": "survivalist",
-      "severity": 2,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "Salt Glare",
-      "scene": "The flats run white to the edge of the sky and the sun hits them full. The glare blinds. The track is gone in it, and so is any line back.",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "Salt Flats"
-        ],
-        "weather": [
-          "heat"
-        ],
-        "weight": 1.0,
-        "trigger": "weather",
-        "requireRoads": [
-          "Southmark-Sorel"
-        ]
-      },
-      "choices": [
-        {
-          "label": "Ride on by the sun",
-          "hint": "You may keep your line, or wander off it.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 60,
-              "tone": "bad",
-              "result": "You come out of the white far off your line, eyes streaming.",
-              "effects": {
-                "delayHours": 2
-              }
-            },
-            {
-              "key": "a2",
-              "weight": 40,
-              "tone": "good",
-              "milder": true,
-              "result": "The sun holds you true. The glare falls behind you, and you're still on the track."
-            }
-          ]
-        },
-        {
-          "label": "Shade your eyes and follow the salt cutters' tracks",
-          "hint": "You stay on the track. Costs a day's rations.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You shade your eyes with a strip of hide and follow the tracks the salt cutters left. You stay on the track. This costs you a day's rations.",
-              "effects": {
-                "rationDays": -1
-              }
-            }
-          ]
-        },
-        {
-          "label": "Cover your eyes and your {mount}'s, follow rake lines",
-          "hint": "You stay on the track and lose no ground.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You tie thin strips of hide over your eyes and your {mount}'s eyes, and follow the straight lines the salt cutters' rakes left. You stay on the track and keep your pace."
-            }
-          ]
-        }
-      ],
-      "notes": "Revived from held (Dec 29 overhaul) as a heat-start card. requireRoads Southmark-Sorel dropped so every heat change can draw it.",
-      "scope": "post",
-      "see": "happens",
-      "tell": "The flats throw the sun back in a sheet. The world goes white.",
-      "tellVisual": "heat-haze (WeatherLook)",
-      "ffDefault": 0
-    },
-    {
       "id": "WM-04",
       "source": "legacy",
       "status": "live",
@@ -5289,38 +4510,31 @@
       },
       "choices": [
         {
-          "label": "Keep walking blind",
-          "hint": "Sand may get into your food, or you may lose the road.",
+          "label": "Ride straight into the wall of sand",
+          "hint": "No cargo protection. You may lose ground.",
           "skillMode": "none",
           "apCost": 0,
           "outcomes": [
             {
-              "key": "b1",
+              "key": "a1",
               "weight": 60,
               "tone": "bad",
-              "result": "You walk a long blind curve, with sand in every seam of the food. The road is behind you.",
+              "result": "The light goes out and you walk a long blind curve before finding the track again. Sand works into every pack.",
               "effects": {
-                "delayHours": 1,
-                "cargo": [
-                  {
-                    "select": "food",
-                    "integrityHit": 0.1
-                  }
-                ]
+                "delayHours": 1.5
               }
             },
             {
-              "key": "b2",
+              "key": "a2",
               "weight": 40,
-              "tone": "good",
-              "milder": true,
-              "result": "Your {mount} keeps the line by feel. You lose nothing but skin."
+              "tone": "neutral",
+              "result": "You hold the road as the wall hits. Your {mount} keeps its footing, but the packs take the full blast."
             }
           ]
         },
         {
-          "label": "Hold your {mount} still and cover the food",
-          "hint": "Your food stays clean. Costs a day's rations.",
+          "label": "Hunker down and lash hides over the frame",
+          "hint": "Cuts Sandstorm decay in half for this leg. Costs a day's rations.",
           "skillMode": "none",
           "apCost": 1,
           "outcomes": [
@@ -5328,29 +4542,47 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You hold your {mount} still by the lead and tie hides over the food packs. The worst of it rolls over you, and the food stays clean. This costs you a day's rations.",
+              "result": "You turn your {mount} tail-to-wind and lash hides over the frame until the worst wall passes. This costs you a day's rations.",
               "effects": {
-                "rationDays": -1
+                "rationDays": -1,
+                "decayGuard": {
+                  "types": [
+                    "Fouls",
+                    "Cracks"
+                  ],
+                  "factor": 0.5,
+                  "scope": "leg"
+                }
               }
             }
           ]
         },
         {
-          "label": "Tie your {mount} to your wrist and seal the food with resin",
-          "hint": "Your food stays clean, and you lose no ground.",
+          "label": "Tie your {mount} to your wrist and seal every pack",
+          "hint": "Protects Fouls and Cracks goods for this leg.",
           "skillMode": "none",
           "apCost": 2,
           "outcomes": [
             {
               "key": "a1",
               "weight": 100,
-              "tone": "neutral",
-              "result": "You loop your {mount}'s lead around your wrist so it can't wander, and seal the food packs with resin. The worst of it rolls over you, and the food stays clean."
+              "tone": "good",
+              "result": "You loop your {mount}'s lead around your wrist, bind the outer hides tight and seal the seams with resin. Your cargo comes through clean.",
+              "effects": {
+                "decayGuard": {
+                  "types": [
+                    "Fouls",
+                    "Cracks"
+                  ],
+                  "factor": 0,
+                  "scope": "leg"
+                }
+              }
             }
           ]
         }
       ],
-      "notes": "Revived from held (Dec 29 overhaul) as a sandstorm-start card.",
+      "notes": "v3 Sandstorm flip. decayGuard on Fouls and Cracks.",
       "scope": "post",
       "see": "coming",
       "tell": "The storm stands up off the dunes like a wall, brown to the sky.",
@@ -5516,7 +4748,7 @@
               "result": "The water's already over the tide line. You spend a while splashing through it, and the food packs get soaked in salt water.",
               "effects": {
                 "delayHours": 1,
-                "ageDays": 1
+                "integrityHit": 0.1
               }
             }
           ]
@@ -5873,34 +5105,31 @@
       },
       "choices": [
         {
-          "label": "Keep going and hold the covers down",
-          "hint": "Grit may get into your hides and molt-skin.",
+          "label": "Ride on with the covers flapping",
+          "hint": "No cargo protection. The wind may slow you.",
           "skillMode": "none",
           "apCost": 0,
           "outcomes": [
             {
               "key": "a1",
-              "weight": 55,
+              "weight": 50,
               "tone": "bad",
-              "result": "The wind pulls a cover loose, and grit gets into the hides and molt-skin. They'll sell for less now.",
+              "result": "A gust catches a loose cover and whips it across your {mount}'s flank. You fight the lead for a stretch while grit works into the packs.",
               "effects": {
-                "ageDays": 1,
-                "ageTypes": [
-                  "Fouls"
-                ]
+                "delayHours": 1
               }
             },
             {
               "key": "a2",
-              "weight": 45,
-              "tone": "good",
-              "result": "You hold the covers down with one hand and keep going. The wind drops, and nothing got in."
+              "weight": 50,
+              "tone": "neutral",
+              "result": "You keep moving with your head down. The covers snap in the wind, leaving the load open to grit."
             }
           ]
         },
         {
-          "label": "Stop and tie the covers down",
-          "hint": "Your goods stay clean. Costs a day's rations.",
+          "label": "Stop and lash the pack covers down",
+          "hint": "Cuts Wind decay in half for this leg. Costs a day's rations.",
           "skillMode": "none",
           "apCost": 1,
           "outcomes": [
@@ -5908,29 +5137,45 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You tie every cover down tight. The grit stays out. This costs you a day's rations.",
+              "result": "You stop, pull the covers tight and knot them with Zar'Kun sinew. Less grit gets in for the rest of the leg. This costs you a day's rations.",
               "effects": {
-                "rationDays": -1
+                "rationDays": -1,
+                "decayGuard": {
+                  "types": [
+                    "Fouls"
+                  ],
+                  "factor": 0.5,
+                  "scope": "leg"
+                }
               }
             }
           ]
         },
         {
-          "label": "Turn the loads into the wind and tie the covers as you go",
-          "hint": "Your goods stay clean, and you lose no ground.",
+          "label": "Turn the load into the wind and double-wrap the packs",
+          "hint": "Protects Fouls goods for this leg.",
           "skillMode": "none",
           "apCost": 2,
           "outcomes": [
             {
               "key": "a1",
               "weight": 100,
-              "tone": "neutral",
-              "result": "You turn your {mount}'s load into the wind and tie the covers down as you walk. The grit stays out, and you keep moving."
+              "tone": "good",
+              "result": "You turn your {mount} into the wind and tuck every loose edge under a second hide. The grit stays out for the rest of the leg.",
+              "effects": {
+                "decayGuard": {
+                  "types": [
+                    "Fouls"
+                  ],
+                  "factor": 0,
+                  "scope": "leg"
+                }
+              }
             }
           ]
         }
       ],
-      "notes": "New (Dec 29). Wind start. Damages Fouls goods, which wind hits in decay.json.",
+      "notes": "v3 Wind flip. decayGuard on Fouls.",
       "scope": "launch",
       "see": "coming",
       "tell": "A hard wind presses at the loads, and the pack covers flap loose.",
@@ -5961,97 +5206,8 @@
       },
       "choices": [
         {
-          "label": "Chase the bundles",
-          "hint": "You may get most of them back, or lose more.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 50,
-              "tone": "good",
-              "result": "You run after the bundles and grab most of them before they blow out of reach. You lose a few.",
-              "effects": {
-                "rationDays": -0.25
-              }
-            },
-            {
-              "key": "a2",
-              "weight": 50,
-              "tone": "bad",
-              "result": "Every time you reach one, the wind rolls it further. You come back with a handful, and the rest are gone.",
-              "effects": {
-                "rationDays": -0.75,
-                "delayHours": 1
-              }
-            }
-          ]
-        },
-        {
-          "label": "Tie the bag shut and pick up what's close",
-          "hint": "You lose some rations.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You tie the ration bag shut first, then pick up the bundles that haven't rolled far. You lose some, but not many.",
-              "effects": {
-                "rationDays": -0.25
-              }
-            }
-          ]
-        },
-        {
-          "label": "Tie the bag shut, then ride ahead to head off the bundles",
-          "hint": "You lose no rations.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You pull the ration bag shut and tie it quickly, then ride your {mount} ahead of the bundles and catch them as the wind brings them to you. Every bundle comes back, and the bag stays shut."
-            }
-          ]
-        }
-      ],
-      "notes": "New (Dec 29). Wind start and a ration event for the Survivalist.",
-      "scope": "launch",
-      "see": "coming",
-      "tell": "The ration bag has come loose, and bundles are rolling away on the wind.",
-      "tellVisual": "TBD",
-      "ffDefault": 0
-    },
-    {
-      "id": "TE-WX-03",
-      "source": "new",
-      "status": "live",
-      "kind": "weather",
-      "agent": "survivalist",
-      "severity": 2,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "Grit in the Hides",
-      "scene": "The sandstorm drives grit into every fold of the hides and molt-skin in your load. When you rub a fold, it comes away scratched and dull.",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "any"
-        ],
-        "weather": [
-          "sandstorm"
-        ],
-        "weight": 1.0,
-        "trigger": "weather"
-      },
-      "choices": [
-        {
-          "label": "Keep going and shake them out later",
-          "hint": "Your hides and molt-skin may be spoiled.",
+          "label": "Grab the nearest bundles and ride on",
+          "hint": "No cargo protection. You may lose rations.",
           "skillMode": "none",
           "apCost": 0,
           "outcomes": [
@@ -6059,227 +5215,71 @@
               "key": "a1",
               "weight": 60,
               "tone": "bad",
-              "result": "The grit grinds into the folds. By the time the storm passes, the hides and molt-skin are scratched and dull, and they'll sell for less.",
+              "result": "Every time you reach for a bundle, the wind rolls another out of reach. You lose part of your rations and leave the packs half-covered.",
               "effects": {
-                "ageDays": 1,
-                "ageTypes": [
-                  "Fouls",
-                  "Cracks"
-                ]
+                "rationDays": -0.5
               }
             },
             {
               "key": "a2",
               "weight": 40,
+              "tone": "neutral",
+              "result": "You scoop up the bundles before they get far, though the pack covers stay loose in the wind."
+            }
+          ]
+        },
+        {
+          "label": "Stop, tie the bag and bind the loose covers",
+          "hint": "Cuts Wind decay in half for this leg. Costs a day's rations.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You stop, gather every bundle and pull the outer covers tight across the load. This costs you a day's rations.",
+              "effects": {
+                "rationDays": -1,
+                "decayGuard": {
+                  "types": [
+                    "Fouls"
+                  ],
+                  "factor": 0.5,
+                  "scope": "leg"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Catch the bundles and wrap every seam tight",
+          "hint": "Protects Fouls goods for this leg.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
               "tone": "good",
-              "result": "The storm passes quickly, and the grit brushes off without leaving much damage."
-            }
-          ]
-        },
-        {
-          "label": "Stop and wrap the hides and molt-skin",
-          "hint": "Your goods stay clean. Costs a day's rations.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You wrap the hides and molt-skin in spare covers. The grit stays out. This costs you a day's rations.",
+              "result": "You ride ahead of the rolling bundles, gather them all, and tie spare hides over the whole frame. Neither rations nor goods take harm.",
               "effects": {
-                "rationDays": -1
-              }
-            }
-          ]
-        },
-        {
-          "label": "Wrap them in spare covers as you ride",
-          "hint": "Your goods stay clean, and you lose no ground.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You wrap the hides and molt-skin in spare covers as you ride, keeping your back to the storm. The grit stays out, and you keep moving."
-            }
-          ]
-        }
-      ],
-      "notes": "New (Dec 29). Sandstorm start. Damages Fouls and Cracks goods, which sandstorms hit in decay.json.",
-      "scope": "launch",
-      "see": "coming",
-      "tell": "Grit is working into the hides and molt-skin in your load.",
-      "tellVisual": "TBD",
-      "ffDefault": 0
-    },
-    {
-      "id": "TE-RW-01",
-      "source": "new",
-      "status": "live",
-      "kind": "hazard",
-      "agent": "survivalist",
-      "severity": 2,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "Spoiled Rations",
-      "scene": "When you open the ration bag, the smell hits you first. Water got in somewhere, and half the bundles are soft and sour. The rest still look dry.",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "any"
-        ],
-        "trigger": "biome",
-        "weight": 1.0
-      },
-      "choices": [
-        {
-          "label": "Throw out everything that smells",
-          "hint": "You lose a lot of rations, including some that were still good.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "bad",
-              "result": "You throw out everything that smells, and some dry bundles go with it. What's left is clean, but there's not much of it.",
-              "effects": {
-                "rationDays": -1.0
-              }
-            }
-          ]
-        },
-        {
-          "label": "Sort out the spoiled bundles",
-          "hint": "Costs a day's rations, plus half a day's spoiled rations.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You sort the bundles one by one, throwing out only the soft ones, which costs you half a day's rations. The rest are dry. This costs you a day's rations.",
-              "effects": {
-                "rationDays": -1.5
-              }
-            }
-          ]
-        },
-        {
-          "label": "Sort them as you ride and hang the damp ones out",
-          "hint": "You lose only a few rations.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You sort the bundles as you ride and hang the damp ones on the outside of the packs. You throw out only a few, and the rest dry out.",
-              "effects": {
-                "rationDays": -0.15
+                "decayGuard": {
+                  "types": [
+                    "Fouls"
+                  ],
+                  "factor": 0,
+                  "scope": "leg"
+                }
               }
             }
           ]
         }
       ],
-      "notes": "New (Dec 29). Ration event for the Survivalist. Any biome.",
+      "notes": "v3 Wind flip. decayGuard on Fouls.",
       "scope": "launch",
       "see": "coming",
-      "tell": "The ration bag smells sour, and some bundles are soft.",
-      "tellVisual": "TBD",
-      "ffDefault": 0
-    },
-    {
-      "id": "TE-RW-02",
-      "source": "new",
-      "status": "live",
-      "kind": "hazard",
-      "agent": "survivalist",
-      "severity": 2,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "Burst Water Skin",
-      "scene": "A water skin splits along its side with a wet slap. Water pours down your {mount}'s leg and into the sand, and the skin is emptying fast.",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "any"
-        ],
-        "trigger": "biome",
-        "weight": 1.0
-      },
-      "choices": [
-        {
-          "label": "Hold the split closed with your hand",
-          "hint": "You may save some water, or lose most of it.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 50,
-              "tone": "good",
-              "result": "You pinch the split closed and hold it until you can stop. You lose some water, but not most of it.",
-              "effects": {
-                "waterDays": -0.3
-              }
-            },
-            {
-              "key": "a2",
-              "weight": 50,
-              "tone": "bad",
-              "result": "The split opens wider under your hand. By the time the skin is tied off, most of the water is in the sand.",
-              "effects": {
-                "waterDays": -0.8
-              }
-            }
-          ]
-        },
-        {
-          "label": "Stop and tie off the split",
-          "hint": "You lose some water. Costs a day's rations.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You tie the skin off above the split, then pour what's left into another skin. You lose some water. This costs you a day's rations.",
-              "effects": {
-                "waterDays": -0.25,
-                "rationDays": -1
-              }
-            }
-          ]
-        },
-        {
-          "label": "Catch the water in a spare skin as you ride",
-          "hint": "You lose very little water.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You hold a spare skin under the split and catch the water as it pours out. Only a little soaks into the sand.",
-              "effects": {
-                "waterDays": -0.05
-              }
-            }
-          ]
-        }
-      ],
-      "notes": "New (Dec 29). Water event for the Survivalist. Any biome.",
-      "scope": "launch",
-      "see": "coming",
-      "tell": "A water skin splits, and water is pouring into the sand.",
+      "tell": "The ration bag has come loose, and bundles are rolling away on the wind.",
       "tellVisual": "TBD",
       "ffDefault": 0
     },
@@ -6371,182 +5371,6 @@
       "scope": "launch",
       "see": "coming",
       "tell": "The road ahead is cracked and pale, with no water anywhere.",
-      "tellVisual": "TBD",
-      "ffDefault": 0
-    },
-    {
-      "id": "TE-CO-05",
-      "source": "new",
-      "status": "live",
-      "kind": "hazard",
-      "agent": "survivalist",
-      "severity": 2,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "Salt Spray",
-      "scene": "Waves break on the rocks beside the shore road, and spray reaches your packs. Salt water drips off the frame, and the damp goods inside are starting to spot.",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "Coast"
-        ],
-        "trigger": "biome",
-        "weight": 1.0,
-        "requiresCargoTypes": [
-          "Damp"
-        ]
-      },
-      "choices": [
-        {
-          "label": "Ride on through the spray",
-          "hint": "Your damp goods may be damaged.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 60,
-              "tone": "bad",
-              "result": "The spray soaks into the packs. Your damp goods come out spotted and crusted with salt.",
-              "effects": {
-                "ageDays": 1,
-                "ageTypes": [
-                  "Damp"
-                ]
-              }
-            },
-            {
-              "key": "a2",
-              "weight": 40,
-              "tone": "good",
-              "result": "The waves fall back, and the spray stops short of the road. Your packs stay mostly dry."
-            }
-          ]
-        },
-        {
-          "label": "Stop and cover the damp goods",
-          "hint": "Your damp goods stay dry. Costs a day's rations.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You cover the damp goods with dry hides. The spray runs off. This costs you a day's rations.",
-              "effects": {
-                "rationDays": -1
-              }
-            }
-          ]
-        },
-        {
-          "label": "Move the damp goods to the inland side of the load",
-          "hint": "Your damp goods stay dry, and you lose no ground.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You move the damp goods to the inland side of the load, behind the other packs. The spray hits the outside packs, and the damp goods stay dry."
-            }
-          ]
-        }
-      ],
-      "notes": "New (Dec 29). Coast damp card, drawn only when carrying Damp goods.",
-      "scope": "launch",
-      "see": "coming",
-      "tell": "Spray from the waves is blowing over your packs.",
-      "tellVisual": "TBD",
-      "ffDefault": 0
-    },
-    {
-      "id": "TE-SF-05",
-      "source": "new",
-      "status": "live",
-      "kind": "hazard",
-      "agent": "survivalist",
-      "severity": 2,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "Brine Seep",
-      "scene": "Brine seeps up through the salt crust and pools around your {mount}'s feet. It soaks into the bottom packs, and the damp goods there are already wet.",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "Salt Flats"
-        ],
-        "trigger": "biome",
-        "weight": 1.0,
-        "requiresCargoTypes": [
-          "Damp"
-        ]
-      },
-      "choices": [
-        {
-          "label": "Keep going through the seep",
-          "hint": "Your damp goods may be damaged.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 60,
-              "tone": "bad",
-              "result": "The brine soaks through the bottom packs. Your damp goods come out wet and crusted with salt.",
-              "effects": {
-                "ageDays": 1,
-                "ageTypes": [
-                  "Damp"
-                ]
-              }
-            },
-            {
-              "key": "a2",
-              "weight": 40,
-              "tone": "good",
-              "result": "The seep is shallow, and you're through it before much brine gets in."
-            }
-          ]
-        },
-        {
-          "label": "Stop and move the bottom packs up high",
-          "hint": "Your damp goods stay dry. Costs a day's rations.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You move the bottom packs up high on the frame. The brine doesn't reach them. This costs you a day's rations.",
-              "effects": {
-                "rationDays": -1
-              }
-            }
-          ]
-        },
-        {
-          "label": "Lead your {mount} around the seep on dry crust",
-          "hint": "Your damp goods stay dry, and you lose no ground.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "You lead your {mount} around the seep on dry, white crust. Nothing gets wet, and you keep your pace."
-            }
-          ]
-        }
-      ],
-      "notes": "New (Dec 29). Salt Flats damp card, drawn only when carrying Damp goods.",
-      "scope": "launch",
-      "see": "coming",
-      "tell": "Brine is seeping up through the crust and soaking the bottom packs.",
       "tellVisual": "TBD",
       "ffDefault": 0
     },
@@ -7344,13 +6168,13 @@
         "weather": [
           "fog"
         ],
-        "weight": 1,
+        "weight": 1.0,
         "trigger": "weather"
       },
       "choices": [
         {
           "label": "Keep to the middle of the road",
-          "hint": "You may lose your way.",
+          "hint": "No cargo protection. You may lose water.",
           "skillMode": "none",
           "apCost": 0,
           "outcomes": [
@@ -7358,7 +6182,7 @@
               "key": "a1",
               "weight": 50,
               "tone": "bad",
-              "result": "The footsteps above you turn aside, and you follow them without noticing. You spend water finding the road again.",
+              "result": "The footsteps above you turn aside, and you follow them without noticing. You spend water finding the road again, and the damp settles into the packs.",
               "effects": {
                 "waterDays": -0.5
               }
@@ -7366,14 +6190,14 @@
             {
               "key": "a2",
               "weight": 50,
-              "tone": "good",
-              "result": "The fog thins. The footsteps overhead stop when yours do, and you're still on the road."
+              "tone": "neutral",
+              "result": "You keep to the centre of the track until the footsteps stop. Wet air clings to every pack."
             }
           ]
         },
         {
-          "label": "Wait until the fog shows the next marker",
-          "hint": "You pass safely. Costs a day's rations.",
+          "label": "Wait and cover the packs with dry hides",
+          "hint": "Cuts Fog decay in half for this leg. Costs a day's rations.",
           "skillMode": "none",
           "apCost": 1,
           "outcomes": [
@@ -7381,16 +6205,23 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "The fog thins enough to show the next marker. Nothing is above you. This costs you a day's rations.",
+              "result": "You pause beside a marker, pull dry hides over the load and wait for the next marker to show. This costs you a day's rations.",
               "effects": {
-                "rationDays": -1
+                "rationDays": -1,
+                "decayGuard": {
+                  "types": [
+                    "Damp"
+                  ],
+                  "factor": 0.5,
+                  "scope": "leg"
+                }
               }
             }
           ]
         },
         {
-          "label": "Walk ahead and lead your {mount} by the roadside markers",
-          "hint": "You pass safely.",
+          "label": "Seal the load with resin and lead by the markers",
+          "hint": "Protects Damp goods for this leg.",
           "skillMode": "none",
           "apCost": 2,
           "outcomes": [
@@ -7398,12 +6229,21 @@
               "key": "a1",
               "weight": 100,
               "tone": "good",
-              "result": "You walk ahead and lead your {mount} from one roadside marker to the next. The footsteps overhead stop when the fog ends."
+              "result": "You seal the pack seams with resin, wrap them in dry hides and walk your {mount} from marker to marker. The damp stays out.",
+              "effects": {
+                "decayGuard": {
+                  "types": [
+                    "Damp"
+                  ],
+                  "factor": 0,
+                  "scope": "leg"
+                }
+              }
             }
           ]
         }
       ],
-      "notes": "Fog draft. Current DrawFog draws only Damp-tagged cards, so this requires Damp cargo until a dedicated fog filter exists. See placement_report.md.",
+      "notes": "v3 Fog flip. decayGuard on Damp. No Damp cargo gate.",
       "scope": "launch",
       "see": "coming",
       "tell": "Footsteps come back to you from above the fog.",
@@ -7420,104 +6260,286 @@
       "skillTag": "",
       "traitTag": "",
       "title": "Water in the Fog",
-      "scene": "A trader stands beside the highland road with a row of clay cups. Water runs up the inside of each cup and gathers on the rim. \"Water for sale,\" says the trader. \"I can't see well enough to count.\"",
-      "visual": "none",
-      "draw": {
-        "biomes": [
-          "Highlands"
-        ],
-        "weather": [
-          "fog"
-        ],
-        "weight": 1,
-        "trigger": "weather"
-      },
-      "choices": [
-        {
-          "label": "Ride past the trader",
-          "hint": "Nothing changes.",
-          "skillMode": "none",
-          "apCost": 0,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "The trader calls the same offer after you twice more. Then there's only the fog."
-            }
-          ]
-        },
-        {
-          "label": "Wait for the fog to thin, then bargain",
-          "hint": "You pay two coin for water. Costs a day's rations.",
-          "skillMode": "none",
-          "apCost": 1,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "neutral",
-              "result": "When the fog thins, you bargain the trader down to two coin for a skin of water. The water stays where it's poured. This costs you a day's rations.",
-              "effects": {
-                "coin": -2,
-                "waterDays": 1,
-                "rationDays": -1
-              }
-            }
-          ]
-        },
-        {
-          "label": "Buy a skin at the first price",
-          "hint": "You pay five coin for water.",
-          "skillMode": "none",
-          "apCost": 2,
-          "outcomes": [
-            {
-              "key": "a1",
-              "weight": 100,
-              "tone": "good",
-              "result": "You pay five coin. The trader pours the cups into your skin, and the water flows downward once it's inside.",
-              "effects": {
-                "coin": -5,
-                "waterDays": 1
-              }
-            }
-          ]
-        }
-      ],
-      "notes": "Fog draft. Current DrawFog draws only Damp-tagged cards, so this requires Damp cargo until a dedicated fog filter exists. See placement_report.md.",
-      "scope": "launch",
-      "see": "coming",
-      "tell": "A trader offers water from inside the fog.",
-      "tellVisual": "TBD",
-      "ffDefault": 0
-    },
-    {
-      "id": "TE-FG-03",
-      "source": "new",
-      "status": "live",
-      "kind": "people",
-      "agent": "smuggler",
-      "severity": 1,
-      "skillTag": "",
-      "traitTag": "",
-      "title": "Quiet Track",
-      "scene": "A man in a wet hide coat waits where the fog hides the road. He points to a side track marked with stones that all face the same way. \"Nobody checks loads down there,\" he says.",
+      "scene": "A trader stands beside the road in the fog with a row of clay cups and a bundle of oiled hides. Water runs up the inside of each cup and gathers on the rim. \"Covers and water,\" says the trader. \"I can't see well enough to count.\"",
       "visual": "none",
       "draw": {
         "biomes": [
           "Salt Flats",
+          "Highlands",
           "Coast"
         ],
         "weather": [
           "fog"
         ],
-        "weight": 1,
+        "weight": 1.0,
         "trigger": "weather"
       },
       "choices": [
         {
-          "label": "Stay on the main road",
+          "label": "Ride past the trader",
+          "hint": "No cargo protection.",
+          "skillMode": "none",
+          "apCost": 0,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "The trader calls the same offer after you twice more. Then there's only the wet fog on your packs."
+            }
+          ]
+        },
+        {
+          "label": "Wait for the fog to thin, then bargain for covers",
+          "hint": "Cuts Fog decay in half for this leg and adds water. Costs 2 coin and a day's rations.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "When the fog thins, you talk the trader down to two coin for dry wrappings and a skin of water. This costs you a day's rations.",
+              "effects": {
+                "coin": -2,
+                "waterDays": 0.5,
+                "rationDays": -1,
+                "decayGuard": {
+                  "types": [
+                    "Damp"
+                  ],
+                  "factor": 0.5,
+                  "scope": "leg"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Buy the oiled hides and a skin of water now",
+          "hint": "Protects Damp goods for this leg and adds water. Costs 5 coin.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You pay five coin. The trader pours the cups into your skin, where the water flows downward again, and you lash the oiled hides tight over your load.",
+              "effects": {
+                "coin": -5,
+                "waterDays": 1,
+                "decayGuard": {
+                  "types": [
+                    "Damp"
+                  ],
+                  "factor": 0,
+                  "scope": "leg"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "v3 Fog flip (broadened to all Fog biomes). decayGuard on Damp.",
+      "scope": "launch",
+      "see": "coming",
+      "tell": "A trader offers dry covers and water from inside the fog.",
+      "tellVisual": "TBD",
+      "ffDefault": 0
+    },
+    {
+      "id": "TE-CL-01",
+      "source": "new",
+      "status": "live",
+      "scope": "launch",
+      "kind": "weather",
+      "agent": "survivalist",
+      "severity": 1,
+      "ffDefault": 0,
+      "skillTag": "",
+      "traitTag": "",
+      "title": "Open Sky",
+      "scene": "The haze breaks and the sky opens clean from edge to edge. The road ahead lies plain, and your {mount} lifts its head and lengthens its stride.",
+      "visual": "none",
+      "see": "coming",
+      "tell": "The air clears, and the road ahead lies open.",
+      "tellVisual": "TBD",
+      "draw": {
+        "biomes": [
+          "any"
+        ],
+        "weather": [
+          "clear"
+        ],
+        "weight": 1.0,
+        "trigger": "weather"
+      },
+      "choices": [
+        {
+          "label": "Let your {mount} keep an easy pace",
+          "hint": "Nothing lost. You make a little ground.",
+          "skillMode": "none",
+          "apCost": 0,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "The air is cool and dry. You ride without pushing and still come out slightly ahead.",
+              "effects": {
+                "shortcutHours": 0.5
+              }
+            }
+          ]
+        },
+        {
+          "label": "Air the packs and press on while it's clear",
+          "hint": "You make up good ground.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You loosen the outer wraps to air the load, check the lashings and drive your {mount} at a brisk trot.",
+              "effects": {
+                "shortcutHours": 1.5
+              }
+            }
+          ]
+        },
+        {
+          "label": "Push hard along the clear road",
+          "hint": "You make up a lot of ground.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "With clear sight from ridge to ridge, you cut every bend and make up lost ground.",
+              "effects": {
+                "shortcutHours": 3
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "v3 Clear flip relief event."
+    },
+    {
+      "id": "TE-CL-02",
+      "source": "new",
+      "status": "live",
+      "scope": "launch",
+      "kind": "weather",
+      "agent": "haggler",
+      "severity": 1,
+      "ffDefault": 0,
+      "skillTag": "",
+      "traitTag": "",
+      "title": "Clean Track",
+      "scene": "The weather clears and shows a straighter line of packed ground beside the road, marked with fresh drover stones. Halfway along it, damp clay darkens a shallow hollow.",
+      "visual": "none",
+      "see": "coming",
+      "tell": "Clear air reveals a firm side track and a damp hollow.",
+      "tellVisual": "TBD",
+      "draw": {
+        "biomes": [
+          "any"
+        ],
+        "weather": [
+          "clear"
+        ],
+        "weight": 1.0,
+        "trigger": "weather"
+      },
+      "choices": [
+        {
+          "label": "Stay on the main track",
+          "hint": "You make a little ground.",
+          "skillMode": "none",
+          "apCost": 0,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "With nothing in the air to slow you, you ride straight on and gain a little ground.",
+              "effects": {
+                "shortcutHours": 0.5
+              }
+            }
+          ]
+        },
+        {
+          "label": "Stop at the hollow and fill your skins",
+          "hint": "You gain water.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "Clear water seeps up through the clay. You top up your skins before the sun climbs.",
+              "effects": {
+                "waterDays": 0.5
+              }
+            }
+          ]
+        },
+        {
+          "label": "Take the packed side track and scoop the seep",
+          "hint": "You gain water and make up ground.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You fill your skins at the hollow and ride the packed ground all the way back to the main road, well ahead of where you started.",
+              "effects": {
+                "waterDays": 0.75,
+                "shortcutHours": 1.5
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "v3 Clear flip relief event."
+    },
+    {
+      "id": "TE-RV-01",
+      "source": "new",
+      "status": "live",
+      "scope": "launch",
+      "kind": "people",
+      "agent": "haggler",
+      "severity": 1,
+      "ffDefault": 0,
+      "skillTag": "",
+      "traitTag": "",
+      "title": "Roadside Offer",
+      "scene": "A rival house caravan pulls up beside you, its packs riding low. The master eyes your load and holds up a small purse of scrubstone. \"Save us both a trip,\" the master says. \"Trade a word and a favour here.\"",
+      "visual": "none",
+      "see": "coming",
+      "tell": "A rival caravan pulls up beside you to talk trade.",
+      "tellVisual": "TBD",
+      "draw": {
+        "biomes": [
+          "any"
+        ],
+        "weight": 1.0,
+        "trigger": "rival"
+      },
+      "choices": [
+        {
+          "label": "Wave them off and ride on",
           "hint": "Nothing changes.",
           "skillMode": "none",
           "apCost": 0,
@@ -7526,13 +6548,364 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "You stay on the main road. When you look back, the man and the side track are both hidden."
+              "result": "The rival master shrugs, clicks to the mount and pulls back onto the road."
             }
           ]
         },
         {
-          "label": "Wait until the fog lifts before choosing",
-          "hint": "You pass safely. Costs a day's rations.",
+          "label": "Swap road news and bargain for a small fee",
+          "hint": "You may gain coin. Costs a day's rations.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You share a meal by the track and sell the master a clean count of prices at {origin}. You pocket fifteen coin. This costs you a day's rations.",
+              "effects": {
+                "coin": 15,
+                "rationDays": -1
+              }
+            }
+          ]
+        },
+        {
+          "label": "Drive a hard bargain on the spot",
+          "hint": "You gain coin without losing ground.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You trade price counts while both mounts keep walking, and name your fee twice before taking it. You come away twenty-five coin richer.",
+              "effects": {
+                "coin": 25
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "v3 rival meeting event. Proposes {rival}/{rivalHouse} token upgrade in spec.md."
+    },
+    {
+      "id": "TE-RV-02",
+      "source": "new",
+      "status": "live",
+      "scope": "launch",
+      "kind": "people",
+      "agent": "haggler",
+      "severity": 1,
+      "ffDefault": 0,
+      "skillTag": "",
+      "traitTag": "",
+      "title": "Word from the Road",
+      "scene": "A rival caravan coming from {dest} slows as it passes. Its packs are light, and the master is counting scrubstone on one palm. They know what the stalls in {dest} are short of today.",
+      "visual": "none",
+      "see": "coming",
+      "tell": "A rival caravan coming from {dest} slows to pass.",
+      "tellVisual": "TBD",
+      "draw": {
+        "biomes": [
+          "any"
+        ],
+        "weight": 1.0,
+        "trigger": "rival"
+      },
+      "choices": [
+        {
+          "label": "Nod and keep moving",
+          "hint": "Nothing changes.",
+          "skillMode": "none",
+          "apCost": 0,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You raise a hand and ride past. The rival master keeps the count to themselves."
+            }
+          ]
+        },
+        {
+          "label": "Buy their news of {dest}",
+          "hint": "Costs 8 coin. You get a market tip.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "For eight coin, the master tells you {place} is short of {good} and paying well.",
+              "effects": {
+                "coin": -8,
+                "priceMods": [
+                  {
+                    "place": "rumourPlace",
+                    "good": "rumourGood",
+                    "pct": 25,
+                    "days": 3,
+                    "truth": 0.85
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "label": "Press them on the shelves and the tavern",
+          "hint": "You get a stronger market tip.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You trade what you saw at {origin} for the full count. {place} is dry of {good}, and buyers there are paying high.",
+              "effects": {
+                "priceMods": [
+                  {
+                    "place": "rumourPlace",
+                    "good": "rumourGood",
+                    "pct": 35,
+                    "days": 3,
+                    "truth": 0.95
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "v3 rival meeting event. Uses rumourPlace/rumourGood."
+    },
+    {
+      "id": "TE-RV-03",
+      "source": "new",
+      "status": "live",
+      "scope": "launch",
+      "kind": "people",
+      "agent": "survivalist",
+      "severity": 2,
+      "ffDefault": 0,
+      "skillTag": "",
+      "traitTag": "",
+      "title": "Race for {dest}",
+      "scene": "A rival house caravan is heading the same way, bound for {dest} with a full load. If they reach the market first, they'll take the best shelf prices before you get there.",
+      "visual": "none",
+      "see": "coming",
+      "tell": "A rival caravan is racing you toward {dest}.",
+      "tellVisual": "TBD",
+      "draw": {
+        "biomes": [
+          "any"
+        ],
+        "weight": 1.0,
+        "trigger": "rival"
+      },
+      "choices": [
+        {
+          "label": "Hold your pace and let them go",
+          "hint": "They may reach {dest} first and slow your entry.",
+          "skillMode": "none",
+          "apCost": 0,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 60,
+              "tone": "bad",
+              "result": "They pull ahead and kick dust over the track. You arrive behind them after a slow stretch.",
+              "effects": {
+                "delayHours": 1.5
+              }
+            },
+            {
+              "key": "a2",
+              "weight": 40,
+              "tone": "neutral",
+              "result": "Their mount tires on the next rise, and you keep level with them without spending anything."
+            }
+          ]
+        },
+        {
+          "label": "Push your {mount} to beat them in",
+          "hint": "You pull ahead. Costs a day's rations.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You feed your {mount} from the bag and drive it past them on the straight. You leave their dust behind. This costs you a day's rations.",
+              "effects": {
+                "rationDays": -1,
+                "shortcutHours": 1.5
+              }
+            }
+          ]
+        },
+        {
+          "label": "Cut across the firm side ground and overtake",
+          "hint": "You beat them to {dest} cleanly.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You swing onto the harder ground beside the road, pass them on the bend and put a long stretch between you.",
+              "effects": {
+                "shortcutHours": 2.5
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "v3 rival meeting event."
+    },
+    {
+      "id": "TE-RV-04",
+      "source": "new",
+      "status": "live",
+      "scope": "launch",
+      "kind": "hazard",
+      "agent": "none",
+      "severity": 1,
+      "ffDefault": 0,
+      "skillTag": "",
+      "traitTag": "",
+      "title": "Blocked Track",
+      "scene": "A rival caravan's pack frame has slipped sideways in a narrow cut, blocking the road. The master is swearing at a snapped sinew strap while the mount leans into the wall.",
+      "visual": "none",
+      "see": "coming",
+      "tell": "A rival caravan has blocked the track ahead.",
+      "tellVisual": "TBD",
+      "draw": {
+        "biomes": [
+          "any"
+        ],
+        "weight": 1.0,
+        "trigger": "rival"
+      },
+      "choices": [
+        {
+          "label": "Wait until they clear it",
+          "hint": "You may lose ground.",
+          "skillMode": "none",
+          "apCost": 0,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 65,
+              "tone": "bad",
+              "result": "They take a long time re-tying every bundle, and your {mount} stands stamping in the dust.",
+              "effects": {
+                "delayHours": 1.5
+              }
+            },
+            {
+              "key": "a2",
+              "weight": 35,
+              "tone": "neutral",
+              "result": "The master gets the strap knotted faster than expected and waves you through."
+            }
+          ]
+        },
+        {
+          "label": "Help lift the frame back onto their mount",
+          "hint": "You clear the road and earn 10 coin. Costs a day's rations.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You heave the frame back up with them. The master drops ten coin into your palm for the help. This costs you a day's rations.",
+              "effects": {
+                "coin": 10,
+                "rationDays": -1
+              }
+            }
+          ]
+        },
+        {
+          "label": "Lead your {mount} along the upper lip and pass",
+          "hint": "You pass quickly and gain ground.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You walk your {mount} past along the narrow lip above the cut while they are still untangling straps.",
+              "effects": {
+                "shortcutHours": 1
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "v3 rival meeting event."
+    },
+    {
+      "id": "TE-RV-05",
+      "source": "new",
+      "status": "live",
+      "scope": "launch",
+      "kind": "people",
+      "agent": "haggler",
+      "severity": 2,
+      "ffDefault": 0,
+      "skillTag": "",
+      "traitTag": "",
+      "title": "Poached Buyers",
+      "scene": "A rival master pulls alongside and grins. \"Save your breath at {dest},\" the master says. \"My house already sent word ahead. The stalls there are holding coin for our load, not yours.\"",
+      "visual": "none",
+      "see": "coming",
+      "tell": "A rival master boasts they have already claimed buyers in {dest}.",
+      "tellVisual": "TBD",
+      "draw": {
+        "biomes": [
+          "any"
+        ],
+        "weight": 1.0,
+        "trigger": "rival"
+      },
+      "choices": [
+        {
+          "label": "Ignore the boast and ride on",
+          "hint": "They may crowd you out or waste your time.",
+          "skillMode": "none",
+          "apCost": 0,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 55,
+              "tone": "bad",
+              "result": "They crowd the road ahead of you and force you to drop back in their dust.",
+              "effects": {
+                "delayHours": 1
+              }
+            },
+            {
+              "key": "a2",
+              "weight": 45,
+              "tone": "neutral",
+              "result": "Halfway down the road, their mount throws a strap and they fall behind. The boast was mostly noise."
+            }
+          ]
+        },
+        {
+          "label": "Offer to split the buyers at {dest}",
+          "hint": "You keep the road smooth and learn a buyer's price. Costs a day's rations.",
           "skillMode": "none",
           "apCost": 1,
           "outcomes": [
@@ -7540,7 +6913,282 @@
               "key": "a1",
               "weight": 100,
               "tone": "neutral",
-              "result": "The fog lifts. The man is gone, and the stones now face the main road. You follow them. This costs you a day's rations.",
+              "result": "You talk them down over a shared halt. They name a buyer in {place} who still needs {good}. This costs you a day's rations.",
+              "effects": {
+                "rationDays": -1,
+                "priceMods": [
+                  {
+                    "place": "rumourPlace",
+                    "good": "rumourGood",
+                    "pct": 20,
+                    "days": 3,
+                    "truth": 0.8
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "label": "Turn their boast into a better lead",
+          "hint": "You get a strong tip and pull ahead.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You let them talk until they slip and name the real shortage: {place} is desperate for {good}. Then you ride past them.",
+              "effects": {
+                "shortcutHours": 1,
+                "priceMods": [
+                  {
+                    "place": "rumourPlace",
+                    "good": "rumourGood",
+                    "pct": 30,
+                    "days": 3,
+                    "truth": 0.9
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "v3 rival meeting event."
+    },
+    {
+      "id": "TE-RV-06",
+      "source": "new",
+      "status": "live",
+      "scope": "launch",
+      "kind": "people",
+      "agent": "survivalist",
+      "severity": 1,
+      "ffDefault": 0,
+      "skillTag": "",
+      "traitTag": "",
+      "title": "Water for a Word",
+      "scene": "A rival caravan halts as you meet. One of their water skins has split dry, and the master holds out a handful of scrubstone. \"Half a skin,\" the master says. \"Name a fair price.\"",
+      "visual": "none",
+      "see": "coming",
+      "tell": "A rival caravan asks to buy water on the road.",
+      "tellVisual": "TBD",
+      "draw": {
+        "biomes": [
+          "any"
+        ],
+        "weight": 1.0,
+        "trigger": "rival"
+      },
+      "choices": [
+        {
+          "label": "Keep your water and ride on",
+          "hint": "Nothing changes.",
+          "skillMode": "none",
+          "apCost": 0,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You tap your own skins and shake your head. The master watches you go without another word."
+            }
+          ]
+        },
+        {
+          "label": "Sell them half a day's water",
+          "hint": "You lose water and gain 18 coin.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You pour half a day's water into their spare skin and pocket eighteen coin.",
+              "effects": {
+                "waterDays": -0.5,
+                "coin": 18
+              }
+            }
+          ]
+        },
+        {
+          "label": "Sell the water and ask for their road notes",
+          "hint": "You lose water, gain 25 coin and make up ground.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You pour the water, take twenty-five coin and get the clean line past the bad ground ahead.",
+              "effects": {
+                "waterDays": -0.5,
+                "coin": 25,
+                "shortcutHours": 1
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "v3 rival meeting event."
+    },
+    {
+      "id": "TE-RV-07",
+      "source": "new",
+      "status": "live",
+      "scope": "launch",
+      "kind": "find",
+      "agent": "smuggler",
+      "severity": 1,
+      "ffDefault": 0,
+      "skillTag": "",
+      "traitTag": "",
+      "title": "Loose Bundle",
+      "scene": "A small molt-skin bundle bounces off the rear frame of a passing rival caravan and lands in the dust by your {mount}'s feet. The rival master hasn't looked back.",
+      "visual": "none",
+      "see": "coming",
+      "tell": "A small bundle drops off a passing rival caravan.",
+      "tellVisual": "TBD",
+      "draw": {
+        "biomes": [
+          "any"
+        ],
+        "weight": 1.0,
+        "trigger": "rival"
+      },
+      "choices": [
+        {
+          "label": "Call out and toss it back",
+          "hint": "You may get a small thanks.",
+          "skillMode": "none",
+          "apCost": 0,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 50,
+              "tone": "good",
+              "result": "The master catches it, nods once and flicks five coin back to you.",
+              "effects": {
+                "coin": 5
+              }
+            },
+            {
+              "key": "a2",
+              "weight": 50,
+              "tone": "neutral",
+              "result": "The master catches it, grunts and rides on without slowing."
+            }
+          ]
+        },
+        {
+          "label": "Wait for them to pass and pocket the bundle",
+          "hint": "You gain 20 coin. Costs a day's rations.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You hang back until they clear the rise, then open the bundle: twenty scrubstone coins wrapped in dry hide. This costs you a day's rations.",
+              "effects": {
+                "coin": 20,
+                "rationDays": -1
+              }
+            }
+          ]
+        },
+        {
+          "label": "Ride up and return it for a favour",
+          "hint": "You gain 15 coin and make up ground.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You trot up beside them and hand it over. The master pays fifteen coin for the honesty and points out a clean cut ahead.",
+              "effects": {
+                "coin": 15,
+                "shortcutHours": 1
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "v3 rival meeting event."
+    },
+    {
+      "id": "TE-RV-08",
+      "source": "new",
+      "status": "live",
+      "scope": "launch",
+      "kind": "hazard",
+      "agent": "survivalist",
+      "severity": 1,
+      "ffDefault": 0,
+      "skillTag": "",
+      "traitTag": "",
+      "title": "Dust in Your Face",
+      "scene": "A rival caravan cuts across the bend ahead of you without yielding, throwing a thick cloud of grit straight over your {mount} and your packs.",
+      "visual": "none",
+      "see": "coming",
+      "tell": "A rival caravan cuts across your path in a cloud of grit.",
+      "tellVisual": "TBD",
+      "draw": {
+        "biomes": [
+          "any"
+        ],
+        "weight": 1.0,
+        "trigger": "rival"
+      },
+      "choices": [
+        {
+          "label": "Push through their dust",
+          "hint": "You may lose water or scuff a pack.",
+          "skillMode": "none",
+          "apCost": 0,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 55,
+              "tone": "bad",
+              "result": "Your {mount} coughs and pulls back. You rinse its mouth and wipe grit off the heaviest pack.",
+              "effects": {
+                "waterDays": -0.25,
+                "cargo": [
+                  {
+                    "select": "heaviest",
+                    "integrityHit": 0.1
+                  }
+                ]
+              }
+            },
+            {
+              "key": "a2",
+              "weight": 45,
+              "tone": "neutral",
+              "result": "You cover your nose and ride through the cloud. The grit brushes off without harm."
+            }
+          ]
+        },
+        {
+          "label": "Drop back until the dust settles",
+          "hint": "Your load stays clean. Costs a day's rations.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You pull up and let the rival draw ahead until the air clears. Nothing gets into your packs. This costs you a day's rations.",
               "effects": {
                 "rationDays": -1
               }
@@ -7548,38 +7196,102 @@
           ]
         },
         {
-          "label": "Follow the side track and keep your load close",
-          "hint": "You may find water, or waste some.",
+          "label": "Swing upwind and overtake them",
+          "hint": "Your load stays clean and you gain ground.",
           "skillMode": "none",
           "apCost": 2,
           "outcomes": [
             {
               "key": "a1",
-              "weight": 70,
+              "weight": 100,
               "tone": "good",
-              "result": "The side track comes out at a quiet seep on the main road. You fill a skin and go on.",
+              "result": "You swing wide onto the upwind side of the road and pass them cleanly, leaving them in your dust instead.",
               "effects": {
-                "waterDays": 0.5
-              }
-            },
-            {
-              "key": "a2",
-              "weight": 30,
-              "tone": "bad",
-              "result": "The side track brings you back to the same stones. You've used some water going round.",
-              "effects": {
-                "waterDays": -0.5
+                "shortcutHours": 1.5
               }
             }
           ]
         }
       ],
-      "notes": "Fog draft. Current DrawFog draws only Damp-tagged cards, so this requires Damp cargo until a dedicated fog filter exists. See placement_report.md.",
+      "notes": "v3 rival meeting event."
+    },
+    {
+      "id": "TE-RV-09",
+      "source": "new",
+      "status": "live",
       "scope": "launch",
+      "kind": "people",
+      "agent": "smuggler",
+      "severity": 1,
+      "ffDefault": 0,
+      "skillTag": "",
+      "traitTag": "",
+      "title": "Gate Talk",
+      "scene": "You meet a rival caravan resting in the lee of a rock shoulder. The master lowers their voice as you pass: the gate clerks at {dest} have been opening extra packs since dawn.",
+      "visual": "none",
       "see": "coming",
-      "tell": "A man waits in the fog beside a side track.",
+      "tell": "A rival master lowers their voice to talk about the gate at {dest}.",
       "tellVisual": "TBD",
-      "ffDefault": 0
+      "draw": {
+        "biomes": [
+          "any"
+        ],
+        "weight": 1.0,
+        "trigger": "rival"
+      },
+      "choices": [
+        {
+          "label": "Thank them and keep riding",
+          "hint": "Nothing changes.",
+          "skillMode": "none",
+          "apCost": 0,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "neutral",
+              "result": "You keep the warning in mind and ride on toward {dest}."
+            }
+          ]
+        },
+        {
+          "label": "Share rations and ask which lane is quiet",
+          "hint": "You gain water or a clean tip. Costs a day's rations.",
+          "skillMode": "none",
+          "apCost": 1,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "Over a quick meal, the master tells you which gate clerk checks light and tops up your skin from a spare jar. This costs you a day's rations.",
+              "effects": {
+                "rationDays": -1,
+                "waterDays": 0.5
+              }
+            }
+          ]
+        },
+        {
+          "label": "Swap road marks for the quiet gate shift",
+          "hint": "You gain coin and make up ground.",
+          "skillMode": "none",
+          "apCost": 2,
+          "outcomes": [
+            {
+              "key": "a1",
+              "weight": 100,
+              "tone": "good",
+              "result": "You trade notes on the road behind you. The master pays ten coin for the word and shows you the side approach into {dest}.",
+              "effects": {
+                "coin": 10,
+                "shortcutHours": 1.5
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "v3 rival meeting event."
     }
   ]
 }

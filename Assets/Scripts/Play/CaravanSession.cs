@@ -19,9 +19,7 @@ namespace Caravans.Play
 
     public enum RoadPace
     {
-        Careful,
-        Steady,
-        Rush
+        Steady = 1
     }
 
     public struct Shelf
@@ -1134,9 +1132,9 @@ namespace Caravans.Play
             return BeginTravel(destination);
         }
 
-        public void ChooseRoadPace(RoadPace pace)
+        public void ResumeRoad()
         {
-            ChosenPace = pace;
+            ChosenPace = RoadPace.Steady;
             if (AwaitingPace)
             {
                 AwaitingPace = false;
@@ -1582,13 +1580,10 @@ namespace Caravans.Play
                 guard++;
                 float untilEvent = HoursUntilEncounter();
                 float untilCross = HoursUntilCrossing();
-                float untilMid = HoursUntilMidpoint();
                 float untilWeather = HoursUntilWeatherChange();
                 float until = untilEvent;
                 if (untilCross < until)
                     until = untilCross;
-                if (untilMid < until)
-                    until = untilMid;
                 if (untilWeather < until)
                     until = untilWeather;
                 if (until <= left + 0.00001f)
@@ -1681,7 +1676,6 @@ namespace Caravans.Play
             kitFactor = 1f;
             roadDrink = false;
             float hours = TravelScale.CampHours;
-            DecayStillHours(hours, false);
             AdvanceClock(hours);
             if (deathPending)
             {
@@ -1742,7 +1736,6 @@ namespace Caravans.Play
                 return false;
 
             kitFactor = 1f;
-            DecayStillHours(TravelScale.TownRestHours, true);
             AdvanceClock(TravelScale.TownRestHours);
             if (!deathPending && !townRestFilledActions)
             {
@@ -1833,7 +1826,6 @@ namespace Caravans.Play
             criticalPending = false;
             ClearEncounter();
             legCampFilledActions = false;
-            campCardThisLeg = false;
             if (edgeLength <= 0.000001f)
             {
                 Arrive(destination);
@@ -1912,8 +1904,10 @@ namespace Caravans.Play
                 suppressDeath = false;
                 CheckDeath();
 
-                if (effects.ageDays > 0f)
-                    AgePerishables(effects.ageDays, effects.ageTypes);
+                if (effects.integrityHit > 0f)
+                    HitSpoils(effects.integrityHit);
+                if (effects.decayGuard != null)
+                    ApplyDecayGuard(effects.decayGuard);
                 if (effects.cargo != null)
                 {
                     for (int i = 0; i < effects.cargo.Length; i++)
@@ -2191,6 +2185,7 @@ namespace Caravans.Play
             TravelDistance = 0f;
             LegTravelHours = 0f;
             ClearEncounter();
+            ResetDecayGuard();
             criticalShown = false;
             criticalPending = false;
             ClearTavernEntry();
@@ -2505,66 +2500,34 @@ namespace Caravans.Play
             if (hours <= 0.00001f)
                 return;
             float left = hours;
-            float hour = Hour;
             float distance = TravelDistance;
             float length = edgeLength;
             int guard = 0;
             while (left > 0.00001f && guard++ < 48)
             {
-                bool night = !TravelScale.IsDayHour(hour);
-                float toClock = HoursUntilBoundary(hour, night);
                 float fraction = length > 0.000001f ? Mathf.Clamp01(distance / length) : 0f;
                 float toBiome = HoursUntilBiome(fraction, length, speed);
                 float step = left;
-                if (toClock < step)
-                    step = toClock;
                 if (toBiome < step)
                     step = toBiome;
                 if (step <= 0.00001f)
                     step = left < 0.0001f ? left : 0.0001f;
-                Vector2 point = length <= 0.000001f
-                    ? CaravanPoint
-                    : RoadGraph.PointAlong(travelFrom, travelTo, Mathf.Min(distance, length));
-                ApplyCargoDecay(step, WeatherOnLeg(fraction).ToString(), RoadBiome(fraction), night, false, HeavyOnLeg(fraction));
+                ApplyCargoDecay(step, WeatherOnLeg(fraction).ToString(), RoadBiome(fraction), HeavyOnLeg(fraction));
                 left -= step;
-                hour = WrapHour(hour + step);
                 distance += DistanceAt(step, speed);
                 if (length > 0f && distance > length)
                     distance = length;
             }
         }
 
-        void DecayStillHours(float hours, bool town)
-        {
-            if (town && stacks.Count > 0)
-                GeshSawTownGoods = true;
-            if (hours <= 0.00001f)
-                return;
-            float left = hours;
-            float hour = Hour;
-            string weather = WeatherAt(CaravanPoint).ToString();
-            string biome = RoadBiome(LegProgress);
-            int guard = 0;
-            while (left > 0.00001f && guard++ < 16)
-            {
-                bool night = !TravelScale.IsDayHour(hour);
-                float toClock = HoursUntilBoundary(hour, night);
-                float step = left < toClock ? left : toClock;
-                if (step <= 0.00001f)
-                    step = left;
-                ApplyCargoDecay(step, weather, biome, night, town, town ? false : LegHeavy);
-                left -= step;
-                hour = WrapHour(hour + step);
-            }
-        }
-
-        void ApplyCargoDecay(float hours, string weather, string biome, bool night, bool town, bool heavy)
+        void ApplyCargoDecay(float hours, string weather, string biome, bool heavy)
         {
             if (hours <= 0f)
                 return;
             for (int i = stacks.Count - 1; i >= 0; i--)
             {
-                float rate = EconomyCatalog.DecayRatePerHour(stacks[i].Good, weather, biome, night, town, heavy);
+                float rate = EconomyCatalog.DecayRatePerHour(stacks[i].Good, weather, biome, heavy);
+                rate *= DecayGuardFactor(stacks[i].Good);
                 if (rate <= 0f)
                     continue;
                 CargoUnit unit = stacks[i];

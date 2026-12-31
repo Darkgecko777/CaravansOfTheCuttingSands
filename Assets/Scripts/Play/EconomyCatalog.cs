@@ -335,9 +335,11 @@ namespace Caravans.Play
             DecayKind kind = DecayTypeOf(good);
             if (kind == DecayKind.Hardy)
                 return false;
-            float weatherFactor = DecayValue("weather", kind + "|" + weather, 1f);
+            float weatherRate = DecayValue("weather", kind + "|" + weather, 0f);
+            if (weatherRate <= 0f)
+                return false;
             float biomeFactor = string.IsNullOrEmpty(biome) ? 1f : DecayValue("biome", kind + "|" + biome, 1f);
-            return weatherFactor >= 1.5f || biomeFactor >= 1.5f;
+            return weatherRate > 0f || biomeFactor >= 1.5f;
         }
 
         public static string DecayRiskWhy(GoodId good, string weather, string biome)
@@ -345,17 +347,13 @@ namespace Caravans.Play
             DecayKind kind = DecayTypeOf(good);
             if (kind == DecayKind.Hardy)
                 return "";
-            string text = "";
-            float weatherFactor = DecayValue("weather", kind + "|" + weather, 1f);
-            if (weatherFactor >= 1.5f && !string.IsNullOrEmpty(weather))
-                text = weather + ": " + kind + " decay " + FactorText(weatherFactor) + " faster";
+            float weatherRate = DecayValue("weather", kind + "|" + weather, 0f);
+            if (weatherRate <= 0f)
+                return "";
+            string text = weather + " hurts " + kind + " goods";
             float biomeFactor = string.IsNullOrEmpty(biome) ? 1f : DecayValue("biome", kind + "|" + biome, 1f);
             if (biomeFactor >= 1.5f && !string.IsNullOrEmpty(biome))
-            {
-                string line = biome + ": " + kind + " decay " + FactorText(biomeFactor) + " faster";
-                text = string.IsNullOrEmpty(text) ? line : text + "\n" + line;
-            }
-
+                text += "\n" + biome + ": " + kind + " decay " + FactorText(biomeFactor) + " faster";
             return text;
         }
 
@@ -366,49 +364,24 @@ namespace Caravans.Play
             return factor.ToString("0.#", CultureInfo.InvariantCulture) + "×";
         }
 
-        public static float DecayRatePerHour(GoodId good, string weather, string biome, bool night, bool town)
+        public static float DecayRatePerHour(GoodId good, string weather, string biome)
         {
-            return DecayRatePerHour(good, weather, biome, night, town, false);
+            return DecayRatePerHour(good, weather, biome, false);
         }
 
-        public static float DecayRatePerHour(GoodId good, string weather, string biome, bool night, bool town, bool heavy)
+        public static float DecayRatePerHour(GoodId good, string weather, string biome, bool heavy)
         {
             DecayKind kind = DecayTypeOf(good);
-            float basis = DecayValue("base", kind.ToString(), 0f);
-            if (basis <= 0f)
+            float weatherRate = DecayValue("weather", kind + "|" + weather, 0f);
+            if (weatherRate <= 0f)
                 return 0f;
             DecayFile file = GameConfig.Decay;
-            float effectiveBase = night ? basis * file.nightBase : basis;
             float mult = DecayMult(good);
-            if (town)
-                return effectiveBase * mult * file.townRate;
-            float weatherFactor = Climate.ScaleExtra(DecayValue("weather", kind + "|" + weather, 1f), heavy);
             float biomeFactor = string.IsNullOrEmpty(biome) ? 1f : DecayValue("biome", kind + "|" + biome, 1f);
-            float effectiveWeather = night ? 1f + (weatherFactor - 1f) * file.nightWeather : weatherFactor;
-            float combined = effectiveWeather * biomeFactor;
+            float combined = Climate.SeverityScale(heavy) * biomeFactor;
             if (combined > file.cap)
                 combined = file.cap;
-            return effectiveBase * mult * combined;
-        }
-
-        public static bool EventAges(GoodId good, string[] ageTypes)
-        {
-            DecayKind kind = DecayTypeOf(good);
-            if (ageTypes == null || ageTypes.Length == 0)
-                return kind == DecayKind.Spoils;
-            string name = kind.ToString();
-            for (int i = 0; i < ageTypes.Length; i++)
-            {
-                if (string.Equals(ageTypes[i], name, StringComparison.OrdinalIgnoreCase))
-                    return true;
-            }
-
-            return false;
-        }
-
-        public static float EventLoss(GoodId good, float days)
-        {
-            return GameConfig.Decay.eventDay * DecayMult(good) * days;
+            return weatherRate * mult * combined;
         }
 
         public static string DecayTip(GoodId good)
@@ -484,29 +457,19 @@ namespace Caravans.Play
 
         public static string WeatherTip(WeatherKind weather, bool night)
         {
-            string line;
             switch (weather)
             {
                 case WeatherKind.Heat:
-                    line = "Heat. Goods that spoil or crack go bad more than twice as fast, and you drink half again as much water. Heavy heat drinks more still. At night the heat does half as much harm.";
-                    break;
+                    return "Heat. Goods that spoil or crack lose condition, and you drink half again as much water. Heavy heat drinks more still.";
                 case WeatherKind.Wind:
-                    line = "Wind. Goods that foul go bad twice as fast. You use water as normal. At night the wind does half as much harm.";
-                    break;
+                    return "Wind. Goods that foul lose condition. You use water as normal.";
                 case WeatherKind.Sandstorm:
-                    line = "Sandstorm. Goods that foul go bad three times as fast, and goods that crack go bad a fifth faster. You use water as normal. At night the storm does half as much harm.";
-                    break;
+                    return "Sandstorm. Goods that foul or crack lose condition. You use water as normal.";
                 case WeatherKind.Fog:
-                    line = "Fog. Goods that damp go bad two and a half times as fast. You use water as normal. At night the fog does half as much harm.";
-                    break;
+                    return "Fog. Goods that damp lose condition. You use water as normal.";
                 default:
-                    line = "Clear. No extra harm to cargo, and you use water as normal.";
-                    break;
+                    return "Clear. Cargo holds its condition, and you use water as normal.";
             }
-
-            if (!night)
-                return line;
-            return line + "Night. Weather does half as much harm, and cargo ages more slowly. Bandits are half again as likely.";
         }
 
         static string DecaySentence(DecayKind kind)
@@ -514,15 +477,15 @@ namespace Caravans.Play
             switch (kind)
             {
                 case DecayKind.Cracks:
-                    return "Cracks. It dries out and splits, faster in heat and on the salt flats.";
+                    return "Cracks. Heat and sandstorms split it, and the salt flats make that worse.";
                 case DecayKind.Fouls:
-                    return "Fouls. Grit gets into it, faster in wind and sandstorms.";
+                    return "Fouls. Wind and sandstorms get grit into it.";
                 case DecayKind.Damp:
-                    return "Damp. It soaks up moisture and rusts, faster on the coast and in sea fog.";
+                    return "Damp. Fog soaks it, and the coast and salt flats make that worse.";
                 case DecayKind.Hardy:
                     return "Hardy. Weather doesn't touch it. It's a safe load, but the profit is thin.";
                 default:
-                    return "Spoils. It rots on the road, faster in heat and on the coast, and slower at night and in the highlands.";
+                    return "Spoils. Heat rots it, and the coast makes that worse. The highlands slow it.";
             }
         }
 

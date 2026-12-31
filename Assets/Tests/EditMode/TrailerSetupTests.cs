@@ -107,7 +107,7 @@ namespace Caravans.Play.Tests
         public void QuietRoadStaysOpen()
         {
             CaravanSession session = Pinned();
-            session.ChooseRoadPace(RoadPace.Steady);
+            session.ResumeRoad();
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.ChoosePace(2);
             session.TrailerQuietRoad();
@@ -149,20 +149,16 @@ namespace Caravans.Play.Tests
 
 
         [Test]
-        public void RushLosesTheForcedUnitAndTheGuardDoesNot()
+        public void ABadTrailerOutcomeLeavesThePacksWhole()
         {
             CaravanSession rush = Pinned();
             Assert.IsTrue(rush.TrailerApply("15_rush_cargo_loss"));
-            int index = rush.TrailerRushIndex;
-            GoodId forced = rush.CargoGoodAt(index);
             int notes = rush.RoadNoteCount;
             int packs = rush.CargoCount;
             string lost = rush.TrailerResolveTone(0, false);
-            Assert.IsTrue(lost != null && lost.Contains("The rush cost you one"));
-            Assert.AreEqual(packs - 1, rush.CargoCount);
-            Assert.AreEqual(notes + 1, rush.RoadNoteCount);
-            for (int i = 0; i < rush.CargoCount; i++)
-                Assert.AreNotEqual(forced, rush.CargoGoodAt(i));
+            Assert.IsFalse(lost != null && lost.Contains("The rush cost you one"));
+            Assert.AreEqual(packs, rush.CargoCount);
+            Assert.AreEqual(notes, rush.RoadNoteCount);
 
             CaravanSession guard = Pinned();
             Assert.IsTrue(guard.TrailerApply("13_guard_save"));

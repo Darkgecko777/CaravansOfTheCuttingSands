@@ -43,4 +43,13 @@ public sealed class PlaytestRecord
     public bool TradeLoop;
     public bool BuyLowMarket;
     public bool BuyLowTavern;
+    public int TriggerWeather;
+    public int TriggerBiome;
+    public int TriggerTransition;
+    public int TriggerRival;
+    public int TriggerScripted;
+    public int Guard0;
+    public int Guard1;
+    public int Guard2;
+    public int DecayCoinLost;
 }

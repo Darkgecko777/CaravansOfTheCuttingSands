@@ -630,7 +630,7 @@ namespace Caravans.Play.Tests
                     session.MakeCamp();
                 if (session.AwaitingPace)
                 {
-                    session.ChooseRoadPace(session.ChosenPace);
+                    session.ResumeRoad();
                     Release(session);
                 }
                 session.Tick(0.25f);
@@ -642,20 +642,12 @@ namespace Caravans.Play.Tests
         }
 
         [Test]
-        public void RushCoversMoreRoadAndCarefulDrinksLess()
+        public void SteadyCoversTheRoadAtTheOrdinaryKit()
         {
             float steady = DistanceUntilCamp(RoadPace.Steady);
-            float rush = DistanceUntilCamp(RoadPace.Rush);
-            float careful = DistanceUntilCamp(RoadPace.Careful);
-            Assert.AreEqual(steady * 1.5f, rush, steady * 0.02f);
-            Assert.AreEqual(steady * 0.5f, careful, steady * 0.02f);
-
+            Assert.Greater(steady, 0f);
             float steadyKit = KitUntilCamp(RoadPace.Steady);
-            float rushKit = KitUntilCamp(RoadPace.Rush);
-            float carefulKit = KitUntilCamp(RoadPace.Careful);
             Assert.AreEqual(0f, steadyKit, 0.001f);
-            Assert.AreEqual(0f, rushKit, 0.001f);
-            Assert.AreEqual(0f, carefulKit, 0.001f);
         }
 
         [Test]
@@ -684,15 +676,7 @@ namespace Caravans.Play.Tests
             session.SplitUntilStop(PlaceId.Draven, RoadPace.Steady, out float day, out float night);
             Assert.AreEqual(12f, day, 0.05f);
             Assert.AreEqual(12f, night, 0.05f);
-            session.SplitUntilStop(PlaceId.Draven, RoadPace.Rush, out day, out night);
-            Assert.AreEqual(12f, day, 0.05f);
-            Assert.AreEqual(4f, night, 0.05f);
 
-            float kaleth = RoadGraph.Hours(PlaceId.Kharun, PlaceId.Kaleth) / TravelScale.Speed(RoadPace.Rush);
-            Assert.Less(kaleth, 12f);
-            session.SplitUntilStop(PlaceId.Kaleth, RoadPace.Rush, out day, out night);
-            Assert.AreEqual(kaleth, day, 0.05f);
-            Assert.AreEqual(0f, night, 0.05f);
             float kalethSteady = RoadGraph.Hours(PlaceId.Kharun, PlaceId.Kaleth) / TravelScale.Speed(RoadPace.Steady);
             session.SplitUntilStop(PlaceId.Kaleth, RoadPace.Steady, out day, out night);
             TravelScale.SplitDayNight(session.Hour, kalethSteady, out float steadyDay, out float steadyNight);
@@ -717,7 +701,7 @@ namespace Caravans.Play.Tests
             session.AdvanceHours(8f);
             float water = session.WaterLitres;
             float food = session.RationKg;
-            session.ChooseRoadPace(RoadPace.Steady);
+            session.ResumeRoad();
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             TickUntilCampPasses(session);
             Assert.IsFalse(session.CampPending);
@@ -765,11 +749,9 @@ namespace Caravans.Play.Tests
         }
 
         [Test]
-        public void StretchChancesFollowThePace()
+        public void StretchChancesStayAtTheBaseChance()
         {
-            Assert.AreEqual(0.35f, EncounterTable.Chance(RoadPace.Careful), 0.0001f);
             Assert.AreEqual(0.50f, EncounterTable.Chance(RoadPace.Steady), 0.0001f);
-            Assert.AreEqual(0.65f, EncounterTable.Chance(RoadPace.Rush), 0.0001f);
         }
 
         [Test]
@@ -1089,7 +1071,7 @@ namespace Caravans.Play.Tests
         public void CardKitLossStopsAtTheSixHourReserve()
         {
             var session = new CaravanSession();
-            session.ChooseRoadPace(RoadPace.Steady);
+            session.ResumeRoad();
             float kit = TravelScale.Kit(RoadPace.Steady);
             float waterReserve = (6f / EconomyRates.DayHours) * session.DailyWater * kit;
             float foodReserve = (6f / EconomyRates.DayHours) * session.DailyRations * kit;
@@ -1467,17 +1449,14 @@ namespace Caravans.Play.Tests
         {
             var session = new CaravanSession();
             session.ShotEnsureClear();
-            SupplyForecast careful = session.ForecastRoad(PlaceId.Brineford, RoadPace.Careful);
-            Assert.IsFalse(careful.Red);
-            Assert.IsFalse(careful.Sea);
-            Assert.Greater(careful.DaysAfter, 0.5f);
             SupplyForecast steady = session.ForecastRoad(PlaceId.Brineford, RoadPace.Steady);
             Assert.IsFalse(steady.Red);
+            Assert.IsFalse(steady.Sea);
             Assert.Greater(steady.DaysAfter, 1.4f);
             Assert.Less(steady.DaysAfter, 4f);
 
-            session.SetKit(careful.WaterNeed - 0.4f, careful.RationNeed - 0.4f);
-            SupplyForecast red = session.ForecastRoad(PlaceId.Brineford, RoadPace.Careful);
+            session.SetKit(steady.WaterNeed - 0.4f, steady.RationNeed - 0.4f);
+            SupplyForecast red = session.ForecastRoad(PlaceId.Brineford, RoadPace.Steady);
             Assert.IsTrue(red.Red);
             Assert.AreEqual(1, red.HaulWater);
             Assert.AreEqual(1, red.HaulRations);
@@ -1486,9 +1465,9 @@ namespace Caravans.Play.Tests
 
             var amber = new CaravanSession();
             amber.ShotEnsureClear();
-            SupplyForecast baseNeed = amber.ForecastRoad(PlaceId.Brineford, RoadPace.Careful);
+            SupplyForecast baseNeed = amber.ForecastRoad(PlaceId.Brineford, RoadPace.Steady);
             amber.SetKit(baseNeed.WaterNeed / 0.9f, baseNeed.RationNeed / 0.9f);
-            SupplyForecast warn = amber.ForecastRoad(PlaceId.Brineford, RoadPace.Careful);
+            SupplyForecast warn = amber.ForecastRoad(PlaceId.Brineford, RoadPace.Steady);
             Assert.IsTrue(warn.Amber);
             Assert.IsFalse(warn.Red);
 
@@ -1552,7 +1531,7 @@ namespace Caravans.Play.Tests
         {
             var session = new CaravanSession();
             session.ShotResetWeather();
-            session.ChooseRoadPace(pace);
+            session.ResumeRoad();
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             TickUntilCampPasses(session);
             return session.TravelDistance;
@@ -1563,7 +1542,7 @@ namespace Caravans.Play.Tests
             var session = new CaravanSession();
             session.ShotResetWeather();
             float water = session.WaterLitres;
-            session.ChooseRoadPace(pace);
+            session.ResumeRoad();
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             TickUntilCampPasses(session);
             return water - session.WaterLitres;

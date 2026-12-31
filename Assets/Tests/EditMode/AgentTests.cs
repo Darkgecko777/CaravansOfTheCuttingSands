@@ -193,7 +193,7 @@ namespace Caravans.Play.Tests
             FundHire(session);
             session.ShotOfferAgent("Guard");
             Assert.IsTrue(session.TryHireAgent("Guard"));
-            session.ChooseRoadPace(RoadPace.Rush);
+            session.ResumeRoad();
             session.GiveCargo(GoodId.MorRoot, 1f);
             session.GiveCargo(GoodId.MorRoot, 1f);
             float water = session.WaterLitres;
@@ -219,21 +219,21 @@ namespace Caravans.Play.Tests
 
             session.ShotDockAt(PlaceId.Kharun);
             Assert.IsTrue(session.HasSkill("Guard"));
-            session.ChooseRoadPace(RoadPace.Rush);
+            session.ResumeRoad();
             session.ForceRushCargoLossChance(1f);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(0, "b1");
-            Assert.AreEqual(1, session.CargoOf(GoodId.MorRoot));
-            Assert.IsTrue(session.EncounterResult.EndsWith(" The rush cost you one Mor Root."));
-            Assert.AreEqual(1, session.RoadNoteCount);
+            Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
+            Assert.IsFalse(session.EncounterResult.Contains("rush cost"));
+            Assert.AreEqual(0, session.RoadNoteCount);
         }
 
         [Test]
         public void WithoutAGuardTheBadOutcomeApplies()
         {
             var session = new CaravanSession();
-            session.ChooseRoadPace(RoadPace.Steady);
+            session.ResumeRoad();
             session.GiveCargo(GoodId.MorRoot, 1f);
             session.GiveCargo(GoodId.MorRoot, 1f);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
@@ -252,7 +252,7 @@ namespace Caravans.Play.Tests
             FundHire(session);
             session.ShotOfferAgent("Guard");
             Assert.IsTrue(session.TryHireAgent("Guard"));
-            session.ChooseRoadPace(RoadPace.Rush);
+            session.ResumeRoad();
             session.GiveCargo(GoodId.MorRoot, 1f);
             session.GiveCargo(GoodId.MorRoot, 1f);
             session.ForceRushCargoLossChance(0f);
@@ -263,13 +263,13 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
             session.ShotOwnPieces(5, true);
             session.ShotDockAt(PlaceId.Westmark);
-            session.ChooseRoadPace(RoadPace.Rush);
+            session.ResumeRoad();
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(0, "b1");
             Assert.AreEqual(2, session.CargoOf(GoodId.MorRoot));
             Assert.IsFalse(session.EncounterResult.Contains("rush cost"));
             Assert.IsTrue(session.TryStartGateRoad());
-            session.ChooseRoadPace(RoadPace.Rush);
+            session.ResumeRoad();
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(0, "b1");
             Assert.AreEqual("You can hear her voice a long way down the road, saying the same thing over and over.", session.EncounterResult);
@@ -340,42 +340,28 @@ namespace Caravans.Play.Tests
         }
 
         [Test]
-        public void RushDropsOnePackUnitAndQuieterPacesDoNot()
+        public void ABadOutcomeLeavesThePacksWhole()
         {
-            var rush = Ride(RoadPace.Rush, GoodId.MorRoot, GoodId.MorRoot);
-            rush.ForceRushCargoLossChance(1f);
-            rush.ForceRushCargoIndex(0);
-            ResolveBad(rush);
-            Assert.AreEqual(1, rush.CargoCount);
-            Assert.AreEqual(1, rush.CargoOf(GoodId.MorRoot));
-            Assert.IsTrue(rush.EncounterResult.EndsWith(" The rush cost you one Mor Root."));
-            Assert.AreEqual(1, rush.RoadNoteCount);
-            Assert.AreEqual(
-                WorldClock.Date(rush.Day) + ": The rush cost you one Mor Root on the road to Draven.",
-                rush.RoadNote(0));
-            Assert.AreEqual(new CaravanSession().WaterLitres, rush.WaterLitres, 0.001f);
-            Assert.AreEqual(new CaravanSession().RationKg, rush.RationKg, 0.001f);
-
-            var careful = Ride(RoadPace.Careful, GoodId.MorRoot, GoodId.MorRoot);
-            ResolveBad(careful);
-            Assert.AreEqual(2, careful.CargoOf(GoodId.MorRoot));
-            Assert.IsFalse(careful.EncounterResult.Contains("rush cost"));
-            Assert.AreEqual(0, careful.RoadNoteCount);
-
             var steady = Ride(RoadPace.Steady, GoodId.MorRoot, GoodId.MorRoot);
+            steady.ForceRushCargoLossChance(1f);
+            steady.ForceRushCargoIndex(0);
             ResolveBad(steady);
+            Assert.AreEqual(2, steady.CargoCount);
             Assert.AreEqual(2, steady.CargoOf(GoodId.MorRoot));
+            Assert.IsFalse(steady.EncounterResult.Contains("rush cost"));
             Assert.AreEqual(0, steady.RoadNoteCount);
+            Assert.AreEqual(new CaravanSession().WaterLitres, steady.WaterLitres, 0.001f);
+            Assert.AreEqual(new CaravanSession().RationKg, steady.RationKg, 0.001f);
         }
 
         [Test]
-        public void RushLeavesAnEmptyHoldAndAMissAndAGoodOutcomeAlone()
+        public void AnEmptyHoldAMissAndAGoodOutcomeLeaveThePacksAlone()
         {
             var empty = new CaravanSession();
             int coin = empty.Coin;
             float water = empty.WaterLitres;
             float food = empty.RationKg;
-            empty.ChooseRoadPace(RoadPace.Rush);
+            empty.ResumeRoad();
             Assert.IsTrue(empty.DepartTo(PlaceId.Draven));
             empty.OpenEncounter("CZ-03");
             empty.ResolveOutcome(0, "b1");
@@ -386,7 +372,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual("You can hear her voice a long way down the road, saying the same thing over and over.", empty.EncounterResult);
             Assert.AreEqual(0, empty.RoadNoteCount);
 
-            var missed = Ride(RoadPace.Rush, GoodId.MorRoot, GoodId.MorRoot);
+            var missed = Ride(RoadPace.Steady, GoodId.MorRoot, GoodId.MorRoot);
             missed.ForceRushCargoLossChance(0f);
             missed.ForceRushCargoIndex(0);
             ResolveBad(missed);
@@ -394,16 +380,16 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(0, missed.RoadNoteCount);
             Assert.IsFalse(missed.EncounterResult.Contains("rush cost"));
 
-            var waterPack = Ride(RoadPace.Rush, GoodId.Water);
+            var waterPack = Ride(RoadPace.Steady, GoodId.Water);
             float litres = waterPack.WaterLitres;
             waterPack.ForceRushCargoLossChance(1f);
             waterPack.ForceRushCargoIndex(0);
             ResolveBad(waterPack);
-            Assert.AreEqual(0, waterPack.CargoOf(GoodId.Water));
+            Assert.AreEqual(1, waterPack.CargoOf(GoodId.Water));
             Assert.AreEqual(litres, waterPack.WaterLitres, 0.001f);
-            Assert.IsTrue(waterPack.EncounterResult.EndsWith(" The rush cost you one Water."));
+            Assert.IsFalse(waterPack.EncounterResult.Contains("rush cost"));
 
-            var good = Ride(RoadPace.Rush, GoodId.MorRoot, GoodId.MorRoot);
+            var good = Ride(RoadPace.Steady, GoodId.MorRoot, GoodId.MorRoot);
             int before = good.Coin;
             good.OpenEncounter("CA-01");
             good.ResolveOutcome(0, "a1");
@@ -422,7 +408,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.TryHireAgent("Haggler"));
             session.ShotOfferAgent("Guard");
             Assert.IsTrue(session.TryHireAgent("Guard"));
-            session.ChooseRoadPace(RoadPace.Rush);
+            session.ResumeRoad();
             session.GiveCargo(GoodId.MorRoot, 1f);
             session.GiveCargo(GoodId.MorRoot, 1f);
             session.ForceRushCargoLossChance(1f);
@@ -430,8 +416,8 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.OpenEncounter("CZ-03");
             session.ResolveOutcome(0, "b1");
-            Assert.AreEqual(1, session.RoadNoteCount);
-            string note = session.RoadNote(0);
+            Assert.AreEqual(0, session.RoadNoteCount);
+            string note = session.RoadNoteCount > 0 ? session.RoadNote(0) : "";
             session.SetKit(0f, 0f);
             session.SpendRoadHours(1f);
             Assert.IsFalse(session.DeathPending);
@@ -443,8 +429,7 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(2, session.AgentCount);
             Assert.AreEqual(0, session.CargoCount);
             Assert.AreEqual(PlaceId.Kharun, session.Dock);
-            Assert.AreEqual(1, session.RoadNoteCount);
-            Assert.AreEqual(note, session.RoadNote(0));
+            Assert.AreEqual(0, session.RoadNoteCount);
             Assert.AreEqual(string.Empty, session.AgentNotice);
             var match = new CaravanSession();
             match.SetCaravan(session.MerchantMountTier, 2);
@@ -489,7 +474,7 @@ namespace Caravans.Play.Tests
         static CaravanSession Ride(RoadPace pace, params GoodId[] goods)
         {
             var session = new CaravanSession();
-            session.ChooseRoadPace(pace);
+            session.ResumeRoad();
             for (int i = 0; i < goods.Length; i++)
                 session.GiveCargo(goods[i], 1f);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));

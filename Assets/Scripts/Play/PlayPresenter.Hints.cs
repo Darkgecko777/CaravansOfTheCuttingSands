@@ -23,8 +23,6 @@ namespace Caravans.Play
         string hintId = "";
         bool hintShownIntro;
         bool geshDecay;
-        bool geshTown;
-        bool geshNight;
         bool geshWeather;
         bool geshStables;
         bool geshTavern;
@@ -360,14 +358,8 @@ namespace Caravans.Play
         {
             if (session.GeshSawPerishableBuy)
                 geshDecay = true;
-            if (session.GeshSawTownGoods)
-                geshTown = true;
-            if (!session.Traveling && session.CargoCount > 0 && page == Page.Market)
-                geshTown = true;
             if (session.Traveling)
             {
-                if (!TravelScale.IsDayHour(session.Hour))
-                    geshNight = true;
                 WeatherKind sky = session.WeatherAt(session.CaravanPoint);
                 if (sky == WeatherKind.Heat || sky == WeatherKind.Wind || sky == WeatherKind.Sandstorm || sky == WeatherKind.Fog)
                     geshWeather = true;
@@ -410,10 +402,6 @@ namespace Caravans.Play
         {
             if (GeshSlipReady(FactorHintCopy.Decay, geshDecay))
                 return FactorHintCopy.Decay;
-            if (GeshSlipReady(FactorHintCopy.TownGoods, geshTown))
-                return FactorHintCopy.TownGoods;
-            if (GeshSlipReady(FactorHintCopy.Night, geshNight))
-                return FactorHintCopy.Night;
             if (GeshSlipReady(FactorHintCopy.Weather, geshWeather))
                 return FactorHintCopy.Weather;
             if (GeshSlipReady(FactorHintCopy.Stables, geshStables))
@@ -576,7 +564,7 @@ namespace Caravans.Play
                 return;
             }
 
-            MarkHint(steadyButton);
+            MarkHint(confirmPaceButton);
         }
 
         void MarkCamp()

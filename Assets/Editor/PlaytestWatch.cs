@@ -23,6 +23,12 @@ public sealed class PlaytestWatch
     readonly Dictionary<string, int> rivalGoods = new Dictionary<string, int>();
     readonly Dictionary<string, int> playerGoods = new Dictionary<string, int>();
     readonly List<int> loadDistinct = new List<int>();
+    readonly List<int> loadSlots = new List<int>();
+    readonly List<int> loadWeights = new List<int>();
+    readonly List<float> lastIntegrity = new List<float>();
+    readonly List<int> lastSell = new List<int>();
+    int lastCargo;
+    int decayCoinLost;
     readonly List<int>[] waterSells = NewTownLists();
     int seaWaterBought;
     int seaWaterSold;
@@ -89,6 +95,9 @@ public sealed class PlaytestWatch
     public Dictionary<string, int> RivalGoods { get { return rivalGoods; } }
     public Dictionary<string, int> PlayerGoods { get { return playerGoods; } }
     public IList<int> LoadDistinct { get { return loadDistinct; } }
+    public IList<int> LoadSlots { get { return loadSlots; } }
+    public IList<int> LoadWeights { get { return loadWeights; } }
+    public int DecayCoinLost { get { return decayCoinLost; } }
     public int SeaWaterBought { get { return seaWaterBought; } }
     public int SeaWaterSold { get { return seaWaterSold; } }
     public List<int>[] WaterSells { get { return waterSells; } }
@@ -124,10 +133,13 @@ public sealed class PlaytestWatch
         if (leanFullDepart && session.Traveling
             && session.RationKg <= 0.0001f && session.CargoOf(GoodId.Rations) == 0)
             NoteLeanDry(session, "food");
+        if (session.Traveling)
+            NoteDecay(session);
         if (!session.Traveling)
         {
             leanFullDepart = false;
             NoteWaterSell(session);
+            lastCargo = -1;
         }
     }
 
@@ -140,6 +152,48 @@ public sealed class PlaytestWatch
         leanLeg = CaravanSession.PlaceName(session.Dock) + "-" + CaravanSession.PlaceName(dest);
         leanDepartDay = session.Day;
         loadDistinct.Add(DistinctCargo(session));
+        loadSlots.Add(session.CargoSpace());
+        loadWeights.Add(session.CargoWeight());
+        SnapshotCargo(session);
+    }
+
+    void NoteDecay(CaravanSession session)
+    {
+        if (session.CargoCount != lastCargo || lastIntegrity.Count != session.CargoCount)
+        {
+            SnapshotCargo(session);
+            return;
+        }
+
+        for (int i = 0; i < session.CargoCount; i++)
+        {
+            float now = session.CargoIntegrityAt(i);
+            float was = lastIntegrity[i];
+            if (now + 0.0001f < was)
+            {
+                int full = lastSell[i];
+                if (was > 0.001f)
+                    full = (int)Math.Round(lastSell[i] / was);
+                int lost = (int)Math.Round((was - now) * full);
+                if (lost > 0)
+                    decayCoinLost += lost;
+            }
+
+            lastIntegrity[i] = now;
+            lastSell[i] = session.SellValueAt(i);
+        }
+    }
+
+    void SnapshotCargo(CaravanSession session)
+    {
+        lastCargo = session.CargoCount;
+        lastIntegrity.Clear();
+        lastSell.Clear();
+        for (int i = 0; i < session.CargoCount; i++)
+        {
+            lastIntegrity.Add(session.CargoIntegrityAt(i));
+            lastSell.Add(session.SellValueAt(i));
+        }
     }
 
     public void NotePlayerBuy(CaravanSession session, GoodId good, int cost, int stockBefore)

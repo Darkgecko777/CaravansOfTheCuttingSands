@@ -204,9 +204,7 @@ namespace Caravans.Play
             Dock = (PlaceId)save.dock;
             travelFrom = (PlaceId)save.travelFrom;
             travelTo = (PlaceId)save.travelTo;
-            ChosenPace = (RoadPace)save.chosenPace;
-            if (ChosenPace == RoadPace.Careful || ChosenPace == RoadPace.Rush)
-                ChosenPace = RoadPace.Steady;
+            ChosenPace = RoadPace.Steady;
             StretchChecks = save.stretchChecks;
             stacks.Clear();
             for (int i = 0; i < save.packs.Length; i++)
@@ -438,7 +436,7 @@ namespace Caravans.Play
             save.rumourPickGood = (int)rumourPickGood;
             save.rumourPickGood2 = (int)rumourPickGood2;
             save.cargoMostGood = (int)cargoMost;
-            save.campCardThisLeg = campCardThisLeg;
+            save.campCardThisLeg = false;
         }
 
         RunSave.PriceTipRow[] CaptureTips()
@@ -544,7 +542,6 @@ namespace Caravans.Play
                 rumourPickGood2 = (GoodId)save.rumourPickGood2;
             if (save.cargoMostGood >= 0 && save.cargoMostGood < WorldIds.GoodCount)
                 cargoMost = (GoodId)save.cargoMostGood;
-            campCardThisLeg = save.campCardThisLeg;
         }
 
         static void CopyNotes(List<string> into, string[] source)

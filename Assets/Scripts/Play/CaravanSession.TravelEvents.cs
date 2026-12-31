@@ -18,7 +18,8 @@ namespace Caravans.Play
         GoodId rumourPickGood;
         GoodId rumourPickGood2;
         GoodId cargoMost;
-        bool campCardThisLeg;
+        readonly HashSet<int> passedRivalsThisLeg = new HashSet<int>();
+        readonly float[] legDecayGuard = new float[5];
         bool triggerLive;
         bool midpointFired;
         bool scriptedThisLeg;
@@ -574,8 +575,9 @@ namespace Caravans.Play
             priceTips.Clear();
             eventCooldownLeg.Clear();
             rumourPicks = false;
-            campCardThisLeg = false;
             pendingGate.Clear();
+            ResetDecayGuard();
+            passedRivalsThisLeg.Clear();
         }
 
         internal void QueueRoadLine(string line)
@@ -586,10 +588,56 @@ namespace Caravans.Play
 
         int BadShiftNow()
         {
-            string pace = PaceForOdds();
-            string time = TravelScale.IsDayHour(Hour) ? "day" : "night";
             string weather = WeatherAt(CaravanPoint).ToString().ToLowerInvariant();
-            return TravelEvents.BadShift(pace, time, weather);
+            return TravelEvents.BadShift(weather);
+        }
+
+        void ResetDecayGuard()
+        {
+            for (int i = 0; i < legDecayGuard.Length; i++)
+                legDecayGuard[i] = 1f;
+        }
+
+        float DecayGuardFactor(GoodId good)
+        {
+            int index = (int)EconomyCatalog.DecayTypeOf(good);
+            if (index < 0 || index >= legDecayGuard.Length)
+                return 1f;
+            return legDecayGuard[index];
+        }
+
+        void ApplyDecayGuard(DecayGuard guard)
+        {
+            if (guard == null || guard.types == null)
+                return;
+            float factor = guard.factor;
+            if (factor < 0f)
+                factor = 0f;
+            if (factor > 1f)
+                factor = 1f;
+            for (int i = 0; i < guard.types.Length; i++)
+            {
+                DecayKind kind;
+                if (!System.Enum.TryParse(guard.types[i], true, out kind))
+                    continue;
+                int index = (int)kind;
+                if (index < 0 || index >= legDecayGuard.Length)
+                    continue;
+                if (factor < legDecayGuard[index])
+                    legDecayGuard[index] = factor;
+            }
+        }
+
+        void HitSpoils(float loss)
+        {
+            if (loss <= 0f)
+                return;
+            for (int i = stacks.Count - 1; i >= 0; i--)
+            {
+                if (EconomyCatalog.DecayTypeOf(stacks[i].Good) != DecayKind.Spoils)
+                    continue;
+                HitIntegrity(i, loss);
+            }
         }
 
         void BeginTriggers()
@@ -597,6 +645,8 @@ namespace Caravans.Play
             drawnThisLeg.Clear();
             crossedBounds.Clear();
             cardQueue.Clear();
+            passedRivalsThisLeg.Clear();
+            ResetDecayGuard();
             triggerLive = true;
             midpointFired = false;
             scriptedFired = false;
@@ -639,6 +689,8 @@ namespace Caravans.Play
             drawnThisLeg.Clear();
             crossedBounds.Clear();
             cardQueue.Clear();
+            passedRivalsThisLeg.Clear();
+            ResetDecayGuard();
             pendingMapJump = 0;
         }
 
@@ -668,18 +720,6 @@ namespace Caravans.Play
             if (LegProgress + 0.0000001f >= boundary)
                 return 0f;
             float distance = (boundary - LegProgress) * edgeLength;
-            return HoursForDistance(distance);
-        }
-
-        float HoursUntilMidpoint()
-        {
-            if (!TriggersOn() || midpointFired)
-                return float.PositiveInfinity;
-            if (!RoadStaysInOneBiome())
-                return float.PositiveInfinity;
-            if (LegProgress + 0.0000001f >= 0.5f)
-                return 0f;
-            float distance = (0.5f - LegProgress) * edgeLength;
             return HoursForDistance(distance);
         }
 
@@ -770,7 +810,6 @@ namespace Caravans.Play
             CatchCrossings();
             CatchLegWeather();
             CatchTrailerStorm();
-            CatchMidpoint();
             CatchWeather();
         }
 
@@ -791,22 +830,11 @@ namespace Caravans.Play
                 if (LegProgress + 0.0002f < boundary)
                     return;
                 crossedBounds.Add(index);
-                FireBiome(fromTerrain, toTerrain);
+                if (encounterRandom.NextDouble() < TravelEvents.BiomeChangeOdds)
+                    FireBiome(fromTerrain, toTerrain);
                 if (HoldTravel || deathPending)
                     return;
             }
-        }
-
-        void CatchMidpoint()
-        {
-            if (midpointFired || !RoadStaysInOneBiome())
-                return;
-            if (Traveling && LegProgress + 0.0000001f < 0.5f)
-                return;
-            if (!Traveling && pendingMapJump == 0 && mapLeg == MapLegKind.None)
-                return;
-            midpointFired = true;
-            FireMidpoint();
         }
 
         void CatchWeather()
@@ -817,9 +845,35 @@ namespace Caravans.Play
             lastWeather = now;
             if (SuppressEncounters)
                 return;
-            if (now == WeatherKind.Clear)
+            if (encounterRandom.NextDouble() >= TravelEvents.WeatherFlipOdds)
                 return;
             FireWeather(now);
+        }
+
+        void FireRival(int rivalIndex)
+        {
+            if (!TriggersOn())
+                return;
+            if (passedRivalsThisLeg.Contains(rivalIndex))
+                return;
+            passedRivalsThisLeg.Add(rivalIndex);
+            if (TakeScripted())
+                return;
+            if (skipLegEvents)
+                return;
+            if (encounterRandom.NextDouble() >= TravelEvents.RivalMeetingOdds)
+                return;
+            EncounterCard card = TravelEvents.DrawRival(
+                travelFrom,
+                travelTo,
+                EventBiome(),
+                RoadNear(LegProgress),
+                HasRunFlag,
+                CargoTypeOk,
+                BeatSkip(),
+                encounterRandom,
+                MerchantMountTier);
+            TakeDrawn(card);
         }
 
         void FireBiome(string fromTerrain, string toTerrain)
@@ -846,52 +900,23 @@ namespace Caravans.Play
             TakeDrawn(card);
         }
 
-        void FireMidpoint()
-        {
-            if (TakeScripted())
-                return;
-            if (skipLegEvents)
-                return;
-            EncounterCard card = TravelEvents.DrawMidpoint(
-                travelFrom,
-                travelTo,
-                EventBiome(),
-                RoadNear(0.5f),
-                HasRunFlag,
-                CargoTypeOk,
-                BeatSkip(),
-                encounterRandom,
-                MerchantMountTier);
-            TakeDrawn(card);
-        }
-
         void FireWeather(WeatherKind weather)
         {
             if (TakeScripted())
                 return;
             if (skipLegEvents)
                 return;
-            EncounterCard card = weather == WeatherKind.Fog
-                ? TravelEvents.DrawFog(
-                    travelFrom,
-                    travelTo,
-                    EventBiome(),
-                    RoadNear(LegProgress),
-                    HasRunFlag,
-                    CargoTypeOk,
-                    BeatSkip(),
-                    encounterRandom,
-                    MerchantMountTier)
-                : TravelEvents.DrawWeather(
-                    travelFrom,
-                    travelTo,
-                    weather,
-                    RoadNear(LegProgress),
-                    HasRunFlag,
-                    CargoTypeOk,
-                    BeatSkip(),
-                    encounterRandom,
-                    MerchantMountTier);
+            EncounterCard card = TravelEvents.DrawWeather(
+                travelFrom,
+                travelTo,
+                weather,
+                EventBiome(),
+                RoadNear(LegProgress),
+                HasRunFlag,
+                CargoTypeOk,
+                BeatSkip(),
+                encounterRandom,
+                MerchantMountTier);
             TakeDrawn(card);
         }
 
@@ -1040,25 +1065,5 @@ namespace Caravans.Play
             return loss > available + 0.0001f;
         }
 
-        void AgePerishables(float days, string[] ageTypes)
-        {
-            if (days <= 0f)
-                return;
-            for (int i = stacks.Count - 1; i >= 0; i--)
-            {
-                GoodId good = stacks[i].Good;
-                if (!EconomyCatalog.EventAges(good, ageTypes))
-                    continue;
-                float loss = EconomyCatalog.EventLoss(good, days);
-                if (loss <= 0f)
-                    continue;
-                CargoUnit unit = stacks[i];
-                unit.Integrity -= loss;
-                if (unit.Integrity <= 0.001f)
-                    stacks.RemoveAt(i);
-                else
-                    stacks[i] = unit;
-            }
-        }
     }
 }

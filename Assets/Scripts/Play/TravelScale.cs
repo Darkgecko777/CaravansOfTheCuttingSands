@@ -33,28 +33,12 @@ namespace Caravans.Play
 
         public static float Speed(RoadPace pace)
         {
-            switch (pace)
-            {
-                case RoadPace.Rush:
-                    return GameConfig.Travel.rushSpeed;
-                case RoadPace.Careful:
-                    return GameConfig.Travel.carefulSpeed;
-                default:
-                    return GameConfig.Travel.steadySpeed;
-            }
+            return GameConfig.Travel.steadySpeed;
         }
 
         public static float Kit(RoadPace pace)
         {
-            switch (pace)
-            {
-                case RoadPace.Rush:
-                    return GameConfig.Travel.rushKit;
-                case RoadPace.Careful:
-                    return GameConfig.Travel.carefulKit;
-                default:
-                    return GameConfig.Travel.steadyKit;
-            }
+            return GameConfig.Travel.steadyKit;
         }
 
         public static float DayKit

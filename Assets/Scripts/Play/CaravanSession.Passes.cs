@@ -115,6 +115,7 @@ namespace Caravans.Play
                 Line = PassLine(npc),
                 FromAhead = n0 > p0
             });
+            FireRival(index);
         }
 
         float AlongRival(bool flip, float distance, float npcLength)

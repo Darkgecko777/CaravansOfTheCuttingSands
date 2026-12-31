@@ -87,7 +87,7 @@ namespace Caravans.Play
                 return false;
             if (!Place(save.dock) || !Place(save.travelFrom) || !Place(save.travelTo))
                 return false;
-            if (save.chosenPace < 0 || save.chosenPace > (int)RoadPace.Rush)
+            if (save.chosenPace < 0 || save.chosenPace > 2)
                 return false;
             if (save.day < 1 || save.coin < 0 || save.stretchChecks < 0)
                 return false;

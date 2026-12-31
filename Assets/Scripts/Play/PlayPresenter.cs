@@ -131,8 +131,6 @@ namespace Caravans.Play
         RectTransform cardBodyBar;
         const float CardWidth = 920f;
         const float CardInset = 98f;
-        Button steadyButton;
-        Button carefulButton;
         Button confirmPaceButton;
         Button dawnButton;
         Button duskButton;
@@ -1573,17 +1571,12 @@ namespace Caravans.Play
             paceHoursRt.sizeDelta = new Vector2(720f, 40f);
             paceHoursRt.anchoredPosition = new Vector2(0f, -108f);
             paceHoursText.gameObject.SetActive(false);
-            carefulButton = ChoiceButton(panel, "Careful", new Vector2(-240f, 10f), () => PickPace(RoadPace.Careful));
-            carefulButton.gameObject.SetActive(false);
-            steadyButton = ChoiceButton(panel, "Steady", new Vector2(0f, 10f), () => PickPace(RoadPace.Steady));
             dawnButton = ChoiceButton(panel, "Wait until dawn", new Vector2(-200f, -70f), () => session.WaitUntilDawn());
             duskButton = ChoiceButton(panel, "Wait until dusk", new Vector2(200f, -70f), () => session.WaitUntilDusk());
             confirmPaceButton = ChoiceButton(panel, "Take the road", new Vector2(0f, -165f), ConfirmPace);
             campButton = ChoiceButton(panel, "Make camp", new Vector2(0f, -20f), () => session.MakeCamp());
             continueButton = ChoiceButton(panel, "Continue", new Vector2(0f, -20f), ContinueCard);
             backPaceButton = ChoiceButton(panel, "Back", new Vector2(300f, -120f), CloseRoadChoice);
-            ResizePlate(carefulButton, 164f, 60f);
-            ResizePlate(steadyButton, 164f, 60f);
             ResizePlate(campButton, 164f, 60f);
             ResizePlate(dawnButton, 360f, 56f);
             ResizePlate(duskButton, 360f, 56f);
@@ -1665,14 +1658,6 @@ namespace Caravans.Play
             Redraw();
         }
 
-        void PickPace(RoadPace pace)
-        {
-            if (pace == RoadPace.Careful)
-                pace = RoadPace.Steady;
-            draftPace = pace;
-            Redraw();
-        }
-
         Button ChoiceButton(RectTransform panel, string label, Vector2 position, UnityEngine.Events.UnityAction action)
         {
             Button button = CardButton(panel, label, position, action);
@@ -1692,7 +1677,7 @@ namespace Caravans.Play
                 }
             }
 
-            session.ChooseRoadPace(draftPace);
+            session.ResumeRoad();
             if (!choosingRoad)
                 return;
             PlaceId dest = pendingDest;
@@ -2349,13 +2334,11 @@ namespace Caravans.Play
             else
             {
                 cardTitle.text = camp ? "Make camp" : "The road";
-                cardBody.text = camp ? "Camp here." : "Choose a pace.";
+                cardBody.text = camp ? "Camp here." : "Take the road.";
             }
 
             cardTitle.font = FrontArt.Display();
             cardBody.font = FrontArt.Regular();
-            steadyButton.gameObject.SetActive(pace);
-            carefulButton.gameObject.SetActive(false);
             dawnButton.gameObject.SetActive(resume);
             duskButton.gameObject.SetActive(resume);
             confirmPaceButton.gameObject.SetActive(pace);
@@ -2387,10 +2370,7 @@ namespace Caravans.Play
             ShowDeparture(pace);
             if (!pace)
                 return;
-            if (draftPace == RoadPace.Careful)
-                draftPace = RoadPace.Steady;
-            TintPace(steadyButton, draftPace == RoadPace.Steady);
-            TintPace(carefulButton, false);
+            draftPace = RoadPace.Steady;
         }
 
         void FitEncounterCard(bool encounter, bool choices)
@@ -2752,8 +2732,6 @@ namespace Caravans.Play
                 return;
             }
 
-            steadyButton.interactable = true;
-            carefulButton.interactable = true;
             confirmPaceButton.interactable = true;
             backPaceButton.interactable = choosingRoad;
             if (session.AwaitingPace)

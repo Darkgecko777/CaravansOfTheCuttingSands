@@ -23,6 +23,9 @@ public sealed class PlaytestBot
     readonly bool[] soldHere = new bool[WorldIds.GoodCount];
     PlaceId tradeDock;
     PlaceId plannedDest;
+    PlaceId plannedSale;
+    GoodId plannedGood;
+    bool plannedBuy;
     int townActs;
     bool restedThisVisit;
 
@@ -88,7 +91,7 @@ public sealed class PlaytestBot
         {
             if (session.CanForage())
                 session.TryForage();
-            session.ChooseRoadPace(RoadPace.Steady);
+            session.ResumeRoad();
             return true;
         }
 
@@ -110,6 +113,8 @@ public sealed class PlaytestBot
         {
             tradeDock = session.Dock;
             plannedDest = session.Dock;
+            plannedSale = session.Dock;
+            plannedBuy = false;
             townActs = 0;
             restedThisVisit = false;
             for (int i = 0; i < boughtHere.Length; i++)
@@ -198,11 +203,8 @@ public sealed class PlaytestBot
 
     bool NeedFill(CaravanSession session)
     {
-        if (style == Style.Reckless)
-            return session.WaterLitres < session.DailyWater * 1.5f
-                || session.RationKg < session.DailyRations * 1.5f;
-        return session.WaterLitres < session.KitWaterCapacity - 0.05f
-            || session.RationKg < session.KitRationCapacity - 0.05f;
+        return session.WaterLitres < FillWaterTarget(session) - 0.05f
+            || session.RationKg < FillFoodTarget(session) - 0.05f;
     }
 
     bool KitShort(CaravanSession session)
@@ -237,16 +239,48 @@ public sealed class PlaytestBot
 
     float FillWaterTarget(CaravanSession session)
     {
-        if (style == Style.Reckless)
-            return session.DailyWater * 1.5f;
-        return session.KitWaterCapacity;
+        float target = session.KitWaterCapacity;
+        if (plannedDest != session.Dock)
+        {
+            float need = session.ForecastRoad(plannedDest, RoadPace.Steady).WaterNeed * 1.25f;
+            if (need > target)
+                need = target;
+            if (style == Style.Reckless)
+            {
+                target = need;
+                if (target < session.DailyWater * 1.5f)
+                    target = session.DailyWater * 1.5f;
+                if (target > session.KitWaterCapacity)
+                    target = session.KitWaterCapacity;
+            }
+            else if (need > target)
+                target = need;
+        }
+        else if (style == Style.Reckless)
+            target = session.DailyWater * 1.5f;
+        return target;
     }
 
     float FillFoodTarget(CaravanSession session)
     {
-        if (style == Style.Reckless)
-            return session.DailyRations * 1.5f;
-        return session.KitRationCapacity;
+        float target = session.KitRationCapacity;
+        if (plannedDest != session.Dock)
+        {
+            float need = session.ForecastRoad(plannedDest, RoadPace.Steady).RationNeed * 1.25f;
+            if (need > target)
+                need = target;
+            if (style == Style.Reckless)
+            {
+                target = need;
+                if (target < session.DailyRations * 1.5f)
+                    target = session.DailyRations * 1.5f;
+                if (target > session.KitRationCapacity)
+                    target = session.KitRationCapacity;
+            }
+        }
+        else if (style == Style.Reckless)
+            target = session.DailyRations * 1.5f;
+        return target;
     }
 
     bool SellForFill(CaravanSession session, PlaytestRecord record)
@@ -286,7 +320,7 @@ public sealed class PlaytestBot
             if (boughtHere[(int)good] && !ShouldSellForFill(session) && session.Coin >= TwoFullRefills(session))
                 continue;
             int here = session.SellValue(session.Dock, good);
-            int known = DestSale(session, plannedDest, good);
+            int known = DestSale(session, plannedSale != session.Dock ? plannedSale : plannedDest, good);
             if (known < 0)
                 known = KnownSale(session, good);
             if (known > here && !ShouldSellForFill(session) && session.Coin >= TwoFullRefills(session))
@@ -353,9 +387,23 @@ public sealed class PlaytestBot
 
     void PlanDestination(CaravanSession session)
     {
+        PlaceId hop;
+        PlaceId sale;
+        GoodId good;
+        if (BestLoadPlan(session, out hop, out sale, out good))
+        {
+            plannedDest = hop;
+            plannedSale = sale;
+            plannedGood = good;
+            plannedBuy = true;
+            return;
+        }
+
         plannedDest = PickRoad(session);
         if (plannedDest == session.Dock)
             plannedDest = ShortestRoad(session);
+        plannedSale = plannedDest;
+        plannedBuy = false;
     }
 
     bool ScoutPlannedDest(CaravanSession session)
@@ -378,32 +426,22 @@ public sealed class PlaytestBot
             PlanDestination(session);
         if (plannedDest == session.Dock)
             return false;
+        if (!plannedBuy)
+            PlanDestination(session);
+        if (!plannedBuy)
+            return false;
 
-        GoodId pick = GoodId.ShimmersteelJars;
-        int best = 0;
-        bool found = false;
-        for (int i = 0; i < WorldIds.GoodCount; i++)
+        GoodId pick = plannedGood;
+        if (soldHere[(int)pick] || !session.CanBuy(pick))
         {
-            GoodId good = (GoodId)i;
-            if (good == GoodId.Rations || good == GoodId.Water)
-                continue;
-            if (soldHere[(int)good])
-                continue;
-            if (!session.CanBuy(good))
-                continue;
-            int score = BuyScore(session, good);
-            if (score <= 0)
-                continue;
-            if (!found || score > best)
-            {
-                found = true;
-                best = score;
-                pick = good;
-            }
+            PlanDestination(session);
+            if (!plannedBuy)
+                return false;
+            pick = plannedGood;
+            if (soldHere[(int)pick] || !session.CanBuy(pick))
+                return false;
         }
 
-        if (!found)
-            return false;
         int cost = session.DealBuy(pick);
         if (session.Coin - cost < TwoFullRefills(session))
             return false;
@@ -431,10 +469,10 @@ public sealed class PlaytestBot
         int buy = session.DealBuy(good);
         if (buy <= 0)
             return 0;
-        int sale = DestSale(session, plannedDest, good);
+        int sale = DestSale(session, plannedSale != session.Dock ? plannedSale : plannedDest, good);
         if (style == Style.Smuggler && LegalSource(session.Dock, good))
         {
-            int tavern = DestTavernPay(session, plannedDest, good);
+            int tavern = DestTavernPay(session, plannedSale != session.Dock ? plannedSale : plannedDest, good);
             if (tavern > sale)
                 sale = tavern;
         }
@@ -498,36 +536,30 @@ public sealed class PlaytestBot
 
     bool BuyMount(CaravanSession session, PlaytestRecord record)
     {
-        if (style == Style.Cautious || style == Style.Reckless)
-            return false;
-        if (style != Style.Greedy && (session.Day < 6 || session.Coin < 700))
-            return false;
         if (!EconomyCatalog.IsCity(session.Dock))
             return false;
         string[] offers = session.CityOfferIds();
         string best = null;
         int bestSpace = session.CargoSpaceCap;
+        int bestWeight = session.CargoWeightCap;
         for (int i = 0; i < offers.Length; i++)
         {
             string id = offers[i];
             if (string.IsNullOrEmpty(id) || session.MountOwned(id))
                 continue;
             MountCatalog.Row row = MountCatalog.Find(id);
-            if (row == null || row.cargoSpace < bestSpace)
+            if (row == null)
+                continue;
+            if (row.cargoSpace < bestSpace || (row.cargoSpace == bestSpace && row.cargoWeight <= bestWeight))
                 continue;
             if (!session.CanPayForMount(id) || !session.CargoFits(id))
                 continue;
             int cost = session.MountCost(id);
-            int reserve = TwoFullRefills(session);
-            if (style == Style.Greedy)
-            {
-                if (session.Coin < cost * 3 / 2 + reserve)
-                    continue;
-            }
-            else if (session.Coin - cost < reserve + 40)
+            if (session.Coin - cost < TwoFullRefills(session))
                 continue;
             best = id;
             bestSpace = row.cargoSpace;
+            bestWeight = row.cargoWeight;
         }
 
         if (best == null)
@@ -588,27 +620,80 @@ public sealed class PlaytestBot
 
     bool WantScout(CaravanSession session)
     {
-        return style != Style.Reckless && session.ActionPoints >= 2;
+        return session.ActionPoints >= 2;
     }
 
     PlaceId ScoutTarget(CaravanSession session)
     {
         IReadOnlyList<PlaceId> roads = session.RoadsOut();
         PlaceId pick = roads.Count > 0 ? roads[0] : session.Dock;
+        int best = int.MinValue;
+        bool found = false;
         for (int i = 0; i < roads.Count; i++)
         {
-            if (!seenTown[(int)roads[i]])
-                return roads[i];
+            PlaceId road = roads[i];
+            if (seenTown[(int)road] && session.HasPriceMemory(road))
+                continue;
+            int score = PayScore(session, road);
+            if (!found || score > best)
+            {
+                found = true;
+                best = score;
+                pick = road;
+            }
         }
 
         return pick;
+    }
+
+    int PayScore(CaravanSession session, PlaceId place)
+    {
+        int score = 0;
+        for (int i = 0; i < session.CargoCount; i++)
+        {
+            GoodId good = session.CargoGoodAt(i);
+            if (good == GoodId.Water || good == GoodId.Rations)
+                continue;
+            if (!EconomyCatalog.Buys(place, good) || EconomyCatalog.IsContraband(place, good))
+                continue;
+            score += 8;
+            if (session.HasPriceMemory(place))
+            {
+                int sell = session.ShownSell(place, good);
+                if (sell > 0)
+                    score += sell;
+            }
+        }
+
+        for (int i = 0; i < WorldIds.GoodCount; i++)
+        {
+            GoodId good = (GoodId)i;
+            if (good == GoodId.Rations || good == GoodId.Water)
+                continue;
+            if (session.StockOf(session.Dock, good) <= 0)
+                continue;
+            if (!EconomyCatalog.Buys(place, good) || EconomyCatalog.IsContraband(place, good))
+                continue;
+            score += 2;
+            if (session.HasPriceMemory(place))
+            {
+                int sell = session.ShownSell(place, good);
+                int buy = session.BuyCost(session.Dock, good);
+                if (sell > buy)
+                    score += sell - buy;
+            }
+        }
+
+        if (EconomyCatalog.IsCity(place))
+            score += 3;
+        return score;
     }
 
     bool Depart(CaravanSession session, PlaytestRecord record)
     {
         if (session.MapJourneyAtGate && session.MapJourneyUnlocked)
         {
-            session.ChooseRoadPace(RoadPace.Steady);
+            session.ResumeRoad();
             return session.TryStartGateRoad();
         }
 
@@ -669,7 +754,7 @@ public sealed class PlaytestBot
         if (forecast.Red)
             return WaitForSupplies(session, record);
 
-        session.ChooseRoadPace(RoadPace.Steady);
+        session.ResumeRoad();
         if (record != null && record.Watch != null)
             record.Watch.NoteDepart(session, dest);
         return session.DepartTo(dest);
@@ -693,7 +778,7 @@ public sealed class PlaytestBot
         PlaceId dest = LeastShortRoad(session);
         if (dest == session.Dock || !session.CanTakeRoad())
             return false;
-        session.ChooseRoadPace(RoadPace.Steady);
+        session.ResumeRoad();
         if (record != null && record.Watch != null)
             record.Watch.NoteDepart(session, dest);
         return session.DepartTo(dest);
@@ -811,12 +896,16 @@ public sealed class PlaytestBot
         float foodTarget = session.KitRationCapacity;
         if (style == Style.Reckless)
         {
-            waterTarget = forecast.WaterNeed * 1.5f;
-            foodTarget = forecast.RationNeed * 1.5f;
+            waterTarget = forecast.WaterNeed * 1.25f;
+            foodTarget = forecast.RationNeed * 1.25f;
             if (waterTarget < forecast.WaterNeed)
                 waterTarget = forecast.WaterNeed;
             if (foodTarget < forecast.RationNeed)
                 foodTarget = forecast.RationNeed;
+            if (waterTarget < session.DailyWater * 1.5f)
+                waterTarget = session.DailyWater * 1.5f;
+            if (foodTarget < session.DailyRations * 1.5f)
+                foodTarget = session.DailyRations * 1.5f;
             if (waterTarget > session.KitWaterCapacity)
                 waterTarget = session.KitWaterCapacity;
             if (foodTarget > session.KitRationCapacity)
@@ -1016,6 +1105,347 @@ public sealed class PlaytestBot
         return best;
     }
 
+    bool BestLoadPlan(CaravanSession session, out PlaceId hop, out PlaceId sale, out GoodId good)
+    {
+        hop = session.Dock;
+        sale = session.Dock;
+        good = GoodId.Water;
+        float best = float.NegativeInfinity;
+        bool found = false;
+        IReadOnlyList<PlaceId> roads = session.RoadsOut();
+        for (int i = 0; i < roads.Count; i++)
+        {
+            PlaceId road = roads[i];
+            if (RoadGraph.IsSea(session.Dock, road))
+                continue;
+            ConsiderPlan(session, road, road, ref found, ref best, ref hop, ref sale, ref good);
+            IReadOnlyList<PlaceId> far = RoadGraph.Neighbors(road);
+            for (int n = 0; n < far.Count; n++)
+            {
+                PlaceId dest = far[n];
+                if (dest == session.Dock || dest == road)
+                    continue;
+                if (!session.HasPriceMemory(dest))
+                    continue;
+                ConsiderPlan(session, road, dest, ref found, ref best, ref hop, ref sale, ref good);
+            }
+        }
+
+        return found;
+    }
+
+    void ConsiderPlan(CaravanSession session, PlaceId hop, PlaceId sale, ref bool found, ref float best, ref PlaceId bestHop, ref PlaceId bestSale, ref GoodId bestGood)
+    {
+        GoodId next;
+        float profit;
+        if (!SimulateLoad(session, hop, sale, out next, out profit))
+            return;
+        float hours = RoadGraph.Hours(session.Dock, hop);
+        if (sale != hop)
+            hours += RoadGraph.Hours(hop, sale);
+        if (hours < 1f)
+            hours = 1f;
+        float perDay = profit / (hours / 24f);
+        if (!found || perDay > best)
+        {
+            found = true;
+            best = perDay;
+            bestHop = hop;
+            bestSale = sale;
+            bestGood = next;
+        }
+    }
+
+    bool SimulateLoad(CaravanSession session, PlaceId hop, PlaceId sale, out GoodId next, out float profit)
+    {
+        next = GoodId.Water;
+        profit = 0f;
+        if (!session.HasPriceMemory(sale) && sale != session.Dock)
+            return false;
+
+        int space = session.CargoSpaceCap - session.CargoSpace();
+        int weight = session.CargoWeightCap - session.CargoWeight();
+        int coin = session.Coin - TwoFullRefills(session) - SupplyCost(session, hop);
+        if (coin < 0)
+            coin = 0;
+        float hours = RoadGraph.Hours(session.Dock, hop);
+        if (sale != hop)
+            hours += RoadGraph.Hours(hop, sale);
+        string weather = session.WeatherForecast(hop).ToString();
+        string biome = TravelEvents.Biome(session.Dock, hop, 0.5f);
+        float spread = session.MerchantSpread();
+        int[] stock = new int[WorldIds.GoodCount];
+        for (int i = 0; i < stock.Length; i++)
+            stock[i] = session.StockOf(session.Dock, (GoodId)i);
+
+        profit += HeldSale(session, sale, weather, biome, hours);
+        bool any = false;
+        int guard = 0;
+        while (guard < 64 && space > 0 && weight > 0 && coin > 0)
+        {
+            guard++;
+            GoodId pick = GoodId.Water;
+            int pickBuy = 0;
+            float pickMargin = 0f;
+            bool pickFound = false;
+            for (int i = 0; i < WorldIds.GoodCount; i++)
+            {
+                GoodId candidate = (GoodId)i;
+                if (candidate == GoodId.Rations || candidate == GoodId.Water)
+                    continue;
+                if (soldHere[i])
+                    continue;
+                if (stock[i] <= 0)
+                    continue;
+                int needSpace = EconomyCatalog.Space(candidate);
+                int needWeight = EconomyCatalog.Weight(candidate);
+                if (needSpace > space || needWeight > weight)
+                    continue;
+                int salePrice = SaleAt(session, sale, candidate);
+                if (salePrice < 0)
+                    continue;
+                int buy = SimBuy(session, candidate, stock[i], spread);
+                if (buy <= 0 || buy > coin)
+                    continue;
+                float remain = RemainAfterDecay(candidate, weather, biome, hours);
+                float net = salePrice * remain - buy;
+                if (net < 0f)
+                    continue;
+                if (!pickFound || net > pickMargin)
+                {
+                    pickFound = true;
+                    pick = candidate;
+                    pickBuy = buy;
+                    pickMargin = net;
+                }
+            }
+
+            if (!pickFound)
+                break;
+            if (!any)
+                next = pick;
+            any = true;
+            profit += pickMargin;
+            coin -= pickBuy;
+            space -= EconomyCatalog.Space(pick);
+            weight -= EconomyCatalog.Weight(pick);
+            stock[(int)pick]--;
+        }
+
+        profit -= SupplyCost(session, hop);
+        return any;
+    }
+
+    int SaleAt(CaravanSession session, PlaceId sale, GoodId good)
+    {
+        int price = DestSale(session, sale, good);
+        if (style == Style.Smuggler && LegalSource(session.Dock, good))
+        {
+            int tavern = DestTavernPay(session, sale, good);
+            if (tavern > price)
+                price = tavern;
+        }
+
+        return price;
+    }
+
+    float HeldSale(CaravanSession session, PlaceId sale, string weather, string biome, float hours)
+    {
+        float sum = 0f;
+        for (int i = 0; i < session.CargoCount; i++)
+        {
+            GoodId good = session.CargoGoodAt(i);
+            if (good == GoodId.Water || good == GoodId.Rations)
+                continue;
+            int price = SaleAt(session, sale, good);
+            if (price < 0)
+                continue;
+            sum += price * session.CargoIntegrityAt(i) * RemainAfterDecay(good, weather, biome, hours);
+        }
+
+        return sum;
+    }
+
+    static float RemainAfterDecay(GoodId good, string weather, string biome, float hours)
+    {
+        float rate = EconomyCatalog.DecayRatePerHour(good, weather, biome);
+        float remain = 1f - rate * hours;
+        if (remain < 0f)
+            remain = 0f;
+        return remain;
+    }
+
+    int SimBuy(CaravanSession session, GoodId good, int stock, float spread)
+    {
+        GoodId shelf = good == GoodId.SeaWater ? GoodId.Water : good;
+        int after = stock - 1;
+        if (after < 0)
+            after = 0;
+        int quote = EconomyCatalog.ShelfPrice(EconomyCatalog.BasePrice(shelf), after, EconomyCatalog.DayUnit(session.Dock, shelf));
+        int ask = (int)Math.Round(quote * (1f + spread));
+        if (ask < 1)
+            ask = 1;
+        return ask;
+    }
+
+    int SupplyCost(CaravanSession session, PlaceId hop)
+    {
+        SupplyForecast forecast = session.ForecastRoad(hop, RoadPace.Steady);
+        float waterNeed = forecast.WaterNeed * 1.25f;
+        float foodNeed = forecast.RationNeed * 1.25f;
+        int cost = 0;
+        if (session.WaterLitres < waterNeed)
+        {
+            int units = UnitsToFill(waterNeed - session.WaterLitres, EconomyRates.WaterLitresPerUnit);
+            int price = session.BuyCost(session.Dock, GoodId.Water);
+            if (price < 1)
+                price = 8;
+            cost += units * price;
+        }
+
+        if (session.RationKg < foodNeed)
+        {
+            int units = UnitsToFill(foodNeed - session.RationKg, EconomyRates.RationsKgPerUnit);
+            int price = session.BuyCost(session.Dock, GoodId.Rations);
+            if (price < 1)
+                price = 8;
+            cost += units * price;
+        }
+
+        return cost;
+    }
+
+    static bool IsWeatherCard(string id)
+    {
+        EncounterCard card = EncounterCards.Find(id);
+        if (card == null)
+            return false;
+        if (string.Equals(card.trigger, "weather", StringComparison.Ordinal))
+            return true;
+        return card.draw != null && string.Equals(card.draw.trigger, "weather", StringComparison.Ordinal);
+    }
+
+    static void NoteTrigger(string id, PlaytestRecord record)
+    {
+        EncounterCard card = EncounterCards.Find(id);
+        string trigger = "";
+        if (card != null)
+        {
+            trigger = card.trigger ?? "";
+            if (string.IsNullOrEmpty(trigger) && card.draw != null)
+                trigger = card.draw.trigger ?? "";
+        }
+
+        bool transition = card != null && card.draw != null && card.draw.transitions != null && card.draw.transitions.Length > 0;
+        if (transition)
+            record.TriggerTransition++;
+        else if (trigger == "weather")
+            record.TriggerWeather++;
+        else if (trigger == "biome")
+            record.TriggerBiome++;
+        else if (trigger == "rival")
+            record.TriggerRival++;
+        else
+            record.TriggerScripted++;
+    }
+
+    int WeatherGuardChoice(CaravanSession session)
+    {
+        if (!IsWeatherCard(session.EncounterId))
+            return -1;
+        EncounterCard card = EncounterCards.Find(session.EncounterId);
+        if (card == null || card.choices == null)
+            return -1;
+        int pick = -1;
+        float bestFactor = 2f;
+        int bestAp = 99;
+        for (int i = 0; i < card.choices.Length; i++)
+        {
+            if (!session.CanChooseEncounter(i))
+                continue;
+            DecayGuard guard = ChoiceGuard(card.choices[i]);
+            if (guard == null)
+                continue;
+            int protectedValue = ProtectedCargo(session, guard);
+            int cost = GuardCost(session, card.choices[i]);
+            if (protectedValue <= cost)
+                continue;
+            int ap = card.choices[i] != null ? card.choices[i].apCost : 0;
+            if (guard.factor < bestFactor - 0.001f || (Math.Abs(guard.factor - bestFactor) < 0.001f && ap < bestAp))
+            {
+                pick = i;
+                bestFactor = guard.factor;
+                bestAp = ap;
+            }
+        }
+
+        return pick;
+    }
+
+    static DecayGuard ChoiceGuard(EncounterChoice choice)
+    {
+        if (choice == null || choice.outcomes == null)
+            return null;
+        for (int i = 0; i < choice.outcomes.Length; i++)
+        {
+            EncounterOutcome outcome = choice.outcomes[i];
+            if (outcome != null && outcome.effects != null && outcome.effects.decayGuard != null)
+                return outcome.effects.decayGuard;
+        }
+
+        return null;
+    }
+
+    static int ProtectedCargo(CaravanSession session, DecayGuard guard)
+    {
+        int sum = 0;
+        for (int i = 0; i < session.CargoCount; i++)
+        {
+            GoodId good = session.CargoGoodAt(i);
+            if (!GuardHits(guard, good))
+                continue;
+            int value = session.SellValueAt(i);
+            if (value < 1)
+                value = EconomyCatalog.BasePrice(good);
+            sum += value;
+        }
+
+        return sum;
+    }
+
+    static bool GuardHits(DecayGuard guard, GoodId good)
+    {
+        if (guard.types == null || guard.types.Length == 0)
+            return true;
+        string kind = EconomyCatalog.DecayTypeOf(good).ToString();
+        for (int i = 0; i < guard.types.Length; i++)
+        {
+            if (string.Equals(guard.types[i], kind, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
+
+    static int GuardCost(CaravanSession session, EncounterChoice choice)
+    {
+        if (choice == null || choice.outcomes == null || choice.outcomes.Length == 0 || choice.outcomes[0] == null || choice.outcomes[0].effects == null)
+            return 0;
+        EncounterEffects effects = choice.outcomes[0].effects;
+        int cost = 0;
+        if (effects.coin < 0)
+            cost -= effects.coin;
+        if (effects.rationKg < 0f || effects.rationDays < 0f)
+        {
+            int food = session.BuyCost(session.Dock, GoodId.Rations);
+            if (food < 1)
+                food = 8;
+            cost += food;
+        }
+
+        return cost;
+    }
+
     PlaceId PickRoad(CaravanSession session)
     {
         IReadOnlyList<PlaceId> roads = session.RoadsOut();
@@ -1155,13 +1585,35 @@ public sealed class PlaytestBot
     bool ChooseEvent(CaravanSession session, PlaytestRecord record)
     {
         if (!string.IsNullOrEmpty(session.EncounterId))
+        {
             record.Events.Add(session.EncounterId);
+            NoteTrigger(session.EncounterId, record);
+        }
         int count = session.EncounterChoiceCount;
         if (count <= 0)
         {
             session.ContinueEncounter();
             return true;
         }
+
+        int guard = WeatherGuardChoice(session);
+        if (guard >= 0)
+        {
+            int ap = ChoiceAp(session.EncounterChoiceHint(guard) ?? "");
+            if (ap <= 0)
+                record.Guard0++;
+            else if (ap == 1)
+                record.Guard1++;
+            else
+                record.Guard2++;
+            int beforeGuard = session.Coin;
+            session.ChooseEncounter(guard);
+            record.EventCoin += session.Coin - beforeGuard;
+            return true;
+        }
+
+        if (IsWeatherCard(session.EncounterId))
+            record.Guard0++;
 
         int pick = -1;
         int best = int.MinValue;

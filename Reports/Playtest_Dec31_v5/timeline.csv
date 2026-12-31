@@ -1,0 +1,6091 @@
+style,seed,day,coin,cargo,location
+greedy,1001,1,400,0,Kharûn
+greedy,1001,2,386,0,Road to Draven
+greedy,1001,3,364,0,Road to Kharûn
+greedy,1001,4,282,60,Kharûn
+greedy,1001,5,263,136,Draven
+greedy,1001,6,284,128,Kharûn
+greedy,1001,7,276,176,Draven
+greedy,1001,8,139,168,Road to Kharûn
+greedy,1001,9,139,334,Kharûn
+greedy,1001,10,395,36,Draven
+greedy,1001,11,317,212,Kharûn
+greedy,1001,12,417,60,Road to Kaleth
+greedy,1001,13,456,28,Kharûn
+greedy,1001,14,405,86,Draven
+greedy,1001,15,464,0,Highmark
+greedy,1001,16,356,58,Road to Kharûn
+greedy,1001,17,393,58,Road to Kaleth
+greedy,1001,18,272,170,Kharûn
+greedy,1001,19,311,96,Kaleth
+greedy,1001,20,377,61,Road to Kaleth
+greedy,1001,21,364,28,Kharûn
+greedy,1001,22,353,27,Road to Draven
+greedy,1001,23,339,44,Road to Kharûn
+greedy,1001,24,374,60,Road to Kaleth
+greedy,1002,1,400,0,Kharûn
+greedy,1002,2,186,0,Road to Draven
+greedy,1002,3,158,0,Road to Kharûn
+greedy,1002,4,90,25,Road to Draven
+greedy,1002,5,90,52,Draven
+greedy,1002,6,93,0,Road to Kharûn
+greedy,1002,7,82,0,Kaleth
+greedy,1002,8,15,0,Kharûn
+greedy,1002,9,2,0,Road to Brineford
+greedy,1002,10,2,0,Moraq
+greedy,1003,1,400,0,Kharûn
+greedy,1003,2,186,0,Road to Draven
+greedy,1003,3,164,0,Road to Kharûn
+greedy,1003,4,82,60,Kharûn
+greedy,1003,5,88,99,Draven
+greedy,1003,6,97,102,Kharûn
+greedy,1003,7,98,34,Road to Draven
+greedy,1003,8,98,123,Draven
+greedy,1003,9,107,194,Kharûn
+greedy,1003,10,245,0,Road to Draven
+greedy,1003,11,245,0,Draven
+greedy,1003,12,137,64,Road to Kharûn
+greedy,1003,13,144,41,Road to Kaleth
+greedy,1003,14,100,42,Kharûn
+greedy,1003,15,92,109,Draven
+greedy,1003,16,113,48,Kharûn
+greedy,1003,17,96,57,Kaleth
+greedy,1003,18,83,0,Kharûn
+greedy,1003,19,50,0,Road to Kharûn
+greedy,1003,20,28,0,Road to Draven
+greedy,1003,21,4,0,Highmark
+greedy,1004,1,400,0,Kharûn
+greedy,1004,2,54,0,Kaleth
+greedy,1004,3,8,0,Road to Brineford
+greedy,1004,4,8,0,Brineford
+greedy,1004,5,8,0,Road to Moraq
+greedy,1005,1,400,0,Kharûn
+greedy,1005,2,186,0,Kaleth
+greedy,1005,3,129,0,Road to Draven
+greedy,1005,4,129,0,Draven
+greedy,1005,5,98,12,Road to Kharûn
+greedy,1005,6,97,0,Road to Draven
+greedy,1005,7,60,0,Road to Kharûn
+greedy,1005,8,60,0,Kharûn
+greedy,1005,9,23,0,Kaleth
+greedy,1005,10,17,0,Zamath
+greedy,1005,11,4,0,Kaleth
+greedy,1005,12,4,0,Road to Kharûn
+greedy,1006,1,400,0,Kharûn
+greedy,1006,2,53,0,Kaleth
+greedy,1006,3,8,0,Road to Brineford
+greedy,1006,4,3,0,Brineford
+greedy,1006,5,3,0,Road to Brineford
+greedy,1007,1,400,0,Kharûn
+greedy,1007,2,386,0,Road to Draven
+greedy,1007,3,364,0,Road to Kharûn
+greedy,1007,4,364,0,Kharûn
+greedy,1007,5,268,56,Road to Draven
+greedy,1007,6,311,76,Kharûn
+greedy,1007,7,260,58,Road to Draven
+greedy,1007,8,260,94,Draven
+greedy,1007,9,218,68,Road to Kharûn
+greedy,1007,10,323,60,Road to Draven
+greedy,1008,1,400,0,Kharûn
+greedy,1008,2,186,0,Road to Draven
+greedy,1008,3,175,0,Road to Kharûn
+greedy,1008,4,96,60,Kharûn
+greedy,1008,5,86,46,Road to Draven
+greedy,1008,6,114,40,Road to Kharûn
+greedy,1008,7,106,50,Road to Draven
+greedy,1008,8,106,163,Draven
+greedy,1008,9,100,150,Kharûn
+greedy,1008,10,151,60,Road to Draven
+greedy,1008,11,153,98,Road to Kharûn
+greedy,1008,12,153,264,Kharûn
+greedy,1008,13,310,107,Draven
+greedy,1008,14,480,0,Highmark
+greedy,1008,15,413,48,Road to Kharûn
+greedy,1008,16,98,75,Kharûn
+greedy,1008,17,98,135,Draven
+greedy,1008,18,102,196,Highmark
+greedy,1008,19,109,56,Road to Kharûn
+greedy,1009,1,400,0,Kharûn
+greedy,1009,2,186,0,Road to Draven
+greedy,1009,3,164,0,Road to Kharûn
+greedy,1009,4,164,0,Kharûn
+greedy,1009,5,91,88,Draven
+greedy,1009,6,102,24,Road to Kharûn
+greedy,1009,7,98,14,Road to Draven
+greedy,1009,8,113,45,Draven
+greedy,1009,9,101,0,Kharûn
+greedy,1009,10,90,0,Kaleth
+greedy,1009,11,26,0,Road to Kaleth
+greedy,1009,12,2,0,Road to Kharûn
+greedy,1010,1,400,0,Kharûn
+greedy,1010,2,54,0,Kaleth
+greedy,1010,3,6,0,Road to Draven
+greedy,1010,4,1,0,Highmark
+greedy,1011,1,400,0,Kharûn
+greedy,1011,2,186,0,Road to Draven
+greedy,1011,3,177,0,Road to Kharûn
+greedy,1011,4,177,0,Kharûn
+greedy,1011,5,99,45,Road to Draven
+greedy,1011,6,102,48,Road to Kharûn
+greedy,1011,7,116,66,Kharûn
+greedy,1011,8,105,209,Draven
+greedy,1011,9,131,75,Road to Kharûn
+greedy,1011,10,285,6,Road to Draven
+greedy,1011,11,219,45,Draven
+greedy,1011,12,219,111,Kharûn
+greedy,1011,13,236,141,Draven
+greedy,1011,14,223,76,Road to Kharûn
+greedy,1011,15,223,201,Kharûn
+greedy,1011,16,325,124,Draven
+greedy,1011,17,305,85,Road to Kharûn
+greedy,1011,18,402,54,Kharûn
+greedy,1011,19,402,169,Draven
+greedy,1011,20,317,310,Kharûn
+greedy,1011,21,542,50,Road to Kaleth
+greedy,1012,1,400,0,Kharûn
+greedy,1012,2,386,0,Road to Draven
+greedy,1012,3,390,0,Kharûn
+greedy,1012,4,297,68,Kharûn
+greedy,1012,5,276,194,Draven
+greedy,1012,6,378,48,Road to Kharûn
+greedy,1012,7,343,44,Road to Kaleth
+greedy,1012,8,130,279,Kharûn
+greedy,1012,9,308,204,Draven
+greedy,1012,10,347,184,Kharûn
+greedy,1012,11,426,60,Road to Kaleth
+greedy,1012,12,496,28,Road to Kharûn
+greedy,1012,13,84,14,Kaleth
+greedy,1012,14,52,0,Kharûn
+greedy,1012,15,47,0,Westmark
+greedy,1012,16,26,0,Road to Kharûn
+greedy,1012,17,9,0,Road to Brineford
+greedy,1012,18,5,0,Brineford
+greedy,1012,19,0,0,Road to Brineford
+greedy,1013,1,400,0,Kharûn
+greedy,1013,2,186,0,Draven
+greedy,1013,3,175,0,Kharûn
+greedy,1013,4,96,30,Road to Draven
+greedy,1013,5,78,52,Draven
+greedy,1013,6,89,26,Kharûn
+greedy,1013,7,79,0,Road to Draven
+greedy,1013,8,65,0,Road to Kharûn
+greedy,1013,9,65,0,Kharûn
+greedy,1013,10,32,0,Draven
+greedy,1013,11,2,0,Kharûn
+greedy,1013,12,2,0,Road to Kaleth
+greedy,1014,1,400,0,Kharûn
+greedy,1014,2,186,0,Road to Draven
+greedy,1014,3,164,0,Road to Kharûn
+greedy,1014,4,164,0,Kharûn
+greedy,1014,5,98,88,Draven
+greedy,1014,6,102,22,Road to Kharûn
+greedy,1014,7,102,68,Kharûn
+greedy,1014,8,96,20,Road to Draven
+greedy,1014,9,97,28,Road to Kharûn
+greedy,1014,10,107,60,Kharûn
+greedy,1014,11,93,136,Draven
+greedy,1014,12,102,64,Road to Kharûn
+greedy,1014,13,193,83,Draven
+greedy,1014,14,104,106,Draven
+greedy,1014,15,104,83,Road to Kharûn
+greedy,1014,16,293,0,Road to Draven
+greedy,1014,17,121,80,Road to Kharûn
+greedy,1014,18,257,60,Kharûn
+greedy,1014,19,246,216,Draven
+greedy,1014,20,329,212,Kharûn
+greedy,1014,21,454,196,Kaleth
+greedy,1014,22,513,28,Kharûn
+greedy,1014,23,491,78,Draven
+greedy,1014,24,397,236,Kharûn
+greedy,1014,25,532,52,Kharûn
+greedy,1014,26,532,184,Draven
+greedy,1014,27,776,0,Draven
+greedy,1014,28,830,0,Draven
+greedy,1014,29,750,144,Kharûn
+greedy,1014,30,195,100,Draven
+greedy,1014,31,188,176,Highmark
+greedy,1014,32,164,64,Road to Kharûn
+greedy,1014,33,274,28,Kharûn
+greedy,1014,34,258,28,Road to Kharûn
+greedy,1014,35,200,109,Draven
+greedy,1014,36,208,160,Kharûn
+greedy,1014,37,234,60,Kharûn
+greedy,1014,38,223,196,Draven
+greedy,1014,39,331,108,Draven
+greedy,1014,40,526,0,Highmark
+greedy,1014,41,470,144,Highmark
+greedy,1014,42,468,144,Highmark
+greedy,1014,43,482,64,Draven
+greedy,1014,44,482,64,Road to Kharûn
+greedy,1014,45,96,60,Road to Draven
+greedy,1015,1,400,0,Kharûn
+greedy,1015,2,54,0,Kaleth
+greedy,1015,3,6,0,Road to Draven
+greedy,1015,5,3,0,Kharûn
+greedy,1015,6,3,0,Kaleth
+greedy,1016,1,400,0,Kharûn
+greedy,1016,2,54,0,Kaleth
+greedy,1016,4,4,0,Brineford
+greedy,1016,5,4,0,Road to Brineford
+greedy,1017,1,400,0,Kharûn
+greedy,1017,2,386,0,Draven
+greedy,1017,3,375,0,Kharûn
+greedy,1017,4,269,60,Road to Draven
+greedy,1017,5,269,136,Draven
+greedy,1017,6,303,80,Kharûn
+greedy,1017,7,272,64,Road to Draven
+greedy,1017,8,168,120,Road to Kharûn
+greedy,1017,9,168,263,Kharûn
+greedy,1017,10,392,0,Draven
+greedy,1017,11,333,19,Highmark
+greedy,1017,12,275,51,Road to Kharûn
+greedy,1017,13,283,60,Road to Draven
+greedy,1017,14,337,112,Draven
+greedy,1017,15,396,96,Kharûn
+greedy,1017,16,399,31,Draven
+greedy,1017,17,336,114,Highmark
+greedy,1017,18,366,120,Kharûn
+greedy,1017,19,373,60,Kharûn
+greedy,1017,20,373,216,Draven
+greedy,1017,21,456,61,Road to Kharûn
+greedy,1017,22,132,145,Kaleth
+greedy,1018,1,400,0,Kharûn
+greedy,1018,2,53,0,Kaleth
+greedy,1018,3,8,0,Road to Brineford
+greedy,1018,4,8,0,Brineford
+greedy,1018,5,2,0,Torvern
+greedy,1019,1,400,0,Kharûn
+greedy,1019,2,54,0,Kaleth
+greedy,1019,3,4,0,Road to Brineford
+greedy,1019,4,4,0,Brineford
+greedy,1019,5,4,0,Road to Ghorath
+greedy,1020,1,400,0,Kharûn
+greedy,1020,2,155,12,Kaleth
+greedy,1020,3,129,0,Road to Draven
+greedy,1020,4,64,48,Draven
+greedy,1020,5,77,58,Kharûn
+greedy,1020,6,95,0,Road to Draven
+greedy,1020,7,70,0,Road to Kharûn
+greedy,1020,8,70,0,Kharûn
+greedy,1020,9,37,0,Draven
+greedy,1020,10,13,0,Road to Kharûn
+greedy,1020,11,0,0,Road to Kaleth
+greedy,1021,1,400,0,Kharûn
+greedy,1021,2,39,0,Road to Kharûn
+greedy,1021,3,4,0,Road to Brineford
+greedy,1021,4,4,0,Brineford
+greedy,1021,5,4,0,Torvern
+greedy,1022,1,400,0,Kharûn
+greedy,1022,2,386,0,Draven
+greedy,1022,3,358,0,Road to Kharûn
+greedy,1022,4,252,60,Road to Draven
+greedy,1022,5,297,48,Draven
+greedy,1022,6,277,160,Kharûn
+greedy,1022,7,296,85,Kaleth
+greedy,1022,8,236,64,Road to Draven
+greedy,1022,9,236,146,Draven
+greedy,1022,10,203,250,Kharûn
+greedy,1022,11,360,196,Kaleth
+greedy,1022,12,417,20,Kharûn
+greedy,1022,13,409,64,Draven
+greedy,1022,14,439,0,Draven
+greedy,1022,15,354,40,Road to Kharûn
+greedy,1022,16,330,40,Road to Draven
+greedy,1022,17,306,148,Highmark
+greedy,1022,18,254,80,Road to Kharûn
+greedy,1022,19,415,20,Kharûn
+greedy,1022,20,415,16,Road to Draven
+greedy,1022,21,505,0,Draven
+greedy,1022,22,567,0,Draven
+greedy,1022,23,572,0,Highmark
+greedy,1022,24,521,152,Kharûn
+greedy,1022,25,137,39,Road to Kaleth
+greedy,1022,26,106,65,Kharûn
+greedy,1022,27,96,44,Road to Draven
+greedy,1022,28,96,76,Highmark
+greedy,1023,1,400,0,Kharûn
+greedy,1023,2,386,0,Road to Draven
+greedy,1023,3,358,0,Road to Kharûn
+greedy,1023,4,257,60,Road to Draven
+greedy,1023,5,257,136,Draven
+greedy,1023,6,249,58,Road to Kharûn
+greedy,1024,1,400,0,Kharûn
+greedy,1024,2,53,0,Kaleth
+greedy,1024,3,1,0,Road to Brineford
+greedy,1024,4,6,0,Road to Brineford
+greedy,1024,5,1,0,Torvern
+greedy,1025,1,400,0,Kharûn
+greedy,1025,2,186,0,Draven
+greedy,1025,3,175,0,Road to Kharûn
+greedy,1025,4,89,45,Road to Draven
+greedy,1025,5,89,102,Draven
+greedy,1025,6,106,57,Kharûn
+greedy,1025,7,96,77,Kaleth
+greedy,1025,8,96,0,Kharûn
+greedy,1025,9,57,0,Draven
+greedy,1025,10,35,0,Kharûn
+greedy,1025,11,11,0,Draven
+greedy,1025,12,11,0,Highmark
+greedy,1025,13,2,0,Road to Highmark
+greedy,1026,1,400,0,Kharûn
+greedy,1026,2,53,0,Kaleth
+greedy,1026,3,4,0,Road to Brineford
+greedy,1026,4,4,0,Brineford
+greedy,1026,5,4,0,Torvern
+greedy,1027,1,400,0,Kharûn
+greedy,1027,2,355,12,Kaleth
+greedy,1027,3,327,0,Road to Draven
+greedy,1027,4,277,48,Draven
+greedy,1027,5,266,88,Kharûn
+greedy,1027,6,295,19,Road to Draven
+greedy,1027,7,165,76,Road to Kharûn
+greedy,1027,8,260,60,Road to Kaleth
+greedy,1027,9,250,36,Kharûn
+greedy,1027,10,307,9,Road to Draven
+greedy,1027,11,167,83,Road to Kharûn
+greedy,1027,12,167,182,Kharûn
+greedy,1027,13,150,101,Road to Kharûn
+greedy,1027,14,232,63,Road to Draven
+greedy,1027,15,176,81,Draven
+greedy,1027,16,152,190,Kharûn
+greedy,1027,17,288,18,Road to Draven
+greedy,1027,18,288,36,Highmark
+greedy,1027,19,225,168,Highmark
+greedy,1027,20,295,144,Highmark
+greedy,1027,21,417,0,Draven
+greedy,1027,22,433,0,Draven
+greedy,1027,23,325,56,Road to Kharûn
+greedy,1027,24,386,60,Road to Draven
+greedy,1027,25,386,216,Draven
+greedy,1027,26,499,116,Kharûn
+greedy,1027,27,515,45,Road to Kaleth
+greedy,1027,28,417,135,Kharûn
+greedy,1027,29,531,35,Kaleth
+greedy,1027,30,486,40,Road to Kaleth
+greedy,1027,31,415,156,Kharûn
+greedy,1027,32,284,216,Draven
+greedy,1027,33,418,55,Highmark
+greedy,1027,34,376,58,Road to Kharûn
+greedy,1027,35,463,60,Road to Kaleth
+greedy,1028,1,400,0,Kharûn
+greedy,1028,2,54,0,Kaleth
+greedy,1028,3,8,0,Road to Brineford
+greedy,1028,4,3,0,Brineford
+greedy,1028,5,3,0,Road to Ridgewatch
+greedy,1029,1,400,0,Kharûn
+greedy,1029,2,54,0,Kaleth
+greedy,1029,3,8,0,Road to Brineford
+greedy,1029,4,8,0,Brineford
+greedy,1029,5,3,0,Road to Torvern
+greedy,1030,1,400,0,Kharûn
+greedy,1030,2,53,0,Kaleth
+greedy,1030,3,4,0,Road to Brineford
+greedy,1030,4,4,0,Brineford
+greedy,1030,5,4,0,Torvern
+greedy,1031,1,400,0,Kharûn
+greedy,1031,2,82,0,Kaleth
+greedy,1031,3,14,0,Kaleth
+greedy,1031,4,3,0,Kharûn
+greedy,1032,1,400,0,Kharûn
+greedy,1032,2,386,0,Draven
+greedy,1032,3,375,0,Road to Kharûn
+greedy,1032,4,274,60,Road to Draven
+greedy,1032,5,274,176,Draven
+greedy,1032,6,332,40,Road to Kharûn
+greedy,1032,7,310,39,Road to Draven
+greedy,1032,8,293,38,Road to Kharûn
+greedy,1032,9,293,31,Kharûn
+greedy,1032,10,249,31,Draven
+greedy,1032,11,225,31,Road to Kharûn
+greedy,1032,12,193,44,Road to Draven
+greedy,1032,13,147,88,Draven
+greedy,1032,14,147,60,Road to Kharûn
+greedy,1032,15,259,94,Kaleth
+greedy,1032,16,244,49,Kaleth
+greedy,1032,17,212,30,Kharûn
+greedy,1032,18,115,144,Kharûn
+greedy,1032,19,243,26,Kaleth
+greedy,1032,20,179,36,Road to Kaleth
+greedy,1032,21,196,48,Road to Kharûn
+greedy,1032,22,227,46,Kaleth
+greedy,1033,1,400,0,Kharûn
+greedy,1033,2,54,0,Kaleth
+greedy,1033,3,7,0,Road to Brineford
+greedy,1033,4,12,0,Brineford
+greedy,1033,5,6,0,Road to Torvern
+greedy,1034,1,400,0,Kharûn
+greedy,1034,2,53,0,Kaleth
+greedy,1034,3,4,0,Road to Brineford
+greedy,1034,4,4,0,Brineford
+greedy,1035,1,400,0,Kharûn
+greedy,1035,2,53,0,Kaleth
+greedy,1035,3,18,0,Kharûn
+greedy,1035,4,8,0,Brineford
+greedy,1035,5,2,0,Torvern
+greedy,1036,1,400,0,Kharûn
+greedy,1036,2,54,0,Kaleth
+greedy,1036,3,6,0,Road to Draven
+greedy,1036,4,1,0,Draven
+greedy,1036,5,1,0,Road to Draven
+greedy,1037,1,400,0,Kharûn
+greedy,1037,2,155,12,Kaleth
+greedy,1037,3,129,0,Road to Draven
+greedy,1037,4,64,48,Draven
+greedy,1037,5,77,46,Kharûn
+greedy,1037,6,92,0,Road to Draven
+greedy,1037,7,48,0,Road to Kharûn
+greedy,1037,8,8,0,Road to Kaleth
+greedy,1037,9,8,0,Kharûn
+greedy,1038,1,400,0,Kharûn
+greedy,1038,2,54,0,Kaleth
+greedy,1038,3,8,0,Road to Brineford
+greedy,1038,4,8,39,Brineford
+greedy,1038,5,0,0,Torvern
+greedy,1038,6,0,0,Brineford
+greedy,1039,1,400,0,Kharûn
+greedy,1039,2,38,0,Kharûn
+greedy,1039,3,18,0,Road to Draven
+greedy,1039,4,9,0,Road to Kharûn
+greedy,1039,5,9,0,Kharûn
+greedy,1039,6,0,0,Brineford
+greedy,1040,1,400,0,Kharûn
+greedy,1040,2,186,0,Road to Draven
+greedy,1040,3,164,0,Road to Kharûn
+greedy,1040,4,164,0,Kharûn
+greedy,1040,5,83,45,Road to Draven
+greedy,1040,6,104,96,Kharûn
+greedy,1040,7,96,22,Road to Draven
+greedy,1040,8,99,28,Draven
+greedy,1040,9,105,0,Kharûn
+greedy,1040,10,94,0,Road to Draven
+greedy,1040,11,70,0,Road to Kharûn
+greedy,1040,12,50,0,Kharûn
+greedy,1040,13,5,0,Road to Kharûn
+greedy,1040,14,5,0,Kaleth
+greedy,1040,15,5,0,Road to Kaleth
+greedy,1041,1,400,0,Kharûn
+greedy,1041,2,54,0,Kaleth
+greedy,1041,3,4,0,Road to Brineford
+greedy,1041,4,4,0,Brineford
+greedy,1041,5,4,0,Torvern
+greedy,1042,1,400,0,Kharûn
+greedy,1042,2,386,0,Road to Draven
+greedy,1042,3,375,0,Road to Kharûn
+greedy,1042,4,273,60,Road to Draven
+greedy,1042,5,324,48,Draven
+greedy,1042,6,307,124,Kharûn
+greedy,1042,7,288,70,Road to Draven
+greedy,1042,8,258,80,Road to Kharûn
+greedy,1042,9,441,0,Kharûn
+greedy,1042,10,430,0,Draven
+greedy,1042,11,157,161,Road to Kharûn
+greedy,1042,12,408,116,Kaleth
+greedy,1042,13,387,113,Kharûn
+greedy,1042,14,409,171,Draven
+greedy,1042,15,624,0,Highmark
+greedy,1042,16,544,44,Road to Kharûn
+greedy,1042,17,583,39,Kharûn
+greedy,1042,18,544,34,Road to Kharûn
+greedy,1042,19,509,82,Draven
+greedy,1042,20,535,55,Highmark
+greedy,1042,21,465,80,Road to Highmark
+greedy,1043,1,400,0,Kharûn
+greedy,1043,2,386,0,Draven
+greedy,1043,3,375,0,Road to Kharûn
+greedy,1043,4,269,60,Road to Draven
+greedy,1043,5,289,64,Draven
+greedy,1043,6,272,161,Kharûn
+greedy,1043,7,306,171,Draven
+greedy,1043,8,318,70,Road to Kharûn
+greedy,1043,9,431,60,Kharûn
+greedy,1043,10,420,60,Road to Draven
+greedy,1043,11,503,64,Road to Kharûn
+greedy,1043,12,90,60,Road to Draven
+greedy,1043,13,70,228,Draven
+greedy,1043,14,107,226,Kharûn
+greedy,1043,15,301,36,Kaleth
+greedy,1043,16,274,18,Road to Draven
+greedy,1043,17,175,79,Draven
+greedy,1043,18,129,192,Kharûn
+greedy,1043,19,213,90,Kaleth
+greedy,1043,20,171,75,Road to Kaleth
+greedy,1043,21,206,99,Kharûn
+greedy,1043,22,245,96,Draven
+greedy,1043,23,117,243,Kharûn
+greedy,1043,24,171,90,Road to Draven
+greedy,1043,25,82,148,Draven
+greedy,1043,26,115,166,Kharûn
+greedy,1043,27,253,24,Road to Draven
+greedy,1044,1,400,0,Kharûn
+greedy,1044,2,186,0,Draven
+greedy,1044,3,164,0,Road to Kharûn
+greedy,1044,4,82,60,Kharûn
+greedy,1044,5,88,73,Draven
+greedy,1044,6,99,23,Kharûn
+greedy,1044,7,90,12,Kaleth
+greedy,1044,8,70,0,Road to Kaleth
+greedy,1044,9,57,0,Kharûn
+greedy,1044,10,0,0,Zamath
+greedy,1044,12,0,0,Kaleth
+greedy,1045,1,400,0,Kharûn
+greedy,1045,2,386,0,Road to Draven
+greedy,1045,3,377,0,Road to Kharûn
+greedy,1045,4,293,60,Kharûn
+greedy,1045,5,272,176,Draven
+greedy,1045,6,328,48,Road to Kharûn
+greedy,1045,7,330,66,Road to Draven
+greedy,1045,8,330,166,Draven
+greedy,1045,9,204,232,Kharûn
+greedy,1045,10,348,60,Road to Draven
+greedy,1045,11,343,48,Draven
+greedy,1045,12,343,160,Kharûn
+greedy,1045,13,408,28,Road to Draven
+greedy,1045,14,347,91,Road to Highmark
+greedy,1046,1,400,0,Kharûn
+greedy,1046,2,54,0,Kaleth
+greedy,1046,3,23,0,Road to Brineford
+greedy,1046,4,23,0,Brineford
+greedy,1046,5,0,0,Torvern
+greedy,1046,6,0,0,Brineford
+greedy,1047,1,400,0,Kharûn
+greedy,1047,2,67,23,Kaleth
+greedy,1047,3,25,0,Road to Kaleth
+greedy,1047,4,6,0,Road to Kharûn
+greedy,1047,5,1,0,Road to Draven
+greedy,1048,1,400,0,Kharûn
+greedy,1048,2,54,0,Kaleth
+greedy,1048,3,6,0,Road to Draven
+greedy,1048,4,6,0,Draven
+greedy,1048,5,1,0,Draven
+greedy,1049,1,400,0,Kharûn
+greedy,1049,2,68,0,Kaleth
+greedy,1049,3,12,0,Road to Brineford
+greedy,1049,4,12,0,Brineford
+greedy,1049,5,6,0,Torvern
+greedy,1050,1,400,0,Kharûn
+greedy,1050,2,54,0,Kaleth
+greedy,1050,3,8,0,Road to Brineford
+greedy,1050,4,8,0,Brineford
+greedy,1050,5,3,0,Torvern
+greedy,1051,1,400,0,Kharûn
+greedy,1051,2,54,0,Kaleth
+greedy,1051,3,5,0,Road to Brineford
+greedy,1051,4,5,0,Road to Brineford
+greedy,1051,5,5,0,Moraq
+greedy,1052,1,400,0,Kharûn
+greedy,1052,2,54,0,Kaleth
+greedy,1052,3,13,0,Road to Brineford
+greedy,1052,4,7,0,Brineford
+greedy,1052,5,2,0,Torvern
+greedy,1053,1,400,0,Kharûn
+greedy,1053,2,186,0,Draven
+greedy,1053,3,158,0,Kharûn
+greedy,1053,4,91,22,Road to Draven
+greedy,1053,5,91,49,Draven
+greedy,1053,6,97,0,Road to Kharûn
+greedy,1053,7,86,0,Road to Kaleth
+greedy,1053,8,24,0,Kharûn
+greedy,1053,9,13,0,Road to Draven
+greedy,1054,1,400,0,Kharûn
+greedy,1054,2,67,0,Kaleth
+greedy,1054,3,4,0,Road to Brineford
+greedy,1054,4,4,0,Brineford
+greedy,1054,5,4,0,Torvern
+greedy,1055,1,400,0,Kharûn
+greedy,1055,2,53,0,Kaleth
+greedy,1055,3,2,0,Road to Brineford
+greedy,1055,4,2,0,Brineford
+greedy,1055,5,2,0,Moraq
+greedy,1056,1,400,0,Kharûn
+greedy,1056,2,53,0,Kaleth
+greedy,1056,3,20,0,Road to Brineford
+greedy,1056,4,20,0,Brineford
+greedy,1056,5,7,0,Torvern
+greedy,1056,6,1,0,Brineford
+greedy,1057,1,400,0,Kharûn
+greedy,1057,2,67,0,Kaleth
+greedy,1057,3,8,0,Road to Brineford
+greedy,1057,4,8,0,Brineford
+greedy,1057,5,2,0,Torvern
+greedy,1058,1,400,0,Kharûn
+greedy,1058,2,386,0,Draven
+greedy,1058,3,358,0,Kharûn
+greedy,1058,5,262,152,Draven
+greedy,1058,6,291,60,Kharûn
+greedy,1058,7,229,66,Road to Draven
+greedy,1058,8,210,52,Draven
+greedy,1058,9,186,113,Kharûn
+greedy,1058,10,217,55,Road to Draven
+greedy,1058,11,153,94,Highmark
+greedy,1058,12,107,70,Road to Kharûn
+greedy,1058,13,250,28,Kharûn
+greedy,1058,14,239,96,Draven
+greedy,1059,1,400,0,Kharûn
+greedy,1059,2,54,0,Kaleth
+greedy,1059,3,6,0,Road to Brineford
+greedy,1059,4,1,0,Brineford
+greedy,1059,5,1,0,Torvern
+greedy,1060,1,400,0,Kharûn
+greedy,1060,2,386,0,Road to Draven
+greedy,1060,3,358,0,Road to Kharûn
+greedy,1060,4,252,60,Road to Draven
+greedy,1060,5,252,136,Draven
+greedy,1060,6,247,146,Kharûn
+greedy,1060,7,307,81,Kaleth
+greedy,1060,8,301,28,Road to Kaleth
+greedy,1060,9,279,27,Road to Kharûn
+greedy,1060,10,211,82,Kaleth
+greedy,1060,11,229,22,Road to Draven
+greedy,1060,12,229,46,Draven
+greedy,1060,13,179,160,Kharûn
+greedy,1060,14,227,103,Kaleth
+greedy,1060,15,166,60,Road to Draven
+greedy,1060,16,166,60,Road to Draven
+greedy,1060,17,93,218,Kharûn
+greedy,1060,18,229,89,Kaleth
+greedy,1060,19,186,28,Road to Draven
+greedy,1060,20,186,80,Draven
+greedy,1060,21,126,184,Kharûn
+greedy,1060,22,237,88,Kaleth
+greedy,1061,1,400,0,Kharûn
+greedy,1061,2,54,0,Kaleth
+greedy,1061,3,8,0,Road to Brineford
+greedy,1061,4,8,0,Brineford
+greedy,1061,5,2,0,Torvern
+greedy,1062,1,400,0,Kharûn
+greedy,1062,2,54,0,Kaleth
+greedy,1062,3,8,0,Road to Brineford
+greedy,1062,4,8,0,Brineford
+greedy,1062,5,2,0,Torvern
+greedy,1063,1,400,0,Kharûn
+greedy,1063,2,386,0,Draven
+greedy,1063,3,377,0,Road to Kharûn
+greedy,1063,4,377,0,Kharûn
+greedy,1063,5,264,68,Road to Draven
+greedy,1063,6,334,64,Road to Kharûn
+greedy,1063,7,396,42,Road to Draven
+greedy,1063,8,273,148,Draven
+greedy,1063,9,253,122,Road to Kharûn
+greedy,1063,10,437,60,Road to Draven
+greedy,1063,11,475,48,Road to Kharûn
+greedy,1063,12,475,152,Kharûn
+greedy,1063,13,529,24,Road to Draven
+greedy,1063,14,461,180,Highmark
+greedy,1063,15,532,176,Highmark
+greedy,1063,16,517,78,Road to Kharûn
+greedy,1063,17,517,260,Kharûn
+greedy,1063,18,120,162,Draven
+greedy,1063,19,139,72,Road to Kharûn
+greedy,1063,20,139,192,Kharûn
+greedy,1063,21,127,162,Draven
+greedy,1063,22,170,72,Road to Kharûn
+greedy,1064,1,400,0,Kharûn
+greedy,1064,2,186,0,Road to Draven
+greedy,1064,3,175,0,Road to Kharûn
+greedy,1064,4,88,37,Road to Draven
+greedy,1064,5,98,48,Draven
+greedy,1064,6,81,64,Kharûn
+greedy,1064,7,84,19,Road to Draven
+greedy,1064,8,105,0,Road to Kharûn
+greedy,1064,9,87,0,Kharûn
+greedy,1064,10,33,0,Road to Kharûn
+greedy,1064,11,33,0,Kaleth
+greedy,1064,12,5,0,Zamath
+greedy,1064,13,1,0,Kaleth
+greedy,1065,1,400,0,Kharûn
+greedy,1065,2,67,0,Kaleth
+greedy,1065,3,9,0,Road to Draven
+greedy,1065,4,9,0,Draven
+greedy,1065,5,0,0,Kharûn
+greedy,1065,6,0,0,Kaleth
+greedy,1066,1,400,0,Kharûn
+greedy,1066,2,201,0,Draven
+greedy,1066,3,190,0,Kharûn
+greedy,1066,4,89,60,Road to Draven
+greedy,1066,5,89,136,Draven
+greedy,1066,6,123,160,Kharûn
+greedy,1066,7,142,92,Brineford
+greedy,1066,8,88,72,Road to Kharûn
+greedy,1066,9,88,139,Kharûn
+greedy,1066,10,116,196,Brineford
+greedy,1066,11,134,67,Moraq
+greedy,1066,12,118,36,Road to Kharûn
+greedy,1066,13,118,12,Kharûn
+greedy,1066,14,96,36,Brineford
+greedy,1066,15,96,36,Moraq
+greedy,1067,1,400,0,Kharûn
+greedy,1067,2,155,12,Kaleth
+greedy,1067,3,127,0,Road to Draven
+greedy,1067,4,62,48,Draven
+greedy,1067,5,75,32,Kharûn
+greedy,1067,6,77,0,Draven
+greedy,1067,7,37,0,Road to Kharûn
+greedy,1067,8,17,0,Kaleth
+greedy,1067,9,8,0,Kharûn
+greedy,1067,10,8,0,Kaleth
+greedy,1068,1,400,0,Kharûn
+greedy,1068,2,186,0,Road to Draven
+greedy,1068,3,164,0,Road to Kharûn
+greedy,1068,4,92,27,Road to Draven
+greedy,1068,5,92,55,Draven
+greedy,1068,6,100,0,Kharûn
+greedy,1068,7,74,0,Road to Kaleth
+greedy,1068,8,34,0,Kharûn
+greedy,1068,9,5,0,Road to Kharûn
+greedy,1068,10,5,0,Kaleth
+greedy,1069,1,400,0,Kharûn
+greedy,1069,2,54,0,Kaleth
+greedy,1069,4,4,0,Brineford
+greedy,1069,5,19,0,Road to Torvern
+greedy,1070,1,400,0,Kharûn
+greedy,1070,2,54,0,Kaleth
+greedy,1070,3,8,0,Road to Brineford
+greedy,1070,4,8,0,Road to Brineford
+greedy,1070,5,2,0,Torvern
+greedy,1071,1,400,0,Kharûn
+greedy,1071,2,67,0,Kaleth
+greedy,1071,3,4,0,Road to Brineford
+greedy,1071,4,4,0,Brineford
+greedy,1071,5,4,0,Torvern
+greedy,1072,1,400,0,Kharûn
+greedy,1072,2,54,0,Kaleth
+greedy,1072,3,8,0,Road to Brineford
+greedy,1072,4,3,0,Brineford
+greedy,1072,5,3,0,Torvern
+greedy,1073,1,400,0,Kharûn
+greedy,1073,2,53,0,Kaleth
+greedy,1073,3,6,0,Road to Brineford
+greedy,1073,4,1,0,Brineford
+greedy,1073,5,1,0,Torvern
+greedy,1074,1,400,0,Kharûn
+greedy,1074,2,54,0,Kaleth
+greedy,1074,3,5,0,Road to Brineford
+greedy,1074,4,5,0,Brineford
+greedy,1074,5,5,0,Torvern
+greedy,1075,1,400,0,Kharûn
+greedy,1075,2,186,0,Road to Draven
+greedy,1075,3,170,0,Road to Kharûn
+greedy,1075,4,88,60,Kharûn
+greedy,1075,5,91,107,Draven
+greedy,1075,6,106,36,Road to Kharûn
+greedy,1075,7,100,19,Road to Draven
+greedy,1075,8,110,0,Road to Kharûn
+greedy,1075,9,90,0,Road to Kharûn
+greedy,1075,10,98,16,Kaleth
+greedy,1075,11,88,4,Road to Kaleth
+greedy,1075,12,69,0,Zamath
+greedy,1075,13,45,0,Kaleth
+greedy,1075,14,45,0,Kharûn
+greedy,1075,15,3,0,Kharûn
+greedy,1075,16,3,0,Kaleth
+greedy,1076,1,400,0,Kharûn
+greedy,1076,2,386,0,Draven
+greedy,1076,3,347,0,Road to Kharûn
+greedy,1076,4,251,56,Road to Draven
+greedy,1076,5,251,128,Draven
+greedy,1076,6,276,152,Kharûn
+greedy,1076,7,308,42,Road to Draven
+greedy,1076,8,163,160,Draven
+greedy,1076,9,143,314,Kharûn
+greedy,1076,10,345,60,Road to Draven
+greedy,1076,11,328,61,Road to Kharûn
+greedy,1076,12,423,28,Kharûn
+greedy,1076,13,392,92,Draven
+greedy,1076,14,305,91,Road to Kharûn
+greedy,1076,15,432,100,Kaleth
+greedy,1076,16,439,18,Kharûn
+greedy,1076,17,414,21,Road to Draven
+greedy,1076,18,299,62,Road to Kharûn
+greedy,1076,19,388,20,Kharûn
+greedy,1076,20,388,64,Draven
+greedy,1076,21,494,0,Draven
+greedy,1076,22,438,44,Road to Kharûn
+greedy,1076,23,479,33,Road to Kaleth
+greedy,1076,24,449,36,Kharûn
+greedy,1076,25,444,82,Draven
+greedy,1076,26,444,136,Kharûn
+greedy,1076,27,480,81,Kaleth
+greedy,1076,28,426,52,Kharûn
+greedy,1076,29,375,196,Draven
+greedy,1076,30,499,40,Road to Kharûn
+greedy,1076,31,514,66,Road to Kaleth
+greedy,1077,1,400,0,Kharûn
+greedy,1077,2,186,0,Road to Draven
+greedy,1077,3,164,0,Road to Kharûn
+greedy,1077,4,88,52,Kharûn
+greedy,1077,5,89,78,Draven
+greedy,1077,6,101,12,Road to Kharûn
+greedy,1077,7,78,0,Road to Kaleth
+greedy,1077,8,38,0,Kharûn
+greedy,1077,9,7,0,Road to Kharûn
+greedy,1077,10,91,0,Kaleth
+greedy,1077,11,56,0,Zamath
+greedy,1077,12,43,0,Kaleth
+greedy,1077,13,43,0,Road to Kharûn
+greedy,1077,14,21,0,Road to Brineford
+greedy,1077,15,5,0,Road to Kharûn
+greedy,1077,16,5,0,Kharûn
+greedy,1078,1,400,0,Kharûn
+greedy,1078,2,54,0,Kaleth
+greedy,1078,3,8,0,Road to Brineford
+greedy,1078,4,8,0,Brineford
+greedy,1078,5,3,0,Road to Brineford
+greedy,1079,1,400,0,Kharûn
+greedy,1079,2,155,12,Kaleth
+greedy,1079,3,74,45,Road to Draven
+greedy,1079,4,54,81,Draven
+greedy,1079,5,78,64,Kharûn
+greedy,1079,6,91,8,Road to Draven
+greedy,1079,7,72,0,Road to Kharûn
+greedy,1079,8,52,0,Road to Kaleth
+greedy,1079,9,32,0,Kharûn
+greedy,1079,10,8,0,Kaleth
+greedy,1079,11,8,0,Road to Kaleth
+greedy,1080,1,400,0,Kharûn
+greedy,1080,2,53,0,Kaleth
+greedy,1080,3,8,0,Road to Brineford
+greedy,1080,4,8,0,Road to Brineford
+greedy,1080,5,0,0,Road to Brineford
+greedy,1081,1,400,0,Kharûn
+greedy,1081,2,67,0,Kaleth
+greedy,1081,3,7,0,Road to Brineford
+greedy,1081,4,7,0,Brineford
+greedy,1081,5,1,0,Torvern
+greedy,1082,1,400,0,Kharûn
+greedy,1082,2,54,0,Kaleth
+greedy,1082,3,6,0,Road to Brineford
+greedy,1082,4,1,0,Brineford
+greedy,1082,5,1,0,Torvern
+greedy,1083,1,400,0,Kharûn
+greedy,1083,2,67,0,Kaleth
+greedy,1083,3,9,0,Road to Brineford
+greedy,1083,4,3,0,Brineford
+greedy,1083,5,3,0,Torvern
+greedy,1084,1,400,0,Kharûn
+greedy,1084,2,67,0,Kaleth
+greedy,1084,3,15,0,Kharûn
+greedy,1084,4,6,0,Brineford
+greedy,1084,5,1,0,Torvern
+greedy,1085,1,400,0,Kharûn
+greedy,1085,2,67,0,Kaleth
+greedy,1085,3,4,0,Road to Brineford
+greedy,1085,4,19,0,Brineford
+greedy,1085,5,5,0,Torvern
+greedy,1085,6,5,0,Brineford
+greedy,1086,1,400,0,Kharûn
+greedy,1086,2,386,0,Draven
+greedy,1086,3,375,0,Road to Kharûn
+greedy,1086,4,256,68,Road to Draven
+greedy,1086,5,256,155,Draven
+greedy,1086,6,319,64,Kharûn
+greedy,1086,7,290,52,Road to Kaleth
+greedy,1087,1,400,0,Kharûn
+greedy,1087,2,366,0,Road to Draven
+greedy,1087,3,355,0,Road to Kharûn
+greedy,1087,4,246,60,Road to Draven
+greedy,1087,5,297,48,Draven
+greedy,1087,6,280,124,Kharûn
+greedy,1087,7,268,61,Road to Draven
+greedy,1087,8,137,150,Road to Kharûn
+greedy,1087,9,354,0,Kharûn
+greedy,1087,10,332,0,Draven
+greedy,1087,11,252,40,Road to Kharûn
+greedy,1087,12,265,60,Kharûn
+greedy,1087,13,269,216,Draven
+greedy,1087,14,433,28,Highmark
+greedy,1087,15,394,44,Road to Kharûn
+greedy,1087,16,360,57,Road to Draven
+greedy,1087,17,360,24,Draven
+greedy,1087,18,312,56,Draven
+greedy,1087,19,260,245,Kharûn
+greedy,1087,20,398,60,Road to Kaleth
+greedy,1088,1,400,0,Kharûn
+greedy,1088,2,186,0,Draven
+greedy,1088,3,158,0,Road to Kharûn
+greedy,1088,4,76,60,Kharûn
+greedy,1088,5,88,73,Draven
+greedy,1088,6,102,0,Road to Kharûn
+greedy,1088,7,102,0,Kharûn
+greedy,1088,8,56,0,Kaleth
+greedy,1088,9,5,0,Road to Brineford
+greedy,1088,10,1,0,Brineford
+greedy,1088,11,1,0,Road to Thalor
+greedy,1089,1,400,0,Kharûn
+greedy,1089,2,58,0,Kaleth
+greedy,1089,3,0,0,Road to Brineford
+greedy,1089,4,0,0,Brineford
+greedy,1090,1,400,0,Kharûn
+greedy,1090,2,186,0,Draven
+greedy,1090,3,175,0,Kharûn
+greedy,1090,4,91,37,Road to Draven
+greedy,1090,5,101,48,Draven
+greedy,1090,6,84,160,Kharûn
+greedy,1090,7,98,40,Road to Draven
+greedy,1090,8,96,105,Draven
+greedy,1090,9,101,92,Kharûn
+greedy,1090,10,117,60,Road to Draven
+greedy,1091,1,400,0,Kharûn
+greedy,1091,2,54,0,Kaleth
+greedy,1091,3,4,0,Road to Brineford
+greedy,1091,4,4,0,Road to Brineford
+greedy,1091,5,4,0,Torvern
+greedy,1092,1,400,0,Kharûn
+greedy,1092,2,54,0,Kaleth
+greedy,1092,3,9,0,Road to Brineford
+greedy,1092,4,9,0,Brineford
+greedy,1092,5,3,0,Torvern
+greedy,1093,1,400,0,Kharûn
+greedy,1093,2,54,0,Kaleth
+greedy,1093,3,10,0,Road to Brineford
+greedy,1093,4,10,0,Brineford
+greedy,1093,5,4,0,Road to Torvern
+greedy,1094,1,400,0,Kharûn
+greedy,1094,2,386,0,Road to Draven
+greedy,1094,3,358,0,Road to Kharûn
+greedy,1094,4,257,60,Road to Draven
+greedy,1094,5,257,136,Draven
+greedy,1094,6,252,125,Kharûn
+greedy,1094,7,283,54,Road to Draven
+greedy,1094,8,267,61,Road to Kharûn
+greedy,1094,9,345,33,Kharûn
+greedy,1094,10,330,33,Draven
+greedy,1094,11,414,0,Highmark
+greedy,1094,12,347,44,Road to Kharûn
+greedy,1094,13,347,60,Kharûn
+greedy,1094,14,338,184,Draven
+greedy,1094,15,338,184,Draven
+greedy,1094,16,270,184,Draven
+greedy,1094,17,235,184,Draven
+greedy,1094,18,211,184,Draven
+greedy,1094,19,187,76,Draven
+greedy,1094,20,267,23,Draven
+greedy,1094,21,217,28,Road to Kharûn
+greedy,1094,22,182,28,Road to Draven
+greedy,1094,23,162,28,Draven
+greedy,1094,24,148,28,Draven
+greedy,1094,25,96,151,Kharûn
+greedy,1094,26,136,60,Road to Draven
+greedy,1094,27,190,172,Highmark
+greedy,1094,28,229,118,Draven
+greedy,1094,29,292,94,Draven
+greedy,1094,30,307,94,Draven
+greedy,1094,31,338,94,Draven
+greedy,1094,32,386,84,Highmark
+greedy,1094,33,358,172,Highmark
+greedy,1095,1,400,0,Kharûn
+greedy,1095,2,53,0,Kaleth
+greedy,1095,3,11,0,Road to Brineford
+greedy,1095,4,11,0,Brineford
+greedy,1095,5,5,0,Road to Torvern
+greedy,1096,1,400,0,Kharûn
+greedy,1096,2,386,0,Road to Draven
+greedy,1096,3,358,0,Road to Kharûn
+greedy,1096,4,244,68,Road to Draven
+greedy,1096,5,244,155,Draven
+greedy,1096,6,309,76,Kharûn
+greedy,1096,7,274,83,Draven
+greedy,1096,8,224,76,Road to Kharûn
+greedy,1096,9,224,218,Kharûn
+greedy,1096,10,321,52,Road to Draven
+greedy,1096,11,129,146,Road to Kharûn
+greedy,1096,12,129,259,Kharûn
+greedy,1096,13,339,64,Draven
+greedy,1096,14,319,88,Highmark
+greedy,1096,15,288,116,Highmark
+greedy,1096,16,306,48,Road to Kharûn
+greedy,1096,17,306,48,Road to Kharûn
+greedy,1096,18,298,216,Draven
+greedy,1096,19,352,178,Highmark
+greedy,1096,20,344,64,Road to Kharûn
+greedy,1096,21,432,44,Kharûn
+greedy,1096,22,426,112,Draven
+greedy,1096,23,391,96,Draven
+greedy,1096,24,408,47,Draven
+greedy,1096,25,346,67,Road to Kharûn
+greedy,1096,26,443,60,Road to Draven
+greedy,1096,27,505,64,Draven
+greedy,1096,28,505,212,Kharûn
+greedy,1096,29,189,75,Road to Draven
+greedy,1096,30,191,96,Road to Kharûn
+greedy,1096,31,427,0,Kharûn
+greedy,1096,32,427,0,Road to Draven
+greedy,1096,33,329,222,Highmark
+greedy,1096,34,427,220,Highmark
+greedy,1096,35,521,60,Draven
+greedy,1096,36,497,180,Kharûn
+greedy,1096,37,507,75,Road to Draven
+greedy,1096,38,585,235,Highmark
+greedy,1096,39,613,76,Road to Kharûn
+greedy,1096,40,136,99,Kharûn
+greedy,1096,41,136,338,Draven
+greedy,1096,42,487,29,Road to Draven
+greedy,1097,1,400,0,Kharûn
+greedy,1097,2,401,0,Road to Draven
+greedy,1097,3,385,0,Road to Kharûn
+greedy,1097,4,301,60,Kharûn
+greedy,1097,5,280,148,Draven
+greedy,1097,6,309,40,Road to Kharûn
+greedy,1097,7,300,66,Road to Draven
+greedy,1097,8,313,94,Draven
+greedy,1097,9,289,206,Kharûn
+greedy,1097,10,412,24,Road to Draven
+greedy,1097,11,376,48,Road to Kharûn
+greedy,1097,12,376,80,Kharûn
+greedy,1097,13,327,114,Kaleth
+greedy,1097,14,404,27,Road to Draven
+greedy,1097,15,352,64,Draven
+greedy,1097,16,330,131,Kharûn
+greedy,1097,17,392,32,Road to Draven
+greedy,1097,18,424,36,Highmark
+greedy,1098,1,400,0,Kharûn
+greedy,1098,2,39,0,Road to Kharûn
+greedy,1098,3,6,0,Road to Draven
+greedy,1098,4,2,0,Road to Kharûn
+greedy,1098,5,2,0,Kharûn
+greedy,1099,1,400,0,Kharûn
+greedy,1099,2,67,0,Kaleth
+greedy,1099,3,31,0,Kharûn
+greedy,1099,4,3,0,Road to Brineford
+greedy,1099,5,3,0,Road to Moraq
+greedy,1100,1,400,0,Kharûn
+greedy,1100,2,186,0,Draven
+greedy,1100,3,164,0,Road to Kharûn
+greedy,1100,4,85,60,Kharûn
+greedy,1100,5,83,102,Draven
+greedy,1100,6,102,24,Road to Kharûn
+greedy,1100,7,98,15,Road to Draven
+greedy,1100,8,81,20,Draven
+greedy,1100,9,82,0,Kharûn
+greedy,1100,10,47,0,Kaleth
+greedy,1100,11,1,0,Kharûn
+greedy,1100,12,1,0,Draven
+greedy,1100,13,1,0,Draven
+cautious,2001,1,400,0,Kharûn
+cautious,2001,2,54,0,Kaleth
+cautious,2001,3,8,0,Road to Brineford
+cautious,2001,4,13,0,Brineford
+cautious,2001,5,2,0,Torvern
+cautious,2002,1,400,0,Kharûn
+cautious,2002,2,386,0,Draven
+cautious,2002,3,375,0,Kharûn
+cautious,2002,4,296,60,Road to Draven
+cautious,2002,5,296,136,Draven
+cautious,2002,6,330,76,Kharûn
+cautious,2002,7,283,44,Road to Draven
+cautious,2002,8,201,76,Road to Kharûn
+cautious,2002,9,341,28,Kharûn
+cautious,2002,10,330,36,Draven
+cautious,2002,11,170,110,Road to Kharûn
+cautious,2002,12,265,38,Road to Draven
+cautious,2002,13,265,100,Draven
+cautious,2002,14,245,57,Road to Kharûn
+cautious,2002,15,261,153,Kaleth
+cautious,2002,16,290,77,Kaleth
+cautious,2002,17,244,19,Road to Kaleth
+cautious,2002,18,222,61,Zamath
+cautious,2002,20,213,61,Kaleth
+cautious,2002,21,189,48,Zamath
+cautious,2002,22,136,69,Kaleth
+cautious,2002,23,105,27,Road to Kharûn
+cautious,2002,24,88,12,Kaleth
+cautious,2002,25,58,0,Road to Brineford
+cautious,2002,26,42,0,Brineford
+cautious,2002,27,36,0,Kharûn
+cautious,2002,28,36,0,Kaleth
+cautious,2003,1,400,0,Kharûn
+cautious,2003,2,53,0,Kaleth
+cautious,2003,3,0,0,Road to Brineford
+cautious,2003,4,0,0,Brineford
+cautious,2004,1,400,0,Kharûn
+cautious,2004,2,53,0,Kaleth
+cautious,2004,3,8,0,Road to Brineford
+cautious,2004,4,8,0,Brineford
+cautious,2004,5,3,0,Torvern
+cautious,2005,1,400,0,Kharûn
+cautious,2005,2,53,0,Kaleth
+cautious,2005,3,8,0,Road to Brineford
+cautious,2005,4,8,0,Brineford
+cautious,2006,1,400,0,Kharûn
+cautious,2006,2,54,0,Kaleth
+cautious,2006,3,6,0,Road to Brineford
+cautious,2006,4,1,0,Brineford
+cautious,2006,5,1,0,Torvern
+cautious,2007,1,400,0,Kharûn
+cautious,2007,2,386,0,Kaleth
+cautious,2007,3,342,0,Road to Draven
+cautious,2007,4,342,0,Draven
+cautious,2007,5,277,48,Kharûn
+cautious,2007,6,206,74,Kharûn
+cautious,2007,7,223,96,Draven
+cautious,2007,8,169,56,Road to Kharûn
+cautious,2007,9,164,184,Kharûn
+cautious,2007,10,295,0,Draven
+cautious,2007,12,97,170,Kharûn
+cautious,2007,13,177,167,Draven
+cautious,2007,14,341,0,Highmark
+cautious,2007,15,208,80,Road to Kharûn
+cautious,2007,16,281,60,Road to Kaleth
+cautious,2007,17,267,67,Road to Kharûn
+cautious,2007,18,278,62,Road to Draven
+cautious,2007,19,262,175,Highmark
+cautious,2007,20,318,48,Road to Kharûn
+cautious,2007,21,356,28,Kharûn
+cautious,2007,22,345,88,Draven
+cautious,2007,23,327,48,Road to Kharûn
+cautious,2007,24,351,28,Kharûn
+cautious,2007,25,208,91,Road to Kharûn
+cautious,2007,26,270,196,Kaleth
+cautious,2007,27,316,36,Road to Draven
+cautious,2007,28,316,24,Draven
+cautious,2007,29,220,28,Draven
+cautious,2007,30,169,57,Road to Kharûn
+cautious,2007,31,274,136,Draven
+cautious,2007,32,324,48,Road to Kharûn
+cautious,2007,33,324,116,Kharûn
+cautious,2007,34,357,20,Road to Brineford
+cautious,2007,35,93,178,Moraq
+cautious,2008,1,400,0,Kharûn
+cautious,2008,2,67,0,Kaleth
+cautious,2008,3,8,0,Road to Brineford
+cautious,2008,4,8,0,Brineford
+cautious,2008,5,2,0,Road to Torvern
+cautious,2009,1,400,0,Kharûn
+cautious,2009,2,53,0,Kaleth
+cautious,2009,3,23,0,Kharûn
+cautious,2009,4,11,0,Brineford
+cautious,2009,5,2,0,Moraq
+cautious,2010,1,400,0,Kharûn
+cautious,2010,2,54,0,Kaleth
+cautious,2010,3,8,0,Road to Brineford
+cautious,2010,4,8,0,Brineford
+cautious,2011,1,400,0,Kharûn
+cautious,2011,2,63,4,Kaleth
+cautious,2011,3,35,0,Kaleth
+cautious,2011,4,2,0,Kharûn
+cautious,2011,5,7,0,Brineford
+cautious,2012,1,400,0,Kharûn
+cautious,2012,2,54,0,Kaleth
+cautious,2012,3,4,0,Road to Brineford
+cautious,2012,4,4,0,Brineford
+cautious,2012,5,4,0,Torvern
+cautious,2013,1,400,0,Kharûn
+cautious,2013,2,54,0,Kaleth
+cautious,2013,3,19,0,Road to Draven
+cautious,2014,1,400,0,Kharûn
+cautious,2014,2,54,0,Kaleth
+cautious,2014,3,19,0,Draven
+cautious,2014,4,4,0,Road to Kharûn
+cautious,2014,5,4,0,Kharûn
+cautious,2014,6,1,0,Road to Kharûn
+cautious,2015,1,400,0,Kharûn
+cautious,2015,2,54,0,Kaleth
+cautious,2015,3,19,0,Road to Brineford
+cautious,2015,4,4,0,Brineford
+cautious,2016,1,400,0,Kharûn
+cautious,2016,2,53,0,Kaleth
+cautious,2016,3,6,0,Road to Brineford
+cautious,2016,4,1,0,Brineford
+cautious,2017,1,400,0,Kharûn
+cautious,2017,2,186,0,Road to Draven
+cautious,2017,3,158,0,Road to Kharûn
+cautious,2017,4,90,27,Road to Draven
+cautious,2017,5,90,58,Draven
+cautious,2017,6,102,0,Road to Kharûn
+cautious,2017,7,91,0,Kaleth
+cautious,2017,8,43,0,Road to Kaleth
+cautious,2017,9,23,0,Kharûn
+cautious,2017,10,7,0,Kharûn
+cautious,2017,11,7,0,Kaleth
+cautious,2018,1,400,0,Kharûn
+cautious,2018,2,186,0,Kaleth
+cautious,2018,3,142,0,Road to Draven
+cautious,2018,4,77,48,Road to Kharûn
+cautious,2018,5,57,92,Kharûn
+cautious,2018,6,63,0,Road to Kharûn
+cautious,2018,7,50,0,Road to Draven
+cautious,2018,8,33,0,Road to Kharûn
+cautious,2018,10,0,0,Brineford
+cautious,2018,11,0,0,Moraq
+cautious,2019,1,400,0,Kharûn
+cautious,2019,2,53,0,Kaleth
+cautious,2019,3,6,0,Road to Brineford
+cautious,2019,4,6,0,Brineford
+cautious,2019,5,0,0,Moraq
+cautious,2020,1,400,0,Kharûn
+cautious,2020,2,186,0,Road to Draven
+cautious,2020,3,164,0,Road to Kharûn
+cautious,2020,4,164,0,Kharûn
+cautious,2020,5,88,99,Draven
+cautious,2020,6,98,72,Kharûn
+cautious,2020,7,91,41,Kharûn
+cautious,2020,8,97,38,Draven
+cautious,2020,9,116,0,Road to Kharûn
+cautious,2020,10,81,0,Road to Kaleth
+cautious,2020,11,58,0,Zamath
+cautious,2020,12,29,0,Kaleth
+cautious,2020,13,7,0,Road to Kharûn
+cautious,2020,14,7,0,Road to Kaleth
+cautious,2021,1,400,0,Kharûn
+cautious,2021,2,54,0,Kaleth
+cautious,2021,3,8,0,Road to Brineford
+cautious,2021,4,8,0,Road to Brineford
+cautious,2021,5,3,0,Road to Torvern
+cautious,2022,1,400,0,Kharûn
+cautious,2022,2,186,0,Road to Draven
+cautious,2022,3,158,0,Road to Kharûn
+cautious,2022,4,99,38,Kharûn
+cautious,2022,5,82,34,Draven
+cautious,2022,6,74,0,Road to Kharûn
+cautious,2022,7,44,0,Kaleth
+cautious,2022,8,2,0,Kharûn
+cautious,2022,9,36,0,Road to Kharûn
+cautious,2022,10,36,0,Kaleth
+cautious,2022,11,12,0,Zamath
+cautious,2022,12,3,0,Southmark
+cautious,2023,1,400,0,Kharûn
+cautious,2023,2,386,0,Kaleth
+cautious,2023,3,341,0,Road to Draven
+cautious,2023,4,341,0,Draven
+cautious,2023,5,321,0,Road to Kharûn
+cautious,2023,6,253,60,Road to Draven
+cautious,2023,7,305,59,Road to Kharûn
+cautious,2023,8,305,154,Kharûn
+cautious,2023,9,394,7,Draven
+cautious,2023,10,276,65,Road to Kharûn
+cautious,2023,11,275,61,Road to Kaleth
+cautious,2023,13,263,70,Draven
+cautious,2023,14,123,172,Kharûn
+cautious,2023,15,241,120,Kaleth
+cautious,2024,1,400,0,Kharûn
+cautious,2024,2,186,0,Draven
+cautious,2024,3,175,0,Road to Kharûn
+cautious,2024,4,93,60,Kharûn
+cautious,2024,6,89,132,Draven
+cautious,2024,7,102,44,Road to Kharûn
+cautious,2024,8,98,39,Kharûn
+cautious,2024,9,98,69,Draven
+cautious,2024,10,113,0,Road to Kharûn
+cautious,2024,11,82,0,Kaleth
+cautious,2024,12,59,0,Zamath
+cautious,2024,13,30,0,Kaleth
+cautious,2024,14,8,0,Road to Kharûn
+cautious,2024,15,8,0,Road to Kaleth
+cautious,2025,1,400,0,Kharûn
+cautious,2025,2,186,0,Draven
+cautious,2025,3,164,0,Road to Kharûn
+cautious,2025,4,82,60,Road to Draven
+cautious,2025,5,98,64,Draven
+cautious,2025,6,106,42,Kharûn
+cautious,2025,7,97,13,Road to Draven
+cautious,2025,8,97,24,Highmark
+cautious,2025,9,79,0,Road to Kharûn
+cautious,2025,10,39,0,Road to Kaleth
+cautious,2025,11,13,0,Zamath
+cautious,2025,12,0,0,Kaleth
+cautious,2025,13,0,0,Road to Kharûn
+cautious,2025,14,0,0,Kaleth
+cautious,2026,1,400,0,Kharûn
+cautious,2026,2,54,0,Kaleth
+cautious,2026,3,32,0,Road to Brineford
+cautious,2026,4,32,0,Brineford
+cautious,2026,5,0,0,Torvern
+cautious,2027,1,400,0,Kharûn
+cautious,2027,2,67,0,Kaleth
+cautious,2027,3,8,0,Road to Brineford
+cautious,2027,4,8,0,Brineford
+cautious,2027,5,2,0,Moraq
+cautious,2028,1,400,0,Kharûn
+cautious,2028,2,53,0,Kaleth
+cautious,2028,3,6,0,Road to Brineford
+cautious,2028,4,0,0,Brineford
+cautious,2028,5,0,0,Road to Ridgewatch
+cautious,2029,1,400,0,Kharûn
+cautious,2029,2,54,0,Kaleth
+cautious,2029,3,8,0,Road to Brineford
+cautious,2029,4,3,0,Brineford
+cautious,2029,5,3,0,Torvern
+cautious,2030,1,400,0,Kharûn
+cautious,2030,2,186,0,Draven
+cautious,2030,3,175,0,Road to Kharûn
+cautious,2030,4,88,83,Draven
+cautious,2030,5,101,48,Draven
+cautious,2030,6,84,60,Kharûn
+cautious,2030,7,91,20,Road to Draven
+cautious,2030,9,110,0,Kharûn
+cautious,2030,10,90,0,Road to Draven
+cautious,2030,11,69,0,Highmark
+cautious,2030,12,69,0,Road to Kharûn
+cautious,2030,13,38,0,Road to Kaleth
+cautious,2031,1,400,0,Kharûn
+cautious,2031,2,186,0,Road to Draven
+cautious,2031,3,158,0,Road to Kharûn
+cautious,2031,4,86,50,Road to Draven
+cautious,2031,5,114,48,Draven
+cautious,2031,6,121,30,Road to Kharûn
+cautious,2031,7,102,28,Kaleth
+cautious,2031,8,73,0,Road to Kaleth
+cautious,2031,9,49,0,Road to Kharûn
+cautious,2031,10,25,0,Draven
+cautious,2031,11,1,0,Road to Kharûn
+cautious,2031,12,1,0,Road to Kaleth
+cautious,2031,13,1,0,Kharûn
+cautious,2032,1,400,0,Kharûn
+cautious,2032,2,186,0,Road to Draven
+cautious,2032,3,158,0,Road to Kharûn
+cautious,2032,4,133,0,Kharûn
+cautious,2032,5,84,56,Draven
+cautious,2032,6,96,0,Road to Kharûn
+cautious,2032,7,48,0,Road to Kaleth
+cautious,2032,8,8,0,Kharûn
+cautious,2032,9,8,0,Kaleth
+cautious,2033,1,400,0,Kharûn
+cautious,2033,2,186,0,Road to Draven
+cautious,2033,3,158,0,Road to Kharûn
+cautious,2033,4,81,52,Road to Draven
+cautious,2033,5,106,11,Road to Kharûn
+cautious,2033,6,80,25,Kharûn
+cautious,2033,7,49,0,Road to Kharûn
+cautious,2033,8,49,0,Road to Brineford
+cautious,2034,1,400,0,Kharûn
+cautious,2034,2,161,0,Road to Draven
+cautious,2034,3,150,0,Road to Kharûn
+cautious,2034,4,92,12,Road to Draven
+cautious,2034,5,92,24,Draven
+cautious,2034,6,84,0,Kharûn
+cautious,2034,7,48,0,Draven
+cautious,2034,8,24,0,Highmark
+cautious,2034,9,2,0,Road to Kharûn
+cautious,2034,10,17,0,Road to Kaleth
+cautious,2035,1,400,0,Kharûn
+cautious,2035,2,53,0,Kaleth
+cautious,2035,3,5,0,Road to Brineford
+cautious,2035,4,5,0,Brineford
+cautious,2035,5,5,0,Road to Torvern
+cautious,2036,1,400,0,Kharûn
+cautious,2036,2,53,0,Kaleth
+cautious,2036,3,8,0,Road to Brineford
+cautious,2036,4,3,0,Brineford
+cautious,2036,5,3,0,Road to Ridgewatch
+cautious,2037,1,400,0,Kharûn
+cautious,2037,2,54,0,Kaleth
+cautious,2037,3,19,0,Road to Draven
+cautious,2037,4,4,0,Road to Kharûn
+cautious,2037,5,4,0,Kharûn
+cautious,2037,6,4,0,Road to Kharûn
+cautious,2038,1,400,0,Kharûn
+cautious,2038,2,54,0,Kaleth
+cautious,2038,3,9,0,Road to Draven
+cautious,2038,4,9,0,Draven
+cautious,2038,5,0,0,Kharûn
+cautious,2038,6,0,0,Kaleth
+cautious,2039,1,400,0,Kharûn
+cautious,2039,2,54,0,Kaleth
+cautious,2039,3,12,0,Road to Brineford
+cautious,2039,4,12,0,Brineford
+cautious,2039,5,6,0,Moraq
+cautious,2040,1,400,0,Kharûn
+cautious,2040,2,386,0,Draven
+cautious,2040,3,377,0,Road to Kharûn
+cautious,2040,4,377,0,Kharûn
+cautious,2040,5,281,58,Road to Draven
+cautious,2040,6,333,72,Kharûn
+cautious,2040,7,279,56,Road to Draven
+cautious,2040,8,279,90,Draven
+cautious,2040,9,216,72,Road to Kharûn
+cautious,2040,10,371,7,Road to Draven
+cautious,2040,11,134,150,Road to Kharûn
+cautious,2040,12,134,257,Kharûn
+cautious,2040,13,324,86,Draven
+cautious,2040,14,301,99,Road to Highmark
+cautious,2041,1,400,0,Kharûn
+cautious,2041,2,53,0,Kaleth
+cautious,2041,3,2,0,Road to Brineford
+cautious,2041,4,2,0,Brineford
+cautious,2041,5,2,0,Torvern
+cautious,2042,1,400,0,Kharûn
+cautious,2042,2,186,0,Road to Draven
+cautious,2042,3,158,0,Road to Kharûn
+cautious,2042,4,91,56,Road to Draven
+cautious,2042,5,129,48,Draven
+cautious,2042,6,109,128,Kharûn
+cautious,2042,7,99,34,Road to Draven
+cautious,2042,8,115,158,Highmark
+cautious,2042,9,122,152,Highmark
+cautious,2042,10,159,48,Road to Kharûn
+cautious,2042,11,179,60,Kharûn
+cautious,2042,12,162,76,Draven
+cautious,2042,13,157,46,Draven
+cautious,2042,14,120,57,Kharûn
+cautious,2042,15,114,52,Kaleth
+cautious,2042,16,100,21,Road to Draven
+cautious,2042,17,100,18,Draven
+cautious,2042,18,90,5,Draven
+cautious,2042,19,48,9,Highmark
+cautious,2042,20,24,9,Highmark
+cautious,2042,21,0,7,Highmark
+cautious,2042,22,7,0,Road to Kharûn
+cautious,2042,23,2,0,Kharûn
+cautious,2043,1,400,0,Kharûn
+cautious,2043,2,53,0,Kaleth
+cautious,2043,3,7,0,Road to Brineford
+cautious,2043,4,7,0,Brineford
+cautious,2043,5,2,0,Torvern
+cautious,2044,1,400,0,Kharûn
+cautious,2044,2,386,0,Road to Draven
+cautious,2044,4,352,0,Kharûn
+cautious,2044,5,238,201,Draven
+cautious,2044,6,341,48,Road to Kharûn
+cautious,2044,7,306,76,Kaleth
+cautious,2044,8,300,32,Kharûn
+cautious,2044,9,280,32,Draven
+cautious,2044,10,169,76,Road to Kharûn
+cautious,2044,11,280,154,Kaleth
+cautious,2044,12,239,78,Kharûn
+cautious,2044,13,354,166,Draven
+cautious,2044,14,468,28,Draven
+cautious,2044,15,440,48,Road to Kharûn
+cautious,2044,16,455,60,Road to Draven
+cautious,2044,17,455,216,Draven
+cautious,2044,18,546,56,Draven
+cautious,2044,19,494,254,Kharûn
+cautious,2044,20,222,200,Kaleth
+cautious,2044,21,167,71,Road to Draven
+cautious,2044,22,280,55,Draven
+cautious,2044,23,323,76,Draven
+cautious,2044,24,323,224,Kharûn
+cautious,2044,25,454,117,Kaleth
+cautious,2044,26,409,34,Road to Draven
+cautious,2044,27,409,38,Draven
+cautious,2044,28,299,76,Road to Kharûn
+cautious,2044,29,299,176,Kharûn
+cautious,2044,30,347,74,Road to Draven
+cautious,2044,31,425,211,Highmark
+cautious,2044,32,471,120,Highmark
+cautious,2044,33,414,110,Draven
+cautious,2044,34,414,238,Kharûn
+cautious,2044,35,229,66,Kaleth
+cautious,2045,1,400,0,Kharûn
+cautious,2045,2,186,0,Draven
+cautious,2045,3,175,0,Road to Kharûn
+cautious,2045,4,89,50,Road to Draven
+cautious,2045,5,89,144,Draven
+cautious,2045,6,105,61,Road to Kharûn
+cautious,2045,7,162,46,Road to Draven
+cautious,2045,8,162,104,Draven
+cautious,2045,9,100,218,Kharûn
+cautious,2045,10,232,60,Road to Draven
+cautious,2046,1,400,0,Kharûn
+cautious,2046,2,54,0,Kaleth
+cautious,2046,3,6,0,Road to Draven
+cautious,2046,4,1,0,Road to Kharûn
+cautious,2046,5,1,0,Kharûn
+cautious,2047,1,400,0,Kharûn
+cautious,2047,2,54,0,Kaleth
+cautious,2047,3,13,0,Road to Brineford
+cautious,2047,4,7,0,Brineford
+cautious,2047,5,1,0,Torvern
+cautious,2048,1,400,0,Kharûn
+cautious,2048,2,386,0,Draven
+cautious,2048,3,375,0,Road to Kharûn
+cautious,2048,4,293,56,Road to Draven
+cautious,2048,5,293,128,Draven
+cautious,2048,6,320,40,Kharûn
+cautious,2048,7,298,40,Road to Draven
+cautious,2048,8,274,40,Road to Kharûn
+cautious,2048,9,253,40,Road to Draven
+cautious,2048,10,233,36,Road to Kharûn
+cautious,2048,11,233,36,Kharûn
+cautious,2048,12,219,36,Draven
+cautious,2048,13,195,60,Kharûn
+cautious,2048,14,165,44,Road to Kaleth
+cautious,2048,15,106,62,Kharûn
+cautious,2048,16,107,28,Road to Kharûn
+cautious,2048,17,91,22,Road to Draven
+cautious,2048,18,98,0,Road to Kharûn
+cautious,2048,19,98,0,Kharûn
+cautious,2048,20,52,0,Road to Kharûn
+cautious,2048,21,28,0,Kaleth
+cautious,2048,22,4,0,Zamath
+cautious,2048,23,0,0,Kaleth
+cautious,2048,24,0,0,Road to Kharûn
+cautious,2049,1,400,0,Kharûn
+cautious,2049,2,386,0,Draven
+cautious,2049,3,375,0,Road to Kharûn
+cautious,2049,4,261,66,Road to Draven
+cautious,2049,5,261,150,Draven
+cautious,2049,6,319,48,Road to Kharûn
+cautious,2049,7,289,62,Road to Kaleth
+cautious,2050,1,400,0,Kharûn
+cautious,2050,2,386,0,Draven
+cautious,2050,3,358,0,Kharûn
+cautious,2050,4,244,68,Road to Draven
+cautious,2050,5,244,155,Draven
+cautious,2050,6,265,61,Road to Kharûn
+cautious,2050,7,335,66,Road to Draven
+cautious,2050,8,344,98,Road to Kharûn
+cautious,2050,9,344,174,Kharûn
+cautious,2050,10,475,0,Road to Draven
+cautious,2050,11,553,0,Highmark
+cautious,2050,12,486,48,Road to Kharûn
+cautious,2050,13,490,33,Road to Draven
+cautious,2050,14,490,73,Draven
+cautious,2050,15,468,28,Draven
+cautious,2050,16,378,80,Road to Kharûn
+cautious,2050,17,599,0,Kharûn
+cautious,2050,18,588,0,Draven
+cautious,2050,19,480,192,Kharûn
+cautious,2050,20,587,196,Kaleth
+cautious,2050,21,167,28,Road to Kaleth
+cautious,2050,22,153,52,Kharûn
+cautious,2050,23,111,160,Road to Kharûn
+cautious,2051,1,400,0,Kharûn
+cautious,2051,2,186,0,Road to Draven
+cautious,2051,3,164,0,Road to Kharûn
+cautious,2051,4,164,0,Kharûn
+cautious,2051,5,91,74,Draven
+cautious,2051,6,103,40,Kharûn
+cautious,2051,7,96,22,Kharûn
+cautious,2051,8,100,24,Draven
+cautious,2051,9,104,0,Kharûn
+cautious,2051,10,93,0,Kaleth
+cautious,2051,11,32,0,Road to Kaleth
+cautious,2051,12,8,0,Zamath
+cautious,2051,13,2,0,Road to Southmark
+cautious,2052,1,400,0,Kharûn
+cautious,2052,2,386,0,Road to Draven
+cautious,2052,3,358,0,Road to Kharûn
+cautious,2052,4,274,60,Kharûn
+cautious,2052,5,268,60,Road to Draven
+cautious,2052,6,324,48,Road to Kharûn
+cautious,2052,7,291,40,Road to Draven
+cautious,2052,8,291,40,Draven
+cautious,2052,9,267,36,Road to Kharûn
+cautious,2052,10,244,31,Road to Draven
+cautious,2052,11,178,124,Highmark
+cautious,2052,12,208,44,Highmark
+cautious,2052,13,107,96,Road to Kharûn
+cautious,2052,14,87,218,Kharûn
+cautious,2052,15,194,60,Road to Draven
+cautious,2052,16,237,68,Road to Kharûn
+cautious,2052,17,392,0,Road to Draven
+cautious,2052,18,392,0,Draven
+cautious,2052,19,284,59,Road to Kharûn
+cautious,2052,20,381,100,Kaleth
+cautious,2052,21,382,51,Kharûn
+cautious,2052,22,376,71,Draven
+cautious,2052,23,318,90,Road to Kharûn
+cautious,2052,24,307,144,Kaleth
+cautious,2052,25,308,27,Road to Draven
+cautious,2052,26,288,27,Draven
+cautious,2052,27,261,9,Highmark
+cautious,2052,28,219,30,Road to Kharûn
+cautious,2052,29,217,28,Road to Draven
+cautious,2052,30,217,96,Draven
+cautious,2052,31,174,28,Draven
+cautious,2052,32,108,52,Road to Kharûn
+cautious,2052,33,210,28,Road to Kaleth
+cautious,2052,34,145,75,Draven
+cautious,2052,35,99,80,Draven
+cautious,2052,36,95,184,Kharûn
+cautious,2052,37,176,108,Draven
+cautious,2052,38,127,76,Road to Kharûn
+cautious,2052,39,259,61,Road to Kaleth
+cautious,2052,40,323,28,Kharûn
+cautious,2052,41,250,56,Road to Draven
+cautious,2052,42,251,194,Highmark
+cautious,2052,43,338,176,Highmark
+cautious,2052,44,291,80,Road to Kharûn
+cautious,2052,45,111,75,Kharûn
+cautious,2052,46,111,65,Road to Draven
+cautious,2052,47,138,184,Draven
+cautious,2052,48,159,164,Highmark
+cautious,2052,49,145,183,Highmark
+cautious,2053,1,400,0,Kharûn
+cautious,2053,2,386,0,Road to Draven
+cautious,2053,3,375,0,Road to Kharûn
+cautious,2053,4,269,68,Kharûn
+cautious,2053,5,261,155,Draven
+cautious,2053,6,321,96,Kharûn
+cautious,2053,7,282,66,Road to Draven
+cautious,2053,8,282,192,Draven
+cautious,2053,9,179,149,Road to Kharûn
+cautious,2053,10,407,60,Road to Draven
+cautious,2053,11,431,64,Road to Kharûn
+cautious,2053,12,137,35,Kharûn
+cautious,2053,13,131,115,Draven
+cautious,2053,14,140,28,Highmark
+cautious,2053,15,98,60,Road to Kharûn
+cautious,2053,17,100,95,Draven
+cautious,2053,18,224,0,Draven
+cautious,2053,19,97,60,Draven
+cautious,2053,20,97,81,Kharûn
+cautious,2053,21,101,81,Draven
+cautious,2053,22,186,0,Highmark
+cautious,2053,23,106,44,Road to Kharûn
+cautious,2053,24,97,31,Road to Draven
+cautious,2053,25,97,106,Draven
+cautious,2053,26,108,118,Kharûn
+cautious,2053,27,109,173,Kaleth
+cautious,2053,28,119,51,Kharûn
+cautious,2053,29,99,68,Draven
+cautious,2053,30,187,0,Draven
+cautious,2053,31,98,102,Kharûn
+cautious,2053,32,108,200,Kaleth
+cautious,2053,33,100,75,Draven
+cautious,2053,34,108,24,Draven
+cautious,2053,35,108,80,Kharûn
+cautious,2053,36,115,105,Kaleth
+cautious,2053,37,82,31,Road to Draven
+cautious,2053,38,97,36,Draven
+cautious,2053,39,99,35,Kharûn
+cautious,2053,40,100,64,Kaleth
+cautious,2053,41,71,7,Road to Draven
+cautious,2053,42,76,0,Draven
+cautious,2053,43,52,0,Road to Kharûn
+cautious,2053,44,25,0,Kaleth
+cautious,2053,46,3,0,Kaleth
+cautious,2053,47,3,0,Kaleth
+cautious,2054,1,400,0,Kharûn
+cautious,2054,2,386,0,Draven
+cautious,2054,3,375,0,Road to Kharûn
+cautious,2054,4,293,60,Road to Draven
+cautious,2054,5,293,136,Draven
+cautious,2054,6,327,48,Road to Kharûn
+cautious,2054,7,272,61,Road to Draven
+cautious,2054,8,164,130,Road to Kharûn
+cautious,2054,9,366,0,Kharûn
+cautious,2054,10,342,0,Draven
+cautious,2054,11,312,0,Draven
+cautious,2054,12,251,44,Road to Kharûn
+cautious,2054,13,261,60,Road to Kaleth
+cautious,2054,14,121,212,Kharûn
+cautious,2054,15,275,20,Road to Draven
+cautious,2054,16,262,48,Road to Kharûn
+cautious,2054,17,261,49,Road to Kaleth
+cautious,2054,18,186,123,Kharûn
+cautious,2054,19,147,113,Road to Kharûn
+cautious,2054,20,225,60,Road to Draven
+cautious,2054,21,279,112,Draven
+cautious,2054,22,338,160,Kharûn
+cautious,2054,23,352,204,Draven
+cautious,2054,24,371,150,Draven
+cautious,2054,25,335,64,Draven
+cautious,2054,26,335,212,Kharûn
+cautious,2055,1,400,0,Kharûn
+cautious,2055,2,186,0,Road to Draven
+cautious,2055,3,175,0,Road to Kharûn
+cautious,2055,4,92,35,Road to Draven
+cautious,2055,5,92,74,Draven
+cautious,2055,6,99,24,Road to Kharûn
+cautious,2055,7,114,22,Road to Draven
+cautious,2055,8,133,28,Draven
+cautious,2055,9,111,92,Kharûn
+cautious,2055,10,83,60,Road to Draven
+cautious,2055,11,126,98,Road to Kharûn
+cautious,2055,12,232,66,Kharûn
+cautious,2055,13,226,209,Draven
+cautious,2055,14,344,160,Kharûn
+cautious,2055,15,370,60,Road to Kaleth
+cautious,2056,1,400,0,Kharûn
+cautious,2056,2,186,0,Road to Draven
+cautious,2056,3,164,0,Road to Kharûn
+cautious,2056,4,164,0,Kharûn
+cautious,2056,5,88,90,Draven
+cautious,2056,6,90,52,Draven
+cautious,2056,7,98,70,Kharûn
+cautious,2056,8,96,96,Draven
+cautious,2056,9,96,40,Road to Kharûn
+cautious,2056,10,96,110,Kharûn
+cautious,2056,11,121,108,Draven
+cautious,2056,12,169,60,Highmark
+cautious,2057,1,400,0,Kharûn
+cautious,2057,2,186,0,Road to Draven
+cautious,2057,3,164,0,Road to Kharûn
+cautious,2057,4,85,37,Road to Draven
+cautious,2057,5,85,82,Draven
+cautious,2057,6,107,20,Kharûn
+cautious,2057,7,86,0,Kaleth
+cautious,2057,8,35,0,Road to Kaleth
+cautious,2057,9,15,0,Kharûn
+cautious,2058,1,400,0,Kharûn
+cautious,2058,2,186,0,Draven
+cautious,2058,3,175,0,Kharûn
+cautious,2058,4,88,45,Road to Draven
+cautious,2058,5,89,52,Draven
+cautious,2058,6,98,62,Kharûn
+cautious,2058,7,97,15,Draven
+cautious,2058,8,92,0,Highmark
+cautious,2058,9,57,0,Kharûn
+cautious,2058,10,24,0,Kharûn
+cautious,2058,11,7,0,Kharûn
+cautious,2058,12,1,0,Kaleth
+cautious,2059,1,400,0,Kharûn
+cautious,2059,2,58,0,Kaleth
+cautious,2059,3,2,0,Road to Brineford
+cautious,2059,4,2,0,Brineford
+cautious,2059,5,2,0,Road to Brineford
+cautious,2060,1,400,0,Kharûn
+cautious,2060,2,53,0,Kaleth
+cautious,2060,3,2,0,Road to Brineford
+cautious,2060,4,2,0,Brineford
+cautious,2060,5,6,0,Torvern
+cautious,2061,1,400,0,Kharûn
+cautious,2061,2,186,0,Draven
+cautious,2061,3,164,0,Road to Kharûn
+cautious,2061,4,82,60,Road to Draven
+cautious,2061,5,82,136,Draven
+cautious,2061,6,103,36,Kharûn
+cautious,2061,7,100,41,Draven
+cautious,2061,8,104,0,Road to Kharûn
+cautious,2061,9,85,0,Kharûn
+cautious,2061,10,29,0,Road to Kharûn
+cautious,2061,11,29,0,Road to Draven
+cautious,2062,1,400,0,Kharûn
+cautious,2062,2,67,0,Kaleth
+cautious,2062,3,5,0,Road to Brineford
+cautious,2062,4,5,0,Brineford
+cautious,2062,5,5,0,Road to Brineford
+cautious,2063,1,400,0,Kharûn
+cautious,2063,2,54,0,Kaleth
+cautious,2063,3,4,0,Road to Brineford
+cautious,2063,4,4,0,Brineford
+cautious,2063,5,4,0,Moraq
+cautious,2064,1,400,0,Kharûn
+cautious,2064,2,67,0,Kaleth
+cautious,2064,3,4,0,Road to Brineford
+cautious,2064,4,4,0,Brineford
+cautious,2064,5,8,0,Torvern
+cautious,2065,1,400,0,Kharûn
+cautious,2065,2,386,0,Draven
+cautious,2065,3,375,0,Kharûn
+cautious,2065,4,288,128,Draven
+cautious,2065,5,315,48,Road to Kharûn
+cautious,2065,6,315,128,Kharûn
+cautious,2065,7,290,74,Road to Draven
+cautious,2065,8,166,142,Road to Kharûn
+cautious,2065,9,376,0,Road to Draven
+cautious,2065,10,376,11,Draven
+cautious,2065,11,314,148,Kharûn
+cautious,2065,12,203,141,Kaleth
+cautious,2065,13,342,28,Road to Draven
+cautious,2065,14,357,28,Road to Draven
+cautious,2065,15,316,212,Kharûn
+cautious,2065,16,415,100,Kaleth
+cautious,2065,17,374,54,Road to Draven
+cautious,2065,18,337,80,Draven
+cautious,2065,19,294,250,Kharûn
+cautious,2065,20,466,28,Road to Draven
+cautious,2065,21,435,176,Highmark
+cautious,2065,22,514,48,Road to Kharûn
+cautious,2065,23,139,35,Kharûn
+cautious,2065,24,139,125,Draven
+cautious,2065,25,148,28,Draven
+cautious,2066,1,400,0,Kharûn
+cautious,2066,2,54,0,Kaleth
+cautious,2066,3,0,0,Road to Brineford
+cautious,2066,4,0,0,Brineford
+cautious,2066,5,0,0,Torvern
+cautious,2067,1,400,0,Kharûn
+cautious,2067,2,54,0,Kaleth
+cautious,2067,3,8,0,Road to Brineford
+cautious,2067,4,8,0,Road to Brineford
+cautious,2067,5,3,0,Torvern
+cautious,2068,1,400,0,Kharûn
+cautious,2068,2,67,0,Kaleth
+cautious,2068,3,2,0,Road to Brineford
+cautious,2068,4,2,0,Brineford
+cautious,2068,5,2,0,Moraq
+cautious,2069,1,400,0,Kharûn
+cautious,2069,2,54,0,Kaleth
+cautious,2069,3,19,0,Road to Draven
+cautious,2069,4,2,0,Road to Kharûn
+cautious,2069,5,2,0,Kharûn
+cautious,2069,6,2,0,Road to Draven
+cautious,2070,1,400,0,Kharûn
+cautious,2070,2,386,0,Road to Draven
+cautious,2070,3,364,0,Road to Kharûn
+cautious,2070,4,282,60,Kharûn
+cautious,2070,5,263,176,Draven
+cautious,2070,6,314,44,Road to Kharûn
+cautious,2070,7,338,91,Draven
+cautious,2070,8,176,160,Draven
+cautious,2070,9,152,302,Kharûn
+cautious,2070,10,349,60,Road to Draven
+cautious,2070,11,373,48,Road to Kharûn
+cautious,2070,12,373,140,Kharûn
+cautious,2070,13,410,24,Road to Draven
+cautious,2070,14,337,172,Highmark
+cautious,2070,15,400,160,Highmark
+cautious,2070,16,368,78,Road to Kharûn
+cautious,2070,17,368,212,Kharûn
+cautious,2070,18,467,57,Road to Draven
+cautious,2070,19,553,141,Highmark
+cautious,2070,20,594,112,Highmark
+cautious,2070,21,599,88,Highmark
+cautious,2070,22,577,44,Road to Kharûn
+cautious,2070,23,91,50,Kharûn
+cautious,2070,24,96,81,Draven
+cautious,2070,25,96,87,Highmark
+cautious,2070,26,99,80,Highmark
+cautious,2070,27,101,88,Highmark
+cautious,2070,28,101,176,Highmark
+cautious,2070,29,110,64,Road to Kharûn
+cautious,2070,30,137,90,Kharûn
+cautious,2070,31,113,204,Draven
+cautious,2070,32,111,125,Highmark
+cautious,2070,33,107,258,Kharûn
+cautious,2070,34,242,42,Road to Draven
+cautious,2070,35,192,123,Draven
+cautious,2070,36,235,72,Draven
+cautious,2070,37,381,0,Draven
+cautious,2070,38,245,247,Kharûn
+cautious,2070,39,321,281,Draven
+cautious,2070,40,347,256,Highmark
+cautious,2070,41,492,192,Highmark
+cautious,2070,42,510,66,Road to Kharûn
+cautious,2070,43,510,186,Kharûn
+cautious,2070,44,508,85,Road to Draven
+cautious,2070,45,586,261,Highmark
+cautious,2070,46,618,88,Road to Kharûn
+cautious,2070,47,192,97,Kharûn
+cautious,2070,48,192,236,Brineford
+cautious,2071,1,400,0,Kharûn
+cautious,2071,2,155,12,Kaleth
+cautious,2071,3,141,0,Road to Draven
+cautious,2071,4,75,36,Road to Kharûn
+cautious,2071,5,72,45,Kharûn
+cautious,2071,6,90,24,Draven
+cautious,2071,7,70,0,Road to Kharûn
+cautious,2071,8,48,0,Road to Kaleth
+cautious,2071,9,28,0,Kharûn
+cautious,2071,10,4,0,Kaleth
+cautious,2071,11,4,0,Road to Kaleth
+cautious,2072,1,400,0,Kharûn
+cautious,2072,2,186,0,Draven
+cautious,2072,3,164,0,Road to Kharûn
+cautious,2072,4,82,60,Road to Draven
+cautious,2072,5,82,102,Draven
+cautious,2072,6,102,46,Kharûn
+cautious,2072,7,99,7,Road to Draven
+cautious,2072,8,101,0,Road to Kharûn
+cautious,2072,9,79,0,Kharûn
+cautious,2072,10,68,0,Road to Draven
+cautious,2072,11,44,0,Kharûn
+cautious,2072,12,44,0,Kaleth
+cautious,2072,13,4,0,Kharûn
+cautious,2073,1,400,0,Kharûn
+cautious,2073,2,54,0,Kaleth
+cautious,2073,3,19,0,Road to Draven
+cautious,2073,5,0,0,Kharûn
+cautious,2073,6,0,0,Road to Kharûn
+cautious,2074,1,400,0,Kharûn
+cautious,2074,2,54,0,Kaleth
+cautious,2074,3,8,0,Road to Brineford
+cautious,2074,4,8,0,Brineford
+cautious,2074,5,2,0,Torvern
+cautious,2075,1,400,0,Kharûn
+cautious,2075,2,386,0,Draven
+cautious,2075,3,375,0,Road to Kharûn
+cautious,2075,4,293,60,Kharûn
+cautious,2075,5,274,176,Draven
+cautious,2075,6,332,44,Road to Kharûn
+cautious,2075,7,283,64,Road to Draven
+cautious,2075,8,264,96,Draven
+cautious,2075,9,244,226,Kharûn
+cautious,2075,10,343,60,Road to Draven
+cautious,2075,11,182,153,Road to Kharûn
+cautious,2075,12,182,284,Kharûn
+cautious,2075,13,416,60,Draven
+cautious,2075,14,473,0,Highmark
+cautious,2075,15,403,48,Road to Kharûn
+cautious,2076,1,400,0,Kharûn
+cautious,2076,2,67,0,Kaleth
+cautious,2076,3,15,0,Kharûn
+cautious,2076,4,4,0,Brineford
+cautious,2076,5,4,0,Road to Moraq
+cautious,2077,1,400,0,Kharûn
+cautious,2077,2,386,0,Kaleth
+cautious,2077,3,286,35,Road to Draven
+cautious,2077,4,292,40,Draven
+cautious,2077,5,281,97,Kharûn
+cautious,2077,6,269,47,Road to Draven
+cautious,2077,7,139,139,Road to Kharûn
+cautious,2077,8,323,60,Kharûn
+cautious,2078,1,400,0,Kharûn
+cautious,2078,2,54,0,Kaleth
+cautious,2078,3,8,0,Road to Brineford
+cautious,2078,4,8,0,Brineford
+cautious,2078,5,3,0,Road to Torvern
+cautious,2079,1,400,0,Kharûn
+cautious,2079,2,161,0,Road to Draven
+cautious,2079,3,139,0,Road to Kharûn
+cautious,2079,5,88,12,Road to Draven
+cautious,2079,6,81,16,Kharûn
+cautious,2079,7,86,0,Road to Draven
+cautious,2079,8,36,0,Kharûn
+cautious,2079,9,14,0,Kharûn
+cautious,2079,10,3,0,Westmark
+cautious,2079,11,0,0,Road to Westmark
+cautious,2080,1,400,0,Kharûn
+cautious,2080,2,386,0,Road to Draven
+cautious,2080,3,358,0,Road to Kharûn
+cautious,2080,4,274,56,Road to Draven
+cautious,2080,5,289,128,Draven
+cautious,2080,6,294,152,Kharûn
+cautious,2080,7,218,102,Kaleth
+cautious,2080,8,308,60,Kharûn
+cautious,2080,9,296,28,Kharûn
+cautious,2080,10,277,21,Draven
+cautious,2080,11,188,54,Road to Kharûn
+cautious,2080,12,300,22,Road to Kaleth
+cautious,2080,13,284,28,Kharûn
+cautious,2080,14,202,125,Kharûn
+cautious,2080,15,188,95,Kaleth
+cautious,2081,1,400,0,Kharûn
+cautious,2081,2,186,0,Road to Draven
+cautious,2081,3,158,0,Road to Kharûn
+cautious,2081,4,102,15,Road to Draven
+cautious,2081,5,102,46,Draven
+cautious,2081,6,104,0,Kharûn
+cautious,2081,7,82,5,Road to Draven
+cautious,2081,8,98,0,Highmark
+cautious,2081,9,41,0,Road to Kharûn
+cautious,2081,10,41,0,Kharûn
+cautious,2081,11,1,0,Road to Kharûn
+cautious,2082,1,400,0,Kharûn
+cautious,2082,2,54,0,Kaleth
+cautious,2082,3,6,0,Road to Draven
+cautious,2082,4,0,0,Draven
+cautious,2082,5,0,0,Road to Kharûn
+cautious,2083,1,400,0,Kharûn
+cautious,2083,2,67,0,Kaleth
+cautious,2083,3,20,0,Kharûn
+cautious,2083,4,2,0,Road to Brineford
+cautious,2083,5,2,0,Road to Moraq
+cautious,2084,1,400,0,Kharûn
+cautious,2084,2,54,0,Kaleth
+cautious,2084,3,8,0,Road to Brineford
+cautious,2084,4,8,0,Brineford
+cautious,2084,5,3,0,Torvern
+cautious,2085,1,400,0,Kharûn
+cautious,2085,2,67,0,Kaleth
+cautious,2085,3,7,0,Kharûn
+cautious,2085,4,1,0,Brineford
+cautious,2085,5,1,0,Road to Torvern
+cautious,2086,1,400,0,Kharûn
+cautious,2086,2,386,0,Road to Draven
+cautious,2086,3,377,0,Road to Kharûn
+cautious,2086,4,377,0,Kharûn
+cautious,2086,5,281,176,Draven
+cautious,2086,6,339,48,Road to Kharûn
+cautious,2086,7,267,66,Road to Draven
+cautious,2086,8,267,179,Draven
+cautious,2086,9,270,76,Road to Kharûn
+cautious,2086,10,444,0,Road to Draven
+cautious,2086,11,212,141,Draven
+cautious,2086,12,212,250,Kharûn
+cautious,2086,13,369,60,Road to Draven
+cautious,2086,14,332,114,Highmark
+cautious,2086,15,262,144,Road to Kharûn
+cautious,2086,16,262,124,Kharûn
+cautious,2086,17,322,153,Draven
+cautious,2086,18,340,110,Highmark
+cautious,2087,1,400,0,Kharûn
+cautious,2087,2,54,0,Kaleth
+cautious,2087,3,19,0,Road to Draven
+cautious,2087,4,0,0,Draven
+cautious,2087,5,0,0,Kharûn
+cautious,2087,6,0,0,Road to Kaleth
+cautious,2088,1,400,0,Kharûn
+cautious,2088,2,53,0,Kaleth
+cautious,2088,3,2,0,Road to Brineford
+cautious,2088,4,2,0,Brineford
+cautious,2089,1,400,0,Kharûn
+cautious,2089,2,386,0,Draven
+cautious,2089,3,375,0,Road to Kharûn
+cautious,2089,4,296,60,Road to Draven
+cautious,2089,5,346,48,Draven
+cautious,2089,6,334,48,Road to Kharûn
+cautious,2089,7,297,129,Draven
+cautious,2089,8,175,178,Road to Kharûn
+cautious,2089,9,442,0,Kharûn
+cautious,2089,10,436,0,Road to Draven
+cautious,2089,11,327,58,Road to Kharûn
+cautious,2089,12,388,56,Kaleth
+cautious,2089,14,318,147,Draven
+cautious,2089,15,474,46,Draven
+cautious,2089,16,491,46,Draven
+cautious,2089,17,483,48,Road to Kharûn
+cautious,2089,18,470,60,Road to Draven
+cautious,2089,19,470,216,Draven
+cautious,2089,20,602,96,Kharûn
+cautious,2089,21,103,159,Kaleth
+cautious,2089,22,227,35,Road to Draven
+cautious,2089,23,227,120,Draven
+cautious,2089,24,217,200,Kharûn
+cautious,2089,25,283,125,Kaleth
+cautious,2089,26,253,51,Kharûn
+cautious,2089,27,232,180,Draven
+cautious,2089,28,479,0,Highmark
+cautious,2089,29,385,60,Road to Kharûn
+cautious,2089,30,385,200,Kharûn
+cautious,2089,31,391,270,Draven
+cautious,2089,32,628,55,Highmark
+cautious,2090,1,400,0,Kharûn
+cautious,2090,2,53,0,Kaleth
+cautious,2090,3,4,0,Road to Brineford
+cautious,2090,4,4,0,Brineford
+cautious,2090,5,4,0,Road to Ghorath
+cautious,2091,1,400,0,Kharûn
+cautious,2091,2,53,0,Kaleth
+cautious,2091,3,4,0,Road to Brineford
+cautious,2091,4,4,0,Road to Brineford
+cautious,2092,1,400,0,Kharûn
+cautious,2092,2,53,0,Kaleth
+cautious,2092,3,8,0,Road to Brineford
+cautious,2092,4,8,0,Brineford
+cautious,2092,5,2,0,Torvern
+cautious,2093,1,400,0,Kharûn
+cautious,2093,2,186,0,Road to Draven
+cautious,2093,3,164,0,Road to Kharûn
+cautious,2093,4,82,60,Kharûn
+cautious,2093,5,88,35,Road to Draven
+cautious,2093,6,98,36,Road to Kharûn
+cautious,2093,7,96,7,Road to Draven
+cautious,2093,8,96,24,Draven
+cautious,2093,9,94,0,Kharûn
+cautious,2093,10,83,0,Road to Draven
+cautious,2093,11,70,0,Highmark
+cautious,2093,12,24,0,Road to Kharûn
+cautious,2093,13,0,0,Kharûn
+cautious,2093,14,5,0,Road to Kharûn
+cautious,2093,15,55,0,Kaleth
+cautious,2093,16,5,0,Road to Kaleth
+cautious,2093,17,5,0,Zamath
+cautious,2093,18,1,0,Road to Southmark
+cautious,2094,1,400,0,Kharûn
+cautious,2094,2,54,0,Kaleth
+cautious,2094,3,6,0,Road to Draven
+cautious,2094,4,1,0,Road to Kharûn
+cautious,2094,5,1,0,Kharûn
+cautious,2095,1,400,0,Kharûn
+cautious,2095,2,54,0,Kaleth
+cautious,2095,3,10,0,Road to Brineford
+cautious,2095,4,10,0,Brineford
+cautious,2095,5,4,0,Torvern
+cautious,2096,1,400,0,Kharûn
+cautious,2096,2,54,0,Kaleth
+cautious,2096,3,4,0,Road to Brineford
+cautious,2096,4,4,0,Brineford
+cautious,2096,5,4,0,Road to Brineford
+cautious,2097,1,400,0,Kharûn
+cautious,2097,2,161,0,Road to Draven
+cautious,2097,3,139,0,Road to Kharûn
+cautious,2097,4,139,0,Kharûn
+cautious,2097,5,77,38,Road to Draven
+cautious,2097,6,96,60,Kharûn
+cautious,2097,7,95,0,Kaleth
+cautious,2097,8,70,0,Kharûn
+cautious,2097,9,17,0,Road to Kharûn
+cautious,2097,10,6,0,Kaleth
+cautious,2097,11,6,0,Kharûn
+cautious,2098,1,400,0,Kharûn
+cautious,2098,2,39,0,Road to Kharûn
+cautious,2098,3,19,0,Road to Draven
+cautious,2098,4,4,0,Road to Kharûn
+cautious,2098,5,4,0,Road to Kaleth
+cautious,2099,1,400,0,Kharûn
+cautious,2099,2,67,0,Road to Kaleth
+cautious,2099,3,13,0,Kharûn
+cautious,2099,4,4,0,Draven
+cautious,2099,5,4,0,Highmark
+cautious,2100,1,400,0,Kharûn
+cautious,2100,2,54,0,Kaleth
+cautious,2100,3,18,0,Kharûn
+cautious,2100,4,9,12,Draven
+cautious,2100,5,18,0,Road to Kharûn
+cautious,2100,6,9,0,Road to Kaleth
+reckless,3001,1,400,0,Kharûn
+reckless,3001,2,100,0,Road to Draven
+reckless,3001,3,89,0,Road to Kharûn
+reckless,3001,4,46,30,Road to Draven
+reckless,3001,5,46,88,Draven
+reckless,3001,6,85,80,Kharûn
+reckless,3001,7,84,42,Road to Draven
+reckless,3001,8,71,98,Road to Kharûn
+reckless,3001,9,265,0,Road to Draven
+reckless,3001,10,265,0,Draven
+reckless,3001,11,149,252,Kharûn
+reckless,3001,12,263,160,Draven
+reckless,3001,13,206,69,Road to Kharûn
+reckless,3001,14,323,35,Road to Draven
+reckless,3001,15,314,180,Highmark
+reckless,3001,16,487,0,Draven
+reckless,3001,17,385,60,Draven
+reckless,3002,1,400,0,Kharûn
+reckless,3002,2,200,0,Road to Draven
+reckless,3002,3,189,0,Road to Kharûn
+reckless,3002,4,105,60,Road to Draven
+reckless,3002,5,153,48,Road to Kharûn
+reckless,3002,6,153,124,Kharûn
+reckless,3002,7,174,82,Draven
+reckless,3002,8,117,92,Road to Kharûn
+reckless,3002,10,194,196,Westmark
+reckless,3002,11,227,84,Kharûn
+reckless,3002,12,257,169,Draven
+reckless,3002,13,233,102,Road to Kharûn
+reckless,3002,14,312,60,Road to Draven
+reckless,3002,15,196,113,Road to Kharûn
+reckless,3002,16,196,248,Kharûn
+reckless,3002,17,408,0,Draven
+reckless,3002,18,328,48,Road to Kharûn
+reckless,3002,19,359,28,Road to Draven
+reckless,3002,20,339,96,Draven
+reckless,3002,21,256,216,Kharûn
+reckless,3002,22,375,116,Kaleth
+reckless,3003,1,400,0,Kharûn
+reckless,3003,2,200,0,Draven
+reckless,3003,3,189,0,Road to Kharûn
+reckless,3003,4,92,60,Road to Draven
+reckless,3003,5,140,48,Road to Kharûn
+reckless,3003,6,140,160,Kharûn
+reckless,3003,7,158,63,Road to Draven
+reckless,3003,8,78,160,Road to Kharûn
+reckless,3003,9,78,290,Kharûn
+reckless,3003,10,328,0,Road to Draven
+reckless,3003,11,252,48,Road to Kharûn
+reckless,3003,12,251,60,Road to Draven
+reckless,3003,13,251,216,Draven
+reckless,3003,14,261,220,Kharûn
+reckless,3003,15,75,128,Draven
+reckless,3003,16,107,130,Kharûn
+reckless,3003,17,202,0,Road to Draven
+reckless,3003,18,202,0,Draven
+reckless,3003,19,107,80,Kharûn
+reckless,3003,20,110,125,Draven
+reckless,3003,21,248,0,Draven
+reckless,3003,22,245,28,Draven
+reckless,3003,23,140,292,Kharûn
+reckless,3003,24,150,143,Road to Kharûn
+reckless,3003,25,251,78,Road to Kaleth
+reckless,3004,1,400,0,Kharûn
+reckless,3004,2,100,0,Road to Draven
+reckless,3004,3,89,0,Kharûn
+reckless,3004,4,57,20,Road to Draven
+reckless,3004,6,75,9,Kharûn
+reckless,3004,7,58,8,Road to Kharûn
+reckless,3004,8,57,0,Kaleth
+reckless,3004,9,33,0,Kharûn
+reckless,3004,10,33,0,Brineford
+reckless,3004,11,17,0,Road to Torvern
+reckless,3004,12,6,0,Road to Brineford
+reckless,3005,1,400,0,Kharûn
+reckless,3005,2,200,0,Road to Draven
+reckless,3005,3,189,0,Road to Kharûn
+reckless,3005,4,189,0,Kharûn
+reckless,3005,5,98,155,Draven
+reckless,3005,6,174,48,Kharûn
+reckless,3005,7,125,188,Draven
+reckless,3005,8,122,220,Kharûn
+reckless,3005,9,241,60,Road to Draven
+reckless,3005,10,241,216,Draven
+reckless,3005,11,272,222,Kharûn
+reckless,3005,12,86,225,Draven
+reckless,3005,13,234,0,Draven
+reckless,3005,14,111,135,Draven
+reckless,3005,15,98,170,Kharûn
+reckless,3005,16,179,30,Road to Draven
+reckless,3005,17,168,95,Highmark
+reckless,3005,18,155,95,Draven
+reckless,3005,19,133,95,Highmark
+reckless,3005,20,109,95,Highmark
+reckless,3005,21,109,95,Draven
+reckless,3005,22,109,95,Draven
+reckless,3005,23,123,45,Draven
+reckless,3005,24,106,168,Highmark
+reckless,3005,25,97,80,Road to Kharûn
+reckless,3005,26,222,75,Road to Draven
+reckless,3005,27,222,220,Draven
+reckless,3005,28,364,220,Highmark
+reckless,3005,29,421,76,Road to Kharûn
+reckless,3005,30,421,156,Kharûn
+reckless,3005,31,194,60,Draven
+reckless,3005,32,156,86,Road to Kharûn
+reckless,3005,33,234,90,Road to Kaleth
+reckless,3006,1,400,0,Kharûn
+reckless,3006,2,200,0,Draven
+reckless,3006,3,189,0,Road to Kharûn
+reckless,3006,4,110,60,Road to Draven
+reckless,3006,5,120,64,Draven
+reckless,3006,6,100,167,Kharûn
+reckless,3006,7,148,118,Draven
+reckless,3006,8,103,80,Road to Kharûn
+reckless,3006,9,167,60,Road to Draven
+reckless,3006,10,215,48,Road to Kharûn
+reckless,3006,11,218,28,Kharûn
+reckless,3006,12,218,100,Draven
+reckless,3006,13,311,0,Highmark
+reckless,3006,14,244,48,Road to Highmark
+reckless,3007,1,400,0,Kharûn
+reckless,3007,2,200,0,Draven
+reckless,3007,3,189,0,Road to Kharûn
+reckless,3007,4,105,60,Road to Draven
+reckless,3007,6,168,128,Kharûn
+reckless,3007,7,136,110,Draven
+reckless,3007,8,95,218,Kharûn
+reckless,3007,9,125,131,Kharûn
+reckless,3007,10,214,69,Draven
+reckless,3007,11,141,98,Road to Kharûn
+reckless,3007,12,141,254,Kharûn
+reckless,3007,13,316,91,Kharûn
+reckless,3007,14,365,96,Draven
+reckless,3007,15,191,142,Road to Kharûn
+reckless,3007,16,106,35,Road to Kaleth
+reckless,3007,17,82,52,Road to Kaleth
+reckless,3007,18,113,15,Kharûn
+reckless,3007,19,83,25,Road to Draven
+reckless,3008,1,400,0,Kharûn
+reckless,3008,2,200,0,Draven
+reckless,3008,3,189,0,Road to Kharûn
+reckless,3008,4,108,60,Road to Draven
+reckless,3008,5,108,136,Draven
+reckless,3008,6,156,48,Road to Kharûn
+reckless,3008,7,106,109,Draven
+reckless,3008,8,94,80,Road to Kharûn
+reckless,3008,9,180,54,Road to Draven
+reckless,3008,10,180,126,Draven
+reckless,3008,11,105,177,Kharûn
+reckless,3008,12,205,169,Draven
+reckless,3008,13,288,45,Road to Kharûn
+reckless,3008,14,288,43,Road to Kharûn
+reckless,3008,15,313,168,Draven
+reckless,3008,16,312,217,Kharûn
+reckless,3008,17,124,59,Road to Draven
+reckless,3008,18,233,101,Highmark
+reckless,3008,19,244,22,Draven
+reckless,3008,20,190,80,Highmark
+reckless,3008,21,154,92,Road to Highmark
+reckless,3009,1,400,0,Kharûn
+reckless,3009,2,200,0,Road to Draven
+reckless,3009,3,189,0,Road to Kharûn
+reckless,3009,4,108,60,Road to Draven
+reckless,3009,5,108,136,Draven
+reckless,3009,6,156,60,Kharûn
+reckless,3009,7,100,110,Draven
+reckless,3009,8,112,42,Road to Kharûn
+reckless,3009,9,206,0,Road to Draven
+reckless,3009,10,181,0,Draven
+reckless,3009,11,96,36,Kharûn
+reckless,3009,12,83,42,Draven
+reckless,3009,13,105,0,Road to Kharûn
+reckless,3009,14,80,5,Road to Draven
+reckless,3009,15,80,26,Draven
+reckless,3009,16,86,0,Kharûn
+reckless,3009,17,66,0,Kaleth
+reckless,3009,18,66,0,Road to Kaleth
+reckless,3010,1,400,0,Kharûn
+reckless,3010,2,100,0,Road to Draven
+reckless,3010,3,89,0,Road to Kharûn
+reckless,3010,5,64,15,Draven
+reckless,3010,6,68,0,Kharûn
+reckless,3010,7,49,0,Kaleth
+reckless,3010,8,28,0,Road to Brineford
+reckless,3010,9,15,0,Road to Torvern
+reckless,3010,10,15,0,Torvern
+reckless,3011,1,400,0,Kharûn
+reckless,3011,2,400,0,Draven
+reckless,3011,3,389,0,Road to Kharûn
+reckless,3011,4,307,60,Road to Draven
+reckless,3011,5,287,136,Draven
+reckless,3011,6,306,161,Kharûn
+reckless,3011,7,355,61,Road to Draven
+reckless,3011,8,278,148,Draven
+reckless,3011,9,278,273,Kharûn
+reckless,3011,10,97,15,Kaleth
+reckless,3011,11,71,81,Draven
+reckless,3011,12,90,28,Road to Kharûn
+reckless,3011,14,81,70,Road to Draven
+reckless,3011,15,175,244,Kharûn
+reckless,3011,16,265,107,Road to Kharûn
+reckless,3011,17,378,100,Draven
+reckless,3011,18,237,96,Road to Kharûn
+reckless,3011,19,398,35,Road to Kaleth
+reckless,3011,20,418,48,Road to Draven
+reckless,3011,21,418,126,Draven
+reckless,3011,22,438,175,Kharûn
+reckless,3011,23,355,163,Road to Kharûn
+reckless,3011,24,147,46,Kaleth
+reckless,3012,1,400,0,Kharûn
+reckless,3012,2,100,0,Road to Draven
+reckless,3012,3,89,0,Road to Kharûn
+reckless,3012,4,46,30,Road to Draven
+reckless,3012,5,70,24,Road to Kharûn
+reckless,3012,6,70,24,Road to Kharûn
+reckless,3012,7,83,71,Draven
+reckless,3012,8,103,24,Road to Kharûn
+reckless,3012,9,89,57,Road to Draven
+reckless,3012,10,87,47,Road to Kharûn
+reckless,3012,11,87,59,Kharûn
+reckless,3012,12,88,53,Draven
+reckless,3012,13,117,0,Kharûn
+reckless,3012,14,96,28,Draven
+reckless,3012,15,87,0,Road to Kharûn
+reckless,3012,16,52,0,Kharûn
+reckless,3012,17,35,0,Road to Kharûn
+reckless,3012,18,35,0,Brineford
+reckless,3012,19,14,0,Road to Torvern
+reckless,3012,20,10,0,Road to Brineford
+reckless,3012,21,4,0,Brineford
+reckless,3013,1,400,0,Kharûn
+reckless,3013,2,200,0,Road to Draven
+reckless,3013,3,189,0,Road to Kharûn
+reckless,3013,4,106,60,Road to Draven
+reckless,3013,5,106,136,Draven
+reckless,3013,6,154,116,Kharûn
+reckless,3013,7,134,102,Road to Draven
+reckless,3013,8,145,46,Road to Kharûn
+reckless,3013,9,197,60,Road to Westmark
+reckless,3013,10,197,196,Westmark
+reckless,3013,11,298,21,Kharûn
+reckless,3013,12,241,50,Road to Draven
+reckless,3013,13,157,98,Road to Kharûn
+reckless,3013,14,157,206,Kharûn
+reckless,3013,15,287,80,Westmark
+reckless,3013,16,100,120,Road to Kharûn
+reckless,3013,17,261,0,Road to Draven
+reckless,3013,18,119,98,Road to Kharûn
+reckless,3013,19,124,216,Kharûn
+reckless,3013,20,233,60,Draven
+reckless,3013,21,114,214,Kharûn
+reckless,3013,22,252,124,Kaleth
+reckless,3014,1,400,0,Kharûn
+reckless,3014,2,100,0,Draven
+reckless,3014,3,89,0,Road to Kharûn
+reckless,3014,4,58,15,Road to Kaleth
+reckless,3014,5,63,24,Kharûn
+reckless,3014,6,60,21,Draven
+reckless,3014,7,65,0,Road to Kharûn
+reckless,3014,8,56,0,Road to Kaleth
+reckless,3014,9,40,0,Road to Kaleth
+reckless,3014,10,40,0,Kharûn
+reckless,3014,12,20,0,Brineford
+reckless,3015,1,400,0,Kharûn
+reckless,3015,2,200,0,Road to Draven
+reckless,3015,3,189,0,Road to Kharûn
+reckless,3015,4,102,60,Kharûn
+reckless,3015,5,102,136,Draven
+reckless,3015,6,121,200,Kharûn
+reckless,3015,7,189,63,Road to Draven
+reckless,3015,8,170,72,Road to Kharûn
+reckless,3015,9,328,0,Road to Draven
+reckless,3015,10,255,48,Road to Kharûn
+reckless,3015,11,255,160,Kharûn
+reckless,3015,12,290,60,Road to Draven
+reckless,3015,13,146,134,Road to Kharûn
+reckless,3015,14,325,32,Road to Draven
+reckless,3015,15,267,85,Draven
+reckless,3015,16,267,194,Kharûn
+reckless,3015,17,351,53,Road to Draven
+reckless,3015,18,357,147,Highmark
+reckless,3015,19,399,64,Road to Kharûn
+reckless,3015,20,399,84,Kharûn
+reckless,3015,21,100,99,Draven
+reckless,3015,22,100,98,Road to Highmark
+reckless,3016,1,400,0,Kharûn
+reckless,3016,2,100,0,Road to Draven
+reckless,3016,3,89,0,Road to Kharûn
+reckless,3016,4,63,0,Road to Kaleth
+reckless,3016,5,45,0,Road to Kaleth
+reckless,3016,6,39,0,Kharûn
+reckless,3016,7,18,0,Brineford
+reckless,3016,8,0,0,Torvern
+reckless,3016,9,0,0,Thalor
+reckless,3017,1,400,0,Kharûn
+reckless,3017,2,90,6,Kaleth
+reckless,3017,3,87,0,Draven
+reckless,3017,4,53,24,Road to Kharûn
+reckless,3017,5,43,32,Road to Kaleth
+reckless,3017,6,74,0,Road to Kharûn
+reckless,3017,7,56,40,Kaleth
+reckless,3017,8,80,11,Kaleth
+reckless,3017,9,68,8,Road to Kaleth
+reckless,3017,10,67,26,Kharûn
+reckless,3017,11,77,0,Brineford
+reckless,3017,12,60,0,Torvern
+reckless,3017,13,60,0,Brineford
+reckless,3017,14,43,0,Ghorath
+reckless,3017,15,28,0,Moraq
+reckless,3017,16,28,0,Brineford
+reckless,3017,17,11,0,Torvern
+reckless,3017,18,11,0,Ashar
+reckless,3018,1,400,0,Kharûn
+reckless,3018,2,100,0,Draven
+reckless,3018,3,89,0,Road to Kharûn
+reckless,3018,4,64,7,Road to Kaleth
+reckless,3018,5,57,11,Kaleth
+reckless,3018,6,62,5,Road to Kaleth
+reckless,3018,7,53,5,Road to Kaleth
+reckless,3018,8,95,4,Kharûn
+reckless,3018,9,44,69,Draven
+reckless,3018,10,41,40,Kharûn
+reckless,3018,11,64,0,Road to Brineford
+reckless,3018,12,46,0,Road to Torvern
+reckless,3018,13,42,0,Road to Brineford
+reckless,3018,14,29,0,Moraq
+reckless,3018,15,2,0,Ghorath
+reckless,3018,16,2,0,Moraq
+reckless,3018,17,2,0,Moraq
+reckless,3019,1,400,0,Kharûn
+reckless,3019,2,100,0,Draven
+reckless,3019,3,91,0,Road to Kharûn
+reckless,3019,4,91,0,Kharûn
+reckless,3019,5,62,0,Kaleth
+reckless,3019,6,50,0,Road to Kaleth
+reckless,3019,7,50,0,Kharûn
+reckless,3019,8,27,0,Road to Brineford
+reckless,3019,9,5,0,Road to Torvern
+reckless,3019,10,5,0,Road to Brineford
+reckless,3019,11,5,0,Road to Moraq
+reckless,3020,1,400,0,Kharûn
+reckless,3020,2,100,0,Road to Draven
+reckless,3020,3,89,0,Road to Kharûn
+reckless,3020,4,57,20,Road to Draven
+reckless,3020,5,37,55,Draven
+reckless,3020,6,69,10,Road to Kharûn
+reckless,3020,7,72,0,Road to Kaleth
+reckless,3020,8,71,0,Road to Kaleth
+reckless,3020,9,65,0,Kharûn
+reckless,3020,10,53,0,Road to Brineford
+reckless,3020,11,37,0,Road to Torvern
+reckless,3020,12,17,0,Ridgewatch
+reckless,3021,1,400,0,Kharûn
+reckless,3021,2,400,0,Draven
+reckless,3021,3,389,0,Road to Kharûn
+reckless,3021,4,303,59,Road to Draven
+reckless,3021,5,303,173,Draven
+reckless,3021,6,390,36,Kharûn
+reckless,3021,7,337,60,Road to Draven
+reckless,3021,8,356,76,Road to Kharûn
+reckless,3021,9,496,0,Draven
+reckless,3021,10,260,141,Road to Kharûn
+reckless,3021,11,421,52,Road to Draven
+reckless,3021,12,421,184,Draven
+reckless,3021,13,478,156,Kharûn
+reckless,3021,14,542,65,Road to Draven
+reckless,3022,1,400,0,Kharûn
+reckless,3022,2,200,0,Draven
+reckless,3022,3,189,0,Road to Kharûn
+reckless,3022,4,111,60,Road to Draven
+reckless,3022,5,139,48,Road to Kharûn
+reckless,3022,6,139,44,Kharûn
+reckless,3022,7,125,44,Draven
+reckless,3022,8,105,38,Road to Kharûn
+reckless,3022,9,84,38,Road to Draven
+reckless,3022,10,84,17,Road to Kharûn
+reckless,3022,11,84,28,Kharûn
+reckless,3022,12,60,80,Draven
+reckless,3022,13,94,0,Kharûn
+reckless,3022,14,74,0,Road to Kaleth
+reckless,3022,15,57,0,Kharûn
+reckless,3022,16,33,0,Road to Brineford
+reckless,3022,17,4,0,Road to Torvern
+reckless,3022,18,0,0,Road to Brineford
+reckless,3022,19,0,0,Road to Moraq
+reckless,3023,1,400,0,Kharûn
+reckless,3023,2,100,0,Road to Draven
+reckless,3023,3,89,0,Road to Kharûn
+reckless,3023,4,89,0,Kharûn
+reckless,3023,5,47,27,Draven
+reckless,3023,6,63,0,Kharûn
+reckless,3023,7,42,0,Kaleth
+reckless,3023,8,29,0,Kaleth
+reckless,3023,9,2,0,Kharûn
+reckless,3023,10,2,0,Road to Brineford
+reckless,3023,11,2,0,Road to Torvern
+reckless,3024,1,400,0,Kharûn
+reckless,3024,2,200,0,Draven
+reckless,3024,3,164,0,Kharûn
+reckless,3024,4,82,60,Road to Draven
+reckless,3024,5,145,48,Road to Kharûn
+reckless,3024,6,145,128,Kharûn
+reckless,3024,7,142,171,Draven
+reckless,3024,8,122,187,Kharûn
+reckless,3024,9,276,0,Road to Draven
+reckless,3024,10,203,48,Road to Kharûn
+reckless,3024,11,205,60,Road to Draven
+reckless,3024,12,150,94,Draven
+reckless,3024,13,150,173,Kharûn
+reckless,3024,14,233,96,Draven
+reckless,3024,15,224,48,Road to Kharûn
+reckless,3024,16,229,128,Kharûn
+reckless,3024,17,265,24,Draven
+reckless,3024,18,166,81,Highmark
+reckless,3025,1,400,0,Kharûn
+reckless,3025,2,400,0,Road to Draven
+reckless,3025,3,389,0,Road to Kharûn
+reckless,3025,4,307,60,Road to Draven
+reckless,3025,5,302,136,Draven
+reckless,3025,6,350,80,Kharûn
+reckless,3025,7,301,54,Road to Draven
+reckless,3025,8,245,76,Road to Kharûn
+reckless,3025,9,424,0,Road to Draven
+reckless,3025,10,424,0,Draven
+reckless,3025,11,186,138,Road to Kharûn
+reckless,3025,12,377,60,Road to Draven
+reckless,3025,13,314,228,Kharûn
+reckless,3025,14,470,28,Road to Draven
+reckless,3025,15,465,48,Draven
+reckless,3025,16,465,152,Kharûn
+reckless,3025,17,535,64,Kaleth
+reckless,3025,19,583,64,Westmark
+reckless,3025,20,369,273,Kharûn
+reckless,3025,21,622,16,Road to Kharûn
+reckless,3025,22,583,51,Road to Draven
+reckless,3025,23,526,98,Road to Kharûn
+reckless,3025,24,665,60,Kharûn
+reckless,3025,25,665,196,Westmark
+reckless,3025,26,702,46,Road to Kharûn
+reckless,3025,27,689,60,Road to Kaleth
+reckless,3025,28,178,28,Road to Westmark
+reckless,3025,29,116,87,Westmark
+reckless,3025,30,104,99,Kharûn
+reckless,3025,31,146,88,Kaleth
+reckless,3025,32,150,60,Road to Draven
+reckless,3025,33,132,98,Draven
+reckless,3025,34,132,72,Road to Kharûn
+reckless,3025,35,257,196,Kaleth
+reckless,3026,1,400,0,Kharûn
+reckless,3026,2,400,0,Road to Draven
+reckless,3026,3,389,0,Road to Kharûn
+reckless,3026,4,312,60,Kharûn
+reckless,3026,5,312,176,Draven
+reckless,3026,6,386,44,Road to Kharûn
+reckless,3026,7,408,65,Road to Draven
+reckless,3026,8,423,76,Road to Kharûn
+reckless,3026,9,596,0,Road to Draven
+reckless,3026,10,596,0,Draven
+reckless,3026,11,491,166,Kharûn
+reckless,3026,12,565,60,Road to Draven
+reckless,3026,13,578,44,Road to Kharûn
+reckless,3026,14,578,113,Kharûn
+reckless,3026,15,606,84,Draven
+reckless,3026,16,426,269,Kharûn
+reckless,3026,17,671,0,Draven
+reckless,3026,18,513,80,Road to Kharûn
+reckless,3026,19,635,60,Kharûn
+reckless,3026,20,635,216,Draven
+reckless,3026,21,913,0,Draven
+reckless,3026,22,977,0,Draven
+reckless,3026,23,901,152,Kharûn
+reckless,3026,24,322,216,Draven
+reckless,3026,25,519,40,Highmark
+reckless,3026,26,514,48,Road to Highmark
+reckless,3027,1,400,0,Kharûn
+reckless,3027,2,200,0,Draven
+reckless,3027,3,189,0,Road to Kharûn
+reckless,3027,4,108,60,Kharûn
+reckless,3027,5,108,140,Draven
+reckless,3027,6,111,168,Kharûn
+reckless,3027,7,163,66,Road to Draven
+reckless,3027,8,219,64,Road to Kharûn
+reckless,3027,9,219,167,Kharûn
+reckless,3027,10,358,0,Draven
+reckless,3027,11,211,228,Kharûn
+reckless,3027,12,329,60,Road to Draven
+reckless,3027,13,315,64,Road to Kharûn
+reckless,3027,14,392,28,Kharûn
+reckless,3027,15,392,28,Road to Draven
+reckless,3027,16,226,306,Kharûn
+reckless,3027,17,479,9,Draven
+reckless,3027,18,480,9,Draven
+reckless,3027,19,453,36,Road to Kharûn
+reckless,3027,20,439,138,Kaleth
+reckless,3027,21,434,72,Kharûn
+reckless,3027,22,464,72,Draven
+reckless,3027,23,490,39,Draven
+reckless,3027,24,601,0,Draven
+reckless,3027,25,559,115,Highmark
+reckless,3027,26,588,48,Road to Kharûn
+reckless,3027,27,152,74,Kharûn
+reckless,3027,28,94,164,Kharûn
+reckless,3027,29,242,54,Kharûn
+reckless,3027,30,239,15,Road to Draven
+reckless,3028,1,400,0,Kharûn
+reckless,3028,2,200,0,Road to Draven
+reckless,3028,3,189,0,Road to Kharûn
+reckless,3028,4,107,52,Road to Draven
+reckless,3028,5,138,48,Road to Kharûn
+reckless,3028,6,138,48,Kharûn
+reckless,3028,7,84,144,Draven
+reckless,3028,8,104,184,Kharûn
+reckless,3028,9,185,52,Road to Kaleth
+reckless,3029,1,400,0,Kharûn
+reckless,3029,2,100,0,Road to Draven
+reckless,3029,3,89,0,Road to Kharûn
+reckless,3029,4,46,30,Road to Draven
+reckless,3029,5,46,68,Draven
+reckless,3029,6,70,62,Kharûn
+reckless,3029,7,70,35,Road to Draven
+reckless,3029,8,114,52,Road to Kharûn
+reckless,3029,9,249,0,Road to Draven
+reckless,3029,10,93,110,Road to Kharûn
+reckless,3029,11,93,289,Kharûn
+reckless,3029,12,238,270,Draven
+reckless,3029,13,336,215,Kharûn
+reckless,3029,14,174,44,Road to Draven
+reckless,3029,15,88,150,Road to Kharûn
+reckless,3029,16,88,234,Kharûn
+reckless,3029,17,253,0,Road to Draven
+reckless,3029,18,77,113,Road to Kharûn
+reckless,3030,1,400,0,Kharûn
+reckless,3030,2,100,0,Draven
+reckless,3030,3,89,0,Kharûn
+reckless,3030,4,69,7,Road to Draven
+reckless,3030,5,62,0,Road to Kharûn
+reckless,3030,6,41,0,Kharûn
+reckless,3030,7,27,0,Kharûn
+reckless,3030,8,5,0,Road to Brineford
+reckless,3030,9,0,0,Road to Torvern
+reckless,3030,10,0,0,Road to Ridgewatch
+reckless,3031,1,400,0,Kharûn
+reckless,3031,2,200,0,Draven
+reckless,3031,3,180,0,Kharûn
+reckless,3031,4,102,60,Road to Draven
+reckless,3031,5,102,136,Draven
+reckless,3031,6,118,55,Road to Kharûn
+reckless,3031,7,178,66,Road to Draven
+reckless,3031,8,204,98,Road to Kharûn
+reckless,3031,9,184,212,Kharûn
+reckless,3031,10,351,0,Draven
+reckless,3031,11,273,44,Road to Kharûn
+reckless,3031,12,301,58,Road to Kaleth
+reckless,3031,13,338,27,Road to Draven
+reckless,3031,14,338,36,Draven
+reckless,3031,15,251,177,Kharûn
+reckless,3031,16,362,37,Road to Kharûn
+reckless,3031,17,323,85,Kaleth
+reckless,3031,18,329,26,Road to Kaleth
+reckless,3031,19,107,257,Kharûn
+reckless,3031,20,286,143,Westmark
+reckless,3031,21,269,57,Road to Kharûn
+reckless,3031,22,289,49,Road to Westmark
+reckless,3031,23,339,18,Road to Kharûn
+reckless,3031,24,339,12,Kharûn
+reckless,3031,25,293,116,Draven
+reckless,3031,26,265,78,Road to Kharûn
+reckless,3031,27,412,160,Kaleth
+reckless,3031,28,441,24,Road to Draven
+reckless,3031,29,441,72,Draven
+reckless,3031,30,356,264,Kharûn
+reckless,3031,31,123,150,Westmark
+reckless,3031,32,100,18,Kethra
+reckless,3031,33,93,36,Kharûn
+reckless,3031,34,68,12,Road to Westmark
+reckless,3031,35,85,3,Kethra
+reckless,3031,36,80,0,Kharûn
+reckless,3031,37,70,0,Kaleth
+reckless,3031,38,50,0,Kharûn
+reckless,3031,39,32,63,Brineford
+reckless,3031,40,65,12,Road to Kharûn
+reckless,3031,41,65,21,Kharûn
+reckless,3031,42,63,0,Road to Brineford
+reckless,3031,43,63,0,Torvern
+reckless,3032,1,400,0,Kharûn
+reckless,3032,2,400,0,Road to Draven
+reckless,3032,3,381,0,Road to Kharûn
+reckless,3032,4,303,60,Road to Draven
+reckless,3032,5,303,136,Draven
+reckless,3032,6,351,72,Kharûn
+reckless,3032,7,294,74,Road to Draven
+reckless,3032,8,267,76,Road to Kharûn
+reckless,3032,9,444,0,Kharûn
+reckless,3032,10,444,0,Draven
+reckless,3032,11,214,272,Kharûn
+reckless,3032,12,385,60,Road to Draven
+reckless,3032,13,468,48,Draven
+reckless,3032,14,468,48,Road to Kharûn
+reckless,3032,15,91,64,Road to Draven
+reckless,3032,16,112,84,Road to Kharûn
+reckless,3032,17,112,276,Kharûn
+reckless,3032,18,300,0,Draven
+reckless,3032,19,306,0,Draven
+reckless,3032,20,207,136,Kharûn
+reckless,3033,1,400,0,Kharûn
+reckless,3033,2,100,0,Draven
+reckless,3033,3,89,0,Kharûn
+reckless,3033,4,74,7,Road to Draven
+reckless,3033,5,75,0,Road to Kharûn
+reckless,3033,6,75,0,Kharûn
+reckless,3033,7,54,6,Road to Kharûn
+reckless,3033,8,29,0,Road to Kharûn
+reckless,3033,9,16,0,Road to Brineford
+reckless,3033,10,16,0,Brineford
+reckless,3034,1,400,0,Kharûn
+reckless,3034,2,115,0,Draven
+reckless,3034,4,100,0,Kharûn
+reckless,3034,5,56,76,Draven
+reckless,3034,6,95,12,Road to Kharûn
+reckless,3034,7,76,17,Road to Draven
+reckless,3034,8,84,24,Road to Kharûn
+reckless,3034,9,84,48,Kharûn
+reckless,3034,10,84,20,Road to Draven
+reckless,3034,11,107,32,Kharûn
+reckless,3034,12,100,19,Road to Draven
+reckless,3034,13,104,12,Road to Kharûn
+reckless,3034,14,104,20,Kharûn
+reckless,3034,15,97,16,Draven
+reckless,3034,16,89,0,Road to Kharûn
+reckless,3034,17,72,0,Kaleth
+reckless,3034,18,55,0,Kharûn
+reckless,3034,19,55,0,Kharûn
+reckless,3034,20,22,0,Road to Kaleth
+reckless,3035,1,400,0,Kharûn
+reckless,3035,2,400,0,Draven
+reckless,3035,3,389,0,Road to Kharûn
+reckless,3035,4,308,60,Road to Draven
+reckless,3035,5,327,61,Road to Kharûn
+reckless,3035,6,327,116,Kharûn
+reckless,3035,7,329,102,Draven
+reckless,3035,8,247,228,Kharûn
+reckless,3035,9,451,0,Draven
+reckless,3035,10,306,77,Road to Kharûn
+reckless,3035,11,419,60,Road to Draven
+reckless,3035,13,438,169,Kharûn
+reckless,3035,14,108,75,Road to Draven
+reckless,3035,15,183,0,Highmark
+reckless,3035,16,99,50,Road to Kharûn
+reckless,3035,17,186,15,Road to Draven
+reckless,3035,18,121,39,Road to Kharûn
+reckless,3035,19,165,35,Road to Draven
+reckless,3035,20,147,104,Draven
+reckless,3035,21,237,48,Draven
+reckless,3035,22,365,0,Draven
+reckless,3035,23,302,76,Road to Kharûn
+reckless,3035,24,302,232,Kharûn
+reckless,3035,25,397,170,Draven
+reckless,3035,26,462,132,Draven
+reckless,3035,27,596,160,Highmark
+reckless,3035,28,652,90,Highmark
+reckless,3035,29,623,60,Road to Kharûn
+reckless,3035,30,601,70,Road to Draven
+reckless,3035,31,566,45,Draven
+reckless,3035,32,566,85,Kharûn
+reckless,3035,33,93,89,Kaleth
+reckless,3035,34,116,156,Kaleth
+reckless,3035,35,80,15,Kharûn
+reckless,3035,36,72,12,Road to Draven
+reckless,3036,1,400,0,Kharûn
+reckless,3036,2,90,6,Kaleth
+reckless,3036,3,62,25,Road to Draven
+reckless,3036,4,51,24,Draven
+reckless,3036,5,51,28,Kharûn
+reckless,3036,6,52,6,Kaleth
+reckless,3036,7,35,0,Road to Kaleth
+reckless,3036,8,35,0,Kharûn
+reckless,3036,9,16,0,Brineford
+reckless,3036,10,0,0,Road to Torvern
+reckless,3036,11,0,0,Brineford
+reckless,3036,12,0,0,Moraq
+reckless,3037,1,400,0,Kharûn
+reckless,3037,2,100,0,Road to Draven
+reckless,3037,3,89,0,Road to Kharûn
+reckless,3037,4,89,0,Kharûn
+reckless,3037,5,60,0,Road to Kharûn
+reckless,3037,6,52,0,Kaleth
+reckless,3037,7,25,0,Road to Brineford
+reckless,3037,8,25,0,Road to Brineford
+reckless,3037,9,9,0,Torvern
+reckless,3037,10,9,0,Brineford
+reckless,3038,1,400,0,Kharûn
+reckless,3038,2,100,0,Draven
+reckless,3038,3,89,0,Road to Kharûn
+reckless,3038,4,89,0,Kharûn
+reckless,3038,5,37,54,Draven
+reckless,3038,6,74,0,Kharûn
+reckless,3038,7,55,0,Kaleth
+reckless,3038,8,37,0,Road to Kaleth
+reckless,3038,9,37,0,Kharûn
+reckless,3038,10,16,0,Brineford
+reckless,3038,11,5,0,Moraq
+reckless,3039,1,400,0,Kharûn
+reckless,3039,2,90,6,Kaleth
+reckless,3039,3,70,15,Road to Draven
+reckless,3039,4,46,36,Road to Kharûn
+reckless,3039,5,46,57,Kharûn
+reckless,3039,6,62,28,Kharûn
+reckless,3039,7,54,74,Road to Kharûn
+reckless,3039,8,61,75,Road to Kharûn
+reckless,3039,9,140,47,Road to Kharûn
+reckless,3039,10,172,30,Road to Draven
+reckless,3039,11,61,92,Road to Kharûn
+reckless,3039,12,94,51,Road to Draven
+reckless,3039,13,94,83,Draven
+reckless,3039,14,70,71,Road to Kharûn
+reckless,3039,15,126,90,Draven
+reckless,3039,16,78,109,Kharûn
+reckless,3039,17,119,79,Kaleth
+reckless,3039,18,144,39,Kharûn
+reckless,3039,19,91,105,Draven
+reckless,3039,20,84,135,Kharûn
+reckless,3039,21,143,68,Road to Kaleth
+reckless,3039,22,173,37,Road to Draven
+reckless,3039,23,87,101,Road to Kharûn
+reckless,3039,24,204,75,Kharûn
+reckless,3039,25,189,270,Draven
+reckless,3039,26,299,184,Kharûn
+reckless,3039,27,396,125,Kaleth
+reckless,3039,28,368,75,Road to Westmark
+reckless,3039,29,452,40,Westmark
+reckless,3039,30,452,66,Kharûn
+reckless,3039,31,293,222,Kharûn
+reckless,3039,32,429,71,Road to Draven
+reckless,3040,1,400,0,Kharûn
+reckless,3040,2,400,0,Road to Draven
+reckless,3040,3,389,0,Road to Kharûn
+reckless,3040,5,298,155,Draven
+reckless,3040,6,374,128,Kharûn
+reckless,3040,7,369,162,Draven
+reckless,3040,8,373,66,Road to Kharûn
+reckless,3040,9,98,19,Road to Kaleth
+reckless,3040,10,88,20,Road to Draven
+reckless,3040,12,58,46,Kharûn
+reckless,3040,13,71,92,Road to Kharûn
+reckless,3040,14,75,185,Draven
+reckless,3040,15,88,80,Road to Kharûn
+reckless,3040,16,281,35,Road to Kaleth
+reckless,3040,17,188,175,Kharûn
+reckless,3040,18,309,25,Road to Draven
+reckless,3040,19,216,92,Draven
+reckless,3040,20,216,140,Kharûn
+reckless,3040,21,255,110,Draven
+reckless,3040,22,238,70,Road to Kharûn
+reckless,3041,1,400,0,Kharûn
+reckless,3041,2,200,0,Road to Draven
+reckless,3041,3,194,0,Road to Kharûn
+reckless,3041,4,115,60,Road to Draven
+reckless,3041,5,95,136,Draven
+reckless,3041,6,143,60,Kharûn
+reckless,3041,7,115,57,Road to Draven
+reckless,3041,8,97,65,Road to Kharûn
+reckless,3041,9,258,0,Road to Draven
+reckless,3041,10,80,106,Draven
+reckless,3041,11,80,180,Kharûn
+reckless,3041,12,183,176,Draven
+reckless,3041,13,181,234,Kharûn
+reckless,3041,14,315,28,Road to Draven
+reckless,3041,15,325,48,Road to Kharûn
+reckless,3041,16,325,108,Kharûn
+reckless,3041,17,380,0,Draven
+reckless,3041,18,334,0,Highmark
+reckless,3042,1,400,0,Kharûn
+reckless,3042,2,400,0,Road to Draven
+reckless,3042,3,389,0,Road to Kharûn
+reckless,3042,4,307,60,Road to Draven
+reckless,3042,5,355,48,Road to Kharûn
+reckless,3042,6,305,66,Road to Draven
+reckless,3042,7,320,138,Draven
+reckless,3042,8,187,304,Kharûn
+reckless,3042,9,388,60,Road to Westmark
+reckless,3043,1,400,0,Kharûn
+reckless,3043,2,390,6,Kaleth
+reckless,3043,3,405,0,Kharûn
+reckless,3043,4,410,0,Draven
+reckless,3043,5,345,40,Road to Kharûn
+reckless,3043,6,328,68,Kaleth
+reckless,3043,7,340,66,Kaleth
+reckless,3043,8,325,60,Road to Kaleth
+reckless,3043,9,362,30,Road to Kaleth
+reckless,3043,10,334,53,Road to Kaleth
+reckless,3043,11,425,27,Road to Kharûn
+reckless,3043,12,301,103,Road to Kharûn
+reckless,3043,13,436,56,Kharûn
+reckless,3043,14,435,31,Kaleth
+reckless,3043,15,435,31,Road to Kaleth
+reckless,3043,16,415,22,Kharûn
+reckless,3043,17,380,35,Road to Kharûn
+reckless,3043,18,348,45,Road to Kharûn
+reckless,3043,19,386,56,Draven
+reckless,3043,20,328,59,Road to Kharûn
+reckless,3043,21,446,28,Road to Kaleth
+reckless,3043,22,446,96,Zamath
+reckless,3043,23,236,96,Kaleth
+reckless,3043,24,139,44,Kharûn
+reckless,3043,25,170,111,Draven
+reckless,3043,26,140,264,Kharûn
+reckless,3043,27,295,196,Kaleth
+reckless,3043,28,216,270,Zamath
+reckless,3043,29,364,52,Kaleth
+reckless,3043,30,322,36,Road to Kharûn
+reckless,3043,31,270,188,Kaleth
+reckless,3043,32,257,188,Zamath
+reckless,3043,33,244,60,Kaleth
+reckless,3043,34,220,45,Zamath
+reckless,3043,35,201,0,Kaleth
+reckless,3043,36,119,41,Road to Kharûn
+reckless,3043,37,66,193,Draven
+reckless,3043,38,107,98,Draven
+reckless,3043,39,107,264,Kharûn
+reckless,3043,41,241,36,Zamath
+reckless,3043,42,227,100,Kaleth
+reckless,3043,43,216,22,Road to Draven
+reckless,3043,44,216,54,Draven
+reckless,3043,45,131,260,Kharûn
+reckless,3043,46,104,120,Zamath
+reckless,3043,47,88,117,Kaleth
+reckless,3043,48,102,35,Kaleth
+reckless,3043,49,60,30,Road to Draven
+reckless,3043,50,53,64,Road to Kharûn
+reckless,3043,51,53,149,Kharûn
+reckless,3043,52,165,84,Zamath
+reckless,3043,53,167,30,Kaleth
+reckless,3043,54,156,35,Road to Kharûn
+reckless,3043,55,83,145,Kaleth
+reckless,3044,1,400,0,Kharûn
+reckless,3044,2,400,0,Road to Draven
+reckless,3044,3,391,0,Road to Kharûn
+reckless,3044,4,300,68,Road to Draven
+reckless,3044,5,347,64,Draven
+reckless,3044,6,347,188,Kharûn
+reckless,3044,7,413,65,Road to Draven
+reckless,3044,8,446,80,Road to Kharûn
+reckless,3044,9,148,0,Road to Draven
+reckless,3044,10,148,0,Draven
+reckless,3044,11,93,74,Kharûn
+reckless,3044,12,68,95,Draven
+reckless,3044,13,108,22,Kharûn
+reckless,3044,14,88,22,Road to Draven
+reckless,3044,15,85,0,Road to Kharûn
+reckless,3044,16,60,0,Kharûn
+reckless,3044,17,32,0,Road to Kharûn
+reckless,3044,18,32,0,Road to Brineford
+reckless,3044,19,10,0,Brineford
+reckless,3044,20,10,0,Torvern
+reckless,3044,21,6,0,Moraq
+reckless,3045,1,400,0,Kharûn
+reckless,3045,2,400,0,Road to Draven
+reckless,3045,3,404,0,Road to Kharûn
+reckless,3045,4,404,0,Kharûn
+reckless,3045,5,313,146,Draven
+reckless,3045,6,381,44,Kharûn
+reckless,3045,7,360,28,Road to Draven
+reckless,3045,8,340,24,Road to Kharûn
+reckless,3045,9,319,24,Road to Draven
+reckless,3045,10,319,16,Draven
+reckless,3045,11,291,28,Kharûn
+reckless,3045,12,266,20,Road to Kharûn
+reckless,3045,13,266,12,Kaleth
+reckless,3045,14,218,0,Road to Westmark
+reckless,3045,15,218,0,Westmark
+reckless,3045,16,95,155,Kharûn
+reckless,3045,17,174,107,Draven
+reckless,3045,18,167,134,Kharûn
+reckless,3045,19,209,57,Road to Westmark
+reckless,3045,20,197,60,Road to Kharûn
+reckless,3045,21,197,93,Kharûn
+reckless,3045,22,210,82,Westmark
+reckless,3046,1,400,0,Kharûn
+reckless,3046,2,200,0,Road to Draven
+reckless,3046,3,189,0,Road to Kharûn
+reckless,3046,4,108,60,Road to Draven
+reckless,3046,5,108,136,Draven
+reckless,3046,6,156,128,Kharûn
+reckless,3046,7,144,112,Draven
+reckless,3046,8,134,52,Road to Kharûn
+reckless,3046,9,269,0,Road to Draven
+reckless,3046,10,269,0,Draven
+reckless,3046,11,93,167,Kharûn
+reckless,3046,12,179,56,Road to Draven
+reckless,3046,13,196,48,Kharûn
+reckless,3046,14,193,28,Road to Draven
+reckless,3046,15,115,85,Road to Kharûn
+reckless,3046,16,115,181,Kharûn
+reckless,3046,17,276,0,Road to Draven
+reckless,3046,18,283,0,Draven
+reckless,3046,19,325,26,Draven
+reckless,3046,20,259,132,Kharûn
+reckless,3046,21,314,82,Kaleth
+reckless,3046,22,316,28,Road to Draven
+reckless,3046,23,305,48,Draven
+reckless,3046,24,218,80,Road to Kharûn
+reckless,3046,25,218,156,Kharûn
+reckless,3046,26,301,68,Westmark
+reckless,3047,1,400,0,Kharûn
+reckless,3047,2,200,0,Road to Draven
+reckless,3047,3,189,0,Road to Kharûn
+reckless,3047,4,111,60,Road to Draven
+reckless,3047,5,111,176,Draven
+reckless,3047,6,185,44,Road to Kharûn
+reckless,3047,7,164,49,Road to Draven
+reckless,3047,8,114,96,Road to Kharûn
+reckless,3047,9,109,192,Kharûn
+reckless,3047,10,270,0,Road to Draven
+reckless,3047,11,107,140,Kharûn
+reckless,3047,12,157,60,Road to Draven
+reckless,3047,13,157,86,Draven
+reckless,3047,14,133,63,Kharûn
+reckless,3047,15,137,49,Draven
+reckless,3047,16,135,18,Road to Kharûn
+reckless,3047,17,106,34,Draven
+reckless,3047,18,116,0,Road to Kharûn
+reckless,3047,19,116,0,Kharûn
+reckless,3047,20,91,13,Draven
+reckless,3047,21,80,0,Kharûn
+reckless,3047,22,58,0,Kaleth
+reckless,3047,23,34,0,Road to Brineford
+reckless,3047,24,34,0,Brineford
+reckless,3047,25,19,0,Torvern
+reckless,3047,26,14,0,Brineford
+reckless,3048,1,400,0,Kharûn
+reckless,3048,2,200,0,Draven
+reckless,3048,3,189,0,Kharûn
+reckless,3048,4,111,52,Road to Draven
+reckless,3048,5,111,152,Draven
+reckless,3048,6,153,72,Kharûn
+reckless,3048,7,116,53,Road to Draven
+reckless,3048,8,92,101,Road to Kharûn
+reckless,3048,9,92,223,Kharûn
+reckless,3048,10,279,0,Draven
+reckless,3048,11,101,196,Kharûn
+reckless,3048,12,214,56,Road to Draven
+reckless,3048,13,231,48,Road to Kharûn
+reckless,3048,14,222,40,Kharûn
+reckless,3048,15,222,40,Road to Draven
+reckless,3048,16,216,64,Road to Kharûn
+reckless,3048,17,315,7,Kharûn
+reckless,3048,18,315,24,Draven
+reckless,3048,19,359,22,Draven
+reckless,3048,20,354,22,Draven
+reckless,3048,21,190,248,Kharûn
+reckless,3048,22,332,116,Kaleth
+reckless,3049,1,400,0,Kharûn
+reckless,3049,2,400,0,Draven
+reckless,3049,3,389,0,Road to Kharûn
+reckless,3049,4,308,60,Road to Draven
+reckless,3049,5,308,136,Draven
+reckless,3049,6,361,80,Kharûn
+reckless,3049,7,312,66,Road to Draven
+reckless,3049,8,205,148,Road to Kharûn
+reckless,3049,9,205,281,Kharûn
+reckless,3049,10,382,60,Road to Draven
+reckless,3049,11,424,76,Road to Kharûn
+reckless,3049,12,65,75,Road to Draven
+reckless,3049,13,146,87,Road to Kharûn
+reckless,3049,14,146,160,Kharûn
+reckless,3049,15,223,30,Road to Draven
+reckless,3049,16,116,234,Kharûn
+reckless,3049,17,199,270,Draven
+reckless,3049,18,335,140,Highmark
+reckless,3049,19,337,252,Kharûn
+reckless,3049,20,425,270,Draven
+reckless,3049,21,471,233,Highmark
+reckless,3049,22,615,220,Highmark
+reckless,3049,23,725,115,Highmark
+reckless,3049,24,709,118,Highmark
+reckless,3049,25,579,134,Kharûn
+reckless,3049,26,602,166,Draven
+reckless,3049,27,616,179,Highmark
+reckless,3049,28,714,60,Road to Kharûn
+reckless,3049,29,685,90,Road to Kaleth
+reckless,3049,30,661,80,Kaleth
+reckless,3049,31,661,115,Kharûn
+reckless,3049,32,100,215,Kharûn
+reckless,3049,33,104,119,Kaleth
+reckless,3049,34,205,48,Road to Kaleth
+reckless,3050,1,400,0,Kharûn
+reckless,3050,2,200,0,Road to Draven
+reckless,3050,3,189,0,Road to Kharûn
+reckless,3050,4,108,60,Kharûn
+reckless,3050,5,108,136,Draven
+reckless,3050,6,156,48,Road to Kharûn
+reckless,3050,7,203,39,Road to Draven
+reckless,3050,8,113,113,Road to Kharûn
+reckless,3050,9,113,248,Kharûn
+reckless,3050,10,257,204,Draven
+reckless,3050,11,229,228,Kharûn
+reckless,3050,12,353,216,Draven
+reckless,3050,13,391,76,Road to Kharûn
+reckless,3050,14,391,238,Kharûn
+reckless,3050,15,129,150,Draven
+reckless,3050,16,98,190,Kharûn
+reckless,3050,17,137,90,Road to Draven
+reckless,3050,18,106,147,Highmark
+reckless,3050,19,146,108,Highmark
+reckless,3050,20,119,43,Road to Kharûn
+reckless,3050,21,98,94,Kaleth
+reckless,3050,22,97,26,Kharûn
+reckless,3050,23,186,24,Road to Kharûn
+reckless,3050,24,131,110,Kaleth
+reckless,3050,25,150,24,Kharûn
+reckless,3050,26,106,94,Draven
+reckless,3050,27,130,72,Road to Kharûn
+reckless,3050,28,172,90,Kharûn
+reckless,3050,29,150,90,Road to Draven
+reckless,3050,30,410,28,Draven
+reckless,3050,31,311,104,Road to Kharûn
+reckless,3050,32,122,96,Kaleth
+reckless,3050,33,111,84,Kharûn
+reckless,3050,34,101,155,Draven
+reckless,3050,35,127,164,Kharûn
+reckless,3050,36,157,82,Road to Draven
+reckless,3050,37,282,34,Draven
+reckless,3050,38,163,270,Kharûn
+reckless,3050,39,295,136,Kaleth
+reckless,3050,40,287,42,Road to Draven
+reckless,3050,41,287,93,Draven
+reckless,3050,42,369,0,Draven
+reckless,3050,43,177,129,Road to Kharûn
+reckless,3050,44,177,230,Kharûn
+reckless,3051,1,400,0,Kharûn
+reckless,3051,2,100,0,Road to Draven
+reckless,3051,3,89,0,Road to Kharûn
+reckless,3051,4,58,15,Road to Kaleth
+reckless,3051,5,52,12,Kharûn
+reckless,3051,6,67,9,Road to Kharûn
+reckless,3051,7,53,3,Road to Kharûn
+reckless,3051,8,41,0,Kaleth
+reckless,3051,9,21,0,Kharûn
+reckless,3051,10,21,0,Brineford
+reckless,3051,11,1,0,Torvern
+reckless,3052,1,400,0,Kharûn
+reckless,3052,2,100,0,Road to Draven
+reckless,3052,3,81,0,Road to Kharûn
+reckless,3052,4,65,0,Road to Kaleth
+reckless,3052,5,65,0,Kharûn
+reckless,3052,6,49,0,Road to Kharûn
+reckless,3052,7,16,0,Road to Brineford
+reckless,3052,8,2,0,Brineford
+reckless,3052,9,2,0,Torvern
+reckless,3052,10,2,0,Road to Moraq
+reckless,3053,1,400,0,Kharûn
+reckless,3053,2,100,0,Draven
+reckless,3053,3,89,0,Road to Kharûn
+reckless,3053,4,67,7,Kharûn
+reckless,3053,5,67,15,Draven
+reckless,3053,6,71,0,Kharûn
+reckless,3053,7,50,0,Kaleth
+reckless,3053,8,34,0,Kharûn
+reckless,3053,9,34,0,Brineford
+reckless,3053,10,20,0,Torvern
+reckless,3053,11,5,0,Road to Moraq
+reckless,3054,1,400,0,Kharûn
+reckless,3054,2,200,0,Draven
+reckless,3054,3,189,0,Road to Kharûn
+reckless,3054,4,112,60,Road to Draven
+reckless,3054,5,131,64,Draven
+reckless,3054,6,131,149,Kharûn
+reckless,3054,7,198,83,Draven
+reckless,3054,8,119,235,Kharûn
+reckless,3054,9,315,0,Road to Draven
+reckless,3054,11,91,234,Kharûn
+reckless,3054,12,272,96,Draven
+reckless,3054,13,263,124,Kharûn
+reckless,3054,14,263,52,Road to Draven
+reckless,3054,15,249,76,Road to Kharûn
+reckless,3054,16,249,198,Kharûn
+reckless,3054,17,375,20,Draven
+reckless,3054,18,409,144,Highmark
+reckless,3054,19,385,175,Highmark
+reckless,3054,20,475,88,Highmark
+reckless,3054,21,485,80,Highmark
+reckless,3054,22,455,85,Highmark
+reckless,3054,23,385,80,Road to Kharûn
+reckless,3054,24,88,90,Road to Draven
+reckless,3054,25,201,88,Road to Kharûn
+reckless,3054,26,201,292,Kharûn
+reckless,3054,27,338,150,Kaleth
+reckless,3054,28,357,72,Draven
+reckless,3054,29,311,105,Highmark
+reckless,3054,30,499,0,Draven
+reckless,3054,31,543,0,Draven
+reckless,3054,32,413,83,Road to Kharûn
+reckless,3054,33,459,70,Road to Kaleth
+reckless,3055,1,400,0,Kharûn
+reckless,3055,2,375,8,Kaleth
+reckless,3055,3,330,35,Road to Draven
+reckless,3055,4,332,40,Road to Kharûn
+reckless,3055,5,331,48,Road to Draven
+reckless,3055,6,311,137,Draven
+reckless,3055,7,298,232,Kharûn
+reckless,3055,8,409,66,Road to Draven
+reckless,3055,9,313,153,Road to Kharûn
+reckless,3055,10,313,173,Kharûn
+reckless,3055,11,459,12,Road to Kharûn
+reckless,3055,12,321,107,Road to Kharûn
+reckless,3055,13,432,96,Kaleth
+reckless,3055,14,429,40,Road to Draven
+reckless,3056,1,400,0,Kharûn
+reckless,3056,2,200,0,Draven
+reckless,3056,3,189,0,Road to Kharûn
+reckless,3056,4,107,60,Road to Draven
+reckless,3056,5,126,61,Road to Kharûn
+reckless,3056,6,126,59,Road to Kharûn
+reckless,3056,7,132,64,Road to Draven
+reckless,3056,8,103,67,Road to Kharûn
+reckless,3056,9,201,60,Road to Kaleth
+reckless,3056,10,257,28,Road to Draven
+reckless,3056,11,237,80,Draven
+reckless,3056,12,229,128,Kharûn
+reckless,3056,13,249,20,Road to Kharûn
+reckless,3056,14,256,20,Road to Draven
+reckless,3056,15,108,246,Kharûn
+reckless,3056,16,297,65,Kaleth
+reckless,3056,17,288,43,Road to Draven
+reckless,3056,18,288,63,Draven
+reckless,3056,19,198,205,Kharûn
+reckless,3056,20,314,52,Road to Kaleth
+reckless,3057,1,400,0,Kharûn
+reckless,3057,2,200,0,Road to Draven
+reckless,3057,3,189,0,Road to Kharûn
+reckless,3057,4,111,60,Road to Draven
+reckless,3057,5,159,48,Draven
+reckless,3057,6,159,128,Kharûn
+reckless,3057,7,147,64,Road to Draven
+reckless,3057,8,137,46,Road to Kharûn
+reckless,3057,10,237,0,Draven
+reckless,3057,11,129,79,Kharûn
+reckless,3057,12,173,16,Road to Draven
+reckless,3057,13,106,61,Road to Kharûn
+reckless,3057,14,166,48,Road to Draven
+reckless,3057,16,132,58,Road to Kharûn
+reckless,3057,17,219,18,Draven
+reckless,3057,18,260,0,Highmark
+reckless,3057,19,204,48,Road to Highmark
+reckless,3058,1,400,0,Kharûn
+reckless,3058,2,200,0,Road to Draven
+reckless,3058,3,189,0,Road to Kharûn
+reckless,3058,4,111,60,Kharûn
+reckless,3058,5,111,60,Road to Draven
+reckless,3058,6,185,48,Kharûn
+reckless,3058,7,96,93,Road to Draven
+reckless,3058,8,125,85,Road to Kharûn
+reckless,3058,9,299,0,Road to Draven
+reckless,3058,10,299,0,Draven
+reckless,3058,11,123,196,Kharûn
+reckless,3058,12,231,60,Road to Draven
+reckless,3058,13,183,56,Road to Kharûn
+reckless,3058,14,271,28,Road to Draven
+reckless,3058,15,266,28,Road to Kharûn
+reckless,3058,16,266,92,Kharûn
+reckless,3058,17,347,0,Road to Draven
+reckless,3058,18,179,137,Highmark
+reckless,3058,19,237,53,Road to Kharûn
+reckless,3058,20,258,196,Kaleth
+reckless,3058,21,350,41,Road to Draven
+reckless,3058,22,379,176,Highmark
+reckless,3058,23,475,112,Highmark
+reckless,3058,24,424,86,Road to Kharûn
+reckless,3058,25,529,36,Road to Draven
+reckless,3058,26,529,126,Draven
+reckless,3058,27,560,52,Kharûn
+reckless,3058,28,536,48,Road to Kaleth
+reckless,3059,1,400,0,Kharûn
+reckless,3059,2,115,0,Draven
+reckless,3059,3,104,0,Road to Kharûn
+reckless,3059,4,59,27,Road to Kaleth
+reckless,3059,5,72,37,Kharûn
+reckless,3059,6,109,15,Road to Kharûn
+reckless,3059,7,83,58,Draven
+reckless,3059,8,42,62,Road to Kharûn
+reckless,3059,9,131,75,Road to Draven
+reckless,3059,10,131,135,Draven
+reckless,3059,11,69,88,Road to Kharûn
+reckless,3059,12,189,147,Draven
+reckless,3059,13,157,101,Road to Kharûn
+reckless,3059,14,193,89,Kaleth
+reckless,3059,15,205,72,Road to Kaleth
+reckless,3059,16,89,202,Kharûn
+reckless,3059,17,167,92,Kharûn
+reckless,3059,18,208,53,Draven
+reckless,3059,19,131,64,Road to Kharûn
+reckless,3059,20,204,145,Kaleth
+reckless,3059,21,150,95,Zamath
+reckless,3059,22,187,30,Kaleth
+reckless,3059,23,124,57,Road to Draven
+reckless,3059,24,124,188,Draven
+reckless,3059,25,103,276,Kharûn
+reckless,3059,26,219,145,Kaleth
+reckless,3059,27,199,150,Zamath
+reckless,3059,28,193,92,Kaleth
+reckless,3060,1,400,0,Kharûn
+reckless,3060,2,90,6,Kaleth
+reckless,3060,3,77,0,Road to Kaleth
+reckless,3060,4,47,15,Kharûn
+reckless,3060,5,51,0,Road to Brineford
+reckless,3060,6,27,0,Road to Torvern
+reckless,3060,7,27,0,Road to Brineford
+reckless,3060,8,3,0,Moraq
+reckless,3061,1,400,0,Kharûn
+reckless,3061,2,200,0,Road to Draven
+reckless,3061,3,189,0,Road to Kharûn
+reckless,3061,4,95,68,Road to Draven
+reckless,3061,5,100,155,Draven
+reckless,3061,6,176,44,Kharûn
+reckless,3061,7,155,44,Road to Draven
+reckless,3061,8,115,40,Road to Kharûn
+reckless,3061,9,106,36,Road to Draven
+reckless,3061,10,106,36,Draven
+reckless,3061,11,89,56,Kharûn
+reckless,3061,12,91,31,Draven
+reckless,3061,13,98,0,Road to Kharûn
+reckless,3061,14,76,0,Road to Kaleth
+reckless,3061,15,76,0,Kharûn
+reckless,3061,16,56,0,Brineford
+reckless,3061,17,45,0,Road to Torvern
+reckless,3062,1,400,0,Kharûn
+reckless,3062,2,190,6,Kaleth
+reckless,3062,3,187,0,Road to Draven
+reckless,3062,4,122,48,Draven
+reckless,3062,5,122,40,Kharûn
+reckless,3062,6,85,50,Road to Kharûn
+reckless,3062,7,92,67,Road to Kharûn
+reckless,3062,8,193,19,Road to Kaleth
+reckless,3062,9,183,96,Kaleth
+reckless,3062,10,177,43,Road to Draven
+reckless,3062,11,177,73,Draven
+reckless,3062,12,110,214,Kharûn
+reckless,3062,13,223,131,Draven
+reckless,3062,14,90,152,Road to Kharûn
+reckless,3062,15,266,60,Road to Kaleth
+reckless,3062,16,349,16,Road to Kharûn
+reckless,3062,17,327,5,Draven
+reckless,3062,18,191,236,Kharûn
+reckless,3062,19,303,60,Road to Draven
+reckless,3062,20,303,108,Draven
+reckless,3062,21,297,212,Kharûn
+reckless,3062,22,136,24,Road to Kaleth
+reckless,3063,1,400,0,Kharûn
+reckless,3063,2,400,0,Road to Draven
+reckless,3063,3,389,0,Road to Kharûn
+reckless,3063,4,312,60,Road to Draven
+reckless,3063,5,312,136,Draven
+reckless,3063,6,331,60,Kharûn
+reckless,3063,7,314,80,Draven
+reckless,3063,8,309,56,Road to Kharûn
+reckless,3063,9,309,129,Kharûn
+reckless,3063,10,393,8,Draven
+reckless,3063,11,152,149,Road to Kharûn
+reckless,3063,13,336,216,Draven
+reckless,3063,14,376,246,Kharûn
+reckless,3063,15,510,108,Draven
+reckless,3063,16,477,67,Road to Kharûn
+reckless,3063,17,618,88,Kaleth
+reckless,3063,18,626,26,Road to Draven
+reckless,3063,19,528,98,Draven
+reckless,3063,20,528,260,Kharûn
+reckless,3063,21,754,28,Kharûn
+reckless,3063,22,80,20,Road to Kaleth
+reckless,3064,1,400,0,Kharûn
+reckless,3064,2,100,0,Road to Draven
+reckless,3064,3,61,0,Kharûn
+reckless,3064,4,45,4,Road to Kaleth
+reckless,3064,5,47,0,Road to Kharûn
+reckless,3064,6,30,0,Road to Brineford
+reckless,3064,7,15,0,Road to Torvern
+reckless,3064,8,9,0,Brineford
+reckless,3064,9,3,0,Moraq
+reckless,3065,1,400,0,Kharûn
+reckless,3065,2,400,0,Road to Draven
+reckless,3065,3,389,0,Road to Kharûn
+reckless,3065,4,298,59,Road to Draven
+reckless,3065,5,293,132,Draven
+reckless,3065,6,348,48,Road to Kharûn
+reckless,3065,7,286,66,Road to Draven
+reckless,3065,8,194,146,Road to Kharûn
+reckless,3065,9,487,0,Road to Draven
+reckless,3065,10,339,91,Road to Kharûn
+reckless,3065,11,401,60,Road to Draven
+reckless,3065,12,446,28,Road to Kharûn
+reckless,3065,13,446,55,Kharûn
+reckless,3065,14,450,100,Draven
+reckless,3065,15,445,144,Kharûn
+reckless,3065,16,460,60,Road to Draven
+reckless,3065,17,504,98,Road to Kharûn
+reckless,3065,18,97,80,Kharûn
+reckless,3065,19,97,75,Road to Draven
+reckless,3065,20,228,56,Draven
+reckless,3065,21,325,0,Draven
+reckless,3065,22,188,83,Road to Kharûn
+reckless,3065,23,357,11,Road to Draven
+reckless,3065,24,245,87,Road to Kharûn
+reckless,3065,25,302,106,Road to Westmark
+reckless,3065,26,302,122,Westmark
+reckless,3065,27,152,293,Kharûn
+reckless,3065,28,284,112,Kaleth
+reckless,3065,29,341,60,Road to Draven
+reckless,3065,30,375,88,Road to Kharûn
+reckless,3065,31,522,60,Road to Kaleth
+reckless,3065,32,524,61,Kharûn
+reckless,3065,33,105,37,Road to Kharûn
+reckless,3066,1,400,0,Kharûn
+reckless,3066,2,100,0,Road to Draven
+reckless,3066,3,89,0,Road to Kharûn
+reckless,3066,4,67,7,Kharûn
+reckless,3066,5,67,14,Draven
+reckless,3066,6,69,0,Kharûn
+reckless,3066,7,48,0,Kaleth
+reckless,3066,8,43,0,Kharûn
+reckless,3067,1,400,0,Kharûn
+reckless,3067,2,100,0,Draven
+reckless,3067,3,89,0,Road to Kharûn
+reckless,3067,4,89,0,Kharûn
+reckless,3067,5,57,43,Draven
+reckless,3067,6,75,12,Road to Kharûn
+reckless,3067,7,60,15,Road to Kharûn
+reckless,3067,8,60,28,Kaleth
+reckless,3067,9,57,15,Road to Draven
+reckless,3067,10,74,0,Road to Kharûn
+reckless,3067,11,74,0,Kharûn
+reckless,3067,12,56,15,Draven
+reckless,3067,13,40,0,Road to Kharûn
+reckless,3067,14,26,0,Road to Kaleth
+reckless,3067,15,7,0,Kharûn
+reckless,3067,16,7,0,Brineford
+reckless,3067,17,1,0,Road to Brineford
+reckless,3068,1,400,0,Kharûn
+reckless,3068,2,200,0,Road to Draven
+reckless,3068,3,189,0,Road to Kharûn
+reckless,3068,4,189,0,Kharûn
+reckless,3068,5,87,201,Draven
+reckless,3068,6,172,152,Kharûn
+reckless,3068,7,223,194,Draven
+reckless,3068,8,157,130,Road to Kharûn
+reckless,3068,10,123,0,Draven
+reckless,3068,11,90,16,Kharûn
+reckless,3068,12,88,50,Draven
+reckless,3068,13,110,0,Kharûn
+reckless,3068,14,80,15,Kaleth
+reckless,3068,15,73,17,Road to Draven
+reckless,3068,16,73,45,Draven
+reckless,3068,17,99,0,Kharûn
+reckless,3068,18,86,0,Road to Kharûn
+reckless,3068,19,86,0,Road to Kharûn
+reckless,3068,20,51,0,Road to Kaleth
+reckless,3068,21,51,0,Kharûn
+reckless,3068,22,27,0,Road to Brineford
+reckless,3068,23,16,0,Road to Torvern
+reckless,3069,1,400,0,Kharûn
+reckless,3069,2,115,0,Draven
+reckless,3069,3,104,0,Road to Kharûn
+reckless,3069,4,44,45,Kharûn
+reckless,3069,5,44,132,Draven
+reckless,3069,6,89,48,Road to Kharûn
+reckless,3069,7,69,56,Road to Draven
+reckless,3069,8,86,82,Road to Kharûn
+reckless,3069,9,86,158,Kharûn
+reckless,3069,10,212,0,Draven
+reckless,3069,11,107,64,Road to Kharûn
+reckless,3069,12,143,75,Road to Draven
+reckless,3069,13,118,138,Road to Kharûn
+reckless,3070,1,400,0,Kharûn
+reckless,3070,2,100,0,Road to Draven
+reckless,3070,3,89,0,Road to Kharûn
+reckless,3070,4,57,20,Kharûn
+reckless,3070,5,57,43,Draven
+reckless,3070,6,75,18,Kharûn
+reckless,3070,7,74,0,Kaleth
+reckless,3070,8,58,8,Road to Kaleth
+reckless,3070,9,68,9,Road to Kharûn
+reckless,3070,10,56,0,Kaleth
+reckless,3070,11,37,0,Kaleth
+reckless,3070,12,6,0,Road to Brineford
+reckless,3070,13,6,0,Road to Brineford
+reckless,3070,14,6,0,Moraq
+reckless,3071,1,400,0,Kharûn
+reckless,3071,2,90,6,Kaleth
+reckless,3071,3,68,10,Road to Draven
+reckless,3071,4,56,12,Road to Kharûn
+reckless,3071,5,56,21,Kharûn
+reckless,3071,6,60,3,Road to Kharûn
+reckless,3071,7,48,0,Kaleth
+reckless,3071,8,43,0,Road to Brineford
+reckless,3071,9,30,0,Brineford
+reckless,3071,10,45,0,Torvern
+reckless,3071,11,23,0,Brineford
+reckless,3071,12,23,0,Ghorath
+reckless,3071,13,8,0,Moraq
+reckless,3071,14,8,0,Brineford
+reckless,3071,15,8,0,Moraq
+reckless,3072,1,400,0,Kharûn
+reckless,3072,2,80,0,Road to Draven
+reckless,3072,3,69,0,Road to Kharûn
+reckless,3072,4,56,0,Road to Kaleth
+reckless,3072,5,56,0,Road to Kharûn
+reckless,3072,6,35,0,Road to Brineford
+reckless,3072,7,22,0,Road to Torvern
+reckless,3072,8,22,0,Road to Brineford
+reckless,3072,9,7,0,Road to Moraq
+reckless,3073,1,400,0,Kharûn
+reckless,3073,2,100,0,Road to Draven
+reckless,3073,3,91,0,Road to Kharûn
+reckless,3073,4,91,0,Kharûn
+reckless,3073,5,77,0,Kaleth
+reckless,3073,6,48,28,Kaleth
+reckless,3073,7,51,0,Road to Kaleth
+reckless,3073,8,36,0,Road to Kharûn
+reckless,3073,9,36,0,Road to Brineford
+reckless,3073,10,14,0,Road to Torvern
+reckless,3073,11,10,0,Road to Brineford
+reckless,3073,12,4,0,Brineford
+reckless,3074,1,400,0,Kharûn
+reckless,3074,2,100,0,Road to Draven
+reckless,3074,3,89,0,Road to Kharûn
+reckless,3074,4,57,20,Kharûn
+reckless,3074,5,57,42,Draven
+reckless,3074,6,86,0,Road to Kharûn
+reckless,3074,7,67,0,Kaleth
+reckless,3074,8,50,0,Road to Kaleth
+reckless,3074,9,50,0,Kharûn
+reckless,3074,10,33,0,Brineford
+reckless,3074,11,17,0,Road to Torvern
+reckless,3074,12,17,0,Brineford
+reckless,3074,13,6,0,Road to Brineford
+reckless,3075,1,400,0,Kharûn
+reckless,3075,2,100,0,Draven
+reckless,3075,3,89,0,Road to Kharûn
+reckless,3075,4,58,25,Kaleth
+reckless,3075,5,57,13,Kharûn
+reckless,3075,6,57,26,Draven
+reckless,3075,7,68,0,Road to Kharûn
+reckless,3075,8,50,0,Road to Kaleth
+reckless,3075,9,50,0,Road to Kharûn
+reckless,3075,10,31,0,Brineford
+reckless,3075,11,13,0,Brineford
+reckless,3075,12,13,0,Torvern
+reckless,3075,13,4,0,Brineford
+reckless,3076,1,400,0,Kharûn
+reckless,3076,2,100,0,Draven
+reckless,3076,3,89,0,Road to Kharûn
+reckless,3076,4,58,15,Road to Kaleth
+reckless,3076,5,60,10,Road to Draven
+reckless,3076,6,60,8,Draven
+reckless,3076,7,58,0,Kharûn
+reckless,3076,8,34,0,Road to Kharûn
+reckless,3076,9,34,0,Road to Brineford
+reckless,3076,10,16,0,Road to Torvern
+reckless,3076,11,16,0,Road to Brineford
+reckless,3076,12,7,0,Moraq
+reckless,3077,1,400,0,Kharûn
+reckless,3077,2,100,0,Draven
+reckless,3077,3,89,0,Road to Kharûn
+reckless,3077,4,58,15,Road to Kaleth
+reckless,3077,5,72,0,Kharûn
+reckless,3077,6,53,0,Road to Brineford
+reckless,3077,7,38,0,Road to Torvern
+reckless,3077,8,38,0,Road to Brineford
+reckless,3077,9,12,0,Moraq
+reckless,3077,10,3,0,Moraq
+reckless,3077,11,3,0,Brineford
+reckless,3078,1,400,0,Kharûn
+reckless,3078,2,100,0,Draven
+reckless,3078,3,89,0,Kharûn
+reckless,3078,4,63,0,Road to Kaleth
+reckless,3078,5,51,0,Kharûn
+reckless,3078,6,51,0,Road to Kharûn
+reckless,3078,7,29,0,Road to Brineford
+reckless,3078,8,11,0,Road to Torvern
+reckless,3078,9,7,0,Road to Brineford
+reckless,3078,10,1,0,Road to Moraq
+reckless,3079,1,400,0,Kharûn
+reckless,3079,2,100,0,Road to Draven
+reckless,3079,3,89,0,Road to Kharûn
+reckless,3079,4,69,7,Road to Draven
+reckless,3079,6,72,0,Kharûn
+reckless,3079,7,61,0,Road to Kharûn
+reckless,3079,8,28,0,Road to Brineford
+reckless,3079,9,15,0,Road to Torvern
+reckless,3079,10,15,0,Road to Brineford
+reckless,3079,11,6,0,Moraq
+reckless,3080,1,400,0,Kharûn
+reckless,3080,2,90,6,Kaleth
+reckless,3080,3,53,20,Road to Draven
+reckless,3080,4,57,18,Road to Kharûn
+reckless,3080,5,59,0,Road to Kaleth
+reckless,3080,6,59,0,Kharûn
+reckless,3080,7,41,0,Brineford
+reckless,3080,8,28,0,Road to Torvern
+reckless,3080,9,28,0,Torvern
+reckless,3080,10,2,0,Brineford
+reckless,3080,11,2,0,Ghorath
+reckless,3080,12,2,0,Moraq
+reckless,3081,1,400,0,Kharûn
+reckless,3081,2,100,0,Draven
+reckless,3081,3,89,0,Road to Kharûn
+reckless,3081,4,63,0,Road to Kaleth
+reckless,3081,5,63,0,Kharûn
+reckless,3081,6,37,0,Kaleth
+reckless,3081,7,37,0,Road to Brineford
+reckless,3081,8,19,0,Brineford
+reckless,3081,9,34,0,Road to Brineford
+reckless,3081,10,3,0,Road to Moraq
+reckless,3082,1,400,0,Kharûn
+reckless,3082,2,200,0,Road to Draven
+reckless,3082,3,189,0,Road to Kharûn
+reckless,3082,4,107,136,Draven
+reckless,3082,5,155,48,Road to Kharûn
+reckless,3082,6,155,48,Road to Kharûn
+reckless,3082,7,185,40,Road to Draven
+reckless,3082,8,104,246,Kharûn
+reckless,3082,9,324,0,Draven
+reckless,3082,10,101,122,Road to Kharûn
+reckless,3082,11,218,60,Road to Draven
+reckless,3082,12,167,64,Draven
+reckless,3082,13,167,110,Kharûn
+reckless,3082,14,221,100,Draven
+reckless,3082,16,175,56,Road to Kharûn
+reckless,3082,17,253,196,Draven
+reckless,3082,18,299,56,Road to Kharûn
+reckless,3082,19,373,60,Road to Draven
+reckless,3082,20,411,96,Road to Kharûn
+reckless,3082,21,411,204,Kharûn
+reckless,3082,22,325,161,Road to Kharûn
+reckless,3082,23,365,225,Kharûn
+reckless,3082,25,471,3,Zamath
+reckless,3082,26,438,32,Kaleth
+reckless,3082,27,425,33,Kharûn
+reckless,3082,28,459,60,Zamath
+reckless,3082,29,443,102,Kaleth
+reckless,3082,30,419,102,Road to Kharûn
+reckless,3082,31,419,102,Kaleth
+reckless,3082,32,178,47,Road to Kaleth
+reckless,3082,33,154,47,Road to Kaleth
+reckless,3082,34,141,88,Road to Kharûn
+reckless,3082,35,118,188,Draven
+reckless,3082,36,82,138,Kharûn
+reckless,3082,37,153,110,Kaleth
+reckless,3082,38,153,110,Zamath
+reckless,3082,39,139,110,Kaleth
+reckless,3082,40,139,110,Zamath
+reckless,3082,41,110,65,Kaleth
+reckless,3082,42,105,26,Kaleth
+reckless,3082,43,92,14,Road to Draven
+reckless,3082,44,76,24,Road to Kharûn
+reckless,3082,45,76,24,Kharûn
+reckless,3082,46,82,0,Road to Kharûn
+reckless,3082,47,82,0,Road to Brineford
+reckless,3082,48,73,0,Moraq
+reckless,3083,1,400,0,Kharûn
+reckless,3083,2,200,0,Draven
+reckless,3083,4,189,0,Kharûn
+reckless,3083,5,98,183,Draven
+reckless,3083,6,195,40,Road to Kharûn
+reckless,3083,7,190,62,Road to Draven
+reckless,3083,8,200,82,Road to Kharûn
+reckless,3083,9,200,153,Kharûn
+reckless,3083,10,321,0,Draven
+reckless,3083,11,214,206,Kharûn
+reckless,3083,12,310,216,Draven
+reckless,3083,13,348,80,Road to Kharûn
+reckless,3083,14,482,60,Road to Draven
+reckless,3083,15,482,116,Draven
+reckless,3083,16,558,144,Highmark
+reckless,3083,17,598,112,Highmark
+reckless,3083,18,612,48,Road to Kharûn
+reckless,3083,19,199,90,Road to Draven
+reckless,3083,20,199,324,Draven
+reckless,3083,21,422,216,Highmark
+reckless,3083,22,379,104,Road to Kharûn
+reckless,3083,23,97,105,Kharûn
+reckless,3083,24,97,378,Draven
+reckless,3083,25,324,84,Draven
+reckless,3083,26,303,116,Draven
+reckless,3083,27,334,84,Draven
+reckless,3083,28,174,172,Road to Kharûn
+reckless,3083,29,361,105,Road to Draven
+reckless,3083,30,343,355,Highmark
+reckless,3083,31,558,196,Highmark
+reckless,3083,32,483,147,Highmark
+reckless,3084,1,400,0,Kharûn
+reckless,3084,2,200,0,Road to Draven
+reckless,3084,3,189,0,Road to Kharûn
+reckless,3084,4,111,60,Road to Draven
+reckless,3084,5,111,136,Draven
+reckless,3084,6,159,84,Kharûn
+reckless,3084,7,145,88,Draven
+reckless,3084,8,103,65,Road to Kharûn
+reckless,3084,9,103,164,Kharûn
+reckless,3084,10,238,0,Draven
+reckless,3084,11,87,148,Kharûn
+reckless,3084,12,181,24,Road to Draven
+reckless,3084,13,103,74,Road to Kharûn
+reckless,3084,15,187,72,Draven
+reckless,3084,16,123,184,Kharûn
+reckless,3084,17,282,0,Draven
+reckless,3084,18,157,180,Highmark
+reckless,3084,19,244,168,Highmark
+reckless,3084,20,218,208,Kharûn
+reckless,3084,21,303,60,Road to Draven
+reckless,3084,22,303,160,Draven
+reckless,3084,23,409,144,Highmark
+reckless,3084,24,529,0,Draven
+reckless,3084,25,463,48,Road to Kharûn
+reckless,3084,26,463,96,Kharûn
+reckless,3084,27,258,172,Road to Kharûn
+reckless,3084,28,483,28,Road to Draven
+reckless,3084,29,483,96,Draven
+reckless,3084,30,476,128,Kharûn
+reckless,3084,31,83,108,Draven
+reckless,3084,32,96,67,Highmark
+reckless,3084,33,113,48,Road to Highmark
+reckless,3085,1,400,0,Kharûn
+reckless,3085,2,200,0,Road to Draven
+reckless,3085,3,180,0,Road to Kharûn
+reckless,3085,4,99,60,Road to Draven
+reckless,3085,5,99,136,Draven
+reckless,3085,6,144,80,Kharûn
+reckless,3085,7,135,38,Road to Draven
+reckless,3085,8,103,74,Road to Kharûn
+reckless,3085,9,256,0,Kharûn
+reckless,3085,10,256,0,Draven
+reckless,3085,11,136,40,Road to Kharûn
+reckless,3085,12,136,60,Road to Draven
+reckless,3085,13,136,116,Draven
+reckless,3085,14,106,216,Kharûn
+reckless,3085,15,254,88,Draven
+reckless,3085,16,208,64,Road to Kharûn
+reckless,3085,17,338,100,Kaleth
+reckless,3085,18,303,60,Road to Westmark
+reckless,3085,19,303,196,Westmark
+reckless,3085,20,332,45,Kharûn
+reckless,3085,21,373,85,Draven
+reckless,3085,22,340,80,Highmark
+reckless,3086,1,400,0,Kharûn
+reckless,3086,2,400,0,Road to Draven
+reckless,3086,3,389,0,Road to Kharûn
+reckless,3086,4,307,56,Road to Draven
+reckless,3086,5,348,48,Draven
+reckless,3086,6,348,160,Kharûn
+reckless,3086,7,356,65,Road to Draven
+reckless,3086,8,232,142,Road to Kharûn
+reckless,3086,9,432,5,Road to Draven
+reckless,3086,10,425,5,Kharûn
+reckless,3086,11,381,28,Road to Draven
+reckless,3086,12,381,67,Draven
+reckless,3086,13,336,168,Kharûn
+reckless,3086,14,453,20,Road to Draven
+reckless,3086,15,372,150,Highmark
+reckless,3086,16,433,144,Highmark
+reckless,3086,17,486,160,Kharûn
+reckless,3086,18,95,75,Road to Draven
+reckless,3086,19,151,191,Highmark
+reckless,3086,20,162,178,Highmark
+reckless,3086,21,264,0,Draven
+reckless,3086,22,102,84,Road to Kharûn
+reckless,3086,23,216,75,Road to Draven
+reckless,3086,24,216,270,Draven
+reckless,3086,25,341,95,Kharûn
+reckless,3086,26,367,35,Road to Draven
+reckless,3086,27,281,78,Draven
+reckless,3086,28,356,22,Highmark
+reckless,3087,1,400,0,Kharûn
+reckless,3087,2,400,0,Kaleth
+reckless,3087,3,314,60,Kharûn
+reckless,3087,4,372,9,Road to Kharûn
+reckless,3087,5,340,61,Draven
+reckless,3087,6,295,64,Road to Kharûn
+reckless,3087,7,295,188,Kharûn
+reckless,3087,8,380,108,Draven
+reckless,3087,9,380,185,Kharûn
+reckless,3087,10,527,0,Draven
+reckless,3087,11,286,142,Road to Kharûn
+reckless,3087,12,501,42,Road to Draven
+reckless,3087,13,460,94,Road to Kharûn
+reckless,3087,14,460,181,Kharûn
+reckless,3087,15,530,216,Draven
+reckless,3087,16,647,48,Road to Kharûn
+reckless,3087,17,179,54,Road to Kaleth
+reckless,3087,18,105,90,Road to Draven
+reckless,3087,19,105,132,Draven
+reckless,3087,20,95,116,Kharûn
+reckless,3087,21,89,185,Kaleth
+reckless,3087,22,185,42,Road to Draven
+reckless,3087,23,104,118,Road to Kharûn
+reckless,3087,24,104,290,Kharûn
+reckless,3087,25,230,62,Road to Kharûn
+reckless,3087,26,228,66,Road to Draven
+reckless,3087,27,201,226,Highmark
+reckless,3087,28,264,104,Road to Kharûn
+reckless,3088,1,400,0,Kharûn
+reckless,3088,2,90,6,Kaleth
+reckless,3088,3,77,0,Kaleth
+reckless,3088,4,52,5,Road to Kaleth
+reckless,3088,5,46,0,Kharûn
+reckless,3088,6,27,0,Road to Brineford
+reckless,3088,7,12,0,Road to Torvern
+reckless,3088,8,6,0,Road to Brineford
+reckless,3088,9,0,0,Moraq
+reckless,3089,1,400,0,Kharûn
+reckless,3089,2,400,0,Kaleth
+reckless,3089,4,382,0,Draven
+reckless,3089,5,317,30,Kharûn
+reckless,3089,6,298,63,Kaleth
+reckless,3089,7,357,67,Kaleth
+reckless,3089,8,329,58,Road to Kaleth
+reckless,3089,9,222,182,Kharûn
+reckless,3089,10,334,32,Road to Kharûn
+reckless,3089,11,313,116,Draven
+reckless,3089,12,358,44,Road to Kharûn
+reckless,3089,13,338,96,Kaleth
+reckless,3089,14,295,60,Road to Draven
+reckless,3089,15,295,60,Road to Draven
+reckless,3090,1,400,0,Kharûn
+reckless,3090,2,100,0,Road to Draven
+reckless,3090,3,89,0,Road to Kharûn
+reckless,3090,4,62,15,Road to Draven
+reckless,3090,5,62,29,Draven
+reckless,3090,6,55,0,Kharûn
+reckless,3090,7,36,0,Kaleth
+reckless,3090,8,18,0,Road to Brineford
+reckless,3090,9,18,0,Brineford
+reckless,3090,10,5,0,Torvern
+reckless,3090,11,5,0,Brineford
+reckless,3091,1,400,0,Kharûn
+reckless,3091,2,200,0,Road to Draven
+reckless,3091,3,189,0,Road to Kharûn
+reckless,3091,4,169,0,Road to Kharûn
+reckless,3091,5,88,176,Draven
+reckless,3091,6,177,47,Road to Kharûn
+reckless,3091,7,134,62,Road to Draven
+reckless,3091,8,134,109,Draven
+reckless,3091,9,95,178,Kharûn
+reckless,3091,10,241,0,Draven
+reckless,3091,11,108,74,Road to Kharûn
+reckless,3091,12,162,16,Road to Draven
+reckless,3091,13,108,52,Draven
+reckless,3091,14,108,73,Kharûn
+reckless,3091,15,111,124,Draven
+reckless,3091,16,103,65,Road to Kharûn
+reckless,3091,17,234,0,Road to Draven
+reckless,3091,18,105,64,Road to Kharûn
+reckless,3091,19,176,60,Road to Draven
+reckless,3091,20,176,136,Draven
+reckless,3091,21,142,156,Kharûn
+reckless,3091,22,254,88,Kaleth
+reckless,3092,1,400,0,Kharûn
+reckless,3092,2,100,0,Road to Draven
+reckless,3092,3,89,0,Road to Kharûn
+reckless,3092,4,57,20,Road to Draven
+reckless,3092,5,57,43,Draven
+reckless,3092,6,75,31,Kharûn
+reckless,3092,7,78,10,Road to Draven
+reckless,3092,8,94,0,Road to Kharûn
+reckless,3092,9,76,0,Kharûn
+reckless,3092,10,60,15,Road to Kharûn
+reckless,3092,11,63,0,Kharûn
+reckless,3092,12,48,0,Kaleth
+reckless,3092,13,48,0,Road to Brineford
+reckless,3092,14,30,0,Brineford
+reckless,3092,15,21,0,Road to Brineford
+reckless,3092,16,3,0,Road to Moraq
+reckless,3093,1,400,0,Kharûn
+reckless,3093,2,200,0,Draven
+reckless,3093,3,189,0,Road to Kharûn
+reckless,3093,4,95,68,Road to Draven
+reckless,3093,5,95,155,Draven
+reckless,3093,6,171,80,Kharûn
+reckless,3093,7,129,186,Draven
+reckless,3093,8,124,95,Road to Kharûn
+reckless,3093,9,232,25,Road to Draven
+reckless,3093,10,232,30,Draven
+reckless,3093,11,172,98,Kharûn
+reckless,3093,12,182,60,Road to Kaleth
+reckless,3094,1,400,0,Kharûn
+reckless,3094,2,415,0,Road to Draven
+reckless,3094,3,404,0,Road to Kharûn
+reckless,3094,4,323,60,Kharûn
+reckless,3094,5,323,136,Draven
+reckless,3094,6,371,48,Road to Kharûn
+reckless,3094,7,341,65,Road to Draven
+reckless,3094,8,270,148,Road to Kharûn
+reckless,3094,9,270,294,Kharûn
+reckless,3094,10,525,0,Draven
+reckless,3094,11,403,66,Road to Kharûn
+reckless,3094,12,482,60,Road to Draven
+reckless,3094,13,524,98,Draven
+reckless,3094,14,524,264,Kharûn
+reckless,3094,15,670,52,Road to Draven
+reckless,3094,16,640,64,Road to Kharûn
+reckless,3094,17,195,0,Road to Draven
+reckless,3094,18,195,0,Draven
+reckless,3094,19,100,158,Kharûn
+reckless,3094,20,174,132,Kaleth
+reckless,3094,21,195,42,Road to Draven
+reckless,3094,22,149,68,Road to Kharûn
+reckless,3094,23,194,81,Road to Draven
+reckless,3094,24,194,237,Draven
+reckless,3094,25,436,0,Draven
+reckless,3094,26,352,72,Road to Kharûn
+reckless,3094,27,376,136,Kaleth
+reckless,3094,28,429,40,Road to Draven
+reckless,3094,29,405,110,Highmark
+reckless,3094,30,381,116,Highmark
+reckless,3094,31,282,282,Kharûn
+reckless,3094,32,277,139,Road to Kharûn
+reckless,3094,33,347,240,Kaleth
+reckless,3094,34,421,40,Road to Draven
+reckless,3094,35,310,101,Draven
+reckless,3094,36,375,264,Highmark
+reckless,3094,37,330,176,Road to Kharûn
+reckless,3094,38,330,299,Kharûn
+reckless,3094,39,151,138,Draven
+reckless,3094,40,170,74,Draven
+reckless,3094,41,100,142,Kharûn
+reckless,3094,42,103,82,Road to Kharûn
+reckless,3094,43,98,53,Zamath
+reckless,3094,44,104,42,Kaleth
+reckless,3094,45,69,63,Road to Kharûn
+reckless,3094,46,63,27,Kaleth
+reckless,3095,1,400,0,Kharûn
+reckless,3095,2,90,6,Kaleth
+reckless,3095,3,60,15,Road to Draven
+reckless,3095,4,60,27,Draven
+reckless,3095,5,58,31,Kharûn
+reckless,3095,6,60,8,Kaleth
+reckless,3095,7,53,0,Road to Kaleth
+reckless,3095,8,53,0,Road to Kharûn
+reckless,3095,9,20,0,Road to Brineford
+reckless,3095,10,2,0,Brineford
+reckless,3095,11,2,0,Road to Brineford
+reckless,3095,12,2,0,Road to Moraq
+reckless,3096,1,400,0,Kharûn
+reckless,3096,2,100,0,Road to Draven
+reckless,3096,3,89,0,Road to Kharûn
+reckless,3096,4,67,7,Road to Draven
+reckless,3096,5,67,12,Draven
+reckless,3096,6,59,0,Kharûn
+reckless,3096,7,38,0,Kaleth
+reckless,3096,8,23,0,Kharûn
+reckless,3096,9,23,0,Brineford
+reckless,3097,1,400,0,Kharûn
+reckless,3097,2,100,0,Draven
+reckless,3097,4,89,0,Kharûn
+reckless,3097,5,53,39,Road to Kharûn
+reckless,3097,6,73,136,Kaleth
+reckless,3097,7,150,29,Road to Draven
+reckless,3097,8,150,83,Draven
+reckless,3097,9,87,103,Kharûn
+reckless,3097,10,121,92,Kaleth
+reckless,3097,11,96,200,Kaleth
+reckless,3097,12,179,25,Road to Draven
+reckless,3097,13,64,102,Road to Kharûn
+reckless,3097,14,64,214,Kharûn
+reckless,3097,15,158,270,Draven
+reckless,3097,16,118,150,Road to Kharûn
+reckless,3097,17,291,80,Road to Westmark
+reckless,3097,18,291,216,Westmark
+reckless,3097,19,354,114,Kharûn
+reckless,3097,20,404,20,Road to Kaleth
+reckless,3098,1,400,0,Kharûn
+reckless,3098,2,200,0,Road to Draven
+reckless,3098,3,189,0,Road to Kharûn
+reckless,3098,4,111,60,Kharûn
+reckless,3098,5,111,176,Draven
+reckless,3098,6,185,44,Road to Kharûn
+reckless,3098,7,212,48,Road to Draven
+reckless,3098,8,212,46,Road to Draven
+reckless,3098,9,73,228,Kharûn
+reckless,3098,10,274,0,Draven
+reckless,3098,11,106,167,Kharûn
+reckless,3098,12,190,60,Road to Draven
+reckless,3098,13,297,48,Road to Kharûn
+reckless,3098,14,297,48,Road to Kharûn
+reckless,3098,15,286,68,Draven
+reckless,3098,16,231,184,Kharûn
+reckless,3098,17,377,0,Draven
+reckless,3098,18,347,0,Highmark
+reckless,3098,19,262,54,Road to Kharûn
+reckless,3099,1,400,0,Kharûn
+reckless,3099,2,175,8,Kaleth
+reckless,3099,3,173,0,Road to Draven
+reckless,3099,4,173,0,Draven
+reckless,3099,5,108,64,Kharûn
+reckless,3099,6,102,65,Kaleth
+reckless,3099,7,119,72,Kaleth
+reckless,3099,8,99,50,Road to Draven
+reckless,3099,9,45,113,Road to Kharûn
+reckless,3099,10,45,136,Kharûn
+reckless,3099,11,96,154,Draven
+reckless,3099,12,170,152,Kharûn
+reckless,3099,13,298,36,Kharûn
+reckless,3099,14,266,28,Road to Draven
+reckless,3099,15,237,64,Draven
+reckless,3099,16,237,185,Kharûn
+reckless,3099,17,336,76,Westmark
+reckless,3099,18,217,129,Road to Kharûn
+reckless,3099,19,217,228,Kharûn
+reckless,3099,20,344,108,Draven
+reckless,3099,21,292,98,Road to Kharûn
+reckless,3099,22,172,115,Kaleth
+reckless,3099,23,145,46,Road to Draven
+reckless,3099,24,88,98,Draven
+reckless,3099,25,88,230,Kharûn
+reckless,3099,26,258,96,Westmark
+reckless,3099,27,133,98,Road to Kharûn
+reckless,3099,28,222,97,Kaleth
+reckless,3099,29,88,209,Kharûn
+reckless,3099,30,132,59,Road to Kharûn
+reckless,3099,31,173,27,Road to Draven
+reckless,3099,32,86,76,Road to Kharûn
+reckless,3099,33,212,48,Road to Westmark
+reckless,3099,34,212,101,Westmark
+reckless,3099,35,174,84,Kharûn
+reckless,3099,36,203,32,Road to Draven
+reckless,3100,1,400,0,Kharûn
+reckless,3100,2,100,0,Road to Draven
+reckless,3100,3,89,0,Kharûn
+reckless,3100,4,58,13,Road to Kaleth
+reckless,3100,5,74,5,Kharûn
+reckless,3100,6,60,4,Road to Kharûn
+reckless,3100,7,47,0,Road to Brineford
+reckless,3100,8,34,0,Brineford
+reckless,3100,9,49,0,Road to Brineford
+reckless,3100,10,26,0,Moraq
+reckless,3100,11,26,0,Ghorath
+reckless,3100,12,19,0,Moraq
+reckless,3100,13,8,0,Moraq
+smuggler,4001,1,400,0,Kharûn
+smuggler,4001,2,186,0,Brineford
+smuggler,4001,3,107,32,Moraq
+smuggler,4001,4,86,17,Ghorath
+smuggler,4001,5,72,7,Moraq
+smuggler,4001,6,45,0,Moraq
+smuggler,4001,7,45,0,Ghorath
+smuggler,4001,8,30,0,Moraq
+smuggler,4001,9,2,0,Moraq
+smuggler,4001,10,2,0,Ghorath
+smuggler,4001,11,2,0,Moraq
+smuggler,4002,1,400,0,Kharûn
+smuggler,4002,2,186,0,Road to Brineford
+smuggler,4002,3,120,36,Moraq
+smuggler,4002,4,95,17,Ghorath
+smuggler,4002,5,74,20,Moraq
+smuggler,4002,6,78,0,Ghorath
+smuggler,4002,7,61,4,Moraq
+smuggler,4002,8,41,0,Moraq
+smuggler,4002,9,41,0,Ghorath
+smuggler,4002,10,21,0,Moraq
+smuggler,4002,11,2,0,Road to Moraq
+smuggler,4003,1,400,0,Kharûn
+smuggler,4003,2,67,0,Brineford
+smuggler,4003,3,31,0,Moraq
+smuggler,4003,4,9,0,Ghorath
+smuggler,4003,5,1,0,Ghorath
+smuggler,4003,6,1,0,Moraq
+smuggler,4004,1,400,0,Kharûn
+smuggler,4004,2,386,0,Brineford
+smuggler,4004,3,320,36,Moraq
+smuggler,4004,4,271,56,Ghorath
+smuggler,4004,5,138,101,Road to Veythar
+smuggler,4004,6,85,148,Ghorath
+smuggler,4004,7,90,103,Veythar
+smuggler,4004,8,186,44,Road to Ghorath
+smuggler,4004,9,186,148,Ghorath
+smuggler,4004,10,141,141,Veythar
+smuggler,4004,11,356,37,Road to Ghorath
+smuggler,4004,12,100,182,Road to Veythar
+smuggler,4004,13,358,50,Veythar
+smuggler,4004,14,350,170,Ghorath
+smuggler,4004,15,255,160,Veythar
+smuggler,4004,16,121,42,Road to Ghorath
+smuggler,4004,17,133,30,Moraq
+smuggler,4004,18,104,84,Ghorath
+smuggler,4004,19,135,24,Moraq
+smuggler,4004,20,101,18,Moraq
+smuggler,4004,21,101,60,Brineford
+smuggler,4004,22,97,0,Brineford
+smuggler,4004,23,77,0,Moraq
+smuggler,4004,24,35,0,Moraq
+smuggler,4004,25,35,0,Ghorath
+smuggler,4004,26,22,0,Moraq
+smuggler,4005,1,400,0,Kharûn
+smuggler,4005,2,67,0,Road to Brineford
+smuggler,4005,3,37,0,Moraq
+smuggler,4005,4,7,0,Ghorath
+smuggler,4005,5,3,0,Ghorath
+smuggler,4005,6,3,0,Road to Moraq
+smuggler,4006,1,400,0,Kharûn
+smuggler,4006,2,186,0,Road to Brineford
+smuggler,4006,3,120,36,Moraq
+smuggler,4006,4,95,9,Ghorath
+smuggler,4006,5,57,0,Ghorath
+smuggler,4006,6,39,0,Moraq
+smuggler,4006,7,6,0,Moraq
+smuggler,4006,8,6,0,Ghorath
+smuggler,4007,1,400,0,Kharûn
+smuggler,4007,2,67,0,Brineford
+smuggler,4007,3,31,0,Moraq
+smuggler,4007,4,9,0,Ghorath
+smuggler,4007,5,1,0,Ghorath
+smuggler,4007,6,1,0,Moraq
+smuggler,4008,1,400,0,Kharûn
+smuggler,4008,2,186,0,Road to Brineford
+smuggler,4008,3,120,32,Moraq
+smuggler,4008,4,89,28,Ghorath
+smuggler,4008,5,65,0,Ghorath
+smuggler,4008,6,47,0,Moraq
+smuggler,4008,7,9,0,Moraq
+smuggler,4008,8,9,0,Ghorath
+smuggler,4008,9,0,0,Moraq
+smuggler,4009,1,400,0,Kharûn
+smuggler,4009,2,186,0,Road to Brineford
+smuggler,4009,3,120,32,Moraq
+smuggler,4009,4,91,12,Ghorath
+smuggler,4009,5,75,0,Moraq
+smuggler,4009,6,41,0,Moraq
+smuggler,4009,7,41,0,Ghorath
+smuggler,4009,8,13,0,Brineford
+smuggler,4009,9,4,0,Moraq
+smuggler,4010,1,400,0,Kharûn
+smuggler,4010,2,67,0,Road to Brineford
+smuggler,4010,3,37,0,Moraq
+smuggler,4010,4,4,0,Ghorath
+smuggler,4010,5,0,0,Ghorath
+smuggler,4010,6,0,0,Road to Moraq
+smuggler,4011,1,400,0,Kharûn
+smuggler,4011,2,386,0,Road to Brineford
+smuggler,4011,3,306,28,Moraq
+smuggler,4011,4,166,143,Ghorath
+smuggler,4011,5,82,75,Veythar
+smuggler,4011,6,81,30,Road to Ghorath
+smuggler,4011,7,92,82,Moraq
+smuggler,4011,8,102,144,Ghorath
+smuggler,4011,9,120,43,Road to Veythar
+smuggler,4011,10,132,114,Ghorath
+smuggler,4011,11,91,90,Ghorath
+smuggler,4011,12,107,50,Veythar
+smuggler,4011,13,223,102,Ghorath
+smuggler,4011,14,112,97,Road to Veythar
+smuggler,4011,15,105,6,Road to Ghorath
+smuggler,4012,1,400,0,Kharûn
+smuggler,4012,2,186,0,Road to Brineford
+smuggler,4013,1,400,0,Kharûn
+smuggler,4013,2,386,0,Road to Brineford
+smuggler,4013,3,320,36,Moraq
+smuggler,4013,4,89,143,Ghorath
+smuggler,4013,5,79,168,Veythar
+smuggler,4013,6,104,53,Road to Ghorath
+smuggler,4013,7,108,44,Moraq
+smuggler,4013,8,108,44,Ghorath
+smuggler,4013,9,102,24,Ghorath
+smuggler,4013,10,98,12,Road to Veythar
+smuggler,4013,11,80,31,Road to Ghorath
+smuggler,4013,12,80,105,Ghorath
+smuggler,4013,13,145,40,Veythar
+smuggler,4013,14,109,136,Ghorath
+smuggler,4013,15,179,16,Road to Veythar
+smuggler,4014,1,400,0,Kharûn
+smuggler,4014,2,186,0,Brineford
+smuggler,4014,3,120,36,Moraq
+smuggler,4014,4,95,14,Ghorath
+smuggler,4014,5,85,0,Ghorath
+smuggler,4014,6,71,0,Moraq
+smuggler,4014,7,34,0,Moraq
+smuggler,4014,8,21,0,Ghorath
+smuggler,4014,9,6,0,Moraq
+smuggler,4014,10,6,0,Ghorath
+smuggler,4014,11,1,0,Road to Brineford
+smuggler,4015,1,400,0,Kharûn
+smuggler,4015,2,67,0,Road to Brineford
+smuggler,4015,3,37,0,Moraq
+smuggler,4015,4,4,0,Ghorath
+smuggler,4015,5,0,0,Ghorath
+smuggler,4015,6,0,0,Road to Moraq
+smuggler,4016,1,400,0,Kharûn
+smuggler,4016,2,67,0,Road to Brineford
+smuggler,4016,3,54,0,Brineford
+smuggler,4016,4,5,0,Ghorath
+smuggler,4016,5,0,0,Moraq
+smuggler,4016,6,0,0,Ghorath
+smuggler,4017,1,400,0,Kharûn
+smuggler,4017,2,67,0,Road to Brineford
+smuggler,4017,3,67,0,Brineford
+smuggler,4017,4,6,0,Ghorath
+smuggler,4017,5,1,0,Moraq
+smuggler,4017,6,1,0,Ghorath
+smuggler,4018,1,400,0,Kharûn
+smuggler,4018,2,186,25,Brineford
+smuggler,4018,3,146,32,Moraq
+smuggler,4018,4,87,42,Ghorath
+smuggler,4018,5,73,0,Ghorath
+smuggler,4018,6,60,0,Moraq
+smuggler,4018,7,60,0,Ghorath
+smuggler,4018,8,40,0,Moraq
+smuggler,4018,9,27,0,Ghorath
+smuggler,4018,10,1,0,Ghorath
+smuggler,4018,11,1,0,Moraq
+smuggler,4019,1,400,0,Kharûn
+smuggler,4019,2,67,0,Brineford
+smuggler,4019,3,37,0,Moraq
+smuggler,4019,4,3,0,Ghorath
+smuggler,4019,5,3,0,Ghorath
+smuggler,4020,1,400,0,Kharûn
+smuggler,4020,2,186,0,Brineford
+smuggler,4020,3,124,18,Moraq
+smuggler,4020,4,46,42,Ghorath
+smuggler,4020,5,49,0,Ghorath
+smuggler,4020,6,31,0,Moraq
+smuggler,4020,7,7,0,Moraq
+smuggler,4020,8,7,0,Ghorath
+smuggler,4021,1,400,0,Kharûn
+smuggler,4021,2,67,0,Road to Brineford
+smuggler,4021,3,37,0,Moraq
+smuggler,4021,4,4,0,Ghorath
+smuggler,4021,5,0,0,Ghorath
+smuggler,4021,6,0,0,Road to Moraq
+smuggler,4022,1,400,0,Kharûn
+smuggler,4022,2,186,0,Brineford
+smuggler,4022,3,120,32,Moraq
+smuggler,4022,4,91,12,Ghorath
+smuggler,4022,5,75,0,Moraq
+smuggler,4022,6,36,0,Moraq
+smuggler,4022,7,36,0,Ghorath
+smuggler,4022,8,8,0,Ghorath
+smuggler,4022,9,8,0,Moraq
+smuggler,4023,1,400,0,Kharûn
+smuggler,4023,2,67,0,Road to Brineford
+smuggler,4023,3,37,0,Moraq
+smuggler,4023,4,2,0,Ghorath
+smuggler,4023,5,2,0,Ghorath
+smuggler,4023,6,2,0,Road to Moraq
+smuggler,4024,1,400,0,Kharûn
+smuggler,4024,2,186,0,Brineford
+smuggler,4024,3,134,32,Moraq
+smuggler,4024,4,91,51,Ghorath
+smuggler,4024,5,75,43,Moraq
+smuggler,4024,6,61,21,Moraq
+smuggler,4024,7,79,0,Ghorath
+smuggler,4024,8,35,0,Moraq
+smuggler,4024,9,35,0,Ghorath
+smuggler,4024,10,4,0,Ghorath
+smuggler,4024,11,4,0,Moraq
+smuggler,4025,1,400,0,Kharûn
+smuggler,4025,2,67,0,Road to Brineford
+smuggler,4025,3,35,0,Moraq
+smuggler,4025,4,2,0,Brineford
+smuggler,4025,5,2,0,Ghorath
+smuggler,4026,1,400,0,Kharûn
+smuggler,4026,2,386,0,Road to Brineford
+smuggler,4026,3,324,18,Moraq
+smuggler,4026,4,96,143,Ghorath
+smuggler,4026,5,86,115,Road to Veythar
+smuggler,4026,6,76,30,Road to Ghorath
+smuggler,4026,7,83,99,Moraq
+smuggler,4026,8,126,68,Ghorath
+smuggler,4026,9,97,32,Road to Veythar
+smuggler,4026,10,81,34,Road to Ghorath
+smuggler,4026,11,124,16,Road to Veythar
+smuggler,4026,12,96,40,Road to Ghorath
+smuggler,4026,13,96,136,Ghorath
+smuggler,4026,14,146,32,Veythar
+smuggler,4026,15,133,28,Road to Ghorath
+smuggler,4026,16,172,11,Road to Veythar
+smuggler,4026,17,109,37,Road to Ghorath
+smuggler,4026,18,157,38,Ghorath
+smuggler,4026,19,170,23,Veythar
+smuggler,4026,20,115,40,Road to Ghorath
+smuggler,4026,21,188,69,Moraq
+smuggler,4026,22,142,55,Brineford
+smuggler,4026,23,137,127,Kharûn
+smuggler,4026,24,215,30,Road to Brineford
+smuggler,4026,25,234,36,Moraq
+smuggler,4026,26,117,58,Brineford
+smuggler,4026,27,104,83,Road to Kharûn
+smuggler,4026,28,184,38,Road to Brineford
+smuggler,4026,29,149,100,Moraq
+smuggler,4026,30,130,94,Moraq
+smuggler,4026,31,121,116,Ghorath
+smuggler,4026,32,105,98,Moraq
+smuggler,4026,33,83,102,Moraq
+smuggler,4026,34,110,77,Ghorath
+smuggler,4026,35,97,48,Veythar
+smuggler,4026,36,85,27,Road to Ghorath
+smuggler,4026,37,108,29,Road to Veythar
+smuggler,4026,38,90,23,Road to Ghorath
+smuggler,4026,39,76,0,Moraq
+smuggler,4026,40,76,0,Brineford
+smuggler,4026,41,30,0,Ghorath
+smuggler,4026,42,17,0,Road to Veythar
+smuggler,4026,43,0,0,Road to Ghorath
+smuggler,4026,44,0,0,Moraq
+smuggler,4026,45,0,0,Road to Ghorath
+smuggler,4027,1,400,0,Kharûn
+smuggler,4027,2,67,0,Brineford
+smuggler,4027,3,37,0,Moraq
+smuggler,4027,4,4,0,Ghorath
+smuggler,4027,5,5,0,Moraq
+smuggler,4027,6,1,0,Road to Moraq
+smuggler,4028,1,400,0,Kharûn
+smuggler,4028,2,386,0,Brineford
+smuggler,4028,3,349,16,Brineford
+smuggler,4028,4,304,32,Moraq
+smuggler,4028,5,119,108,Road to Veythar
+smuggler,4028,6,108,34,Veythar
+smuggler,4028,7,98,114,Ghorath
+smuggler,4028,8,52,58,Veythar
+smuggler,4028,9,101,40,Road to Ghorath
+smuggler,4028,10,159,29,Ghorath
+smuggler,4028,11,122,112,Ghorath
+smuggler,4028,12,98,71,Road to Veythar
+smuggler,4028,13,226,34,Veythar
+smuggler,4028,14,208,114,Ghorath
+smuggler,4028,15,128,55,Moraq
+smuggler,4028,16,99,79,Road to Kharûn
+smuggler,4028,17,171,60,Kharûn
+smuggler,4028,18,155,164,Brineford
+smuggler,4028,19,142,164,Road to Moraq
+smuggler,4029,1,400,0,Kharûn
+smuggler,4029,2,67,0,Road to Brineford
+smuggler,4029,3,32,0,Moraq
+smuggler,4029,4,1,0,Moraq
+smuggler,4029,5,1,0,Ghorath
+smuggler,4030,1,400,0,Kharûn
+smuggler,4030,2,67,0,Road to Brineford
+smuggler,4030,3,54,0,Brineford
+smuggler,4030,4,6,0,Ghorath
+smuggler,4030,5,1,0,Moraq
+smuggler,4030,6,1,0,Road to Moraq
+smuggler,4031,1,400,0,Kharûn
+smuggler,4031,2,67,0,Road to Brineford
+smuggler,4031,3,32,0,Moraq
+smuggler,4031,4,1,0,Moraq
+smuggler,4031,5,1,0,Ghorath
+smuggler,4032,1,400,0,Kharûn
+smuggler,4032,2,186,0,Road to Brineford
+smuggler,4032,3,120,36,Moraq
+smuggler,4032,4,91,24,Ghorath
+smuggler,4032,5,63,0,Ghorath
+smuggler,4032,6,50,0,Moraq
+smuggler,4032,7,50,0,Ghorath
+smuggler,4032,8,22,0,Moraq
+smuggler,4032,9,2,0,Moraq
+smuggler,4032,10,2,0,Ghorath
+smuggler,4032,11,2,0,Road to Brineford
+smuggler,4033,1,400,0,Kharûn
+smuggler,4033,2,67,0,Road to Brineford
+smuggler,4033,3,31,0,Moraq
+smuggler,4033,4,9,0,Ghorath
+smuggler,4033,5,1,0,Ghorath
+smuggler,4033,6,1,0,Moraq
+smuggler,4034,1,400,0,Kharûn
+smuggler,4034,2,386,0,Road to Brineford
+smuggler,4034,3,324,21,Moraq
+smuggler,4034,4,264,68,Ghorath
+smuggler,4034,5,160,100,Moraq
+smuggler,4034,6,158,54,Moraq
+smuggler,4034,7,101,179,Ghorath
+smuggler,4034,8,229,43,Moraq
+smuggler,4034,9,153,123,Road to Veythar
+smuggler,4034,10,153,113,Veythar
+smuggler,4034,11,324,114,Ghorath
+smuggler,4034,12,107,234,Road to Veythar
+smuggler,4035,1,400,0,Kharûn
+smuggler,4035,2,186,0,Road to Brineford
+smuggler,4035,3,124,21,Moraq
+smuggler,4035,4,51,42,Ghorath
+smuggler,4035,5,62,0,Ghorath
+smuggler,4035,6,44,0,Moraq
+smuggler,4035,7,0,0,Moraq
+smuggler,4035,8,0,0,Ghorath
+smuggler,4035,9,0,0,Moraq
+smuggler,4036,1,400,0,Kharûn
+smuggler,4036,2,67,0,Road to Brineford
+smuggler,4036,3,37,0,Moraq
+smuggler,4036,4,3,0,Ghorath
+smuggler,4036,5,3,0,Ghorath
+smuggler,4036,6,3,0,Road to Moraq
+smuggler,4037,1,400,0,Kharûn
+smuggler,4037,2,67,0,Road to Brineford
+smuggler,4037,3,37,0,Moraq
+smuggler,4037,4,4,0,Brineford
+smuggler,4037,5,4,0,Ghorath
+smuggler,4037,6,4,0,Moraq
+smuggler,4038,1,400,0,Kharûn
+smuggler,4038,2,386,0,Road to Brineford
+smuggler,4038,3,324,21,Moraq
+smuggler,4038,4,264,56,Ghorath
+smuggler,4038,5,135,153,Veythar
+smuggler,4038,6,77,114,Ghorath
+smuggler,4038,7,89,66,Veythar
+smuggler,4038,8,136,43,Veythar
+smuggler,4038,9,122,134,Ghorath
+smuggler,4038,10,171,13,Road to Veythar
+smuggler,4038,11,150,34,Road to Ghorath
+smuggler,4038,12,119,38,Moraq
+smuggler,4038,13,119,13,Ghorath
+smuggler,4038,14,106,24,Moraq
+smuggler,4038,15,81,0,Moraq
+smuggler,4038,16,57,0,Ghorath
+smuggler,4038,17,44,0,Road to Veythar
+smuggler,4038,18,30,0,Road to Ghorath
+smuggler,4038,19,8,0,Moraq
+smuggler,4038,20,8,0,Brineford
+smuggler,4038,21,3,0,Brineford
+smuggler,4039,1,400,0,Kharûn
+smuggler,4039,2,67,0,Road to Brineford
+smuggler,4039,3,31,0,Moraq
+smuggler,4039,4,10,0,Ghorath
+smuggler,4039,5,0,0,Ghorath
+smuggler,4039,6,0,0,Moraq
+smuggler,4040,1,400,0,Kharûn
+smuggler,4040,2,67,0,Road to Brineford
+smuggler,4040,3,37,0,Moraq
+smuggler,4040,4,4,0,Ghorath
+smuggler,4040,5,0,0,Ghorath
+smuggler,4040,6,0,0,Road to Moraq
+smuggler,4041,1,400,0,Kharûn
+smuggler,4041,2,186,0,Brineford
+smuggler,4041,3,134,36,Moraq
+smuggler,4041,4,93,33,Ghorath
+smuggler,4041,5,74,28,Moraq
+smuggler,4041,6,61,0,Moraq
+smuggler,4041,7,61,0,Ghorath
+smuggler,4041,8,41,0,Moraq
+smuggler,4041,9,8,0,Moraq
+smuggler,4041,10,8,0,Ghorath
+smuggler,4041,11,2,0,Road to Moraq
+smuggler,4042,1,400,0,Kharûn
+smuggler,4042,2,386,0,Brineford
+smuggler,4042,3,320,32,Moraq
+smuggler,4042,4,269,48,Ghorath
+smuggler,4042,5,109,195,Veythar
+smuggler,4042,6,189,31,Road to Ghorath
+smuggler,4042,7,139,31,Road to Veythar
+smuggler,4042,8,209,40,Veythar
+smuggler,4042,9,195,136,Ghorath
+smuggler,4042,10,163,31,Road to Veythar
+smuggler,4042,11,127,48,Road to Ghorath
+smuggler,4042,12,117,85,Moraq
+smuggler,4042,13,117,51,Ghorath
+smuggler,4042,14,104,58,Moraq
+smuggler,4042,15,96,12,Moraq
+smuggler,4042,16,82,0,Ghorath
+smuggler,4042,17,69,0,Road to Veythar
+smuggler,4042,18,51,0,Veythar
+smuggler,4042,19,33,0,Ghorath
+smuggler,4042,20,11,0,Road to Veythar
+smuggler,4042,21,3,0,Road to Ghorath
+smuggler,4043,1,400,0,Kharûn
+smuggler,4043,2,186,0,Road to Brineford
+smuggler,4043,3,186,0,Brineford
+smuggler,4043,4,77,32,Moraq
+smuggler,4043,5,59,36,Moraq
+smuggler,4043,6,59,0,Ghorath
+smuggler,4043,7,33,0,Moraq
+smuggler,4043,8,14,0,Moraq
+smuggler,4043,9,1,0,Ghorath
+smuggler,4043,10,1,0,Road to Moraq
+smuggler,4044,1,400,0,Kharûn
+smuggler,4044,2,386,0,Brineford
+smuggler,4044,3,324,24,Moraq
+smuggler,4044,4,266,56,Ghorath
+smuggler,4044,5,88,131,Road to Veythar
+smuggler,4044,6,79,31,Road to Ghorath
+smuggler,4044,7,90,31,Road to Veythar
+smuggler,4044,8,70,34,Veythar
+smuggler,4044,9,78,10,Road to Ghorath
+smuggler,4044,10,69,0,Road to Veythar
+smuggler,4044,11,48,0,Road to Ghorath
+smuggler,4044,12,48,0,Ghorath
+smuggler,4044,13,24,0,Road to Moraq
+smuggler,4045,1,400,0,Kharûn
+smuggler,4045,2,67,0,Road to Brineford
+smuggler,4045,3,37,0,Moraq
+smuggler,4045,4,4,0,Ghorath
+smuggler,4045,5,4,0,Moraq
+smuggler,4045,6,0,0,Road to Moraq
+smuggler,4046,1,400,0,Kharûn
+smuggler,4046,2,386,0,Road to Brineford
+smuggler,4046,3,324,18,Moraq
+smuggler,4046,4,264,56,Ghorath
+smuggler,4046,5,86,165,Veythar
+smuggler,4046,6,92,59,Road to Ghorath
+smuggler,4046,7,122,64,Moraq
+smuggler,4046,8,98,119,Ghorath
+smuggler,4046,9,98,54,Road to Veythar
+smuggler,4046,10,205,31,Road to Ghorath
+smuggler,4046,11,136,98,Road to Veythar
+smuggler,4046,12,136,250,Veythar
+smuggler,4046,13,312,136,Ghorath
+smuggler,4046,14,238,300,Veythar
+smuggler,4046,15,524,34,Road to Ghorath
+smuggler,4046,16,208,0,Moraq
+smuggler,4046,17,122,146,Brineford
+smuggler,4046,18,205,20,Kharûn
+smuggler,4046,19,192,20,Road to Brineford
+smuggler,4046,20,172,40,Moraq
+smuggler,4046,21,107,61,Brineford
+smuggler,4046,22,123,28,Road to Kharûn
+smuggler,4046,23,80,17,Road to Brineford
+smuggler,4046,24,80,16,Road to Brineford
+smuggler,4046,25,97,6,Kharûn
+smuggler,4046,26,80,3,Road to Brineford
+smuggler,4046,27,68,0,Moraq
+smuggler,4046,28,68,0,Ghorath
+smuggler,4046,29,30,0,Ghorath
+smuggler,4046,30,13,0,Moraq
+smuggler,4046,31,0,0,Moraq
+smuggler,4047,1,400,0,Kharûn
+smuggler,4047,2,67,0,Road to Brineford
+smuggler,4047,3,24,0,Moraq
+smuggler,4047,4,2,0,Brineford
+smuggler,4047,5,2,0,Ghorath
+smuggler,4047,6,2,0,Road to Moraq
+smuggler,4048,1,400,0,Kharûn
+smuggler,4048,2,186,0,Road to Brineford
+smuggler,4048,3,124,27,Moraq
+smuggler,4048,4,99,0,Ghorath
+smuggler,4048,5,73,7,Moraq
+smuggler,4048,6,39,0,Moraq
+smuggler,4048,7,0,0,Moraq
+smuggler,4048,8,0,0,Ghorath
+smuggler,4048,9,0,0,Moraq
+smuggler,4049,1,400,0,Kharûn
+smuggler,4049,2,67,0,Road to Brineford
+smuggler,4049,3,37,0,Moraq
+smuggler,4049,4,4,0,Ghorath
+smuggler,4049,5,0,0,Ghorath
+smuggler,4049,6,0,0,Road to Moraq
+smuggler,4050,1,400,0,Kharûn
+smuggler,4050,2,67,0,Road to Brineford
+smuggler,4050,3,35,0,Moraq
+smuggler,4050,4,2,0,Brineford
+smuggler,4050,5,2,0,Ghorath
+smuggler,4050,6,7,0,Road to Moraq
+smuggler,4051,1,400,0,Kharûn
+smuggler,4051,2,186,0,Road to Brineford
+smuggler,4051,3,124,21,Moraq
+smuggler,4051,4,72,16,Ghorath
+smuggler,4051,5,45,0,Ghorath
+smuggler,4051,6,3,0,Ghorath
+smuggler,4051,7,3,0,Moraq
+smuggler,4051,8,3,0,Road to Ghorath
+smuggler,4052,1,400,0,Kharûn
+smuggler,4052,2,186,0,Road to Brineford
+smuggler,4052,3,120,36,Moraq
+smuggler,4052,4,91,28,Ghorath
+smuggler,4052,5,66,0,Ghorath
+smuggler,4052,6,48,0,Moraq
+smuggler,4052,7,9,0,Moraq
+smuggler,4052,8,9,0,Brineford
+smuggler,4052,9,0,0,Moraq
+smuggler,4053,1,400,0,Kharûn
+smuggler,4053,2,386,0,Brineford
+smuggler,4053,3,320,36,Moraq
+smuggler,4053,4,128,193,Ghorath
+smuggler,4053,5,106,168,Veythar
+smuggler,4053,6,367,34,Road to Ghorath
+smuggler,4053,7,256,98,Road to Veythar
+smuggler,4053,8,215,40,Road to Ghorath
+smuggler,4053,9,120,126,Moraq
+smuggler,4053,10,450,100,Brineford
+smuggler,4053,11,359,101,Kharûn
+smuggler,4053,12,415,24,Road to Brineford
+smuggler,4053,13,415,62,Brineford
+smuggler,4053,14,407,20,Kharûn
+smuggler,4053,15,367,28,Road to Brineford
+smuggler,4053,16,332,40,Moraq
+smuggler,4053,17,125,322,Ghorath
+smuggler,4053,18,162,174,Road to Veythar
+smuggler,4053,19,490,40,Road to Ghorath
+smuggler,4053,20,168,439,Veythar
+smuggler,4053,21,518,31,Road to Ghorath
+smuggler,4053,22,266,252,Ghorath
+smuggler,4053,23,246,194,Veythar
+smuggler,4053,24,631,91,Ghorath
+smuggler,4053,25,302,148,Moraq
+smuggler,4054,1,400,0,Kharûn
+smuggler,4054,2,186,0,Road to Brineford
+smuggler,4054,3,120,36,Moraq
+smuggler,4054,4,95,12,Ghorath
+smuggler,4054,5,70,0,Ghorath
+smuggler,4054,6,56,0,Moraq
+smuggler,4054,7,56,0,Ghorath
+smuggler,4054,8,30,0,Moraq
+smuggler,4054,9,17,0,Moraq
+smuggler,4054,10,17,0,Ghorath
+smuggler,4054,11,0,0,Moraq
+smuggler,4054,12,0,0,Moraq
+smuggler,4055,1,400,0,Kharûn
+smuggler,4055,2,186,0,Road to Brineford
+smuggler,4055,3,120,36,Moraq
+smuggler,4055,4,95,14,Ghorath
+smuggler,4055,5,72,0,Ghorath
+smuggler,4055,6,34,0,Ghorath
+smuggler,4055,7,19,0,Moraq
+smuggler,4055,8,19,0,Ghorath
+smuggler,4055,9,6,0,Ghorath
+smuggler,4055,10,6,0,Moraq
+smuggler,4056,1,400,0,Kharûn
+smuggler,4056,2,186,0,Road to Brineford
+smuggler,4056,3,134,36,Moraq
+smuggler,4056,4,93,51,Ghorath
+smuggler,4056,5,109,24,Moraq
+smuggler,4056,6,100,16,Ghorath
+smuggler,4056,7,90,0,Moraq
+smuggler,4056,8,65,8,Moraq
+smuggler,4056,9,49,0,Ghorath
+smuggler,4056,10,34,0,Moraq
+smuggler,4056,11,5,0,Moraq
+smuggler,4056,12,5,0,Ghorath
+smuggler,4057,1,400,0,Kharûn
+smuggler,4057,2,67,0,Road to Brineford
+smuggler,4057,3,32,0,Moraq
+smuggler,4057,4,1,0,Ghorath
+smuggler,4057,5,1,0,Ghorath
+smuggler,4058,1,400,0,Kharûn
+smuggler,4058,2,186,0,Road to Brineford
+smuggler,4058,3,125,36,Moraq
+smuggler,4058,4,92,24,Ghorath
+smuggler,4058,5,66,0,Ghorath
+smuggler,4058,6,48,0,Moraq
+smuggler,4058,7,48,0,Ghorath
+smuggler,4058,8,28,0,Moraq
+smuggler,4058,9,13,0,Moraq
+smuggler,4058,10,0,0,Ghorath
+smuggler,4058,11,0,0,Moraq
+smuggler,4059,1,400,0,Kharûn
+smuggler,4059,2,67,0,Road to Brineford
+smuggler,4059,3,27,0,Moraq
+smuggler,4059,4,0,0,Moraq
+smuggler,4059,5,0,0,Ghorath
+smuggler,4059,6,0,0,Moraq
+smuggler,4060,1,400,0,Kharûn
+smuggler,4060,2,186,0,Brineford
+smuggler,4060,3,131,20,Brineford
+smuggler,4060,4,89,11,Ghorath
+smuggler,4060,5,73,0,Moraq
+smuggler,4060,6,35,0,Moraq
+smuggler,4060,7,24,0,Moraq
+smuggler,4060,8,11,0,Moraq
+smuggler,4060,9,11,0,Ghorath
+smuggler,4060,10,2,0,Moraq
+smuggler,4061,1,400,0,Kharûn
+smuggler,4061,2,186,0,Road to Brineford
+smuggler,4061,3,134,36,Moraq
+smuggler,4061,4,93,51,Ghorath
+smuggler,4061,5,95,28,Moraq
+smuggler,4061,6,64,20,Moraq
+smuggler,4061,7,81,0,Ghorath
+smuggler,4061,8,44,0,Ghorath
+smuggler,4061,9,22,0,Moraq
+smuggler,4061,10,0,0,Moraq
+smuggler,4061,11,0,0,Road to Brineford
+smuggler,4062,1,400,0,Kharûn
+smuggler,4062,2,186,0,Road to Brineford
+smuggler,4062,3,120,36,Moraq
+smuggler,4062,4,95,14,Ghorath
+smuggler,4062,5,59,0,Ghorath
+smuggler,4062,6,41,0,Moraq
+smuggler,4062,7,2,0,Moraq
+smuggler,4062,8,2,0,Ghorath
+smuggler,4062,9,2,0,Moraq
+smuggler,4063,1,400,0,Kharûn
+smuggler,4063,2,186,0,Road to Brineford
+smuggler,4063,3,120,24,Moraq
+smuggler,4063,4,91,14,Ghorath
+smuggler,4063,5,58,0,Ghorath
+smuggler,4063,6,40,0,Moraq
+smuggler,4063,7,2,0,Moraq
+smuggler,4063,8,2,0,Ghorath
+smuggler,4063,9,2,0,Road to Moraq
+smuggler,4064,1,400,0,Kharûn
+smuggler,4064,2,186,0,Road to Brineford
+smuggler,4064,3,120,36,Moraq
+smuggler,4064,4,95,17,Ghorath
+smuggler,4064,5,73,14,Moraq
+smuggler,4064,6,46,0,Moraq
+smuggler,4064,7,46,0,Ghorath
+smuggler,4064,8,15,0,Moraq
+smuggler,4064,9,2,0,Moraq
+smuggler,4065,1,400,0,Kharûn
+smuggler,4065,2,386,0,Road to Brineford
+smuggler,4065,3,299,28,Moraq
+smuggler,4065,4,247,56,Ghorath
+smuggler,4065,5,119,86,Moraq
+smuggler,4065,6,192,26,Moraq
+smuggler,4065,7,99,179,Ghorath
+smuggler,4065,8,243,40,Moraq
+smuggler,4065,9,128,172,Brineford
+smuggler,4065,10,149,165,Kharûn
+smuggler,4065,11,245,32,Road to Brineford
+smuggler,4065,12,221,76,Brineford
+smuggler,4065,13,249,16,Kharûn
+smuggler,4065,14,214,36,Brineford
+smuggler,4065,15,203,36,Road to Moraq
+smuggler,4066,1,400,0,Kharûn
+smuggler,4066,2,186,0,Brineford
+smuggler,4066,3,120,36,Moraq
+smuggler,4066,4,95,17,Ghorath
+smuggler,4066,5,83,0,Ghorath
+smuggler,4066,6,69,0,Moraq
+smuggler,4066,7,32,0,Moraq
+smuggler,4066,8,32,0,Ghorath
+smuggler,4066,9,6,0,Ghorath
+smuggler,4066,10,6,0,Moraq
+smuggler,4067,1,400,0,Kharûn
+smuggler,4067,2,67,0,Road to Brineford
+smuggler,4067,3,25,0,Moraq
+smuggler,4067,4,3,0,Ghorath
+smuggler,4067,5,3,0,Moraq
+smuggler,4068,1,400,0,Kharûn
+smuggler,4068,2,386,0,Road to Brineford
+smuggler,4068,3,320,32,Moraq
+smuggler,4068,4,269,48,Ghorath
+smuggler,4068,5,109,192,Veythar
+smuggler,4068,6,188,34,Road to Ghorath
+smuggler,4068,7,142,31,Road to Veythar
+smuggler,4068,8,205,40,Veythar
+smuggler,4068,9,191,136,Ghorath
+smuggler,4068,10,188,35,Road to Veythar
+smuggler,4068,11,140,40,Road to Ghorath
+smuggler,4068,12,152,46,Ghorath
+smuggler,4068,13,123,42,Road to Ghorath
+smuggler,4068,14,123,30,Ghorath
+smuggler,4068,15,112,17,Road to Veythar
+smuggler,4068,16,96,27,Road to Ghorath
+smuggler,4068,17,113,16,Road to Veythar
+smuggler,4068,18,90,6,Road to Ghorath
+smuggler,4068,19,90,4,Ghorath
+smuggler,4068,20,48,0,Ghorath
+smuggler,4068,21,35,0,Road to Veythar
+smuggler,4068,22,27,0,Road to Ghorath
+smuggler,4069,1,400,0,Kharûn
+smuggler,4069,2,72,0,Brineford
+smuggler,4069,3,32,0,Moraq
+smuggler,4069,4,10,0,Ghorath
+smuggler,4069,5,2,0,Moraq
+smuggler,4069,6,2,0,Moraq
+smuggler,4070,1,400,0,Kharûn
+smuggler,4070,2,67,0,Road to Brineford
+smuggler,4070,3,39,0,Moraq
+smuggler,4070,4,6,0,Ghorath
+smuggler,4070,5,1,0,Ghorath
+smuggler,4070,6,6,0,Road to Moraq
+smuggler,4071,1,400,0,Kharûn
+smuggler,4071,2,67,0,Road to Brineford
+smuggler,4071,3,27,0,Moraq
+smuggler,4071,4,8,0,Moraq
+smuggler,4071,5,8,0,Ghorath
+smuggler,4071,6,0,0,Ghorath
+smuggler,4071,7,0,0,Road to Veythar
+smuggler,4072,1,400,0,Kharûn
+smuggler,4072,2,67,0,Road to Brineford
+smuggler,4072,3,37,0,Moraq
+smuggler,4072,4,4,0,Ghorath
+smuggler,4072,5,4,0,Ghorath
+smuggler,4072,6,0,0,Road to Moraq
+smuggler,4073,1,400,0,Kharûn
+smuggler,4073,2,386,0,Brineford
+smuggler,4073,3,320,32,Moraq
+smuggler,4073,4,181,143,Ghorath
+smuggler,4073,5,105,177,Veythar
+smuggler,4073,6,88,99,Ghorath
+smuggler,4073,7,118,70,Moraq
+smuggler,4073,8,184,16,Ghorath
+smuggler,4073,9,105,109,Ghorath
+smuggler,4073,10,104,40,Road to Veythar
+smuggler,4073,11,104,14,Veythar
+smuggler,4073,12,70,114,Ghorath
+smuggler,4073,13,101,24,Road to Veythar
+smuggler,4073,14,82,32,Road to Ghorath
+smuggler,4073,15,110,30,Moraq
+smuggler,4074,1,400,0,Kharûn
+smuggler,4074,2,186,0,Brineford
+smuggler,4074,3,106,28,Moraq
+smuggler,4074,4,80,17,Ghorath
+smuggler,4074,5,70,0,Moraq
+smuggler,4074,6,37,0,Moraq
+smuggler,4074,7,13,0,Ghorath
+smuggler,4074,8,4,0,Moraq
+smuggler,4074,9,4,0,Ghorath
+smuggler,4075,1,400,0,Kharûn
+smuggler,4075,2,67,0,Road to Brineford
+smuggler,4075,3,37,0,Moraq
+smuggler,4075,4,4,0,Moraq
+smuggler,4075,5,4,0,Ghorath
+smuggler,4075,6,4,0,Road to Moraq
+smuggler,4076,1,400,0,Kharûn
+smuggler,4076,2,67,0,Brineford
+smuggler,4076,3,54,0,Brineford
+smuggler,4076,4,5,0,Ghorath
+smuggler,4076,5,0,0,Moraq
+smuggler,4076,6,0,0,Road to Moraq
+smuggler,4077,1,400,0,Kharûn
+smuggler,4077,2,67,0,Road to Brineford
+smuggler,4077,3,31,0,Moraq
+smuggler,4077,4,9,0,Ghorath
+smuggler,4077,5,1,0,Moraq
+smuggler,4077,6,1,0,Moraq
+smuggler,4078,1,400,0,Kharûn
+smuggler,4078,2,386,0,Road to Brineford
+smuggler,4078,3,349,16,Brineford
+smuggler,4078,4,288,68,Ghorath
+smuggler,4078,5,127,98,Road to Veythar
+smuggler,4078,6,346,34,Road to Ghorath
+smuggler,4078,7,98,252,Ghorath
+smuggler,4078,8,83,198,Veythar
+smuggler,4078,9,147,165,Ghorath
+smuggler,4078,10,193,45,Veythar
+smuggler,4078,11,148,37,Road to Ghorath
+smuggler,4078,12,181,67,Moraq
+smuggler,4079,1,400,0,Kharûn
+smuggler,4079,2,67,0,Road to Brineford
+smuggler,4079,3,35,0,Moraq
+smuggler,4079,4,2,0,Ghorath
+smuggler,4079,5,2,0,Ghorath
+smuggler,4079,6,2,0,Road to Moraq
+smuggler,4080,1,400,0,Kharûn
+smuggler,4080,2,186,0,Brineford
+smuggler,4080,3,120,36,Moraq
+smuggler,4080,4,95,9,Ghorath
+smuggler,4080,5,77,0,Ghorath
+smuggler,4080,6,63,0,Moraq
+smuggler,4080,7,63,0,Ghorath
+smuggler,4080,8,48,0,Moraq
+smuggler,4080,9,22,0,Moraq
+smuggler,4080,10,22,0,Ghorath
+smuggler,4080,11,5,0,Ghorath
+smuggler,4080,12,5,0,Road to Moraq
+smuggler,4081,1,400,0,Kharûn
+smuggler,4081,2,386,0,Brineford
+smuggler,4081,3,320,36,Moraq
+smuggler,4081,4,271,48,Ghorath
+smuggler,4081,5,111,179,Veythar
+smuggler,4081,6,340,49,Road to Ghorath
+smuggler,4081,7,205,138,Road to Veythar
+smuggler,4081,8,316,34,Road to Ghorath
+smuggler,4081,9,195,143,Ghorath
+smuggler,4081,10,175,139,Veythar
+smuggler,4081,11,362,59,Ghorath
+smuggler,4082,1,400,0,Kharûn
+smuggler,4082,2,67,0,Brineford
+smuggler,4082,3,31,0,Moraq
+smuggler,4082,4,9,0,Ghorath
+smuggler,4082,5,4,0,Ghorath
+smuggler,4082,6,0,0,Road to Moraq
+smuggler,4083,1,400,0,Kharûn
+smuggler,4083,2,386,0,Road to Brineford
+smuggler,4083,3,324,18,Moraq
+smuggler,4083,4,117,123,Ghorath
+smuggler,4083,5,107,163,Veythar
+smuggler,4083,6,79,136,Ghorath
+smuggler,4083,7,93,92,Moraq
+smuggler,4083,8,103,62,Ghorath
+smuggler,4083,9,96,44,Ghorath
+smuggler,4083,10,107,12,Road to Veythar
+smuggler,4083,11,72,21,Road to Ghorath
+smuggler,4083,12,109,16,Ghorath
+smuggler,4083,13,98,24,Veythar
+smuggler,4083,14,74,24,Road to Ghorath
+smuggler,4083,15,107,13,Road to Veythar
+smuggler,4083,16,89,14,Road to Ghorath
+smuggler,4083,17,94,0,Moraq
+smuggler,4083,18,70,0,Ghorath
+smuggler,4083,19,57,0,Road to Veythar
+smuggler,4083,20,35,0,Road to Ghorath
+smuggler,4083,21,13,0,Ghorath
+smuggler,4083,22,0,0,Veythar
+smuggler,4083,23,0,0,Road to Ghorath
+smuggler,4084,1,400,0,Kharûn
+smuggler,4084,2,67,0,Road to Brineford
+smuggler,4084,3,27,0,Moraq
+smuggler,4084,4,8,0,Ghorath
+smuggler,4084,5,0,0,Ghorath
+smuggler,4084,6,0,0,Moraq
+smuggler,4085,1,400,0,Kharûn
+smuggler,4085,2,67,0,Road to Brineford
+smuggler,4085,3,39,0,Moraq
+smuggler,4085,4,6,0,Brineford
+smuggler,4085,5,6,0,Ghorath
+smuggler,4085,6,1,0,Road to Moraq
+smuggler,4086,1,400,0,Kharûn
+smuggler,4086,2,67,0,Road to Brineford
+smuggler,4086,3,37,0,Moraq
+smuggler,4086,4,4,0,Ghorath
+smuggler,4086,5,0,0,Ghorath
+smuggler,4086,6,0,0,Road to Moraq
+smuggler,4087,1,400,0,Kharûn
+smuggler,4087,2,386,0,Road to Brineford
+smuggler,4087,3,313,36,Moraq
+smuggler,4087,4,264,68,Ghorath
+smuggler,4087,5,158,100,Moraq
+smuggler,4087,6,162,44,Ghorath
+smuggler,4087,7,138,30,Moraq
+smuggler,4087,8,139,34,Moraq
+smuggler,4087,9,105,100,Ghorath
+smuggler,4087,10,171,0,Moraq
+smuggler,4087,11,107,10,Moraq
+smuggler,4087,12,104,0,Brineford
+smuggler,4087,13,104,0,Moraq
+smuggler,4087,14,63,0,Moraq
+smuggler,4087,15,63,0,Ghorath
+smuggler,4087,16,17,0,Ghorath
+smuggler,4087,17,6,0,Moraq
+smuggler,4087,18,6,0,Ghorath
+smuggler,4088,1,400,0,Kharûn
+smuggler,4088,3,67,0,Brineford
+smuggler,4088,4,14,0,Moraq
+smuggler,4088,5,1,0,Moraq
+smuggler,4088,6,1,0,Ghorath
+smuggler,4089,1,400,0,Kharûn
+smuggler,4089,2,67,0,Road to Brineford
+smuggler,4089,3,67,0,Brineford
+smuggler,4089,4,1,0,Ghorath
+smuggler,4089,5,1,0,Moraq
+smuggler,4089,6,1,0,Ghorath
+smuggler,4090,1,400,0,Kharûn
+smuggler,4090,2,186,0,Road to Brineford
+smuggler,4090,3,129,12,Moraq
+smuggler,4090,4,42,51,Ghorath
+smuggler,4090,5,64,0,Ghorath
+smuggler,4090,6,46,0,Moraq
+smuggler,4090,7,2,0,Moraq
+smuggler,4090,8,2,0,Ghorath
+smuggler,4090,9,2,0,Road to Moraq
+smuggler,4091,1,400,0,Kharûn
+smuggler,4091,2,67,0,Road to Brineford
+smuggler,4091,3,37,0,Moraq
+smuggler,4091,4,4,0,Ghorath
+smuggler,4091,5,0,0,Ghorath
+smuggler,4091,6,0,0,Road to Moraq
+smuggler,4092,1,400,0,Kharûn
+smuggler,4092,2,186,0,Road to Brineford
+smuggler,4092,3,120,32,Moraq
+smuggler,4092,4,85,28,Ghorath
+smuggler,4092,5,60,0,Ghorath
+smuggler,4092,6,47,0,Moraq
+smuggler,4092,7,47,0,Ghorath
+smuggler,4092,8,27,0,Moraq
+smuggler,4092,9,8,0,Moraq
+smuggler,4093,1,400,0,Kharûn
+smuggler,4093,2,186,0,Brineford
+smuggler,4093,3,120,32,Moraq
+smuggler,4093,4,85,34,Ghorath
+smuggler,4093,5,74,21,Moraq
+smuggler,4093,6,58,0,Moraq
+smuggler,4093,7,58,0,Ghorath
+smuggler,4093,8,38,0,Moraq
+smuggler,4093,9,10,0,Moraq
+smuggler,4093,10,10,0,Ghorath
+smuggler,4093,11,1,0,Moraq
+smuggler,4094,1,400,0,Kharûn
+smuggler,4094,2,386,0,Brineford
+smuggler,4094,3,334,36,Moraq
+smuggler,4094,4,285,68,Ghorath
+smuggler,4094,5,124,81,Road to Veythar
+smuggler,4094,6,113,31,Road to Ghorath
+smuggler,4094,7,97,64,Moraq
+smuggler,4094,8,97,64,Ghorath
+smuggler,4094,9,96,36,Ghorath
+smuggler,4094,10,97,12,Road to Veythar
+smuggler,4094,11,68,34,Road to Ghorath
+smuggler,4094,12,103,23,Road to Veythar
+smuggler,4094,13,103,48,Veythar
+smuggler,4094,14,86,82,Ghorath
+smuggler,4094,15,110,70,Moraq
+smuggler,4095,1,400,0,Kharûn
+smuggler,4095,2,391,0,Brineford
+smuggler,4095,3,325,32,Moraq
+smuggler,4095,4,200,143,Ghorath
+smuggler,4095,5,76,123,Road to Veythar
+smuggler,4095,6,92,52,Road to Ghorath
+smuggler,4095,7,138,62,Ghorath
+smuggler,4095,8,110,71,Brineford
+smuggler,4095,9,101,75,Moraq
+smuggler,4095,10,77,51,Ghorath
+smuggler,4095,11,82,26,Road to Veythar
+smuggler,4095,12,151,68,Ghorath
+smuggler,4095,13,179,48,Moraq
+smuggler,4095,14,104,147,Ghorath
+smuggler,4095,15,141,63,Veythar
+smuggler,4095,16,183,57,Road to Ghorath
+smuggler,4095,17,183,65,Moraq
+smuggler,4095,18,136,118,Brineford
+smuggler,4095,19,157,16,Kharûn
+smuggler,4095,20,133,20,Road to Brineford
+smuggler,4095,21,109,40,Moraq
+smuggler,4095,22,107,14,Brineford
+smuggler,4095,23,78,0,Ghorath
+smuggler,4095,24,58,0,Moraq
+smuggler,4095,25,17,0,Moraq
+smuggler,4095,26,17,0,Ghorath
+smuggler,4095,27,0,0,Moraq
+smuggler,4095,28,0,0,Road to Moraq
+smuggler,4096,1,400,0,Kharûn
+smuggler,4096,2,67,0,Road to Brineford
+smuggler,4096,3,53,0,Brineford
+smuggler,4096,4,1,0,Ghorath
+smuggler,4096,5,1,0,Moraq
+smuggler,4096,6,1,0,Road to Moraq
+smuggler,4097,1,400,0,Kharûn
+smuggler,4097,2,186,0,Road to Brineford
+smuggler,4097,3,107,36,Moraq
+smuggler,4097,4,92,0,Ghorath
+smuggler,4097,5,66,0,Ghorath
+smuggler,4097,6,52,0,Moraq
+smuggler,4097,7,15,0,Moraq
+smuggler,4097,8,15,0,Ghorath
+smuggler,4097,9,0,0,Moraq
+smuggler,4097,10,0,0,Moraq
+smuggler,4098,1,400,0,Kharûn
+smuggler,4098,2,67,0,Brineford
+smuggler,4098,3,39,0,Moraq
+smuggler,4098,4,5,0,Ghorath
+smuggler,4098,5,1,0,Ghorath
+smuggler,4098,6,1,0,Road to Moraq
+smuggler,4099,1,400,0,Kharûn
+smuggler,4099,2,386,0,Road to Brineford
+smuggler,4099,3,324,21,Moraq
+smuggler,4099,4,153,104,Ghorath
+smuggler,4099,5,143,130,Veythar
+smuggler,4099,6,85,31,Road to Ghorath
+smuggler,4099,8,86,27,Veythar
+smuggler,4099,9,126,104,Ghorath
+smuggler,4099,10,104,46,Veythar
+smuggler,4099,11,246,28,Road to Ghorath
+smuggler,4099,12,140,127,Road to Veythar
+smuggler,4099,13,140,200,Veythar
+smuggler,4099,14,345,114,Ghorath
+smuggler,4099,15,241,88,Road to Veythar
+smuggler,4099,16,418,29,Road to Ghorath
+smuggler,4099,17,317,98,Ghorath
+smuggler,4099,18,293,12,Veythar
+smuggler,4099,19,158,98,Ghorath
+smuggler,4099,20,145,137,Veythar
+smuggler,4100,1,400,0,Kharûn
+smuggler,4100,2,67,0,Road to Brineford
+smuggler,4100,3,27,0,Moraq
+smuggler,4100,4,6,0,Ghorath
+smuggler,4100,5,1,0,Moraq
+sarn,5001,1,400,0,Kharûn
+sarn,5001,2,186,0,Road to Draven
+sarn,5001,3,164,0,Road to Kharûn
+sarn,5001,4,82,60,Road to Draven
+sarn,5001,5,183,0,Draven
+sarn,5001,6,163,0,Kharûn
+sarn,5001,7,108,0,Road to Draven
+sarn,5001,9,88,0,Kharûn
+sarn,5001,10,35,0,Road to Kharûn
+sarn,5001,11,20,0,Road to Draven
+sarn,5001,12,0,0,Highmark
+sarn,5001,13,0,0,Highmark
+sarn,5002,1,400,0,Kharûn
+sarn,5002,2,53,0,Kaleth
+sarn,5002,3,15,0,Road to Kaleth
+sarn,5002,4,4,0,Road to Kaleth
+sarn,5003,1,400,0,Kharûn
+sarn,5003,2,54,0,Kaleth
+sarn,5003,3,19,0,Road to Draven
+sarn,5003,4,10,0,Road to Kharûn
+sarn,5003,5,6,0,Kharûn
+sarn,5003,6,1,0,Road to Kharûn
+sarn,5004,1,400,0,Kharûn
+sarn,5004,2,186,0,Draven
+sarn,5004,3,175,0,Road to Kharûn
+sarn,5004,4,93,35,Road to Draven
+sarn,5004,5,93,77,Draven
+sarn,5004,6,124,9,Kharûn
+sarn,5004,7,94,9,Road to Draven
+sarn,5004,8,75,7,Draven
+sarn,5004,9,53,9,Kharûn
+sarn,5004,10,42,0,Road to Draven
+sarn,5004,11,18,0,Road to Kharûn
+sarn,5004,12,18,0,Kharûn
+sarn,5004,13,2,0,Westmark
+sarn,5004,14,2,0,Kethra
+sarn,5005,1,400,0,Kharûn
+sarn,5005,2,54,0,Kaleth
+sarn,5005,3,25,0,Road to Kaleth
+sarn,5005,4,1,0,Road to Kharûn
+sarn,5005,5,1,0,Road to Kharûn
+sarn,5006,1,400,0,Kharûn
+sarn,5006,2,186,0,Draven
+sarn,5006,3,175,0,Road to Kharûn
+sarn,5006,4,102,30,Road to Draven
+sarn,5006,5,102,68,Draven
+sarn,5006,6,123,6,Kharûn
+sarn,5006,7,101,9,Draven
+sarn,5006,8,70,7,Road to Kharûn
+sarn,5006,10,48,7,Draven
+sarn,5006,11,24,7,Kharûn
+sarn,5006,12,1,0,Road to Kharûn
+sarn,5006,13,1,0,Road to Westmark
+sarn,5006,14,1,0,Westmark
+sarn,5007,1,400,0,Kharûn
+sarn,5007,2,54,0,Kaleth
+sarn,5007,3,17,0,Kaleth
+sarn,5007,4,8,0,Kaleth
+sarn,5007,5,8,0,Kharûn
+sarn,5008,1,400,0,Kharûn
+sarn,5008,2,186,0,Road to Draven
+sarn,5008,3,164,0,Kharûn
+sarn,5008,4,88,53,Kharûn
+sarn,5008,5,91,88,Draven
+sarn,5008,6,134,0,Road to Kharûn
+sarn,5008,7,123,0,Road to Draven
+sarn,5008,8,90,0,Draven
+sarn,5008,9,84,0,Kharûn
+sarn,5008,10,62,0,Kaleth
+sarn,5008,11,7,0,Road to Kaleth
+sarn,5008,12,7,0,Road to Kharûn
+sarn,5008,13,7,0,Kaleth
+sarn,5009,1,400,0,Kharûn
+sarn,5009,2,186,0,Road to Draven
+sarn,5009,3,175,0,Kharûn
+sarn,5009,4,96,60,Road to Draven
+sarn,5009,5,96,176,Draven
+sarn,5009,6,210,0,Kharûn
+sarn,5009,7,190,0,Road to Draven
+sarn,5009,8,166,12,Road to Kharûn
+sarn,5009,9,177,0,Road to Draven
+sarn,5009,10,177,0,Draven
+sarn,5009,11,144,9,Kharûn
+sarn,5009,12,144,0,Kaleth
+sarn,5009,13,102,9,Road to Kaleth
+sarn,5009,14,87,7,Kharûn
+sarn,5009,15,63,9,Road to Draven
+sarn,5009,16,44,0,Road to Kharûn
+sarn,5009,17,44,0,Kharûn
+sarn,5009,18,20,0,Brineford
+sarn,5009,19,14,0,Moraq
+sarn,5010,1,400,0,Kharûn
+sarn,5010,2,186,0,Road to Draven
+sarn,5010,3,158,0,Road to Kharûn
+sarn,5010,4,158,0,Kharûn
+sarn,5010,5,86,83,Draven
+sarn,5010,6,116,9,Kharûn
+sarn,5010,7,96,0,Road to Westmark
+sarn,5010,8,67,0,Road to Kharûn
+sarn,5010,9,67,0,Kharûn
+sarn,5010,10,36,0,Draven
+sarn,5010,11,12,0,Road to Kharûn
+sarn,5010,12,1,0,Kharûn
+sarn,5010,13,1,0,Road to Kharûn
+sarn,5011,1,400,0,Kharûn
+sarn,5011,2,386,0,Draven
+sarn,5011,3,377,0,Road to Kharûn
+sarn,5011,4,377,0,Kharûn
+sarn,5011,5,310,152,Draven
+sarn,5011,6,402,0,Road to Kharûn
+sarn,5011,7,380,0,Road to Draven
+sarn,5011,8,352,9,Road to Kharûn
+sarn,5011,9,352,7,Kharûn
+sarn,5011,10,331,9,Draven
+sarn,5011,11,298,9,Draven
+sarn,5011,12,287,9,Highmark
+sarn,5011,13,292,0,Highmark
+sarn,5011,14,257,0,Road to Kharûn
+sarn,5011,15,214,7,Road to Draven
+sarn,5011,16,214,6,Draven
+sarn,5011,17,194,7,Kharûn
+sarn,5011,18,170,7,Road to Draven
+sarn,5011,19,135,7,Road to Kharûn
+sarn,5011,20,135,7,Kharûn
+sarn,5011,21,111,7,Draven
+sarn,5011,22,98,9,Highmark
+sarn,5012,1,400,0,Kharûn
+sarn,5012,2,54,0,Kaleth
+sarn,5012,3,8,0,Road to Kaleth
+sarn,5012,4,8,0,Kharûn
+sarn,5012,5,8,0,Kaleth
+sarn,5013,1,400,0,Kharûn
+sarn,5013,2,63,4,Kaleth
+sarn,5013,3,35,0,Kaleth
+sarn,5013,4,9,0,Road to Kaleth
+sarn,5013,5,9,0,Road to Kharûn
+sarn,5014,1,400,0,Kharûn
+sarn,5014,2,386,0,Road to Draven
+sarn,5014,3,358,0,Road to Kharûn
+sarn,5014,4,358,0,Kharûn
+sarn,5014,5,248,201,Draven
+sarn,5014,6,396,0,Road to Kharûn
+sarn,5014,7,361,0,Road to Draven
+sarn,5014,8,341,0,Draven
+sarn,5014,9,317,0,Kharûn
+sarn,5014,10,284,9,Draven
+sarn,5014,11,284,0,Highmark
+sarn,5014,12,238,0,Highmark
+sarn,5014,13,203,0,Highmark
+sarn,5014,14,168,0,Highmark
+sarn,5014,15,144,0,Highmark
+sarn,5014,16,96,0,Draven
+sarn,5014,17,96,0,Road to Kharûn
+sarn,5014,18,52,0,Road to Kaleth
+sarn,5014,19,17,0,Road to Kaleth
+sarn,5014,20,8,0,Zamath
+sarn,5014,21,5,0,Kaleth
+sarn,5014,22,5,0,Kaleth
+sarn,5015,1,400,0,Kharûn
+sarn,5015,2,386,0,Road to Draven
+sarn,5015,3,375,0,Road to Kharûn
+sarn,5015,4,269,60,Road to Draven
+sarn,5015,5,269,136,Draven
+sarn,5015,6,355,0,Kharûn
+sarn,5015,7,320,0,Road to Westmark
+sarn,5015,8,300,0,Westmark
+sarn,5015,9,256,6,Road to Kharûn
+sarn,5015,10,242,3,Road to Kaleth
+sarn,5015,11,207,3,Road to Kaleth
+sarn,5015,12,183,4,Kharûn
+sarn,5015,13,142,6,Kharûn
+sarn,5015,14,118,7,Kaleth
+sarn,5015,15,72,9,Road to Kaleth
+sarn,5015,16,72,4,Zamath
+sarn,5015,17,62,7,Kaleth
+sarn,5015,18,25,9,Road to Kharûn
+sarn,5015,19,25,7,Road to Draven
+sarn,5015,21,8,0,Kharûn
+sarn,5015,22,8,0,Kaleth
+sarn,5016,1,400,0,Kharûn
+sarn,5016,2,54,0,Kaleth
+sarn,5016,3,8,0,Road to Kaleth
+sarn,5016,4,8,0,Kharûn
+sarn,5016,5,8,0,Road to Brineford
+sarn,5017,1,400,0,Kharûn
+sarn,5017,2,386,0,Road to Draven
+sarn,5017,3,358,0,Road to Kharûn
+sarn,5017,4,276,60,Road to Draven
+sarn,5017,5,377,0,Draven
+sarn,5017,6,357,0,Road to Kharûn
+sarn,5017,7,335,0,Draven
+sarn,5017,8,291,9,Highmark
+sarn,5017,9,267,7,Road to Kharûn
+sarn,5017,10,227,7,Road to Draven
+sarn,5017,11,227,7,Draven
+sarn,5017,12,203,7,Draven
+sarn,5017,13,179,7,Draven
+sarn,5017,14,131,9,Highmark
+sarn,5017,15,111,9,Highmark
+sarn,5017,16,87,9,Road to Kharûn
+sarn,5017,17,65,9,Road to Draven
+sarn,5017,18,65,7,Draven
+sarn,5017,19,41,5,Kharûn
+sarn,5017,20,8,7,Road to Draven
+sarn,5017,21,8,0,Highmark
+sarn,5018,1,400,0,Kharûn
+sarn,5018,2,67,0,Kaleth
+sarn,5018,3,15,0,Road to Kaleth
+sarn,5018,4,4,0,Kharûn
+sarn,5018,5,0,0,Kaleth
+sarn,5019,1,400,0,Kharûn
+sarn,5019,2,67,0,Kaleth
+sarn,5019,3,18,0,Road to Kaleth
+sarn,5019,4,7,0,Kharûn
+sarn,5019,5,7,0,Road to Kharûn
+sarn,5020,1,400,0,Kharûn
+sarn,5020,2,54,0,Kaleth
+sarn,5020,3,17,0,Kaleth
+sarn,5020,4,4,0,Road to Kaleth
+sarn,5020,5,4,0,Road to Kharûn
+sarn,5021,1,400,0,Kharûn
+sarn,5021,2,355,12,Kaleth
+sarn,5021,3,341,0,Road to Draven
+sarn,5021,4,321,0,Road to Kharûn
+sarn,5021,5,321,0,Road to Kharûn
+sarn,5021,6,307,0,Draven
+sarn,5021,7,263,0,Road to Kharûn
+sarn,5021,8,224,0,Road to Draven
+sarn,5021,9,204,0,Draven
+sarn,5021,10,180,0,Kharûn
+sarn,5021,11,158,0,Draven
+sarn,5021,12,149,0,Highmark
+sarn,5021,13,138,0,Road to Highmark
+sarn,5022,1,400,0,Kharûn
+sarn,5022,2,67,0,Kaleth
+sarn,5022,3,7,0,Road to Kaleth
+sarn,5022,4,7,23,Kharûn
+sarn,5022,5,8,0,Road to Draven
+sarn,5022,6,3,0,Draven
+sarn,5023,1,400,0,Kharûn
+sarn,5023,2,186,0,Kaleth
+sarn,5023,3,139,0,Road to Draven
+sarn,5023,4,130,0,Road to Kharûn
+sarn,5023,5,130,0,Kharûn
+sarn,5023,6,97,0,Draven
+sarn,5023,7,60,0,Road to Kharûn
+sarn,5023,8,40,0,Kaleth
+sarn,5023,9,20,0,Zamath
+sarn,5023,10,7,0,Kaleth
+sarn,5023,11,7,0,Kharûn
+sarn,5023,12,7,0,Road to Kharûn
+sarn,5024,1,400,0,Kharûn
+sarn,5024,2,53,0,Kaleth
+sarn,5024,3,15,0,Kaleth
+sarn,5024,4,2,0,Kharûn
+sarn,5024,5,2,0,Road to Kharûn
+sarn,5025,1,400,0,Kharûn
+sarn,5025,2,54,0,Kaleth
+sarn,5025,3,19,0,Road to Draven
+sarn,5025,4,4,0,Draven
+sarn,5025,5,4,0,Kharûn
+sarn,5025,6,0,0,Road to Kharûn
+sarn,5026,1,400,0,Kharûn
+sarn,5026,2,386,0,Road to Draven
+sarn,5026,3,375,0,Kharûn
+sarn,5026,4,286,60,Road to Draven
+sarn,5026,5,390,0,Draven
+sarn,5026,6,362,9,Kharûn
+sarn,5026,7,342,7,Road to Westmark
+sarn,5026,8,324,5,Road to Kharûn
+sarn,5026,9,324,3,Kharûn
+sarn,5026,10,310,5,Westmark
+sarn,5026,11,283,6,Westmark
+sarn,5026,12,226,5,Kethra
+sarn,5026,13,185,5,Kethra
+sarn,5026,14,144,6,Kethra
+sarn,5026,15,113,7,Kethra
+sarn,5026,17,65,3,Kharûn
+sarn,5026,18,51,0,Westmark
+sarn,5026,19,31,0,Westmark
+sarn,5026,20,31,0,Road to Kharûn
+sarn,5026,21,20,0,Road to Kaleth
+sarn,5026,22,4,0,Road to Kaleth
+sarn,5026,23,4,0,Kharûn
+sarn,5027,1,400,0,Kharûn
+sarn,5027,2,386,0,Draven
+sarn,5027,3,375,0,Road to Kharûn
+sarn,5027,4,261,68,Road to Draven
+sarn,5027,5,397,0,Draven
+sarn,5027,6,369,9,Kharûn
+sarn,5027,7,358,0,Road to Draven
+sarn,5027,8,314,9,Highmark
+sarn,5027,9,279,7,Highmark
+sarn,5027,10,255,9,Highmark
+sarn,5027,11,244,7,Highmark
+sarn,5027,12,220,9,Highmark
+sarn,5027,13,209,9,Highmark
+sarn,5027,14,174,0,Highmark
+sarn,5027,15,117,9,Highmark
+sarn,5027,16,93,9,Road to Kharûn
+sarn,5027,17,93,4,Kharûn
+sarn,5027,18,61,9,Draven
+sarn,5027,19,37,9,Draven
+sarn,5027,20,37,7,Road to Kharûn
+sarn,5027,22,24,4,Kaleth
+sarn,5027,23,4,0,Road to Kaleth
+sarn,5027,24,4,0,Kharûn
+sarn,5028,1,400,0,Kharûn
+sarn,5028,2,186,0,Draven
+sarn,5028,3,175,0,Road to Kharûn
+sarn,5028,4,88,37,Road to Draven
+sarn,5028,5,88,82,Draven
+sarn,5028,6,128,9,Kharûn
+sarn,5028,7,117,0,Road to Draven
+sarn,5028,8,94,7,Road to Kharûn
+sarn,5028,9,94,6,Kharûn
+sarn,5028,10,59,7,Road to Draven
+sarn,5028,11,39,7,Road to Kharûn
+sarn,5028,12,39,6,Kharûn
+sarn,5028,13,17,9,Draven
+sarn,5028,14,4,0,Draven
+sarn,5028,15,4,0,Highmark
+sarn,5028,16,4,0,Draven
+sarn,5029,1,400,0,Kharûn
+sarn,5029,2,67,0,Kaleth
+sarn,5029,3,14,0,Road to Kaleth
+sarn,5029,4,1,0,Kharûn
+sarn,5029,5,1,0,Road to Kharûn
+sarn,5030,1,400,0,Kharûn
+sarn,5030,2,386,0,Road to Draven
+sarn,5030,3,375,0,Kharûn
+sarn,5030,4,268,68,Road to Draven
+sarn,5030,5,404,0,Draven
+sarn,5030,6,376,6,Kharûn
+sarn,5030,7,354,6,Road to Draven
+sarn,5030,8,323,9,Highmark
+sarn,5030,9,290,7,Highmark
+sarn,5030,10,255,9,Highmark
+sarn,5030,11,255,7,Highmark
+sarn,5030,12,207,7,Road to Kharûn
+sarn,5030,13,198,4,Road to Draven
+sarn,5030,14,198,7,Draven
+sarn,5030,15,154,9,Highmark
+sarn,5030,16,130,7,Highmark
+sarn,5030,17,82,9,Road to Kharûn
+sarn,5030,18,87,5,Kharûn
+sarn,5030,19,69,5,Draven
+sarn,5030,20,49,7,Kharûn
+sarn,5031,1,400,0,Kharûn
+sarn,5031,2,186,0,Draven
+sarn,5031,3,175,0,Road to Kharûn
+sarn,5031,4,175,0,Kharûn
+sarn,5031,5,107,88,Draven
+sarn,5031,6,144,0,Kharûn
+sarn,5031,7,109,7,Road to Draven
+sarn,5031,8,105,7,Road to Kharûn
+sarn,5031,9,83,9,Kharûn
+sarn,5031,10,72,7,Draven
+sarn,5031,11,50,9,Road to Kharûn
+sarn,5031,12,39,5,Kaleth
+sarn,5031,13,1,0,Kaleth
+sarn,5031,14,1,0,Zamath
+sarn,5031,15,1,0,Road to Southmark
+sarn,5032,1,400,0,Kharûn
+sarn,5032,2,186,0,Road to Draven
+sarn,5032,3,175,0,Road to Kharûn
+sarn,5032,4,96,60,Road to Draven
+sarn,5032,5,201,0,Draven
+sarn,5032,6,184,0,Kharûn
+sarn,5032,7,143,0,Road to Draven
+sarn,5032,8,119,0,Road to Kharûn
+sarn,5032,9,86,0,Road to Kaleth
+sarn,5032,10,70,0,Kharûn
+sarn,5032,11,23,0,Road to Kharûn
+sarn,5032,12,23,0,Westmark
+sarn,5032,13,1,0,Road to Kharûn
+sarn,5032,14,1,0,Road to Kaleth
+sarn,5032,15,1,0,Road to Kharûn
+sarn,5033,1,400,0,Kharûn
+sarn,5033,2,67,0,Kaleth
+sarn,5033,3,8,0,Kaleth
+sarn,5033,4,8,0,Kharûn
+sarn,5033,5,2,0,Road to Brineford
+sarn,5034,1,400,0,Kharûn
+sarn,5034,2,186,0,Kaleth
+sarn,5034,3,127,0,Road to Draven
+sarn,5034,4,127,0,Draven
+sarn,5034,5,118,0,Kharûn
+sarn,5034,6,52,0,Road to Kharûn
+sarn,5034,7,15,0,Kaleth
+sarn,5034,8,15,0,Road to Draven
+sarn,5034,9,15,0,Road to Kharûn
+sarn,5034,10,15,0,Kharûn
+sarn,5034,11,2,0,Road to Kharûn
+sarn,5035,1,400,0,Kharûn
+sarn,5035,2,386,0,Draven
+sarn,5035,3,375,0,Road to Kharûn
+sarn,5035,4,288,60,Road to Draven
+sarn,5035,5,377,0,Draven
+sarn,5035,6,360,0,Kharûn
+sarn,5035,7,338,0,Road to Draven
+sarn,5035,8,314,0,Road to Kharûn
+sarn,5035,9,283,0,Road to Draven
+sarn,5035,10,283,0,Draven
+sarn,5035,11,259,0,Road to Kharûn
+sarn,5035,12,244,4,Kaleth
+sarn,5035,13,218,5,Kharûn
+sarn,5035,14,174,7,Road to Kharûn
+sarn,5035,15,139,9,Road to Kharûn
+sarn,5035,16,128,82,Kaleth
+sarn,5035,17,183,7,Kharûn
+sarn,5035,18,137,7,Kaleth
+sarn,5035,19,124,7,Road to Kaleth
+sarn,5035,20,100,7,Kharûn
+sarn,5035,21,76,6,Draven
+sarn,5035,22,56,9,Kharûn
+sarn,5035,23,45,0,Road to Draven
+sarn,5035,24,8,0,Road to Kharûn
+sarn,5035,25,8,0,Kharûn
+sarn,5035,26,8,0,Road to Kharûn
+sarn,5036,1,400,0,Kharûn
+sarn,5036,2,53,0,Kaleth
+sarn,5036,3,17,0,Kaleth
+sarn,5036,4,15,0,Road to Kaleth
+sarn,5036,5,15,30,Kharûn
+sarn,5036,6,5,0,Road to Draven
+sarn,5036,7,0,0,Road to Kharûn
+sarn,5036,8,0,0,Road to Kaleth
+sarn,5037,1,400,0,Kharûn
+sarn,5037,2,186,0,Draven
+sarn,5037,3,164,0,Road to Kharûn
+sarn,5037,4,88,52,Road to Draven
+sarn,5037,5,178,0,Draven
+sarn,5037,6,173,0,Kharûn
+sarn,5037,7,152,0,Draven
+sarn,5037,8,128,0,Kharûn
+sarn,5037,9,81,0,Kaleth
+sarn,5037,10,40,0,Road to Kaleth
+sarn,5037,11,3,0,Kharûn
+sarn,5037,12,3,0,Road to Kharûn
+sarn,5038,1,400,0,Kharûn
+sarn,5038,2,54,0,Kaleth
+sarn,5038,3,17,0,Kaleth
+sarn,5038,4,1,0,Road to Kaleth
+sarn,5038,5,1,0,Kharûn
+sarn,5039,1,400,0,Kharûn
+sarn,5039,2,54,0,Kaleth
+sarn,5039,3,8,0,Kaleth
+sarn,5039,4,8,0,Kharûn
+sarn,5039,5,8,0,Road to Kharûn
+sarn,5040,1,400,0,Kharûn
+sarn,5040,2,54,0,Kaleth
+sarn,5040,3,17,0,Kaleth
+sarn,5040,4,2,0,Road to Kaleth
+sarn,5040,5,2,0,Kharûn
+sarn,5041,1,400,0,Kharûn
+sarn,5041,2,67,0,Kaleth
+sarn,5041,3,15,0,Kaleth
+sarn,5041,4,1,0,Kharûn
+sarn,5041,5,1,0,Road to Kharûn
+sarn,5042,1,400,0,Kharûn
+sarn,5042,2,54,0,Kaleth
+sarn,5042,3,17,0,Road to Kaleth
+sarn,5042,4,8,0,Kharûn
+sarn,5042,5,8,0,Road to Kharûn
+sarn,5043,1,400,0,Kharûn
+sarn,5043,2,54,0,Kaleth
+sarn,5043,3,22,0,Road to Kaleth
+sarn,5043,4,11,0,Kharûn
+sarn,5043,5,0,0,Road to Kharûn
+sarn,5044,1,400,0,Kharûn
+sarn,5044,2,53,0,Kaleth
+sarn,5044,3,18,0,Road to Kaleth
+sarn,5044,4,5,0,Kharûn
+sarn,5044,5,1,0,Kaleth
+sarn,5045,1,400,0,Kharûn
+sarn,5045,2,53,0,Kaleth
+sarn,5045,3,4,0,Road to Kaleth
+sarn,5045,4,4,0,Kharûn
+sarn,5046,1,400,0,Kharûn
+sarn,5046,2,186,0,Road to Draven
+sarn,5046,3,158,0,Road to Kharûn
+sarn,5046,4,76,60,Kharûn
+sarn,5046,5,102,32,Draven
+sarn,5046,6,94,0,Kharûn
+sarn,5046,7,59,0,Road to Kaleth
+sarn,5046,8,10,0,Kharûn
+sarn,5046,9,1,0,Road to Kharûn
+sarn,5046,10,1,0,Kaleth
+sarn,5047,1,400,0,Kharûn
+sarn,5047,2,186,0,Draven
+sarn,5047,3,175,0,Road to Kharûn
+sarn,5047,4,91,60,Road to Draven
+sarn,5047,5,198,0,Draven
+sarn,5047,6,181,0,Kharûn
+sarn,5047,7,161,0,Road to Westmark
+sarn,5048,1,400,0,Kharûn
+sarn,5048,2,54,0,Kaleth
+sarn,5048,3,4,0,Road to Kaleth
+sarn,5048,4,4,0,Kharûn
+sarn,5048,5,4,0,Road to Kharûn
+sarn,5049,1,400,0,Kharûn
+sarn,5049,2,186,0,Draven
+sarn,5049,3,175,0,Kharûn
+sarn,5049,4,94,49,Road to Draven
+sarn,5049,5,158,9,Road to Kharûn
+sarn,5049,6,158,7,Kharûn
+sarn,5049,7,126,5,Road to Draven
+sarn,5049,8,115,6,Road to Kharûn
+sarn,5049,9,95,0,Kharûn
+sarn,5049,10,54,0,Kharûn
+sarn,5049,11,1,0,Road to Kharûn
+sarn,5049,12,1,0,Road to Brineford
+sarn,5049,13,1,0,Road to Moraq
+sarn,5050,1,400,0,Kharûn
+sarn,5050,2,54,0,Kaleth
+sarn,5050,3,19,0,Road to Draven
+sarn,5050,4,4,0,Draven
+sarn,5050,5,4,0,Kharûn
+sarn,5050,6,4,0,Road to Kharûn
+sarn,5051,1,400,0,Kharûn
+sarn,5051,2,53,0,Kaleth
+sarn,5051,3,15,0,Road to Kaleth
+sarn,5051,4,2,0,Kharûn
+sarn,5051,5,2,0,Road to Kharûn
+sarn,5052,1,400,0,Kharûn
+sarn,5052,2,53,0,Kaleth
+sarn,5052,3,17,0,Kaleth
+sarn,5052,4,3,0,Kaleth
+sarn,5052,5,0,0,Kharûn
+sarn,5053,1,400,0,Kharûn
+sarn,5053,2,67,0,Kaleth
+sarn,5053,3,8,0,Road to Kaleth
+sarn,5053,4,8,0,Kharûn
+sarn,5054,1,400,0,Kharûn
+sarn,5054,2,355,12,Kaleth
+sarn,5054,3,341,0,Road to Draven
+sarn,5054,4,332,0,Road to Kharûn
+sarn,5054,5,319,0,Kharûn
+sarn,5054,6,284,0,Draven
+sarn,5054,7,247,0,Road to Kharûn
+sarn,5054,8,214,0,Road to Draven
+sarn,5054,9,214,0,Draven
+sarn,5054,10,186,7,Kharûn
+sarn,5054,11,162,7,Road to Draven
+sarn,5054,12,151,0,Road to Kharûn
+sarn,5054,13,116,0,Road to Draven
+sarn,5054,14,116,0,Draven
+sarn,5054,15,92,0,Road to Kharûn
+sarn,5054,16,81,0,Kaleth
+sarn,5054,17,24,0,Kharûn
+sarn,5054,18,0,0,Road to Kharûn
+sarn,5054,19,15,0,Kaleth
+sarn,5054,20,2,0,Kaleth
+sarn,5055,1,400,0,Kharûn
+sarn,5055,2,53,0,Kaleth
+sarn,5055,3,2,0,Kaleth
+sarn,5055,4,2,0,Kharûn
+sarn,5056,1,400,0,Kharûn
+sarn,5056,2,54,0,Kaleth
+sarn,5056,3,17,0,Kaleth
+sarn,5056,4,8,0,Road to Kaleth
+sarn,5056,5,8,0,Kharûn
+sarn,5057,1,400,0,Kharûn
+sarn,5057,2,186,0,Road to Draven
+sarn,5057,3,164,0,Road to Kharûn
+sarn,5057,4,164,0,Kharûn
+sarn,5057,5,88,102,Draven
+sarn,5057,6,139,0,Kharûn
+sarn,5057,7,110,6,Road to Draven
+sarn,5057,8,90,9,Road to Kharûn
+sarn,5057,9,90,7,Kharûn
+sarn,5057,10,60,9,Draven
+sarn,5057,11,38,9,Draven
+sarn,5057,12,27,9,Highmark
+sarn,5057,13,27,0,Kharûn
+sarn,5057,14,3,0,Road to Kaleth
+sarn,5057,15,3,0,Kharûn
+sarn,5058,1,400,0,Kharûn
+sarn,5058,2,54,0,Kaleth
+sarn,5058,3,17,0,Kaleth
+sarn,5058,4,8,0,Kharûn
+sarn,5058,5,3,0,Road to Kharûn
+sarn,5059,1,400,0,Kharûn
+sarn,5059,2,386,0,Draven
+sarn,5059,3,375,0,Road to Kharûn
+sarn,5059,4,269,60,Road to Draven
+sarn,5059,5,381,0,Draven
+sarn,5059,6,364,0,Kharûn
+sarn,5059,7,353,0,Kaleth
+sarn,5059,8,264,9,Road to Kaleth
+sarn,5059,9,251,6,Zamath
+sarn,5059,10,236,7,Kaleth
+sarn,5059,11,212,9,Road to Kharûn
+sarn,5059,12,164,9,Kaleth
+sarn,5059,13,155,9,Road to Brineford
+sarn,5059,14,155,4,Brineford
+sarn,5059,15,140,9,Kharûn
+sarn,5059,16,98,6,Kaleth
+sarn,5059,17,87,3,Zamath
+sarn,5059,18,79,7,Kaleth
+sarn,5059,19,31,9,Road to Kaleth
+sarn,5059,20,31,4,Zamath
+sarn,5059,21,21,9,Kaleth
+sarn,5059,22,10,7,Road to Kharûn
+sarn,5059,23,6,0,Kaleth
+sarn,5060,1,400,0,Kharûn
+sarn,5060,2,355,12,Kaleth
+sarn,5060,3,339,0,Road to Draven
+sarn,5060,4,330,0,Road to Kharûn
+sarn,5060,5,330,0,Kharûn
+sarn,5060,6,302,0,Draven
+sarn,5060,7,285,0,Road to Kharûn
+sarn,5060,8,261,0,Kaleth
+sarn,5061,1,400,0,Kharûn
+sarn,5061,2,386,0,Road to Draven
+sarn,5061,3,375,0,Road to Kharûn
+sarn,5061,4,279,60,Road to Draven
+sarn,5061,5,279,136,Draven
+sarn,5061,6,365,0,Kharûn
+sarn,5061,7,341,0,Road to Draven
+sarn,5061,8,324,0,Draven
+sarn,5061,9,291,3,Kharûn
+sarn,5061,10,272,5,Road to Draven
+sarn,5061,11,272,0,Highmark
+sarn,5061,12,250,0,Road to Kharûn
+sarn,5061,13,206,9,Road to Draven
+sarn,5061,14,206,7,Draven
+sarn,5061,15,182,6,Draven
+sarn,5061,16,162,7,Draven
+sarn,5061,17,138,7,Draven
+sarn,5061,18,90,9,Road to Kharûn
+sarn,5061,19,90,6,Kharûn
+sarn,5061,20,70,7,Road to Draven
+sarn,5061,21,51,9,Draven
+sarn,5061,22,51,6,Road to Kharûn
+sarn,5061,23,29,0,Kaleth
+sarn,5061,24,1,0,Kharûn
+sarn,5062,1,400,0,Kharûn
+sarn,5062,2,53,0,Kaleth
+sarn,5062,3,15,0,Kaleth
+sarn,5062,4,4,0,Kharûn
+sarn,5062,5,4,0,Kharûn
+sarn,5063,1,400,0,Kharûn
+sarn,5063,2,386,0,Draven
+sarn,5063,3,377,0,Draven
+sarn,5063,4,366,0,Kharûn
+sarn,5063,5,262,176,Draven
+sarn,5063,6,396,0,Draven
+sarn,5063,7,363,5,Kharûn
+sarn,5063,8,345,6,Draven
+sarn,5063,9,325,9,Kharûn
+sarn,5063,10,314,7,Road to Westmark
+sarn,5063,11,276,6,Road to Kharûn
+sarn,5063,12,276,7,Kharûn
+sarn,5063,13,252,7,Draven
+sarn,5063,14,228,9,Kharûn
+sarn,5063,15,208,4,Kaleth
+sarn,5063,17,167,6,Draven
+sarn,5063,18,147,7,Road to Kharûn
+sarn,5063,19,90,7,Road to Kharûn
+sarn,5063,20,58,9,Road to Draven
+sarn,5063,21,58,7,Draven
+sarn,5063,22,34,6,Road to Kharûn
+sarn,5063,23,25,0,Road to Draven
+sarn,5063,24,1,0,Road to Kharûn
+sarn,5063,25,1,0,Road to Kaleth
+sarn,5064,1,400,0,Kharûn
+sarn,5064,2,54,0,Kaleth
+sarn,5064,3,19,0,Road to Draven
+sarn,5064,4,4,0,Road to Kharûn
+sarn,5064,5,4,0,Road to Kharûn
+sarn,5064,6,4,0,Kaleth
+sarn,5065,1,400,0,Kharûn
+sarn,5065,2,53,0,Kaleth
+sarn,5065,3,18,0,Road to Kaleth
+sarn,5065,4,1,0,Road to Kaleth
+sarn,5065,5,1,0,Road to Kharûn
+sarn,5066,1,400,0,Kharûn
+sarn,5066,2,54,0,Kaleth
+sarn,5066,3,17,0,Kaleth
+sarn,5066,4,8,0,Road to Kaleth
+sarn,5066,5,8,0,Kharûn
+sarn,5067,1,400,0,Kharûn
+sarn,5067,2,186,0,Road to Draven
+sarn,5067,3,175,0,Road to Kharûn
+sarn,5067,4,93,60,Road to Draven
+sarn,5067,5,93,136,Draven
+sarn,5067,6,180,0,Road to Kharûn
+sarn,5067,7,147,0,Road to Draven
+sarn,5067,9,119,6,Kharûn
+sarn,5067,10,99,7,Draven
+sarn,5067,11,77,5,Kharûn
+sarn,5067,12,44,6,Road to Draven
+sarn,5067,13,35,9,Highmark
+sarn,5067,14,24,0,Road to Kharûn
+sarn,5067,15,4,0,Road to Kaleth
+sarn,5067,16,4,0,Kharûn
+sarn,5067,17,4,0,Kaleth
+sarn,5068,1,400,0,Kharûn
+sarn,5068,2,186,0,Road to Draven
+sarn,5068,3,164,0,Kharûn
+sarn,5068,4,88,53,Kharûn
+sarn,5068,5,91,30,Road to Draven
+sarn,5068,6,134,0,Road to Kharûn
+sarn,5068,7,99,0,Road to Kaleth
+sarn,5068,8,59,0,Kharûn
+sarn,5068,9,15,0,Kharûn
+sarn,5068,10,56,0,Kaleth
+sarn,5068,11,19,0,Road to Kaleth
+sarn,5068,12,6,0,Kharûn
+sarn,5068,13,78,0,Road to Kharûn
+sarn,5069,1,400,0,Kharûn
+sarn,5069,2,155,12,Kaleth
+sarn,5069,3,141,0,Road to Draven
+sarn,5069,4,132,0,Road to Kharûn
+sarn,5069,5,112,0,Kharûn
+sarn,5069,6,52,0,Road to Kharûn
+sarn,5069,7,39,0,Road to Draven
+sarn,5069,8,34,0,Draven
+sarn,5069,9,0,0,Road to Kharûn
+sarn,5069,10,0,0,Road to Kaleth
+sarn,5070,1,400,0,Kharûn
+sarn,5070,2,186,0,Draven
+sarn,5070,3,164,0,Road to Kharûn
+sarn,5070,4,164,0,Kharûn
+sarn,5070,5,88,150,Draven
+sarn,5070,6,184,0,Road to Kharûn
+sarn,5070,7,140,0,Road to Draven
+sarn,5070,8,107,9,Road to Kharûn
+sarn,5070,9,107,9,Kharûn
+sarn,5070,10,96,0,Draven
+sarn,5070,11,72,0,Road to Kharûn
+sarn,5070,12,52,0,Kharûn
+sarn,5070,13,12,0,Westmark
+sarn,5070,14,2,0,Kethra
+sarn,5071,1,400,0,Kharûn
+sarn,5071,2,53,0,Kaleth
+sarn,5071,3,15,0,Kaleth
+sarn,5071,4,4,0,Road to Kaleth
+sarn,5071,5,4,0,Kharûn
+sarn,5072,1,400,0,Kharûn
+sarn,5072,2,186,0,Road to Draven
+sarn,5072,3,158,0,Road to Kharûn
+sarn,5072,4,76,60,Kharûn
+sarn,5072,5,102,44,Draven
+sarn,5072,6,106,0,Kharûn
+sarn,5072,7,95,0,Kaleth
+sarn,5072,8,34,0,Road to Kaleth
+sarn,5072,9,10,0,Road to Kharûn
+sarn,5072,10,10,0,Kaleth
+sarn,5073,1,400,0,Kharûn
+sarn,5073,2,186,0,Road to Draven
+sarn,5073,3,158,0,Road to Kharûn
+sarn,5073,4,76,60,Kharûn
+sarn,5073,5,102,34,Draven
+sarn,5073,6,96,0,Road to Kharûn
+sarn,5073,7,85,0,Kaleth
+sarn,5073,8,33,0,Road to Westmark
+sarn,5073,9,33,0,Road to Westmark
+sarn,5074,1,400,0,Kharûn
+sarn,5074,2,53,0,Kaleth
+sarn,5074,3,8,0,Road to Kaleth
+sarn,5074,4,2,0,Kharûn
+sarn,5074,5,2,0,Road to Kharûn
+sarn,5075,1,400,0,Kharûn
+sarn,5075,2,67,0,Kaleth
+sarn,5075,3,15,0,Road to Kaleth
+sarn,5075,4,4,0,Kharûn
+sarn,5075,5,4,0,Kaleth
+sarn,5076,1,400,0,Kharûn
+sarn,5076,2,386,0,Draven
+sarn,5076,3,375,0,Kharûn
+sarn,5076,4,288,60,Road to Draven
+sarn,5076,5,372,0,Road to Kharûn
+sarn,5076,6,372,0,Kharûn
+sarn,5076,7,342,0,Road to Draven
+sarn,5076,8,342,0,Highmark
+sarn,5076,9,300,0,Highmark
+sarn,5076,10,276,0,Highmark
+sarn,5076,11,252,0,Highmark
+sarn,5076,12,226,9,Highmark
+sarn,5076,13,202,9,Highmark
+sarn,5076,14,178,9,Highmark
+sarn,5076,15,154,7,Highmark
+sarn,5076,16,110,9,Highmark
+sarn,5076,17,86,9,Road to Kharûn
+sarn,5076,18,65,9,Road to Draven
+sarn,5076,19,65,7,Draven
+sarn,5076,20,41,6,Kharûn
+sarn,5076,21,19,9,Draven
+sarn,5076,22,19,7,Highmark
+sarn,5076,23,4,0,Road to Kharûn
+sarn,5076,24,4,0,Road to Kaleth
+sarn,5077,1,400,0,Kharûn
+sarn,5077,2,386,0,Road to Draven
+sarn,5077,3,358,0,Road to Kharûn
+sarn,5077,4,257,60,Road to Draven
+sarn,5077,5,257,136,Draven
+sarn,5077,6,334,0,Road to Kharûn
+sarn,5077,7,323,0,Kaleth
+sarn,5077,8,256,0,Road to Kaleth
+sarn,5077,9,243,0,Kharûn
+sarn,5077,10,195,0,Kaleth
+sarn,5077,11,163,6,Road to Kaleth
+sarn,5077,12,163,6,Kharûn
+sarn,5077,13,141,72,Road to Kharûn
+sarn,5077,14,156,65,Kaleth
+sarn,5077,15,123,53,Kharûn
+sarn,5077,16,130,0,Road to Kharûn
+sarn,5077,17,106,0,Kaleth
+sarn,5077,18,106,0,Road to Kaleth
+sarn,5077,19,82,0,Kharûn
+sarn,5077,20,82,0,Westmark
+sarn,5077,21,61,0,Kharûn
+sarn,5077,22,52,0,Road to Westmark
+sarn,5077,23,26,0,Westmark
+sarn,5077,24,15,0,Kharûn
+sarn,5077,25,4,0,Kaleth
+sarn,5078,1,400,0,Kharûn
+sarn,5078,2,67,0,Kaleth
+sarn,5078,3,7,0,Road to Kaleth
+sarn,5078,4,7,0,Road to Kharûn
+sarn,5078,5,7,0,Kaleth
+sarn,5079,1,400,0,Kharûn
+sarn,5079,2,53,0,Kaleth
+sarn,5079,3,6,0,Road to Kaleth
+sarn,5079,4,6,0,Kharûn
+sarn,5079,5,0,0,Kaleth
+sarn,5080,1,400,0,Kharûn
+sarn,5080,2,161,0,Road to Draven
+sarn,5080,3,133,0,Road to Kharûn
+sarn,5080,4,89,0,Road to Kaleth
+sarn,5080,5,59,0,Kharûn
+sarn,5080,6,42,0,Draven
+sarn,5080,7,24,0,Kharûn
+sarn,5080,8,0,0,Road to Kaleth
+sarn,5080,9,4,0,Kharûn
+sarn,5080,10,4,0,Road to Kharûn
+sarn,5081,1,400,0,Kharûn
+sarn,5081,2,67,0,Kaleth
+sarn,5081,3,17,0,Road to Kaleth
+sarn,5081,4,4,0,Road to Kaleth
+sarn,5081,5,4,0,Kharûn
+sarn,5082,1,400,0,Kharûn
+sarn,5082,2,54,0,Kaleth
+sarn,5082,3,8,0,Road to Kaleth
+sarn,5082,4,8,0,Kharûn
+sarn,5082,5,3,0,Road to Kharûn
+sarn,5083,1,400,0,Kharûn
+sarn,5083,2,54,0,Kaleth
+sarn,5083,3,24,0,Road to Draven
+sarn,5083,4,1,0,Road to Kharûn
+sarn,5083,5,1,0,Kharûn
+sarn,5083,6,1,0,Road to Draven
+sarn,5084,1,400,0,Kharûn
+sarn,5084,2,386,0,Road to Draven
+sarn,5084,3,358,0,Road to Kharûn
+sarn,5084,4,274,60,Kharûn
+sarn,5084,5,253,136,Draven
+sarn,5084,6,330,0,Road to Kharûn
+sarn,5084,7,319,0,Draven
+sarn,5084,8,319,0,Highmark
+sarn,5085,1,400,0,Kharûn
+sarn,5085,2,53,0,Kaleth
+sarn,5085,3,2,0,Road to Kaleth
+sarn,5085,4,2,0,Kharûn
+sarn,5085,5,2,0,Road to Kharûn
+sarn,5086,1,400,0,Kharûn
+sarn,5086,2,54,0,Kaleth
+sarn,5086,3,8,0,Road to Kaleth
+sarn,5086,4,8,0,Road to Kharûn
+sarn,5086,5,8,0,Kaleth
+sarn,5087,1,400,0,Kharûn
+sarn,5087,2,186,0,Road to Draven
+sarn,5087,3,175,0,Road to Kharûn
+sarn,5087,4,89,45,Road to Draven
+sarn,5087,5,170,12,Draven
+sarn,5087,6,153,19,Kharûn
+sarn,5087,7,150,0,Road to Westmark
+sarn,5087,8,119,0,Road to Kharûn
+sarn,5087,9,119,0,Kharûn
+sarn,5087,10,92,0,Draven
+sarn,5087,11,48,0,Kharûn
+sarn,5087,12,37,0,Kaleth
+sarn,5087,13,1,0,Kaleth
+sarn,5087,14,1,0,Kharûn
+sarn,5088,1,400,0,Kharûn
+sarn,5088,2,54,0,Kaleth
+sarn,5088,3,32,0,Kaleth
+sarn,5088,4,1,0,Road to Kaleth
+sarn,5088,5,1,0,Kharûn
+sarn,5089,1,400,0,Kharûn
+sarn,5089,2,54,0,Kaleth
+sarn,5089,3,19,0,Road to Draven
+sarn,5089,4,4,0,Draven
+sarn,5089,5,4,0,Kharûn
+sarn,5089,6,4,0,Road to Kharûn
+sarn,5090,1,400,0,Kharûn
+sarn,5090,2,186,0,Road to Draven
+sarn,5090,3,175,0,Road to Kharûn
+sarn,5090,4,91,60,Road to Draven
+sarn,5090,5,91,128,Draven
+sarn,5090,6,171,0,Kharûn
+sarn,5090,7,151,0,Road to Draven
+sarn,5090,8,127,0,Road to Kharûn
+sarn,5090,9,107,0,Road to Draven
+sarn,5090,10,87,0,Draven
+sarn,5090,11,78,0,Kharûn
+sarn,5090,12,78,0,Kaleth
+sarn,5090,13,43,0,Road to Kaleth
+sarn,5090,14,19,0,Kharûn
+sarn,5091,1,400,0,Kharûn
+sarn,5091,3,201,0,Draven
+sarn,5091,4,192,0,Road to Kharûn
+sarn,5091,5,124,45,Road to Draven
+sarn,5091,6,201,9,Road to Kharûn
+sarn,5091,7,201,7,Kharûn
+sarn,5091,8,148,9,Road to Draven
+sarn,5091,9,141,3,Kharûn
+sarn,5091,10,126,3,Road to Draven
+sarn,5091,11,91,9,Road to Kharûn
+sarn,5091,12,75,4,Kharûn
+sarn,5091,13,69,19,Draven
+sarn,5091,14,52,7,Road to Kharûn
+sarn,5091,15,6,9,Road to Draven
+sarn,5091,16,6,6,Draven
+sarn,5091,17,3,0,Draven
+sarn,5092,1,400,0,Kharûn
+sarn,5092,2,186,0,Road to Draven
+sarn,5092,3,175,0,Road to Kharûn
+sarn,5092,4,99,30,Road to Draven
+sarn,5092,5,99,68,Draven
+sarn,5092,6,136,0,Road to Kharûn
+sarn,5092,7,114,0,Road to Westmark
+sarn,5092,8,73,0,Road to Kharûn
+sarn,5092,9,73,0,Kharûn
+sarn,5092,10,62,0,Kaleth
+sarn,5092,11,9,0,Road to Kaleth
+sarn,5092,12,0,0,Zamath
+sarn,5092,13,0,0,Road to Southmark
+sarn,5093,1,400,0,Kharûn
+sarn,5093,2,155,12,Kaleth
+sarn,5093,3,139,0,Road to Draven
+sarn,5093,4,130,0,Draven
+sarn,5093,5,119,0,Kharûn
+sarn,5093,6,91,0,Draven
+sarn,5093,7,52,0,Road to Kharûn
+sarn,5093,8,21,0,Road to Kaleth
+sarn,5093,9,1,0,Kharûn
+sarn,5093,10,1,0,Kaleth
+sarn,5094,1,400,0,Kharûn
+sarn,5094,2,186,0,Road to Draven
+sarn,5094,3,164,0,Road to Kharûn
+sarn,5094,4,164,0,Kharûn
+sarn,5094,5,93,88,Draven
+sarn,5094,6,136,0,Road to Kharûn
+sarn,5094,7,114,0,Road to Draven
+sarn,5094,8,94,0,Draven
+sarn,5094,9,70,0,Kharûn
+sarn,5094,10,35,0,Road to Kharûn
+sarn,5094,11,35,0,Road to Westmark
+sarn,5094,12,7,0,Road to Kharûn
+sarn,5094,13,7,0,Kharûn
+sarn,5094,14,1,0,Road to Kharûn
+sarn,5095,1,400,0,Kharûn
+sarn,5095,2,53,0,Kaleth
+sarn,5095,3,17,0,Kaleth
+sarn,5095,4,1,0,Road to Kaleth
+sarn,5096,1,400,0,Kharûn
+sarn,5096,2,386,0,Draven
+sarn,5096,3,364,0,Road to Kharûn
+sarn,5096,4,282,60,Road to Draven
+sarn,5096,5,360,0,Draven
+sarn,5096,6,340,0,Road to Kharûn
+sarn,5096,7,318,0,Draven
+sarn,5096,8,318,0,Highmark
+sarn,5096,9,285,0,Highmark
+sarn,5096,10,261,0,Highmark
+sarn,5096,11,231,0,Road to Kharûn
+sarn,5096,12,218,0,Kharûn
+sarn,5096,13,194,7,Draven
+sarn,5096,14,170,7,Road to Kharûn
+sarn,5096,15,157,3,Kaleth
+sarn,5096,16,106,9,Road to Kaleth
+sarn,5096,17,86,3,Zamath
+sarn,5096,18,78,6,Kaleth
+sarn,5096,19,56,7,Road to Kharûn
+sarn,5096,20,43,7,Road to Draven
+sarn,5096,21,23,0,Draven
+sarn,5096,22,10,0,Kharûn
+sarn,5096,23,1,0,Road to Kharûn
+sarn,5097,1,400,0,Kharûn
+sarn,5097,2,54,0,Kaleth
+sarn,5097,3,17,0,Kaleth
+sarn,5097,4,2,0,Kharûn
+sarn,5097,5,2,0,Road to Kharûn
+sarn,5098,1,400,0,Kharûn
+sarn,5098,2,186,0,Road to Draven
+sarn,5098,3,175,0,Road to Kharûn
+sarn,5098,4,175,0,Kharûn
+sarn,5098,5,91,176,Draven
+sarn,5098,6,205,0,Road to Kharûn
+sarn,5098,7,175,0,Road to Draven
+sarn,5098,8,158,0,Draven
+sarn,5098,9,138,0,Road to Kharûn
+sarn,5098,10,114,0,Draven
+sarn,5098,11,114,0,Highmark
+sarn,5098,12,68,0,Road to Kharûn
+sarn,5098,13,44,0,Kharûn
+sarn,5098,14,10,0,Road to Kharûn
+sarn,5098,15,10,0,Road to Kaleth
+sarn,5098,16,4,0,Road to Kaleth
+sarn,5099,1,400,0,Kharûn
+sarn,5099,2,186,0,Road to Draven
+sarn,5099,3,164,0,Road to Kharûn
+sarn,5099,4,164,0,Kharûn
+sarn,5099,5,93,88,Draven
+sarn,5099,6,136,0,Kharûn
+sarn,5099,7,125,0,Westmark
+sarn,5099,8,101,6,Road to Kharûn
+sarn,5099,9,101,6,Kharûn
+sarn,5099,10,86,6,Draven
+sarn,5099,11,66,7,Road to Kharûn
+sarn,5099,12,42,0,Kaleth
+sarn,5099,13,13,0,Road to Kaleth
+sarn,5099,14,4,0,Road to Kharûn
+sarn,5099,15,4,0,Kaleth
+sarn,5100,1,400,0,Kharûn
+sarn,5100,2,54,0,Kaleth
+sarn,5100,3,6,0,Road to Kaleth
+sarn,5100,4,6,0,Road to Kharûn
+sarn,5100,5,0,0,Kaleth

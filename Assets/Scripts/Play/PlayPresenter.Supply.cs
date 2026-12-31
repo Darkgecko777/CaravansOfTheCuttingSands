@@ -49,7 +49,7 @@ namespace Caravans.Play
             departureOpen = false;
             if (fromCamp)
             {
-                session.ChooseRoadPace(draftPace);
+                session.ResumeRoad();
                 return;
             }
 
@@ -58,7 +58,7 @@ namespace Caravans.Play
 
         void CommitEmbark()
         {
-            session.ChooseRoadPace(draftPace);
+            session.ResumeRoad();
             PlaceId dest = pendingDest;
             if (CommitLandmark())
                 return;
@@ -86,8 +86,6 @@ namespace Caravans.Play
             cardBody.color = Ink;
             cardBody.textWrappingMode = TextWrappingModes.Normal;
             cardBody.alignment = TextAlignmentOptions.Center;
-            steadyButton.gameObject.SetActive(false);
-            carefulButton.gameObject.SetActive(false);
             dawnButton.gameObject.SetActive(false);
             duskButton.gameObject.SetActive(false);
             confirmPaceButton.gameObject.SetActive(false);

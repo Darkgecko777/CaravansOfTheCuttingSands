@@ -154,6 +154,8 @@ public static class PlaytestRun
         NoteAchievements(session, record);
         if (!string.IsNullOrEmpty(session.StableId))
             record.Mounts.Add(session.StableId);
+        if (record.Watch != null)
+            record.DecayCoinLost = record.Watch.DecayCoinLost;
         if (session.HagglerHired)
             record.Agents.Add("Haggler");
         if (session.SmugglerHired)

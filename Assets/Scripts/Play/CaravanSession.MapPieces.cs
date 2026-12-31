@@ -765,8 +765,6 @@ namespace Caravans.Play
             {
                 StretchChecks++;
                 BeginTriggers();
-                midpointFired = true;
-                FireMidpoint();
                 CatchWeather();
                 if (EncounterPending || cardQueue.Count > 0)
                 {

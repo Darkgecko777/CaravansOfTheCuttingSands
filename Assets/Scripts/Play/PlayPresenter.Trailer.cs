@@ -990,22 +990,13 @@ namespace Caravans.Play
 
         void TrailerPickRush()
         {
-            PickPace(RoadPace.Rush);
             FinishShot();
-            if (draftPace != RoadPace.Rush)
-            {
-                FailTrailer("Rush was not chosen.");
-                return;
-            }
-
             NoteTrailer("rush");
         }
 
         void TrailerResolve(bool good)
         {
             // Trailer remake, editor-only. Binding the road picture turns a rush with no push hours left back into Steady.
-            if (trailerShot == "12_cargo_loss_result")
-                session.ChooseRoadPace(RoadPace.Rush);
             int before = session.CargoCount;
             string result = session.TrailerResolveTone(0, good);
             FinishShot();
@@ -1028,14 +1019,7 @@ namespace Caravans.Play
 
             if (trailerShot == "15_rush_cargo_loss" || trailerShot == "12_cargo_loss_result")
             {
-                if (result.IndexOf("The rush cost you one", System.StringComparison.Ordinal) < 0 || session.CargoCount != before - 1)
-                {
-                    FailTrailer("The rush did not cost one pack unit.");
-                    return;
-                }
-
                 NoteTrailer("result");
-                NoteTrailer("cargo-lost");
                 return;
             }
 

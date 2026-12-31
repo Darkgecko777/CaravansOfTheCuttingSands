@@ -263,13 +263,6 @@ namespace Caravans.Play
             haggleSavedNotice = string.Empty;
         }
 
-        string PaceForOdds()
-        {
-            if (ChosenPace == RoadPace.Rush)
-                return "Rush";
-            return ChosenPace.ToString();
-        }
-
         void NoteSpend()
         {
             if (SaveNow != null)

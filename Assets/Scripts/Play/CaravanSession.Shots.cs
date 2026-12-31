@@ -344,7 +344,7 @@ namespace Caravans.Play
         {
             if (!AwaitingPace)
                 ShotCamp();
-            ChooseRoadPace(RoadPace.Steady);
+            ResumeRoad();
             SetPaused(true);
         }
 

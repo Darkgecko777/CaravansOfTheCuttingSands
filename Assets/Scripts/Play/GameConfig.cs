@@ -314,7 +314,7 @@ namespace Caravans.Play
                 "canteenLitres", "rationBagKg",
                 "waterLitresPerUnit", "rationsKgPerUnit");
             decay = Read<DecayFile>("decay.json",
-                "nightBase", "nightWeather", "cap", "townRate", "eventDay", "rows",
+                "schemaVersion", "cap", "rows",
                 "Spoils", "Cracks", "Fouls", "Damp", "Hardy", "SweetBliss");
             prices = Read<PriceFile>("prices.json",
                 "fullCoverDays", "ordinaryCoverDays", "emptyMultiplier", "fullMultiplier", "merchantSpread", "tavernPayRate", "productionScale",
@@ -338,7 +338,7 @@ namespace Caravans.Play
                 "startingCoin", "wagonSpace", "wagonWeight",
                 "dayHours", "morningHour", "nightHour", "realSeconds", "seaHourFloor",
                 "townRestHours", "campHours",
-                "rushSpeed", "rushKit", "steadySpeed", "steadyKit", "carefulSpeed", "carefulKit",
+                "steadySpeed", "steadyKit",
                 "dayKit", "pushCost", "pushHours", "pushSpeed");
             rivals = Read<RivalFile>("rivals.json", "hopLimit", "minMarginPct", "masters", "name", "house", "mount", "rider");
             encounters = Read<EncounterFile>("encounters.json",
@@ -911,11 +911,7 @@ namespace Caravans.Play
     public class DecayFile
     {
         public int schemaVersion;
-        public float nightBase;
-        public float nightWeather;
         public float cap;
-        public float townRate;
-        public float eventDay;
         public DecayRow[] rows;
     }
 
@@ -1007,12 +1003,8 @@ namespace Caravans.Play
         public float seaHourFloor;
         public float townRestHours;
         public float campHours;
-        public float rushSpeed;
-        public float rushKit;
         public float steadySpeed;
         public float steadyKit;
-        public float carefulSpeed;
-        public float carefulKit;
         public float dayKit;
         public int pushCost;
         public float pushHours;

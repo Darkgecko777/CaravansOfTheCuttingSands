@@ -106,10 +106,6 @@ namespace Caravans.Play
         public static float Chance(RoadPace pace)
         {
             float chance = GameConfig.Encounters.baseChance;
-            if (pace == RoadPace.Careful)
-                chance += GameConfig.Encounters.carefulOffset;
-            else if (pace == RoadPace.Rush)
-                chance += GameConfig.Encounters.rushOffset;
             float floor = GameConfig.Encounters.floorChance;
             if (chance < floor)
                 chance = floor;
@@ -511,9 +507,7 @@ namespace Caravans.Play
 
             if (ready.Count == 0)
                 return null;
-            EncounterCategory category = TravelScale.IsDayHour(hour)
-                ? ready[random.Next(ready.Count)]
-                : NightCategory(ready, random);
+            EncounterCategory category = ready[random.Next(ready.Count)];
             List<EncounterCard> found = Matching(category, a, b, hour, hasFlag, mountTier);
             if (found.Count == 0)
             {
@@ -523,33 +517,6 @@ namespace Caravans.Play
             }
 
             return Weighted(found, random).id;
-        }
-
-        static EncounterCategory NightCategory(List<EncounterCategory> ready, System.Random random)
-        {
-            float sum = 0f;
-            var weights = new float[ready.Count];
-            for (int i = 0; i < ready.Count; i++)
-            {
-                float weight = ready[i] == EncounterCategory.Bandits
-                    ? TravelEvents.NightCategoryOdds("Bandits")
-                    : 1f;
-                if (weight <= 0f)
-                    weight = 1f;
-                weights[i] = weight;
-                sum += weight;
-            }
-
-            double roll = random.NextDouble() * sum;
-            float acc = 0f;
-            for (int i = 0; i < ready.Count; i++)
-            {
-                acc += weights[i];
-                if (roll < acc)
-                    return ready[i];
-            }
-
-            return ready[ready.Count - 1];
         }
 
         public static bool ScriptedReplacement(PlaceId a, PlaceId b, Func<string, bool> hasFlag, out string id)
@@ -1064,9 +1031,7 @@ namespace Caravans.Play
     public class TravelDraw
     {
         public string[] biomes;
-        public string when;
         public string[] weather;
-        public string[] paces;
         public string[] nearPlaces;
         public string[] requireRoads;
         public string requireFlag;
@@ -1074,7 +1039,6 @@ namespace Caravans.Play
         public string trigger;
         public float weight;
         public int cooldownLegs;
-        public string twilight;
         public TravelTransition[] transitions;
         public string[] requiresCargoTypes;
     }
@@ -1130,8 +1094,6 @@ namespace Caravans.Play
         public float rationKg;
         public float waterDays;
         public float rationDays;
-        public float ageDays;
-        public string[] ageTypes;
         public float delayHours;
         public float shortcutHours;
         public bool camp;
@@ -1143,6 +1105,16 @@ namespace Caravans.Play
         public bool turnBack;
         public TravelPriceMod[] priceMods;
         public GateCheck gateCheck;
+        public float integrityHit;
+        public DecayGuard decayGuard;
+    }
+
+    [Serializable]
+    public class DecayGuard
+    {
+        public string[] types;
+        public float factor;
+        public string scope;
     }
 
     [Serializable]

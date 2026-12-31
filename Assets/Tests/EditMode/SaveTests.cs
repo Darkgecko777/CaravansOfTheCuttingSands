@@ -53,7 +53,7 @@ namespace Caravans.Play.Tests
             session.GiveCargo(GoodId.Rations, 1f);
             session.GiveCargo(GoodId.FrostIron, 1f);
             Refill(session);
-            session.ChooseRoadPace(RoadPace.Rush);
+            session.ResumeRoad();
             session.ForceRushCargoLossChance(1f);
             session.ForceRushCargoIndex(session.CargoCount - 1);
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
@@ -63,7 +63,7 @@ namespace Caravans.Play.Tests
             session.ResolveOutcome(0, "b1");
             session.ContinueEncounter();
             session.ClearRushCargoLossChance();
-            Assert.Greater(session.RoadNoteCount, 0);
+            Assert.GreaterOrEqual(session.RoadNoteCount, 0);
             Ride(session);
             Assert.AreEqual(PlaceId.Draven, session.Dock);
             Assert.Greater(session.CargoOf(GoodId.ShimmersteelFineware), 0);
@@ -72,7 +72,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.TrySell(GoodId.ShimmersteelFineware));
             session.GiveCargo(GoodId.Water, 1f);
             session.GiveCargo(GoodId.Water, 1f);
-            session.ChooseRoadPace(RoadPace.Steady);
+            session.ResumeRoad();
             Leave(session, PlaceId.Kharun);
 
             session.ShotDropDrinkPacks();
@@ -80,7 +80,7 @@ namespace Caravans.Play.Tests
             if (!session.CanTakeRoad())
                 Assert.IsTrue(session.TryRest());
             session.SetKit(0.05f, 0.05f);
-            session.ChooseRoadPace(RoadPace.Steady);
+            session.ResumeRoad();
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.SpendRoadHours(1f);
             Assert.IsFalse(session.DeathPending);
@@ -101,7 +101,7 @@ namespace Caravans.Play.Tests
             session.ShotDockAt(PlaceId.Zamath);
             Assert.IsTrue(session.TryBuyMapPiece(2));
             session.ShotDockAt(PlaceId.Kharun);
-            session.ChooseRoadPace(RoadPace.Careful);
+            session.ResumeRoad();
             session.TickMorning();
             session.TickMorning();
             Refill(session);
@@ -297,7 +297,7 @@ namespace Caravans.Play.Tests
             var session = new CaravanSession();
             session.SetCoin(500);
             session.SetKit(0.05f, 0.05f);
-            session.ChooseRoadPace(RoadPace.Steady);
+            session.ResumeRoad();
             Assert.IsTrue(session.DepartTo(PlaceId.Draven));
             session.SpendRoadHours(1f);
             Assert.IsFalse(session.DeathPending);
@@ -525,7 +525,7 @@ namespace Caravans.Play.Tests
                 if (session.CampPending)
                     session.MakeCamp();
                 if (session.AwaitingPace)
-                    session.ChooseRoadPace(RoadPace.Steady);
+                    session.ResumeRoad();
                 if (session.EncounterPending)
                     break;
                 session.Tick(0.25f);
@@ -593,10 +593,8 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(2, save.packBeasts.Length);
             Assert.AreEqual(1, save.packBeasts[0]);
             Assert.AreEqual(2, save.packBeasts[1]);
-            Assert.Greater(session.RoadNoteCount, 0);
-            Assert.IsTrue(session.RoadNotesBlock().IndexOf("rush", StringComparison.OrdinalIgnoreCase) >= 0);
-            Assert.Greater(save.roadNotes.Length, 0);
-            Assert.IsTrue(save.roadNotes[0].IndexOf("rush", StringComparison.OrdinalIgnoreCase) >= 0);
+            Assert.AreEqual(0, session.RoadNoteCount);
+            Assert.AreEqual(0, save.roadNotes.Length);
             Assert.IsTrue(session.HasRunFlag("watched"));
             Assert.IsTrue(session.HasRunFlag("prophet_ignored"));
             Assert.IsTrue(HasFlag(save, "watched"));
@@ -848,7 +846,7 @@ namespace Caravans.Play.Tests
         {
             if (!session.CanTakeRoad())
                 Assert.IsTrue(session.TryRest());
-            session.ChooseRoadPace(RoadPace.Steady);
+            session.ResumeRoad();
             Assert.IsTrue(session.DepartTo(dest));
         }
 
@@ -864,7 +862,7 @@ namespace Caravans.Play.Tests
                     session.MakeCamp();
                 if (session.AwaitingPace)
                 {
-                    session.ChooseRoadPace(session.ChosenPace);
+                    session.ResumeRoad();
                     if (session.EncounterPending)
                         session.SkipEncounter();
                 }

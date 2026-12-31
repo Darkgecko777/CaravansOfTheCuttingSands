@@ -346,8 +346,7 @@ namespace Caravans.Play
 
         void ApplyRushCargo(EncounterOutcome outcome)
         {
-            if (outcome == null || !IsBad(outcome.tone) || ChosenPace != RoadPace.Rush)
-                return;
+            return;
             if (stacks.Count == 0)
                 return;
             if (encounterRandom.NextDouble() >= RushChance())

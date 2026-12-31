@@ -912,8 +912,6 @@ namespace Caravans.Play
             if (!session.MapJourneyUnlocked)
                 scene += "\n\n" + session.RestEmbarkLockLine;
             cardBody.text = scene;
-            steadyButton.gameObject.SetActive(false);
-            carefulButton.gameObject.SetActive(false);
             dawnButton.gameObject.SetActive(false);
             duskButton.gameObject.SetActive(false);
             confirmPaceButton.gameObject.SetActive(false);
