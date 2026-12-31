@@ -2471,7 +2471,9 @@ namespace Caravans.Play
                 props[i].color = day;
             }
 
-            ShowArtProps(chart, chart.At(distance), distance, day);
+            // Props follow the terrain already on screen. The chart can name the next biome
+            // before the fade rebuilds the picture, and that mismatch used to hide every prop.
+            ShowArtProps(chart, SolidMix(shownTerrain), distance, day);
         }
 
         static bool HasArtProps(TravelDemoChart chart, string terrain)

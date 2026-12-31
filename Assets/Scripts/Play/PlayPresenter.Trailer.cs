@@ -1480,7 +1480,8 @@ namespace Caravans.Play
         void TrailerTavernSell()
         {
             int before = session.Coin;
-            if (!session.TryTavernSell(GoodId.DreamLotusNectar))
+            PressQuietSell(GoodId.DreamLotusNectar, null);
+            if (session.Coin <= before)
             {
                 FailTrailer("The tavern did not buy the nectar.");
                 return;

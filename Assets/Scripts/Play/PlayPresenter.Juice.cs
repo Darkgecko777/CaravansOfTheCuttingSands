@@ -44,6 +44,11 @@ namespace Caravans.Play
         Page juicePage = Page.None;
         PlazaSpot juiceSpot = PlazaSpot.Gates;
         bool juiceTraveling;
+        Vector2 quietJuiceAnchor;
+        Vector2 quietProfitAnchor;
+        float quietJuiceRiseHeld;
+        bool quietJuiceAnchorLive;
+        GoodId quietJuiceAnchorGood;
 #if UNITY_EDITOR
         float juiceHold = -1f;
 #endif
@@ -118,6 +123,7 @@ namespace Caravans.Play
 
             juicePops.Clear();
             profitLive = false;
+            quietJuiceAnchorLive = false;
             if (profitRoot != null)
                 profitRoot.gameObject.SetActive(false);
 #if UNITY_EDITOR
@@ -392,12 +398,14 @@ namespace Caravans.Play
                 if (profitQuiet)
                 {
                     RectTransform row = QuietJuiceRow(profitQuietGood);
-                    if (row != null)
+                    Vector2 right;
+                    if (row != null && HostCorner(row, 3, out right))
                     {
-                        Vector2 right;
-                        HostCorner(row, 3, out right);
+                        quietProfitAnchor = right;
                         profitRoot.anchoredPosition = new Vector2(right.x, origin.y);
                     }
+                    else if (quietJuiceAnchorLive && quietJuiceAnchorGood == profitQuietGood)
+                        profitRoot.anchoredPosition = new Vector2(quietProfitAnchor.x, origin.y);
                     else
                         profitRoot.anchoredPosition = origin;
                 }
@@ -448,16 +456,36 @@ namespace Caravans.Play
             if (quiet)
             {
                 RectTransform row = QuietJuiceRow(quietGood);
-                if (row == null)
-                    return false;
-                if (quietRows != null)
-                    LayoutRebuilder.ForceRebuildLayoutImmediate(quietRows);
-                Vector2 left;
-                if (!HostCorner(row, 0, out left))
-                    return false;
-                origin = left;
-                rise = QuietJuiceRise;
-                return true;
+                if (row != null)
+                {
+                    if (quietRows != null)
+                        LayoutRebuilder.ForceRebuildLayoutImmediate(quietRows);
+                    Vector2 left;
+                    if (HostCorner(row, 0, out left))
+                    {
+                        origin = left;
+                        rise = QuietJuiceRise;
+                        quietJuiceAnchor = left;
+                        quietJuiceRiseHeld = rise;
+                        quietJuiceAnchorLive = true;
+                        quietJuiceAnchorGood = quietGood;
+                        Vector2 right;
+                        if (HostCorner(row, 3, out right))
+                            quietProfitAnchor = right;
+                        return true;
+                    }
+                }
+
+                // The sale redraw replaces the deal row, including the empty-sheet line.
+                // Keep the last band so the coin still rises from where the sale was.
+                if (quietJuiceAnchorLive && quietJuiceAnchorGood == quietGood)
+                {
+                    origin = quietJuiceAnchor;
+                    rise = quietJuiceRiseHeld;
+                    return true;
+                }
+
+                return false;
             }
 
             if (page != Page.Market || wagonColumn == null || tradeStripFit == null)
