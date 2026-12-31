@@ -39,4 +39,6 @@ public sealed class PlaytestRecord
     public readonly HashSet<string> Mounts = new HashSet<string>();
     public readonly HashSet<string> Agents = new HashSet<string>();
     public readonly HashSet<string> Achievements = new HashSet<string>();
+    public PlaytestWatch Watch;
+    public bool TradeLoop;
 }

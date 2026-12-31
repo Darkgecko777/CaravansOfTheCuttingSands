@@ -27,6 +27,8 @@ public static class PlaytestRun
         {
             session = Open(seed);
             session.TravelConsequences = true;
+            record.Watch = new PlaytestWatch();
+            record.Watch.Begin(session);
             var bot = new PlaytestBot(style, seed);
             int lastDay = session.Day;
             int lastCoin = session.Coin;
@@ -38,6 +40,8 @@ public static class PlaytestRun
             {
                 CheckImpossible(session, record);
                 NoteSupply(session, record);
+                if (record.Watch != null)
+                    record.Watch.Observe(session);
                 if (session.EndScreenUp)
                 {
                     record.End = "ending";
@@ -49,6 +53,12 @@ public static class PlaytestRun
                 {
                     record.End = "death";
                     record.DeathCause = DeathCause(session);
+                    if (IsBroke(session))
+                    {
+                        record.End = "broke";
+                        record.DeathCause = "broke";
+                    }
+
                     break;
                 }
 
@@ -74,8 +84,17 @@ public static class PlaytestRun
                 lastMark = mark;
                 if (idle > 48)
                 {
-                    record.End = "stuck";
-                    record.DeathCause = "no legal move";
+                    if (IsBroke(session))
+                    {
+                        record.End = "broke";
+                        record.DeathCause = "broke";
+                    }
+                    else
+                    {
+                        record.End = "stuck";
+                        record.DeathCause = "no legal move";
+                    }
+
                     break;
                 }
 
@@ -94,6 +113,8 @@ public static class PlaytestRun
                     record.End = "day-limit";
             }
 
+            if (record.Watch != null)
+                record.Watch.Finish(session);
             Finish(session, record);
         }
         catch (Exception ex)
@@ -101,7 +122,11 @@ public static class PlaytestRun
             record.End = "exception";
             record.Exception = ex.GetType().Name + ": " + ex.Message;
             if (session != null)
+            {
+                if (record.Watch != null)
+                    record.Watch.Finish(session);
                 Finish(session, record);
+            }
         }
 
         return record;
@@ -205,6 +230,33 @@ public static class PlaytestRun
         }
 
         return false;
+    }
+
+    static bool IsBroke(CaravanSession session)
+    {
+        bool canFill = session.CanFillWater() || session.CanFillFood();
+        bool cargoToSell = false;
+        if (!session.Traveling)
+        {
+            for (int i = 0; i < session.CargoCount; i++)
+            {
+                if (session.CanSell(session.CargoGoodAt(i)) || session.CanTavernSell(session.CargoGoodAt(i)))
+                {
+                    cargoToSell = true;
+                    break;
+                }
+            }
+        }
+        else
+            cargoToSell = session.CargoCount > 0;
+        int water = session.BuyCost(session.Dock, GoodId.Water);
+        int food = session.BuyCost(session.Dock, GoodId.Rations);
+        int need = water;
+        if (food > 0 && (need <= 0 || food < need))
+            need = food;
+        if (need < 1)
+            need = 1;
+        return !canFill && !cargoToSell && session.Coin < need;
     }
 
     static string DeathCause(CaravanSession session)

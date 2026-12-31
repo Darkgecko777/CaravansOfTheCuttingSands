@@ -47,9 +47,12 @@ public sealed class PlaytestReport
     public void WriteSummary(bool finished, int runsPerStyle, int maxDays, string note)
     {
         var text = new StringBuilder();
-        text.AppendLine("# Playtest bots, 30 December 2026");
+        text.AppendLine("# Playtest bots v2, 30 December 2026");
         text.AppendLine();
         text.AppendLine(finished ? "The batch finished." : "The batch is still writing. This summary covers the runs finished so far.");
+        text.AppendLine();
+        WriteCompare(text);
+        WriteFindings(text);
         text.AppendLine();
         text.AppendLine("Runs recorded: " + runs.Count + ". Target per style: " + runsPerStyle + ". Day cap: " + maxDays + ".");
         text.AppendLine("Seeds are 1001-1100 greedy, 2001-2100 cautious, 3001-3100 reckless, 4001-4100 smuggler, and 5001-5100 Sarn.");
@@ -73,6 +76,7 @@ public sealed class PlaytestReport
         WriteCoverage(text);
         WriteMoney(text);
         WriteSurprises(text);
+        WriteRivals(text);
         File.WriteAllText(summaryPath, text.ToString());
     }
 
@@ -116,7 +120,7 @@ public sealed class PlaytestReport
         {
             PlaytestRecord run = runs[i];
             AddCount(ends, run.Style + " / " + run.End);
-            if (run.End == "death")
+            if (run.End == "death" || run.End == "broke")
                 AddCount(deaths, run.Style + " / " + run.DeathCause);
             if (run.RanOutFood || run.RanOutWater)
                 AddCount(empty, run.Style);
@@ -271,8 +275,6 @@ public sealed class PlaytestReport
             if (run.Impossible == "item held without being paid for")
             {
                 unpaid++;
-                text.AppendLine("- unpaid cargo " + run.Style + " seed " + run.Seed
-                    + ": event gift with no purchase price");
             }
             else
             {
@@ -287,7 +289,7 @@ public sealed class PlaytestReport
         {
             text.AppendLine();
             text.AppendLine("Stuck: " + stuck + ". Exceptions: " + thrown
-                + ". Unpaid event cargo: " + unpaid + ". Other impossible states: " + other + ".");
+                + ". Unpaid event cargo: " + unpaid + " (counted, seeds omitted). Other impossible states: " + other + ".");
         }
 
         text.AppendLine();
@@ -359,18 +361,24 @@ public sealed class PlaytestReport
         text.AppendLine();
         var lines = new List<string>();
         int deaths = 0;
+        int broke = 0;
         int endings = 0;
         int stuck = 0;
+        int dayLimit = 0;
         int recklessDeaths = 0;
         int sarnEnds = 0;
         for (int i = 0; i < runs.Count; i++)
         {
             if (runs[i].End == "death")
                 deaths++;
+            if (runs[i].End == "broke")
+                broke++;
             if (runs[i].End == "ending")
                 endings++;
             if (runs[i].End == "stuck" || runs[i].End == "exception")
                 stuck++;
+            if (runs[i].End == "day-limit")
+                dayLimit++;
             if (runs[i].Style == "reckless" && runs[i].End == "death")
                 recklessDeaths++;
             if (runs[i].Style == "sarn" && runs[i].End == "ending")
@@ -405,8 +413,8 @@ public sealed class PlaytestReport
                 maxCoin = runs[i].Coin;
         }
 
-        lines.Add("Every one of the " + runs.Count + " runs died of thirst, starvation, or both. The longest run lasted "
-            + maxDay + " days, and " + deaths + " runs ended in death.");
+        lines.Add(deaths + " of " + runs.Count + " runs died of thirst or starvation, and " + broke
+            + " ended broke. " + dayLimit + " reached the day cap. The longest run lasted " + maxDay + " days.");
         lines.Add(empty + " runs ran out of food or water. The lean thrask kit does not last ordinary roads, and heat is a common first dry-out.");
         lines.Add(endings + " runs reached the Sarn ending. Heirlooms bought: " + heirlooms
             + ". The richest purse at the end of a run was " + maxCoin + " coin.");
@@ -602,6 +610,443 @@ public sealed class PlaytestReport
         for (int i = 0; i < file.rows.Length; i++)
             ids[i] = file.rows[i] != null ? file.rows[i].id : "";
         return ids;
+    }
+
+    void WriteCompare(StringBuilder text)
+    {
+        text.AppendLine("## v1 and v2");
+        text.AppendLine();
+        text.AppendLine("| Style | v1 deaths | v2 deaths | v1 coin d10 | v2 coin d10 | v1 coin d25 | v2 coin d25 | v1 coin d50 | v2 coin d50 | v1 coin d100 | v2 coin d100 | v1 Sarn | v2 Sarn | v1 mounts | v2 mounts | v1 agents | v2 agents |");
+        text.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+        string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
+        List<V1Row> v1 = ReadV1();
+        for (int s = 0; s < styles.Length; s++)
+        {
+            string style = styles[s];
+            text.AppendLine("| " + style
+                + " | " + CountDeaths(v1, style) + " | " + CountDeathsV2(style)
+                + " | " + MedianV1(v1, style, 10) + " | " + MedianV2(style, 10)
+                + " | " + MedianV1(v1, style, 25) + " | " + MedianV2(style, 25)
+                + " | " + MedianV1(v1, style, 50) + " | " + MedianV2(style, 50)
+                + " | " + MedianV1(v1, style, 100) + " | " + MedianV2(style, 100)
+                + " | " + CountEnding(v1, style) + " | " + CountEndingV2(style)
+                + " | " + CountMounts(v1, style) + " | " + CountMountsV2(style)
+                + " | " + CountAgents(v1, style) + " | " + CountAgentsV2(style)
+                + " |");
+        }
+
+        text.AppendLine();
+    }
+
+    void WriteFindings(StringBuilder text)
+    {
+        text.AppendLine("## Findings about the game");
+        text.AppendLine();
+        var profits = new List<int>();
+        int sold = 0;
+        int loss = 0;
+        float rise = 0f;
+        int riseN = 0;
+        var lean = new Dictionary<string, int>();
+        var events = new Dictionary<string, int>();
+        for (int i = 0; i < runs.Count; i++)
+        {
+            PlaytestWatch watch = runs[i].Watch;
+            if (watch != null)
+            {
+                for (int p = 0; p < watch.TradeProfits.Count; p++)
+                    profits.Add(watch.TradeProfits[p]);
+                sold += watch.SoldUnits;
+                loss += watch.SoldAtLoss;
+                for (int r = 0; r < watch.PriceRises.Count; r++)
+                {
+                    rise += watch.PriceRises[r];
+                    riseN++;
+                }
+
+                for (int d = 0; d < watch.FullLeanDry.Count; d++)
+                    AddCount(lean, watch.FullLeanDry[d]);
+            }
+
+            CountSet(events, runs[i].Events);
+        }
+
+        profits.Sort();
+        string profitText = profits.Count == 0 ? "no closed trades" : Percentile(profits, 0.5f).ToString(CultureInfo.InvariantCulture);
+        string lossText = sold == 0 ? "no bought units sold" : (100f * loss / sold).ToString("0.0", CultureInfo.InvariantCulture) + "%";
+        string riseText = riseN == 0 ? "no second unit quoted" : (rise / riseN).ToString("0.00", CultureInfo.InvariantCulture);
+        text.AppendLine("- Median profit per trade leg: " + profitText + " coin.");
+        text.AppendLine("- Bought units sold at a loss: " + lossText + " (" + loss + " of " + sold + ").");
+        text.AppendLine("- Average price rise per unit bought: " + riseText + " coin.");
+        text.AppendLine("- Legs where a full lean kit ran dry:");
+        if (lean.Count == 0)
+            text.AppendLine("  - none");
+        else
+        {
+            var ordered = new List<KeyValuePair<string, int>>(lean);
+            ordered.Sort((a, b) => b.Value.CompareTo(a.Value));
+            int shown = 0;
+            for (int i = 0; i < ordered.Count && shown < 12; i++)
+            {
+                text.AppendLine("  - " + ordered[i].Key + ": " + ordered[i].Value);
+                shown++;
+            }
+        }
+
+        text.AppendLine("- Overrepresented events, with weights:");
+        Dictionary<string, float> weights = EventWeights();
+        var hot = new List<KeyValuePair<string, int>>(events);
+        hot.Sort((a, b) => b.Value.CompareTo(a.Value));
+        int listed = 0;
+        for (int i = 0; i < hot.Count && listed < 8; i++)
+        {
+            if (hot[i].Value * 5 < runs.Count)
+                continue;
+            float weight;
+            weights.TryGetValue(hot[i].Key, out weight);
+            text.AppendLine("  - " + hot[i].Key + " appeared in " + hot[i].Value + " of " + runs.Count
+                + " runs, weight " + weight.ToString("0.0", CultureInfo.InvariantCulture) + ".");
+            listed++;
+        }
+
+        if (listed == 0)
+            text.AppendLine("  - none above one run in five.");
+        text.AppendLine();
+    }
+
+    void WriteRivals(StringBuilder text)
+    {
+        text.AppendLine("## Rivals");
+        text.AppendLine();
+        int units = 0;
+        int days = 0;
+        int hits = 0;
+        int chances = 0;
+        int buyNever = 0;
+        int floodNever = 0;
+        var goods = new Dictionary<string, int>();
+        var buyout = new List<int>();
+        var flood = new List<int>();
+        var gaps = new List<int>();
+        for (int i = 0; i < runs.Count; i++)
+        {
+            PlaytestWatch watch = runs[i].Watch;
+            if (watch == null)
+                continue;
+            units += watch.RivalUnits;
+            days += Math.Max(1, watch.DaysSeen);
+            hits += watch.CompeteHits;
+            chances += watch.CompeteChances;
+            buyNever += watch.BuyoutNever;
+            floodNever += watch.FloodNever;
+            foreach (KeyValuePair<string, int> pair in watch.RivalGoods)
+            {
+                int have;
+                goods.TryGetValue(pair.Key, out have);
+                goods[pair.Key] = have + pair.Value;
+            }
+
+            for (int d = 0; d < watch.BuyoutDays.Count; d++)
+                buyout.Add(watch.BuyoutDays[d]);
+            for (int d = 0; d < watch.FloodDays.Count; d++)
+                flood.Add(watch.FloodDays[d]);
+            for (int g = 0; g < watch.NeighborGaps.Count; g++)
+                gaps.Add(watch.NeighborGaps[g]);
+        }
+
+        float perDay = days == 0 ? 0f : units / (float)days;
+        text.AppendLine("Units moved by rivals per day across the map: " + perDay.ToString("0.00", CultureInfo.InvariantCulture)
+            + " (" + units + " units over " + days + " run-days).");
+        text.AppendLine();
+        text.AppendLine("Top goods rivals move:");
+        text.AppendLine();
+        var top = new List<KeyValuePair<string, int>>(goods);
+        top.Sort((a, b) => b.Value.CompareTo(a.Value));
+        if (top.Count == 0)
+            text.AppendLine("- none");
+        for (int i = 0; i < top.Count && i < 8; i++)
+            text.AppendLine("- " + top[i].Key + ": " + top[i].Value);
+        text.AppendLine();
+        buyout.Sort();
+        flood.Sort();
+        gaps.Sort();
+        text.AppendLine("After a player buy, days until that shelf is back to its pre-buy stock: median "
+            + DayPct(buyout, 0.5f) + ", 90th percentile " + DayPct(buyout, 0.9f)
+            + ". Recovered waits: " + buyout.Count + ". Never recovered: " + buyNever + ".");
+        text.AppendLine("After a player sale, days until that shelf is back to its pre-sale stock: median "
+            + DayPct(flood, 0.5f) + ", 90th percentile " + DayPct(flood, 0.9f)
+            + ". Recovered waits: " + flood.Count + ". Never recovered: " + floodNever + ".");
+        text.AppendLine("Buy-price gap for the same good between neighbouring towns: median "
+            + DayPct(gaps, 0.5f) + " coin, 90th percentile " + DayPct(gaps, 0.9f) + " coin.");
+        string compete = chances == 0 ? "no player buys" : (100f * hits / chances).ToString("0.0", CultureInfo.InvariantCulture) + "%";
+        text.AppendLine("A rival bought the same good at the same town on the same day as the bot: "
+            + compete + " (" + hits + " of " + chances + " player buys).");
+        text.AppendLine();
+        text.AppendLine("Rival settings currently in use:");
+        text.AppendLine();
+        RivalMaster[] masters = GameConfig.Rivals != null ? GameConfig.Rivals.masters : null;
+        int count = masters == null ? 0 : masters.Length;
+        text.AppendLine("- count: " + count + " (`data/config/rivals.json` `masters`)");
+        text.AppendLine("- hop limit: " + (GameConfig.Rivals != null ? GameConfig.Rivals.hopLimit : 0)
+            + " (`data/config/rivals.json` `hopLimit`, read as `EconomyRates.NpcHopLimit`)");
+        text.AppendLine("- cargo: " + EconomyRates.WagonSpace + " slots and " + EconomyRates.WagonWeight
+            + " weight (`data/config/travel.json` `wagonSpace` and `wagonWeight`, read as `EconomyRates.WagonSpace` and `EconomyRates.WagonWeight`)");
+        text.AppendLine("- decision rule: `CaravanSession.Plan` picks a destination within the hop limit with the best profit per trip hour; `FillLoad` buys profitable units until the rival cap; `SellCargo` sells on arrival; `UnitProfit` uses `BuyPaid` and `Net` with the merchant spread");
+        text.AppendLine("- speed: rivals use `RoadGraph.Hours` with no weather stretch (`CaravanSession.StepNpc`); a sea opening uses `seaHourFloor` in `data/config/travel.json`");
+        text.AppendLine();
+    }
+
+    static string DayPct(List<int> sorted, float p)
+    {
+        if (sorted.Count == 0)
+            return "none";
+        return Percentile(sorted, p).ToString(CultureInfo.InvariantCulture);
+    }
+
+    sealed class V1Row
+    {
+        public string Style;
+        public int Seed;
+        public string End;
+        public int Day;
+        public int Coin;
+        public int Mount;
+        public int Agent;
+        public readonly Dictionary<int, int> CoinOnDay = new Dictionary<int, int>();
+    }
+
+    static List<V1Row> ReadV1()
+    {
+        var rows = new List<V1Row>();
+        string folder = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "Reports", "Playtest_Dec30"));
+        string runsFile = Path.Combine(folder, "runs.csv");
+        string timeFile = Path.Combine(folder, "timeline.csv");
+        if (!File.Exists(runsFile))
+            return rows;
+        string[] lines = File.ReadAllLines(runsFile);
+        for (int i = 1; i < lines.Length; i++)
+        {
+            string[] parts = SplitCsv(lines[i]);
+            if (parts.Length < 6)
+                continue;
+            var row = new V1Row();
+            row.Style = parts[0];
+            int.TryParse(parts[1], out row.Seed);
+            row.End = parts[2];
+            int.TryParse(parts[4], out row.Day);
+            int.TryParse(parts[5], out row.Coin);
+            if (parts.Length > 23)
+                int.TryParse(parts[23], out row.Mount);
+            if (parts.Length > 24)
+                int.TryParse(parts[24], out row.Agent);
+            rows.Add(row);
+        }
+
+        if (!File.Exists(timeFile))
+            return rows;
+        string[] times = File.ReadAllLines(timeFile);
+        for (int i = 1; i < times.Length; i++)
+        {
+            string[] parts = SplitCsv(times[i]);
+            int day;
+            int coin;
+            int seed;
+            if (parts.Length < 4 || !int.TryParse(parts[1], out seed) || !int.TryParse(parts[2], out day) || !int.TryParse(parts[3], out coin))
+                continue;
+            V1Row row = FindV1(rows, parts[0], seed);
+            if (row == null)
+                continue;
+            row.CoinOnDay[day] = coin;
+        }
+
+        return rows;
+    }
+
+    static V1Row FindV1(List<V1Row> rows, string style, int seed)
+    {
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].Style == style && rows[i].Seed == seed)
+                return rows[i];
+        }
+
+        return null;
+    }
+
+    static string[] SplitCsv(string line)
+    {
+        return line.Split(',');
+    }
+
+    static int CountDeaths(List<V1Row> rows, string style)
+    {
+        int n = 0;
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].Style == style && rows[i].End == "death")
+                n++;
+        }
+
+        return n;
+    }
+
+    int CountDeathsV2(string style)
+    {
+        int n = 0;
+        for (int i = 0; i < runs.Count; i++)
+        {
+            if (runs[i].Style == style && runs[i].End == "death")
+                n++;
+        }
+
+        return n;
+    }
+
+    static string MedianV1(List<V1Row> rows, string style, int day)
+    {
+        var coins = new List<int>();
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].Style != style || rows[i].Day < day)
+                continue;
+            int coin = rows[i].Coin;
+            int bestDay = -1;
+            foreach (KeyValuePair<int, int> pair in rows[i].CoinOnDay)
+            {
+                if (pair.Key > 0 && pair.Key <= day && pair.Key >= bestDay)
+                {
+                    bestDay = pair.Key;
+                    coin = pair.Value;
+                }
+            }
+
+            coins.Add(coin);
+        }
+
+        if (coins.Count == 0)
+            return "none";
+        coins.Sort();
+        return Percentile(coins, 0.5f).ToString(CultureInfo.InvariantCulture);
+    }
+
+    string MedianV2(string style, int day)
+    {
+        List<int> coins = CoinsOnDay(style, day);
+        if (coins.Count == 0)
+            return "none";
+        coins.Sort();
+        return Percentile(coins, 0.5f).ToString(CultureInfo.InvariantCulture);
+    }
+
+    static int CountEnding(List<V1Row> rows, string style)
+    {
+        int n = 0;
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].Style == style && rows[i].End == "ending")
+                n++;
+        }
+
+        return n;
+    }
+
+    int CountEndingV2(string style)
+    {
+        int n = 0;
+        for (int i = 0; i < runs.Count; i++)
+        {
+            if (runs[i].Style == style && runs[i].End == "ending")
+                n++;
+        }
+
+        return n;
+    }
+
+    static int CountMounts(List<V1Row> rows, string style)
+    {
+        int n = 0;
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].Style == style && rows[i].Mount > 0)
+                n++;
+        }
+
+        return n;
+    }
+
+    int CountMountsV2(string style)
+    {
+        int n = 0;
+        for (int i = 0; i < runs.Count; i++)
+        {
+            if (runs[i].Style == style && runs[i].MountCoin > 0)
+                n++;
+        }
+
+        return n;
+    }
+
+    static int CountAgents(List<V1Row> rows, string style)
+    {
+        int n = 0;
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].Style == style && rows[i].Agent > 0)
+                n++;
+        }
+
+        return n;
+    }
+
+    int CountAgentsV2(string style)
+    {
+        int n = 0;
+        for (int i = 0; i < runs.Count; i++)
+        {
+            if (runs[i].Style == style && runs[i].AgentCoin > 0)
+                n++;
+        }
+
+        return n;
+    }
+
+    static Dictionary<string, float> EventWeights()
+    {
+        var map = new Dictionary<string, float>();
+        string path = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "data", "config", "travel_events.json"));
+        if (!File.Exists(path))
+            return map;
+        string json = File.ReadAllText(path);
+        int at = 0;
+        while (true)
+        {
+            int found = json.IndexOf("\"id\": \"", at, StringComparison.Ordinal);
+            if (found < 0)
+                break;
+            int start = found + 7;
+            int end = json.IndexOf('"', start);
+            if (end < 0)
+                break;
+            string id = json.Substring(start, end - start);
+            int next = json.IndexOf("\"id\": \"", end, StringComparison.Ordinal);
+            int weightAt = json.IndexOf("\"weight\":", end, StringComparison.Ordinal);
+            if (weightAt >= 0 && (next < 0 || weightAt < next))
+            {
+                int num = weightAt + 9;
+                while (num < json.Length && (json[num] == ' ' || json[num] == '\t'))
+                    num++;
+                int stop = num;
+                while (stop < json.Length && (char.IsDigit(json[stop]) || json[stop] == '.'))
+                    stop++;
+                float weight;
+                if (float.TryParse(json.Substring(num, stop - num), NumberStyles.Float, CultureInfo.InvariantCulture, out weight))
+                    map[id] = weight;
+            }
+
+            at = end + 1;
+        }
+
+        return map;
     }
 
     static string RunLine(PlaytestRecord run)

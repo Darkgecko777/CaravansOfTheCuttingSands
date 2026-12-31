@@ -1,0 +1,334 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using Caravans.Play;
+
+// Observes one playtest run: trades, lean-kit dry-outs, and rival shelf work.
+public sealed class PlaytestWatch
+{
+    static readonly MethodInfo NpcDockMethod = typeof(CaravanSession).GetMethod(
+        "NpcDock", BindingFlags.Instance | BindingFlags.NonPublic);
+
+    readonly int[,] openStock = new int[WorldIds.PlaceCount, WorldIds.GoodCount];
+    readonly int[,] lastStock = new int[WorldIds.PlaceCount, WorldIds.GoodCount];
+    readonly int[] npcCargo = new int[16 * WorldIds.GoodCount];
+    readonly bool[] npcTraveling = new bool[16];
+    readonly PlaceId[] npcPlace = new PlaceId[16];
+    readonly List<ShelfWait> waits = new List<ShelfWait>();
+    readonly List<int> buyoutDays = new List<int>();
+    readonly List<int> floodDays = new List<int>();
+    readonly List<int> neighborGaps = new List<int>();
+    readonly Dictionary<string, int> rivalGoods = new Dictionary<string, int>();
+    readonly List<RivalBuy> rivalBuys = new List<RivalBuy>();
+    readonly List<float> priceRises = new List<float>();
+    readonly List<int> tradeProfits = new List<int>();
+    readonly List<OpenBuy> openBuys = new List<OpenBuy>();
+    int boughtUnits;
+    int soldUnits;
+    int soldAtLoss;
+    int rivalUnits;
+    int competeHits;
+    int competeChances;
+    int lastDay = -1;
+    int daysSeen;
+    bool started;
+    bool leanFullDepart;
+    string leanLeg;
+    int leanDepartDay;
+
+    struct ShelfWait
+    {
+        public PlaceId Place;
+        public GoodId Good;
+        public int Target;
+        public int StartDay;
+        public bool Flood;
+    }
+
+    struct RivalBuy
+    {
+        public int Day;
+        public PlaceId Place;
+        public GoodId Good;
+    }
+
+    struct OpenBuy
+    {
+        public GoodId Good;
+        public int Cost;
+        public PlaceId Town;
+    }
+
+    public int BoughtUnits { get { return boughtUnits; } }
+    public int SoldUnits { get { return soldUnits; } }
+    public int SoldAtLoss { get { return soldAtLoss; } }
+    public int RivalUnits { get { return rivalUnits; } }
+    public int CompeteHits { get { return competeHits; } }
+    public int CompeteChances { get { return competeChances; } }
+    public int DaysSeen { get { return daysSeen; } }
+    public int BuyoutNever { get; private set; }
+    public int FloodNever { get; private set; }
+    public IList<int> BuyoutDays { get { return buyoutDays; } }
+    public IList<int> FloodDays { get { return floodDays; } }
+    public IList<int> NeighborGaps { get { return neighborGaps; } }
+    public IList<float> PriceRises { get { return priceRises; } }
+    public IList<int> TradeProfits { get { return tradeProfits; } }
+    public Dictionary<string, int> RivalGoods { get { return rivalGoods; } }
+    public readonly List<string> FullLeanDry = new List<string>();
+
+    public void Begin(CaravanSession session)
+    {
+        started = true;
+        lastDay = session.Day;
+        daysSeen = 1;
+        SnapshotShelves(session, true);
+        SnapshotNpcs(session);
+        SampleGaps(session);
+    }
+
+    public void Observe(CaravanSession session)
+    {
+        if (!started)
+            Begin(session);
+        NoteNpcTrades(session);
+        NoteShelfMoves(session);
+        if (session.Day != lastDay)
+        {
+            daysSeen += Math.Max(1, session.Day - lastDay);
+            lastDay = session.Day;
+            SampleGaps(session);
+            CheckWaits(session);
+        }
+
+        if (leanFullDepart && session.Traveling
+            && session.WaterLitres <= 0.0001f && session.CargoOf(GoodId.Water) == 0)
+            NoteLeanDry(session, "water");
+        if (leanFullDepart && session.Traveling
+            && session.RationKg <= 0.0001f && session.CargoOf(GoodId.Rations) == 0)
+            NoteLeanDry(session, "food");
+        if (!session.Traveling)
+            leanFullDepart = false;
+    }
+
+    public void NoteDepart(CaravanSession session, PlaceId dest)
+    {
+        bool lean = string.IsNullOrEmpty(session.StableId) || session.StableId == "thrask_1";
+        bool full = session.WaterLitres >= session.KitWaterCapacity - 0.05f
+            && session.RationKg >= session.KitRationCapacity - 0.05f;
+        leanFullDepart = lean && full;
+        leanLeg = CaravanSession.PlaceName(session.Dock) + "-" + CaravanSession.PlaceName(dest);
+        leanDepartDay = session.Day;
+    }
+
+    public void NotePlayerBuy(CaravanSession session, GoodId good, int cost, int stockBefore)
+    {
+        boughtUnits++;
+        openBuys.Add(new OpenBuy { Good = good, Cost = cost, Town = session.Dock });
+        int stockAfter = session.StockOf(session.Dock, good);
+        if (stockAfter < stockBefore)
+            StartWait(session.Dock, good, stockBefore, session.Day, false);
+        int next = session.StockOf(session.Dock, good) > 0 ? session.BuyCost(session.Dock, good) : -1;
+        if (next > 0)
+            priceRises.Add(next - cost);
+        NoteCompetition(session, good);
+    }
+
+    public void NotePlayerSell(CaravanSession session, GoodId good, int proceeds, int stockBefore)
+    {
+        soldUnits++;
+        int basis = TakeBuy(good);
+        if (basis >= 0)
+        {
+            tradeProfits.Add(proceeds - basis);
+            if (proceeds < basis)
+                soldAtLoss++;
+        }
+
+        int stockAfter = session.StockOf(session.Dock, good);
+        if (stockAfter > stockBefore)
+            StartWait(session.Dock, good, stockBefore, session.Day, true);
+    }
+
+    public void Finish(CaravanSession session)
+    {
+        Observe(session);
+        CheckWaits(session);
+        for (int i = 0; i < waits.Count; i++)
+        {
+            if (waits[i].Flood)
+                FloodNever++;
+            else
+                BuyoutNever++;
+        }
+
+        waits.Clear();
+    }
+
+    void NoteLeanDry(CaravanSession session, string kind)
+    {
+        string line = kind + " on " + leanLeg + " / " + session.LegWeather + " day " + leanDepartDay;
+        if (!FullLeanDry.Contains(line))
+            FullLeanDry.Add(line);
+    }
+
+    int TakeBuy(GoodId good)
+    {
+        for (int i = 0; i < openBuys.Count; i++)
+        {
+            if (openBuys[i].Good != good)
+                continue;
+            int cost = openBuys[i].Cost;
+            openBuys.RemoveAt(i);
+            return cost;
+        }
+
+        return -1;
+    }
+
+    void StartWait(PlaceId place, GoodId good, int target, int day, bool flood)
+    {
+        waits.Add(new ShelfWait
+        {
+            Place = place,
+            Good = good,
+            Target = target,
+            StartDay = day,
+            Flood = flood
+        });
+    }
+
+    void CheckWaits(CaravanSession session)
+    {
+        for (int i = waits.Count - 1; i >= 0; i--)
+        {
+            ShelfWait wait = waits[i];
+            int stock = session.StockOf(wait.Place, wait.Good);
+            bool done = wait.Flood ? stock <= wait.Target : stock >= wait.Target;
+            if (!done)
+                continue;
+            int days = session.Day - wait.StartDay;
+            if (days < 0)
+                days = 0;
+            if (wait.Flood)
+                floodDays.Add(days);
+            else
+                buyoutDays.Add(days);
+            waits.RemoveAt(i);
+        }
+    }
+
+    void SnapshotShelves(CaravanSession session, bool opening)
+    {
+        for (int p = 0; p < WorldIds.PlaceCount; p++)
+        {
+            for (int g = 0; g < WorldIds.GoodCount; g++)
+            {
+                int stock = session.StockOf((PlaceId)p, (GoodId)g);
+                lastStock[p, g] = stock;
+                if (opening)
+                    openStock[p, g] = stock;
+            }
+        }
+    }
+
+    void NoteShelfMoves(CaravanSession session)
+    {
+        for (int p = 0; p < WorldIds.PlaceCount; p++)
+        {
+            for (int g = 0; g < WorldIds.GoodCount; g++)
+                lastStock[p, g] = session.StockOf((PlaceId)p, (GoodId)g);
+        }
+    }
+
+    void SnapshotNpcs(CaravanSession session)
+    {
+        int n = Math.Min(session.NpcCount, 16);
+        for (int i = 0; i < n; i++)
+        {
+            npcTraveling[i] = session.NpcTraveling(i);
+            npcPlace[i] = DockOf(session, i);
+            for (int g = 0; g < WorldIds.GoodCount; g++)
+                npcCargo[i * WorldIds.GoodCount + g] = session.NpcCargoOf(i, (GoodId)g);
+        }
+    }
+
+    void NoteNpcTrades(CaravanSession session)
+    {
+        int n = Math.Min(session.NpcCount, 16);
+        for (int i = 0; i < n; i++)
+        {
+            PlaceId place = DockOf(session, i);
+            bool traveling = session.NpcTraveling(i);
+            for (int g = 0; g < WorldIds.GoodCount; g++)
+            {
+                int now = session.NpcCargoOf(i, (GoodId)g);
+                int was = npcCargo[i * WorldIds.GoodCount + g];
+                if (now > was)
+                {
+                    int gained = now - was;
+                    rivalUnits += gained;
+                    string name = CaravanSession.GoodName((GoodId)g);
+                    int have;
+                    rivalGoods.TryGetValue(name, out have);
+                    rivalGoods[name] = have + gained;
+                    rivalBuys.Add(new RivalBuy { Day = session.Day, Place = place, Good = (GoodId)g });
+                }
+
+                npcCargo[i * WorldIds.GoodCount + g] = now;
+            }
+
+            npcTraveling[i] = traveling;
+            npcPlace[i] = place;
+        }
+    }
+
+    void NoteCompetition(CaravanSession session, GoodId good)
+    {
+        competeChances++;
+        for (int i = 0; i < rivalBuys.Count; i++)
+        {
+            RivalBuy buy = rivalBuys[i];
+            if (buy.Day == session.Day && buy.Place == session.Dock && buy.Good == good)
+            {
+                competeHits++;
+                return;
+            }
+        }
+    }
+
+    void SampleGaps(CaravanSession session)
+    {
+        for (int p = 0; p < WorldIds.PlaceCount; p++)
+        {
+            PlaceId a = (PlaceId)p;
+            IReadOnlyList<PlaceId> roads = RoadGraph.Neighbors(a);
+            for (int n = 0; n < roads.Count; n++)
+            {
+                PlaceId b = roads[n];
+                if ((int)b <= p)
+                    continue;
+                for (int g = 0; g < WorldIds.GoodCount; g++)
+                {
+                    GoodId good = (GoodId)g;
+                    if (good == GoodId.Rations)
+                        continue;
+                    if (!EconomyCatalog.Buys(a, good) && good != GoodId.Water && good != GoodId.SeaWater)
+                        continue;
+                    int left = session.BuyCost(a, good);
+                    int right = session.BuyCost(b, good);
+                    if (left <= 0 || right <= 0)
+                        continue;
+                    neighborGaps.Add(Math.Abs(left - right));
+                }
+            }
+        }
+    }
+
+    static PlaceId DockOf(CaravanSession session, int index)
+    {
+        if (NpcDockMethod == null)
+            return session.Dock;
+        object value = NpcDockMethod.Invoke(session, new object[] { index });
+        return value is PlaceId ? (PlaceId)value : session.Dock;
+    }
+}
