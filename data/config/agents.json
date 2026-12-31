@@ -5,6 +5,6 @@
   "smugglerWage": 10,
   "survivalistHire": 500,
   "survivalistWage": 8,
-  "hagglerSpread": 0.10,
+  "hagglerSpread": 0.05,
   "rushCargoLossChance": 0.25
 }

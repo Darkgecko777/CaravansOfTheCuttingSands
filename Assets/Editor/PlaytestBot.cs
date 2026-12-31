@@ -22,6 +22,7 @@ public sealed class PlaytestBot
     readonly bool[] boughtHere = new bool[WorldIds.GoodCount];
     readonly bool[] soldHere = new bool[WorldIds.GoodCount];
     PlaceId tradeDock;
+    PlaceId plannedDest;
     int townActs;
     bool restedThisVisit;
 
@@ -108,6 +109,7 @@ public sealed class PlaytestBot
         if (tradeDock != session.Dock)
         {
             tradeDock = session.Dock;
+            plannedDest = session.Dock;
             townActs = 0;
             restedThisVisit = false;
             for (int i = 0; i < boughtHere.Length; i++)
@@ -120,6 +122,7 @@ public sealed class PlaytestBot
         townActs++;
         NoteTown(session, session.Dock);
         record.Towns.Add(CaravanSession.PlaceName(session.Dock));
+        PlanDestination(session);
         if (townActs > 36)
         {
             if (NeedFill(session) && (session.CanFillWater() || session.CanFillFood()))
@@ -146,9 +149,12 @@ public sealed class PlaytestBot
                 return true;
         }
 
+        PlanDestination(session);
         if (SellUnwanted(session, record))
             return true;
         if (SellTavern(session, record))
+            return true;
+        if (ScoutPlannedDest(session))
             return true;
         if (BuyGoods(session, record))
             return true;
@@ -271,7 +277,7 @@ public sealed class PlaytestBot
         for (int i = 0; i < session.CargoCount; i++)
         {
             GoodId good = session.CargoGoodAt(i);
-            if (good == GoodId.Water || good == GoodId.Rations || good == GoodId.SeaWater)
+            if (good == GoodId.Water || good == GoodId.Rations)
                 continue;
             if (EconomyCatalog.IsContraband(session.Dock, good))
                 continue;
@@ -280,7 +286,9 @@ public sealed class PlaytestBot
             if (boughtHere[(int)good] && !ShouldSellForFill(session) && session.Coin >= TwoFullRefills(session))
                 continue;
             int here = session.SellValue(session.Dock, good);
-            int known = KnownSale(session, good);
+            int known = DestSale(session, plannedDest, good);
+            if (known < 0)
+                known = KnownSale(session, good);
             if (known > here && !ShouldSellForFill(session) && session.Coin >= TwoFullRefills(session))
                 continue;
             bool dump = (CargoTight(session) && !boughtHere[(int)good])
@@ -296,6 +304,7 @@ public sealed class PlaytestBot
                 return true;
             int stockBefore = session.StockOf(session.Dock, good);
             int before = session.Coin;
+            bool hadBuyLow = session.AchievementUnlocked(RunAchievements.BuyLow);
             if (!session.TrySell(good))
                 continue;
             int gained = session.Coin - before;
@@ -304,6 +313,8 @@ public sealed class PlaytestBot
             soldHere[(int)good] = true;
             if (gained > 0)
                 record.TradeLoop = true;
+            if (!hadBuyLow && session.AchievementUnlocked(RunAchievements.BuyLow))
+                record.BuyLowMarket = true;
             if (record.Watch != null)
                 record.Watch.NotePlayerSell(session, good, gained, stockBefore);
             NoteHaggleSave(session, record);
@@ -322,6 +333,7 @@ public sealed class PlaytestBot
                 continue;
             int stockBefore = session.StockOf(session.Dock, good);
             int before = session.Coin;
+            bool hadBuyLow = session.AchievementUnlocked(RunAchievements.BuyLow);
             if (!session.TryTavernSell(good))
                 continue;
             int gained = session.Coin - before;
@@ -329,6 +341,8 @@ public sealed class PlaytestBot
             record.Goods.Add(CaravanSession.GoodName(good));
             if (gained > 0)
                 record.TradeLoop = true;
+            if (!hadBuyLow && session.AchievementUnlocked(RunAchievements.BuyLow))
+                record.BuyLowTavern = true;
             if (record.Watch != null)
                 record.Watch.NotePlayerSell(session, good, gained, stockBefore);
             return true;
@@ -337,9 +351,32 @@ public sealed class PlaytestBot
         return false;
     }
 
+    void PlanDestination(CaravanSession session)
+    {
+        plannedDest = PickRoad(session);
+        if (plannedDest == session.Dock)
+            plannedDest = ShortestRoad(session);
+    }
+
+    bool ScoutPlannedDest(CaravanSession session)
+    {
+        if (plannedDest == session.Dock || session.HasPriceMemory(plannedDest))
+            return false;
+        if (!WantScout(session))
+            return false;
+        if (!session.CanScoutMarket(plannedDest) || !session.TryScoutMarket(plannedDest))
+            return false;
+        NoteTown(session, plannedDest);
+        return true;
+    }
+
     bool BuyGoods(CaravanSession session, PlaytestRecord record)
     {
         if (style == Style.Sarn && session.OwnedMapPieces < 5 && record.TradeLoop)
+            return false;
+        if (plannedDest == session.Dock)
+            PlanDestination(session);
+        if (plannedDest == session.Dock)
             return false;
 
         GoodId pick = GoodId.ShimmersteelJars;
@@ -348,9 +385,9 @@ public sealed class PlaytestBot
         for (int i = 0; i < WorldIds.GoodCount; i++)
         {
             GoodId good = (GoodId)i;
-            if (good == GoodId.Rations || good == GoodId.Water || good == GoodId.SeaWater)
+            if (good == GoodId.Rations || good == GoodId.Water)
                 continue;
-            if (boughtHere[(int)good] || soldHere[(int)good])
+            if (soldHere[(int)good])
                 continue;
             if (!session.CanBuy(good))
                 continue;
@@ -394,10 +431,10 @@ public sealed class PlaytestBot
         int buy = session.DealBuy(good);
         if (buy <= 0)
             return 0;
-        int sale = ExpectedSale(session, good);
+        int sale = DestSale(session, plannedDest, good);
         if (style == Style.Smuggler && LegalSource(session.Dock, good))
         {
-            int tavern = KnownTavernPay(session, good);
+            int tavern = DestTavernPay(session, plannedDest, good);
             if (tavern > sale)
                 sale = tavern;
         }
@@ -409,25 +446,30 @@ public sealed class PlaytestBot
         return sale - buy;
     }
 
-    int ExpectedSale(CaravanSession session, GoodId good)
+    int DestSale(CaravanSession session, PlaceId dest, GoodId good)
     {
-        int best = -1;
-        for (int i = 0; i < WorldIds.PlaceCount; i++)
+        if (dest == session.Dock)
+            return -1;
+        if (good == GoodId.SeaWater)
         {
-            PlaceId town = (PlaceId)i;
-            if (town == session.Dock || !session.HasPriceMemory(town))
-                continue;
-            int hops = RoadGraph.Hops(session.Dock, town);
-            if (hops <= 0 || hops >= 99)
-                continue;
-            if (!EconomyCatalog.Buys(town, good) || EconomyCatalog.IsContraband(town, good))
-                continue;
-            int sell = session.ShownSell(town, good);
-            if (sell > best)
-                best = sell;
+            if (!EconomyCatalog.Buys(dest, GoodId.SeaWater))
+                return -1;
         }
+        else if (!EconomyCatalog.Buys(dest, good) || EconomyCatalog.IsContraband(dest, good))
+            return -1;
+        if (!session.HasPriceMemory(dest) && dest != session.Dock)
+            return -1;
+        int sell = session.ShownSell(dest, good == GoodId.SeaWater ? GoodId.Water : good);
+        if (sell < 0 && good == GoodId.SeaWater)
+            sell = session.ShownSell(dest, GoodId.SeaWater);
+        return sell;
+    }
 
-        return best;
+    int DestTavernPay(CaravanSession session, PlaceId dest, GoodId good)
+    {
+        if (!EconomyCatalog.IsContraband(dest, good))
+            return -1;
+        return KnownTavernPay(session, good);
     }
 
     bool BuyHeirloom(CaravanSession session, PlaytestRecord record)
@@ -570,7 +612,7 @@ public sealed class PlaytestBot
             return session.TryStartGateRoad();
         }
 
-        PlaceId dest = PickRoad(session);
+        PlaceId dest = plannedDest != session.Dock ? plannedDest : PickRoad(session);
         if (dest == session.Dock)
             return false;
         if (FarSea(dest) && seenTown[(int)dest] && !CarriesSaleFor(session, dest))
@@ -848,6 +890,7 @@ public sealed class PlaytestBot
             return false;
         int stockBefore = session.StockOf(session.Dock, pick);
         int before = session.Coin;
+        bool hadBuyLow = session.AchievementUnlocked(RunAchievements.BuyLow);
         if (!session.TrySell(pick))
             return false;
         int gained = session.Coin - before;
@@ -856,6 +899,8 @@ public sealed class PlaytestBot
         soldHere[(int)pick] = true;
         if (gained > 0)
             record.TradeLoop = true;
+        if (!hadBuyLow && session.AchievementUnlocked(RunAchievements.BuyLow))
+            record.BuyLowMarket = true;
         if (record.Watch != null)
             record.Watch.NotePlayerSell(session, pick, gained, stockBefore);
         return true;
@@ -932,8 +977,15 @@ public sealed class PlaytestBot
         for (int i = 0; i < session.CargoCount; i++)
         {
             GoodId good = session.CargoGoodAt(i);
-            if (good == GoodId.Water || good == GoodId.Rations || good == GoodId.SeaWater)
+            if (good == GoodId.Water || good == GoodId.Rations)
                 continue;
+            if (good == GoodId.SeaWater)
+            {
+                if (EconomyCatalog.Buys(place, GoodId.SeaWater))
+                    return true;
+                continue;
+            }
+
             if (EconomyCatalog.Buys(place, good) && !EconomyCatalog.IsContraband(place, good))
                 return true;
         }

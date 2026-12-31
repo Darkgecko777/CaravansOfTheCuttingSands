@@ -21,6 +21,11 @@ public sealed class PlaytestWatch
     readonly List<int> floodDays = new List<int>();
     readonly List<int> neighborGaps = new List<int>();
     readonly Dictionary<string, int> rivalGoods = new Dictionary<string, int>();
+    readonly Dictionary<string, int> playerGoods = new Dictionary<string, int>();
+    readonly List<int> loadDistinct = new List<int>();
+    readonly List<int>[] waterSells = NewTownLists();
+    int seaWaterBought;
+    int seaWaterSold;
     readonly List<RivalBuy> rivalBuys = new List<RivalBuy>();
     readonly List<float> priceRises = new List<float>();
     readonly List<int> tradeProfits = new List<int>();
@@ -82,6 +87,11 @@ public sealed class PlaytestWatch
     public IList<float> PriceRises { get { return priceRises; } }
     public IList<int> TradeProfits { get { return tradeProfits; } }
     public Dictionary<string, int> RivalGoods { get { return rivalGoods; } }
+    public Dictionary<string, int> PlayerGoods { get { return playerGoods; } }
+    public IList<int> LoadDistinct { get { return loadDistinct; } }
+    public int SeaWaterBought { get { return seaWaterBought; } }
+    public int SeaWaterSold { get { return seaWaterSold; } }
+    public List<int>[] WaterSells { get { return waterSells; } }
     public readonly List<string> FullLeanDry = new List<string>();
 
     public void Begin(CaravanSession session)
@@ -115,7 +125,10 @@ public sealed class PlaytestWatch
             && session.RationKg <= 0.0001f && session.CargoOf(GoodId.Rations) == 0)
             NoteLeanDry(session, "food");
         if (!session.Traveling)
+        {
             leanFullDepart = false;
+            NoteWaterSell(session);
+        }
     }
 
     public void NoteDepart(CaravanSession session, PlaceId dest)
@@ -126,11 +139,18 @@ public sealed class PlaytestWatch
         leanFullDepart = lean && full;
         leanLeg = CaravanSession.PlaceName(session.Dock) + "-" + CaravanSession.PlaceName(dest);
         leanDepartDay = session.Day;
+        loadDistinct.Add(DistinctCargo(session));
     }
 
     public void NotePlayerBuy(CaravanSession session, GoodId good, int cost, int stockBefore)
     {
         boughtUnits++;
+        string boughtName = CaravanSession.GoodName(good);
+        int boughtHave;
+        playerGoods.TryGetValue(boughtName, out boughtHave);
+        playerGoods[boughtName] = boughtHave + 1;
+        if (good == GoodId.SeaWater)
+            seaWaterBought++;
         openBuys.Add(new OpenBuy { Good = good, Cost = cost, Town = session.Dock });
         int stockAfter = session.StockOf(session.Dock, good);
         if (stockAfter < stockBefore)
@@ -144,6 +164,8 @@ public sealed class PlaytestWatch
     public void NotePlayerSell(CaravanSession session, GoodId good, int proceeds, int stockBefore)
     {
         soldUnits++;
+        if (good == GoodId.SeaWater)
+            seaWaterSold++;
         int basis = TakeBuy(good);
         if (basis >= 0)
         {
@@ -373,6 +395,42 @@ public sealed class PlaytestWatch
                 }
             }
         }
+    }
+
+    void NoteWaterSell(CaravanSession session)
+    {
+        int index = (int)session.Dock;
+        if (index < 0 || index >= waterSells.Length)
+            return;
+        if (!EconomyCatalog.Buys(session.Dock, GoodId.Water))
+            return;
+        int sell = session.SellValue(session.Dock, GoodId.Water);
+        if (sell > 0)
+            waterSells[index].Add(sell);
+    }
+
+    static int DistinctCargo(CaravanSession session)
+    {
+        var seen = new bool[WorldIds.GoodCount];
+        int n = 0;
+        for (int i = 0; i < session.CargoCount; i++)
+        {
+            int good = (int)session.CargoGoodAt(i);
+            if (good < 0 || good >= seen.Length || seen[good])
+                continue;
+            seen[good] = true;
+            n++;
+        }
+
+        return n;
+    }
+
+    static List<int>[] NewTownLists()
+    {
+        var lists = new List<int>[WorldIds.PlaceCount];
+        for (int i = 0; i < lists.Length; i++)
+            lists[i] = new List<int>();
+        return lists;
     }
 
     static PlaceId DockOf(CaravanSession session, int index)

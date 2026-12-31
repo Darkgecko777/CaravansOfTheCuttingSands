@@ -41,4 +41,6 @@ public sealed class PlaytestRecord
     public readonly HashSet<string> Achievements = new HashSet<string>();
     public PlaytestWatch Watch;
     public bool TradeLoop;
+    public bool BuyLowMarket;
+    public bool BuyLowTavern;
 }

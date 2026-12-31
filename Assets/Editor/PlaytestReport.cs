@@ -47,7 +47,7 @@ public sealed class PlaytestReport
     public void WriteSummary(bool finished, int runsPerStyle, int maxDays, string note)
     {
         var text = new StringBuilder();
-        text.AppendLine("# Playtest bots v3, 30 December 2026");
+        text.AppendLine("# Playtest bots v4, 31 December 2026");
         text.AppendLine();
         text.AppendLine(finished ? "The batch finished." : "The batch is still writing. This summary covers the runs finished so far.");
         text.AppendLine();
@@ -68,12 +68,16 @@ public sealed class PlaytestReport
         text.AppendLine("The Editor menu is Caravans/Run Playtest Bots. Close the open Editor before a batchmode run, because the project can only be open once.");
         text.AppendLine();
         WriteCoin(text);
+        WriteTargets(text);
         WriteEnds(text);
         WriteSmuggle(text);
         WriteHaggle(text);
         WriteEnding(text);
         WriteBreaks(text);
         WriteCoverage(text);
+        WriteTradeGoods(text);
+        WriteSeaWater(text);
+        WriteAchievements(text);
         WriteMoney(text);
         WriteSurprises(text);
         WriteRivals(text);
@@ -107,6 +111,59 @@ public sealed class PlaytestReport
         }
 
         text.AppendLine();
+    }
+
+    void WriteTargets(StringBuilder text)
+    {
+        text.AppendLine("## Coin against the day-10 and day-25 targets");
+        text.AppendLine();
+        text.AppendLine("Targets are about 700-900 coin by day 10 and about 2,000 coin by day 25.");
+        text.AppendLine();
+        text.AppendLine("| Style | Day 10 median | Day 10 against 700-900 | Day 25 median | Day 25 against 2,000 |");
+        text.AppendLine("| --- | --- | --- | --- | --- |");
+        string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
+        for (int s = 0; s < styles.Length; s++)
+        {
+            string day10 = MedianOrNone(styles[s], 10);
+            string day25 = MedianOrNone(styles[s], 25);
+            text.AppendLine("| " + styles[s] + " | " + day10 + " | " + AgainstBand(day10, 700, 900)
+                + " | " + day25 + " | " + AgainstTarget(day25, 2000) + " |");
+        }
+
+        text.AppendLine();
+    }
+
+    string MedianOrNone(string style, int day)
+    {
+        List<int> coins = CoinsOnDay(style, day);
+        if (coins.Count == 0)
+            return "none reached";
+        coins.Sort();
+        return Percentile(coins, 0.5f).ToString(CultureInfo.InvariantCulture);
+    }
+
+    static string AgainstBand(string median, int low, int high)
+    {
+        int coin;
+        if (!int.TryParse(median, out coin))
+            return "none reached";
+        if (coin < low)
+            return "below";
+        if (coin > high)
+            return "above";
+        return "inside";
+    }
+
+    static string AgainstTarget(string median, int target)
+    {
+        int coin;
+        if (!int.TryParse(median, out coin))
+            return "none reached";
+        if (coin < target)
+            return "below";
+        if (coin > target)
+            return "above";
+        return "on target";
     }
 
     void WriteEnds(StringBuilder text)
@@ -213,6 +270,49 @@ public sealed class PlaytestReport
             + (uses == 0 ? "0" : (saved / (float)uses).ToString("0.00", CultureInfo.InvariantCulture))
             + ". Total coin saved: " + saved + ".");
         text.AppendLine();
+        WriteBreakEven(text);
+    }
+
+    void WriteBreakEven(StringBuilder text)
+    {
+        text.AppendLine("## Break-even sell/buy shelf-price ratio");
+        text.AppendLine();
+        text.AppendLine("A sale at another town pays when that town's shelf sell price, divided by the buy town's shelf price, is at least this ratio. Buy coin is the shelf after the unit leaves, times one plus the spread. Sell coin is the shelf after the unit returns, times one minus the spread. Rounding can move a single coin.");
+        text.AppendLine();
+        text.AppendLine("| Case | Spread each way | Break-even sell/buy |");
+        text.AppendLine("| --- | --- | --- |");
+        WriteBreakEvenRow(text, "normal", EconomyRates.MerchantSpread);
+        WriteBreakEvenRow(text, "haggle", GameConfig.Actions.haggleSpread);
+        WriteBreakEvenRow(text, "Haggler", EconomyRates.HagglerSpread);
+        WriteBreakEvenRow(text, "haggle with Haggler", GameConfig.Actions.haggleTravellingSpread);
+        text.AppendLine();
+        text.AppendLine("Haggle savings per use: "
+            + HaggleSavingsPerUse()
+            + " coin.");
+        text.AppendLine();
+    }
+
+    void WriteBreakEvenRow(StringBuilder text, string name, float spread)
+    {
+        float ratio = (1f + spread) / (1f - spread);
+        text.AppendLine("| " + name + " | "
+            + (spread * 100f).ToString("0", CultureInfo.InvariantCulture) + "% | "
+            + ratio.ToString("0.000", CultureInfo.InvariantCulture) + " |");
+    }
+
+    string HaggleSavingsPerUse()
+    {
+        int uses = 0;
+        int saved = 0;
+        for (int i = 0; i < runs.Count; i++)
+        {
+            uses += runs[i].HaggleUses;
+            saved += runs[i].HaggleSaved;
+        }
+
+        if (uses == 0)
+            return "0";
+        return (saved / (float)uses).ToString("0.00", CultureInfo.InvariantCulture);
     }
 
     void WriteEnding(StringBuilder text)
@@ -328,6 +428,165 @@ public sealed class PlaytestReport
         WriteHot(text, "Events", events);
         WriteHot(text, "Goods", goods);
         WriteHot(text, "Towns", towns);
+        text.AppendLine();
+    }
+
+    void WriteTradeGoods(StringBuilder text)
+    {
+        text.AppendLine("## Goods bought, and how mixed a load is");
+        text.AppendLine();
+        var player = new Dictionary<string, int>();
+        var rival = new Dictionary<string, int>();
+        var loads = new List<int>();
+        for (int i = 0; i < runs.Count; i++)
+        {
+            PlaytestWatch watch = runs[i].Watch;
+            if (watch == null)
+                continue;
+            foreach (KeyValuePair<string, int> pair in watch.PlayerGoods)
+            {
+                int have;
+                player.TryGetValue(pair.Key, out have);
+                player[pair.Key] = have + pair.Value;
+            }
+
+            foreach (KeyValuePair<string, int> pair in watch.RivalGoods)
+            {
+                int have;
+                rival.TryGetValue(pair.Key, out have);
+                rival[pair.Key] = have + pair.Value;
+            }
+
+            for (int d = 0; d < watch.LoadDistinct.Count; d++)
+                loads.Add(watch.LoadDistinct[d]);
+        }
+
+        loads.Sort();
+        text.AppendLine("Typical load, median distinct goods aboard at departure: "
+            + (loads.Count == 0 ? "none" : Percentile(loads, 0.5f).ToString(CultureInfo.InvariantCulture))
+            + ".");
+        text.AppendLine();
+        text.AppendLine("Units bought by the player bots:");
+        text.AppendLine();
+        WriteUnitTable(text, player);
+        text.AppendLine("Units bought by rivals:");
+        text.AppendLine();
+        WriteUnitTable(text, rival);
+    }
+
+    void WriteSeaWater(StringBuilder text)
+    {
+        text.AppendLine("## Sea Water and water sell prices");
+        text.AppendLine();
+        int hauled = 0;
+        int sold = 0;
+        var townSells = new List<int>[WorldIds.PlaceCount];
+        for (int p = 0; p < townSells.Length; p++)
+            townSells[p] = new List<int>();
+        for (int i = 0; i < runs.Count; i++)
+        {
+            PlaytestWatch watch = runs[i].Watch;
+            if (watch == null)
+                continue;
+            hauled += watch.SeaWaterBought;
+            sold += watch.SeaWaterSold;
+            for (int p = 0; p < townSells.Length; p++)
+            {
+                List<int> samples = watch.WaterSells[p];
+                for (int s = 0; s < samples.Count; s++)
+                    townSells[p].Add(samples[s]);
+            }
+        }
+
+        text.AppendLine("Sea Water units hauled: " + hauled + ". Sea Water units sold: " + sold + ".");
+        text.AppendLine();
+        text.AppendLine("| Town | Median water sell |");
+        text.AppendLine("| --- | --- |");
+        for (int p = 0; p < WorldIds.PlaceCount; p++)
+        {
+            townSells[p].Sort();
+            string median = townSells[p].Count == 0 ? "none" : Percentile(townSells[p], 0.5f).ToString(CultureInfo.InvariantCulture);
+            text.AppendLine("| " + CaravanSession.PlaceName((PlaceId)p) + " | " + median + " |");
+        }
+
+        text.AppendLine();
+    }
+
+    void WriteAchievements(StringBuilder text)
+    {
+        text.AppendLine("## Achievement unlocks");
+        text.AppendLine();
+        string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
+        string[] ids =
+        {
+            RunAchievements.FirstHeirloom, RunAchievements.SarnsRest, RunAchievements.EveryRoad,
+            RunAchievements.ScrubstoneHoard, RunAchievements.BuyLow
+        };
+        text.AppendLine("| Style | " + string.Join(" | ", ids) + " |");
+        text.AppendLine("| --- | --- | --- | --- | --- | --- |");
+        for (int s = 0; s < styles.Length; s++)
+        {
+            var line = new StringBuilder();
+            line.Append("| " + styles[s]);
+            for (int a = 0; a < ids.Length; a++)
+            {
+                int n = 0;
+                int total = 0;
+                for (int i = 0; i < runs.Count; i++)
+                {
+                    if (runs[i].Style != styles[s])
+                        continue;
+                    total++;
+                    if (runs[i].Achievements.Contains(ids[a]))
+                        n++;
+                }
+
+                line.Append(" | " + n + " of " + total);
+            }
+
+            line.Append(" |");
+            text.AppendLine(line.ToString());
+        }
+
+        text.AppendLine();
+        int market = 0;
+        int tavern = 0;
+        int both = 0;
+        int unknown = 0;
+        for (int i = 0; i < runs.Count; i++)
+        {
+            if (!runs[i].Achievements.Contains(RunAchievements.BuyLow))
+                continue;
+            if (runs[i].BuyLowMarket && runs[i].BuyLowTavern)
+                both++;
+            else if (runs[i].BuyLowMarket)
+                market++;
+            else if (runs[i].BuyLowTavern)
+                tavern++;
+            else
+                unknown++;
+        }
+
+        text.AppendLine("ACH_BUY_LOW unlocks from a market sale: " + market
+            + ". From a tavern sale: " + tavern
+            + ". Recorded on both: " + both
+            + ". Unlocks with no sale mark: " + unknown + ".");
+        text.AppendLine();
+    }
+
+    static void WriteUnitTable(StringBuilder text, Dictionary<string, int> map)
+    {
+        var rows = new List<KeyValuePair<string, int>>(map);
+        rows.Sort((a, b) => b.Value.CompareTo(a.Value));
+        if (rows.Count == 0)
+        {
+            text.AppendLine("None.");
+            text.AppendLine();
+            return;
+        }
+
+        for (int i = 0; i < rows.Count; i++)
+            text.AppendLine("- " + rows[i].Key + ": " + rows[i].Value);
         text.AppendLine();
     }
 
@@ -614,9 +873,9 @@ public sealed class PlaytestReport
 
     void WriteCompare(StringBuilder text)
     {
-        text.AppendLine("## v2 and v3");
+        text.AppendLine("## v3 and v4");
         text.AppendLine();
-        V2Snap v2 = ReadV2Snap();
+        V2Snap v2 = ReadPriorSnap("Playtest_Dec30_v3");
         List<int> gaps = AllGaps();
         List<int> profits = AllProfits();
         List<int> buyout = AllBuyoutDays();
@@ -625,7 +884,7 @@ public sealed class PlaytestReport
         profits.Sort();
         buyout.Sort();
         flood.Sort();
-        text.AppendLine("| Measure | v2 | v3 |");
+        text.AppendLine("| Measure | v3 | v4 |");
         text.AppendLine("| --- | --- | --- |");
         text.AppendLine("| neighbouring buy-price gap, median | " + v2.GapMedian + " | " + DayPct(gaps, 0.5f) + " |");
         text.AppendLine("| neighbouring buy-price gap, 90th percentile | " + v2.GapP90 + " | " + DayPct(gaps, 0.9f) + " |");
@@ -636,10 +895,10 @@ public sealed class PlaytestReport
         text.AppendLine("| shelf recovery days after a sale, 90th percentile | " + v2.SaleP90 + " | " + DayPct(flood, 0.9f) + " |");
         text.AppendLine("| rival units moved per day | " + v2.RivalPerDay + " | " + RivalPerDayText() + " |");
         text.AppendLine();
-        text.AppendLine("| Style | v2 deaths | v3 deaths | v2 broke | v3 broke | v2 coin d10 | v3 coin d10 | v2 coin d25 | v3 coin d25 |");
+        text.AppendLine("| Style | v3 deaths | v4 deaths | v3 broke | v4 broke | v3 coin d10 | v4 coin d10 | v3 coin d25 | v4 coin d25 |");
         text.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- | --- |");
         string[] styles = { "greedy", "cautious", "reckless", "smuggler", "sarn" };
-        List<V1Row> prior = ReadPrior("Playtest_Dec30_v2");
+        List<V1Row> prior = ReadPrior("Playtest_Dec30_v3");
         for (int s = 0; s < styles.Length; s++)
         {
             string style = styles[s];
@@ -946,10 +1205,10 @@ public sealed class PlaytestReport
         public string RivalPerDay = "none";
     }
 
-    static V2Snap ReadV2Snap()
+    static V2Snap ReadPriorSnap(string reportName)
     {
         var snap = new V2Snap();
-        string path = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "Reports", "Playtest_Dec30_v2", "summary.md"));
+        string path = Path.GetFullPath(Path.Combine(UnityEngine.Application.dataPath, "..", "Reports", reportName, "summary.md"));
         if (!File.Exists(path))
             return snap;
         string[] lines = File.ReadAllLines(path);

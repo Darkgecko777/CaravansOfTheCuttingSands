@@ -3,7 +3,7 @@
   "ordinaryCoverDays": 3,
   "emptyMultiplier": 2,
   "fullMultiplier": 0.5,
-  "merchantSpread": 0.15,
+  "merchantSpread": 0.08,
   "tavernPayRate": 1.8,
   "productionScale": 1,
   "waterBasePrice": 6,

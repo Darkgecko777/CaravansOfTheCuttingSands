@@ -613,7 +613,7 @@ namespace Caravans.Play
             if (session != null && !session.Traveling)
             {
                 rows += AppendAgentRow(awayAgents, copy, "Smuggler", "makes the 1 AP choice free on its cards, and lowers the gate inspection.", true);
-                rows += AppendAgentRow(awayAgents, copy, "Haggler", "cuts the spread from 15% to 10% each way.", true);
+                rows += AppendAgentRow(awayAgents, copy, "Haggler", "cuts the spread from 8% to 5% each way.", true);
                 rows += AppendAgentRow(awayAgents, copy, "Survivalist", "covers ration, water, and weather cards.", true);
             }
 
@@ -662,7 +662,7 @@ namespace Caravans.Play
             header.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
             copy.Append(header.text);
             AppendAgentRow(tavernRows, copy, "Smuggler", "makes the 1 AP choice free on its cards, and lowers the gate inspection.", true);
-            AppendAgentRow(tavernRows, copy, "Haggler", "cuts the spread from 15% to 10% each way.", true);
+            AppendAgentRow(tavernRows, copy, "Haggler", "cuts the spread from 8% to 5% each way.", true);
             AppendAgentRow(tavernRows, copy, "Survivalist", "covers ration, water, and weather cards.", true);
         }
 

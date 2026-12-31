@@ -14,9 +14,9 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(10, EconomyRates.SmugglerWage);
             Assert.AreEqual(500, EconomyRates.SurvivalistHire);
             Assert.AreEqual(8, EconomyRates.SurvivalistWage);
-            Assert.AreEqual(0.10f, EconomyRates.HagglerSpread, 0.0001f);
+            Assert.AreEqual(0.05f, EconomyRates.HagglerSpread, 0.0001f);
             Assert.AreEqual(0.25f, EconomyRates.RushCargoLossChance, 0.0001f);
-            Assert.AreEqual(0.15f, EconomyRates.MerchantSpread, 0.0001f);
+            Assert.AreEqual(0.08f, EconomyRates.MerchantSpread, 0.0001f);
         }
 
         [Test]
@@ -161,27 +161,27 @@ namespace Caravans.Play.Tests
         public void AHagglerCutsBothSidesOfTheSpread()
         {
             var plain = new CaravanSession();
-            Assert.AreEqual(0.15f, plain.MerchantSpread(), 0.0001f);
+            Assert.AreEqual(0.08f, plain.MerchantSpread(), 0.0001f);
             Assert.AreEqual(EconomyRates.MerchantSpread, plain.MerchantSpread(), 0.0001f);
 
             var session = new CaravanSession();
             FundHire(session);
             session.ShotOfferAgent("Haggler");
             Assert.IsTrue(session.TryHireAgent("Haggler"));
-            Assert.AreEqual(0.10f, session.MerchantSpread(), 0.0001f);
+            Assert.AreEqual(0.05f, session.MerchantSpread(), 0.0001f);
             int stock = session.StockOf(PlaceId.Kharun, GoodId.ShimmersteelJars);
             int buyMid = Shelf(GoodId.ShimmersteelJars, stock - 1);
-            int ask = Mathf.RoundToInt(buyMid * 1.10f);
+            int ask = Mathf.RoundToInt(buyMid * 1.05f);
             if (ask < 1)
                 ask = 1;
             Assert.AreEqual(ask, session.BuyCost(PlaceId.Kharun, GoodId.ShimmersteelJars));
             session.GiveCargo(GoodId.ShimmersteelJars, 1f);
             int sellMid = Shelf(GoodId.ShimmersteelJars, stock + 1);
-            int net = Mathf.Max(0, Mathf.RoundToInt(sellMid * 0.90f));
+            int net = Mathf.Max(0, Mathf.RoundToInt(sellMid * 0.95f));
             Assert.AreEqual(net, session.SellValue(PlaceId.Kharun, GoodId.ShimmersteelJars));
 
             Assert.IsTrue(session.TryDismissAgent("Haggler"));
-            Assert.AreEqual(0.15f, session.MerchantSpread(), 0.0001f);
+            Assert.AreEqual(0.08f, session.MerchantSpread(), 0.0001f);
             var fresh = new CaravanSession();
             Assert.AreEqual(fresh.BuyCost(PlaceId.Kharun, GoodId.ShimmersteelJars), session.BuyCost(PlaceId.Kharun, GoodId.ShimmersteelJars));
         }
