@@ -3,6 +3,8 @@
   "windStretch": 1.15,
   "sandstormStretch": 1.4,
   "fogStretch": 1.2,
+  "heatWaterLight": 1.5,
+  "heatWaterHeavy": 1.75,
   "visionDay": 0.17,
   "visionNight": 0.09,
   "visionSandstorm": 0.07,

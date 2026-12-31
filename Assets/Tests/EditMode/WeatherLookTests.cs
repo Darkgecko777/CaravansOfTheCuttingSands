@@ -299,6 +299,8 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(1.15f, weather.heatStretch, 0.0001f);
             Assert.AreEqual(1.15f, weather.windStretch, 0.0001f);
             Assert.AreEqual(1.4f, weather.sandstormStretch, 0.0001f);
+            Assert.AreEqual(1.5f, weather.heatWaterLight, 0.0001f);
+            Assert.AreEqual(1.75f, weather.heatWaterHeavy, 0.0001f);
             Assert.AreEqual(0.17f, weather.visionDay, 0.0001f);
             Assert.AreEqual(0.09f, weather.visionNight, 0.0001f);
             Assert.AreEqual(0.07f, weather.visionSandstorm, 0.0001f);

@@ -150,7 +150,7 @@ namespace Caravans.Play
 
         public float WaterSupplyHours
         {
-            get { return WorstHours(SupplyLitres(GoodId.Water), DailyWater); }
+            get { return WorstHours(SupplyLitres(GoodId.Water), DailyWater * LiveHeatWaterFactor()); }
         }
 
         public float RationSupplyHours
@@ -160,12 +160,12 @@ namespace Caravans.Play
 
         public string HudWater
         {
-            get { return StoreLine(WaterLitres, CargoOf(GoodId.Water), SupplyLitres(GoodId.Water), DailyWater, "L", !Traveling, "Buy water"); }
+            get { return StoreLine(WaterLitres, CargoOf(GoodId.Water), SupplyLitres(GoodId.Water), DailyWater * LiveHeatWaterFactor(), "L", !Traveling, "Buy water"); }
         }
 
         public string WaterDays()
         {
-            return DaysLeft(SupplyLitres(GoodId.Water), DailyWater);
+            return DaysLeft(SupplyLitres(GoodId.Water), DailyWater * LiveHeatWaterFactor());
         }
 
         public string FoodDays()
@@ -191,9 +191,7 @@ namespace Caravans.Play
 
             float paceKit = TravelScale.Kit(pace);
             float dayKit = TravelScale.DayKit;
-            TravelScale.SplitDayNight(Hour, hours, out float dayHours, out float nightHours);
-            float water = RoadNeed(dayHours, nightHours, paceKit, dayKit, DailyWater);
-            float food = RoadNeed(dayHours, nightHours, paceKit, dayKit, DailyRations);
+            ForecastRoadNeed(destination, pace, paceKit, dayKit, out float water, out float food);
             return FinishForecast(water, food, supplyWater, supplyFood, packs, false);
         }
 
@@ -290,7 +288,7 @@ namespace Caravans.Play
         void PourWater()
         {
             float unit = WaterUnit();
-            float perHour = WorstPerHour(DailyWater);
+            float perHour = WorstPerHour(DailyWater) * LiveHeatWaterFactor();
             int guard = 0;
             while (guard++ < 8 && unit > 0f && perHour > 0f)
             {
@@ -628,9 +626,9 @@ namespace Caravans.Play
             KitFile file = GameConfig.Kit;
             if (mount == null && (file == null || file.merchant == null || file.tiers == null))
                 return water ? EconomyRates.CanteenLitres : EconomyRates.RationBagKg;
-            float sum = mount != null ? (water ? mount.waterLitres : mount.rationKg) : (water ? 40f : 16f);
+            float sum = mount != null ? (water ? mount.waterLitres : mount.rationKg) : (water ? 35f : 11f);
             if (sum <= 0f)
-                sum = water ? 40f : 16f;
+                sum = water ? 35f : 11f;
             if (packBeasts != null)
             {
                 for (int i = 0; i < packBeasts.Length; i++)
@@ -706,6 +704,116 @@ namespace Caravans.Play
                 return 0f;
             float scaled = dayHours * paceKit * dayKit + nightHours * paceKit;
             return scaled / day * daily;
+        }
+
+        void ForecastRoadNeed(PlaceId destination, RoadPace pace, float paceKit, float dayKit, out float water, out float food)
+        {
+            water = 0f;
+            food = 0f;
+            float speed = Mathf.Max(0.01f, MoveSpeed(pace));
+            float hour = Hour;
+            if (previewSteady > 0.0001f)
+            {
+                float hours = previewSteady * Mathf.Max(0.01f, previewScale) / speed;
+                AddRoadNeed(ref hour, hours, ForecastSarnRoad(), Traveling && LegHeavy, paceKit, dayKit, ref water, ref food);
+                return;
+            }
+
+            if (OnMapLeg())
+            {
+                AddRoadNeed(ref hour, MapHoursRemaining(pace), LegWeather, LegHeavy, paceKit, dayKit, ref water, ref food);
+                return;
+            }
+
+            if (Traveling && destination == travelTo && edgeLength > 0.000001f)
+            {
+                AddRemainingLegNeed(speed, paceKit, dayKit, ref hour, ref water, ref food);
+                return;
+            }
+
+            if (!RoadGraph.Connects(Dock, destination) || RoadGraph.IsSea(Dock, destination) || RoadGraph.Length(Dock, destination) <= 0.000001f)
+                return;
+            AddOutlookNeed(destination, speed, paceKit, dayKit, ref hour, ref water, ref food);
+        }
+
+        void AddOutlookNeed(PlaceId dest, float speed, float paceKit, float dayKit, ref float hour, ref float water, ref float food)
+        {
+            float baseHours = RoadGraph.Hours(Dock, dest);
+            RoadOutlook row;
+            if (!TryOutlook(dest, out row))
+            {
+                float hours = baseHours * TravelScale.TimeScale(WeatherForecast(dest), false) / speed;
+                AddRoadNeed(ref hour, hours, WeatherForecast(dest), false, paceKit, dayKit, ref water, ref food);
+                return;
+            }
+
+            int segments = row.Segments < 1 ? 1 : row.Segments;
+            for (int s = 0; s < segments; s++)
+            {
+                WeatherKind kind;
+                bool heavy;
+                GetOutlookSegment(row, s, out kind, out heavy);
+                float share = TravelEvents.SegmentShare(Dock, dest, s);
+                float hours = baseHours * share * TravelScale.TimeScale(kind, heavy) / speed;
+                AddRoadNeed(ref hour, hours, kind, heavy, paceKit, dayKit, ref water, ref food);
+            }
+        }
+
+        void AddRemainingLegNeed(float speed, float paceKit, float dayKit, ref float hour, ref float water, ref float food)
+        {
+            float remaining = (edgeLength - TravelDistance) / edgeLength;
+            if (remaining < 0f)
+                remaining = 0f;
+            float baseHours = RoadGraph.Hours(travelFrom, travelTo);
+            if (legSegments <= 1)
+            {
+                float hours = baseHours * remaining * TravelScale.TimeScale(LegWeather, LegHeavy) / speed;
+                AddRoadNeed(ref hour, hours, LegWeather, LegHeavy, paceKit, dayKit, ref water, ref food);
+                return;
+            }
+
+            float start = 0f;
+            for (int s = 0; s < legSegments; s++)
+            {
+                float share = TravelEvents.SegmentShare(travelFrom, travelTo, s);
+                float end = start + share;
+                float from = LegProgress > start ? LegProgress : start;
+                float to = end;
+                if (to > from)
+                {
+                    float piece = to - from;
+                    float hours = baseHours * piece * TravelScale.TimeScale(legKinds[s], legHeavies[s]) / speed;
+                    AddRoadNeed(ref hour, hours, legKinds[s], legHeavies[s], paceKit, dayKit, ref water, ref food);
+                }
+
+                start = end;
+            }
+        }
+
+        void AddRoadNeed(ref float hour, float hours, WeatherKind kind, bool heavy, float paceKit, float dayKit, ref float water, ref float food)
+        {
+            if (hours <= 0.0001f)
+                return;
+            TravelScale.SplitDayNight(hour, hours, out float dayHours, out float nightHours);
+            water += RoadNeed(dayHours, nightHours, paceKit, dayKit, DailyWater) * HeatWaterFactor(kind, heavy);
+            food += RoadNeed(dayHours, nightHours, paceKit, dayKit, DailyRations);
+            hour = AdvanceForecastHour(hour, hours);
+        }
+
+        float LiveHeatWaterFactor()
+        {
+            if (!Traveling)
+                return 1f;
+            return HeatWaterFactor(LegWeather, LegHeavy);
+        }
+
+        static float HeatWaterFactor(WeatherKind kind, bool heavy)
+        {
+            if (kind != WeatherKind.Heat)
+                return 1f;
+            WeatherFile weather = GameConfig.Weather;
+            float factor = heavy ? weather.heatWaterHeavy : weather.heatWaterLight;
+            return factor > 0f ? factor : 1f;
         }
 
         static float AdvanceForecastHour(float hour, float span)

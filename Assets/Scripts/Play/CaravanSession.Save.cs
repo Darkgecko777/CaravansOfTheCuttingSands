@@ -645,6 +645,17 @@ namespace Caravans.Play
             previewScale = save.previewScale <= 0f ? 1f : save.previewScale;
             if (HoldTravel && !EncounterPending && !AwaitingPace && !CampPending)
                 HoldTravel = false;
+            ClampKitToCapacity();
+        }
+
+        void ClampKitToCapacity()
+        {
+            float waterCap = KitWaterCapacity;
+            float rationCap = KitRationCapacity;
+            if (WaterLitres > waterCap)
+                WaterLitres = waterCap;
+            if (RationKg > rationCap)
+                RationKg = rationCap;
         }
 
         RunSave.TownPriceRow[] TownPrices()

@@ -1248,14 +1248,14 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(1, session.MerchantMountTier);
             Assert.AreEqual(10f, session.DailyWater, 0.001f);
             Assert.AreEqual(4f, session.DailyRations, 0.001f);
-            Assert.AreEqual(40f, session.KitWaterCapacity, 0.001f);
-            Assert.AreEqual(16f, session.KitRationCapacity, 0.001f);
+            Assert.AreEqual(35f, session.KitWaterCapacity, 0.001f);
+            Assert.AreEqual(11f, session.KitRationCapacity, 0.001f);
             Assert.AreEqual(4, session.CargoSpaceCap);
             Assert.AreEqual(10, session.CargoWeightCap);
             Assert.AreEqual(session.KitWaterCapacity, session.WaterLitres, 0.001f);
             Assert.AreEqual(session.KitRationCapacity, session.RationKg, 0.001f);
-            Assert.AreEqual("40 L · 4 d", session.HudWater);
-            Assert.AreEqual("16 kg · 4 d", session.HudRations);
+            Assert.AreEqual("35 L · 3.5 d", session.HudWater);
+            Assert.AreEqual("11 kg · 2.8 d", session.HudRations);
             Assert.AreEqual(25f, EconomyRates.WaterLitresPerDay, 0.001f);
             Assert.AreEqual(10f, EconomyRates.RationsKgPerDay, 0.001f);
 
@@ -1266,8 +1266,8 @@ namespace Caravans.Play.Tests
             Assert.AreEqual(2, session.MerchantMountTier);
             Assert.AreEqual(21f, session.DailyWater, 0.001f);
             Assert.AreEqual(8.5f, session.DailyRations, 0.001f);
-            Assert.AreEqual(75f, session.KitWaterCapacity, 0.001f);
-            Assert.AreEqual(30f, session.KitRationCapacity, 0.001f);
+            Assert.AreEqual(45f, session.KitWaterCapacity, 0.001f);
+            Assert.AreEqual(18f, session.KitRationCapacity, 0.001f);
             Assert.AreEqual(8, session.CargoSpaceCap);
             Assert.AreEqual(20, session.CargoWeightCap);
             Assert.AreEqual(water, session.WaterLitres, 0.001f);
@@ -1277,8 +1277,8 @@ namespace Caravans.Play.Tests
             Assert.AreEqual("pincer_3", session.StableId);
             Assert.AreEqual(36f, session.DailyWater, 0.001f);
             Assert.AreEqual(14.5f, session.DailyRations, 0.001f);
-            Assert.AreEqual(170f, session.KitWaterCapacity, 0.001f);
-            Assert.AreEqual(68f, session.KitRationCapacity, 0.001f);
+            Assert.AreEqual(102f, session.KitWaterCapacity, 0.001f);
+            Assert.AreEqual(41f, session.KitRationCapacity, 0.001f);
             Assert.AreEqual(16, session.CargoSpaceCap);
             Assert.AreEqual(40, session.CargoWeightCap);
 
@@ -1287,8 +1287,8 @@ namespace Caravans.Play.Tests
             Assert.Greater(session.DailyWater, 21f);
             Assert.AreEqual(8, session.CargoSpaceCap);
             Assert.AreEqual(20, session.CargoWeightCap);
-            Assert.AreEqual(75f, session.KitWaterCapacity, 0.001f);
-            Assert.AreEqual(30f, session.KitRationCapacity, 0.001f);
+            Assert.AreEqual(45f, session.KitWaterCapacity, 0.001f);
+            Assert.AreEqual(18f, session.KitRationCapacity, 0.001f);
 
             session.SetCaravan(0, -1);
             Assert.AreEqual(1, session.MerchantMountTier);
@@ -1466,6 +1466,7 @@ namespace Caravans.Play.Tests
         public void DepartureWarnsOnTheClockTheCaravanActuallyTravels()
         {
             var session = new CaravanSession();
+            session.ShotEnsureClear();
             SupplyForecast careful = session.ForecastRoad(PlaceId.Brineford, RoadPace.Careful);
             Assert.IsFalse(careful.Red);
             Assert.IsFalse(careful.Sea);
@@ -1484,6 +1485,7 @@ namespace Caravans.Play.Tests
             Assert.IsTrue(session.Traveling);
 
             var amber = new CaravanSession();
+            amber.ShotEnsureClear();
             SupplyForecast baseNeed = amber.ForecastRoad(PlaceId.Brineford, RoadPace.Careful);
             amber.SetKit(baseNeed.WaterNeed / 0.9f, baseNeed.RationNeed / 0.9f);
             SupplyForecast warn = amber.ForecastRoad(PlaceId.Brineford, RoadPace.Careful);

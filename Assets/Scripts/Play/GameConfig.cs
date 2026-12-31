@@ -324,6 +324,7 @@ namespace Caravans.Play
                 "salePitchLow", "salePitchHigh", "salePitchLowCoin", "salePitchHighCoin");
             weather = Read<WeatherFile>("weather.json",
                 "heatStretch", "windStretch", "sandstormStretch", "fogStretch",
+                "heatWaterLight", "heatWaterHeavy",
                 "visionDay", "visionNight", "visionSandstorm",
                 "sandstormNearStartChance", "mildNearStartChance", "massMinSeparation",
                 "sandstormNearHours", "mildNearHours");
@@ -967,6 +968,8 @@ namespace Caravans.Play
         public float windStretch;
         public float sandstormStretch;
         public float fogStretch;
+        public float heatWaterLight;
+        public float heatWaterHeavy;
         public float visionDay;
         public float visionNight;
         public float visionSandstorm;

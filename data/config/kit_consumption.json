@@ -3,8 +3,8 @@
   "merchant": {
     "waterPerDay": 6,
     "rationsPerDay": 2.5,
-    "kitWater": 20,
-    "kitRations": 8
+    "kitWater": 12,
+    "kitRations": 5
   },
   "agent": {
     "waterPerDay": 6,
@@ -19,8 +19,8 @@
       "id": "thrask",
       "waterPerDay": 4,
       "rationsPerDay": 1.5,
-      "kitWater": 20,
-      "kitRations": 8,
+      "kitWater": 12,
+      "kitRations": 5,
       "cargoSpace": 4,
       "cargoWeight": 10,
       "price": 0
@@ -30,8 +30,8 @@
       "id": "duzhu",
       "waterPerDay": 15,
       "rationsPerDay": 6,
-      "kitWater": 55,
-      "kitRations": 22,
+      "kitWater": 33,
+      "kitRations": 13,
       "cargoSpace": 8,
       "cargoWeight": 20,
       "price": 800
@@ -41,8 +41,8 @@
       "id": "pincer",
       "waterPerDay": 30,
       "rationsPerDay": 12,
-      "kitWater": 150,
-      "kitRations": 60,
+      "kitWater": 90,
+      "kitRations": 36,
       "cargoSpace": 16,
       "cargoWeight": 40,
       "price": 3500

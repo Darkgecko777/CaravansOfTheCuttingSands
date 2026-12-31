@@ -489,7 +489,7 @@ namespace Caravans.Play
             switch (weather)
             {
                 case WeatherKind.Heat:
-                    line = "Heat. Goods that spoil or crack go bad more than twice as fast, and you use a quarter more water. At night the heat does half as much harm.";
+                    line = "Heat. Goods that spoil or crack go bad more than twice as fast, and you drink half again as much water. Heavy heat drinks more still. At night the heat does half as much harm.";
                     break;
                 case WeatherKind.Wind:
                     line = "Wind. Goods that foul go bad twice as fast. You use water as normal. At night the wind does half as much harm.";

@@ -2366,7 +2366,10 @@ namespace Caravans.Play
             if (roadDrink && TravelScale.IsDayHour(Hour))
                 scale *= TravelScale.DayKit;
             float days = hours / day * scale;
-            WaterLitres = Mathf.Max(0f, WaterLitres - days * DailyWater);
+            float waterDays = days;
+            if (roadDrink && Traveling)
+                waterDays *= LiveHeatWaterFactor();
+            WaterLitres = Mathf.Max(0f, WaterLitres - waterDays * DailyWater);
             RationKg = Mathf.Max(0f, RationKg - days * DailyRations);
             PourIfLow();
             NoteSupply();

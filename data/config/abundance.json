@@ -5,7 +5,7 @@
   "gradeBMake": 1.15,
   "gradeCStartDays": 3,
   "gradeCMake": 0.85,
-  "gradeDStartDays": 1,
+  "gradeDStartDays": 2,
   "gradeDMake": 0.4,
   "seaStart": 4,
   "seaMake": 2,
