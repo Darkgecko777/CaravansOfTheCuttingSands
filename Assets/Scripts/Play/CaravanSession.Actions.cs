@@ -44,6 +44,11 @@ namespace Caravans.Play
             get { return ActionMax(); }
         }
 
+        internal bool RestedThisVisit
+        {
+            get { return townRestFilledActions; }
+        }
+
         public bool HagglePending
         {
             get { return HaggleLive(); }

@@ -4360,7 +4360,7 @@ namespace Caravans.Play
             gatesTab.interactable = true;
             tavernTab.interactable = true;
             stablesTab.interactable = true;
-            PaintLock(restButton, session.CanRest(), "Rest", session.Traveling ? "Already on the road" : "Already rested this visit");
+            PaintLock(restButton, session.CanRest(), "Rest", RestLock());
             if (socializeButton != null)
                 PaintLock(socializeButton, session.CanSocialize(), "Socialise", SocializeLock());
             if (haggleButton != null)
@@ -4479,6 +4479,15 @@ namespace Caravans.Play
             if (!EconomyCatalog.Buys(session.Dock, good))
                 return "This place does not buy it";
             return "Cannot sell";
+        }
+
+        string RestLock()
+        {
+            if (session.Traveling)
+                return "Already on the road";
+            if (session.RestedThisVisit)
+                return "Already rested this visit";
+            return "Action points are full.";
         }
 
         string SocializeLock()

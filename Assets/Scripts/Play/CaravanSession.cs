@@ -1118,7 +1118,7 @@ namespace Caravans.Play
 
         public bool CanRest()
         {
-            return !Traveling && !townRestFilledActions;
+            return !Traveling && !townRestFilledActions && actionPoints < ActionPointMax;
         }
 
         public bool DepartTo(PlaceId destination)
